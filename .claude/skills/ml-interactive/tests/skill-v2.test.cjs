@@ -57,3 +57,14 @@ test('the runnable reference passes the v2 checker', () => {
   const result = check(path.join(references, 'example-lab.js'));
   assert.equal(result.ok, true, result.details.join('\n'));
 });
+
+test('the note-linking commands reuse the POSIX setup variables', () => {
+  const markdown = fs.readFileSync(entry, 'utf8');
+  const skillVariable = markdown.match(/`([a-z]+)=\.claude\/skills\/ml-interactive`/)?.[1];
+  const runVariable = markdown.match(/`([a-z]+)=\$\(mktemp -d tmp\/ml-interactive\/[^)]+\)`/)?.[1];
+  assert.ok(skillVariable && runVariable, 'missing POSIX skill or run variable setup');
+
+  const commands = markdown.split(/\r?\n/).filter((line) => /^node .*link-notes\.cjs\b/.test(line));
+  const apply = 'node "$' + skillVariable + '/scripts/link-notes.cjs" "$' + runVariable + '/note-links.json"';
+  assert.deepEqual(commands, [apply + ' --dry-run', apply, apply]);
+});

@@ -88,7 +88,15 @@ node "$skill/scripts/save.cjs" "$lab" "$destination" "$name"
 
 보관 경로는 `복습노트/<range>/.pack/자료_인터렉티브_NN_<이름>/`이고, 공개 HTML은 날짜 폴더의 `인터렉티브_NN_<이름>.html`이다. `save.cjs`는 소스·검증 기록·존재하는 `brief.md`를 보관한다. 반환된 `dir`에 `evidence/`와 저장용 `note-links.json`을 복사한다. 발행 번호는 도구가 예약한다. `VALIDATION_MISSING`·`VALIDATION_INCOMPLETE`·`HASH_MISMATCH`면 필요한 검증을 복구하고 같은 소스로 다시 시도한다. `VENDOR_HASH_MISMATCH`면 루트 vendor 무결성을 확인한다.
 
-[노트 연결](references/note-links.md)의 실행용 `{notes:[…]}`에는 실제 절대 경로를, 보관용 `{v:1,links:[…]}`에는 저장소 상대 경로를 쓴다. 각 절차에서 실제 파일명을 그대로 넘긴다. `link-notes.cjs`에서 dry-run으로 대상을 확인하고 적용한 뒤, 다시 실행해 `unchanged`를 확인한다. 정리노트에서 실제 클릭과 뒤로 가기를 확인하고, 공개 경로에서도 수식과 폰트가 로드되는지 본다. 생성이 끝나고 연결할 절이 불명확하면 보류 이유를 기록한다.
+[노트 연결](references/note-links.md)의 형식에 따라 `$run/note-links.json`에 `{notes:[…]}`를 쓰고, 노트와 자료의 실제 절대 경로를 넣는다. 보관용 명세는 저장소 상대 경로를 쓰는 `{v:1,links:[…]}`이며 발행 결과의 `dir/note-links.json`에 둔다.
+
+```text
+node "$skill/scripts/link-notes.cjs" "$run/note-links.json" --dry-run
+node "$skill/scripts/link-notes.cjs" "$run/note-links.json"
+node "$skill/scripts/link-notes.cjs" "$run/note-links.json"
+```
+
+dry-run 결과에서 대상 절을 확인한 뒤 적용하고, 마지막 실행에서 `unchanged`를 확인한다. 정리노트에서 실제 클릭과 뒤로 가기를 확인하고, 공개 경로에서도 수식과 폰트가 로드되는지 본다. 생성이 끝나고 연결할 절이 불명확하면 보류 이유를 기록한다.
 
 연결만 요청되면 기존 자료를 연결한다. 노트 재생성 후에는 `node "$skill/scripts/relink.cjs" "$repo" '1125' --dry-run`으로 확인하고 `--dry-run`을 빼고 적용한다. 기존 v1 자료·`.widget`·본문·Markdown·PDF를 보존한다. 노트 쓰기는 `data-ml-interactive` 안내 링크와 같은 절의 기존 링크 `target="_self"` 보정으로 제한한다. 기존 `.dc.html` 재빌드는 `legacy/`의 v1 도구에 격리되며, 공통 스크립트는 명시적인 `.dc.html` 입력을 그쪽으로 넘긴다.
 
