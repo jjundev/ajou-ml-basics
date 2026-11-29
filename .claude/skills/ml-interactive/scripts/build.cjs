@@ -54,7 +54,7 @@ function verifyVendor(vendorDir = VENDOR_SOURCE) {
 const isLegacy = file => file.toLowerCase().endsWith('.dc.html');
 
 function buildLab(srcFile, outFile, sourceBytes, {
-  vendorDir = findVendorDir(path.dirname(outFile)), archivePath = srcFile,
+  vendorDir = VENDOR_SOURCE, archivePath = srcFile,
 } = {}) {
   const outDir = path.dirname(outFile);
   const vendorPath = path.relative(outDir, verifyVendor(vendorDir));
@@ -65,17 +65,18 @@ function buildLab(srcFile, outFile, sourceBytes, {
   const titleText = String(title ?? '').replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
   const sourceRel = path.relative(outDir, archivePath).split(path.sep).join('/');
   const safeSourceRel = sourceRel.replaceAll('--', '%2D%2D').replaceAll('<', '%3C').replaceAll('>', '%3E');
+  // Keep authored markup out of the HTML script tokenizer without changing the JavaScript source.
+  const serializedSource = JSON.stringify(source).replaceAll('<', '\\u003c');
   const bundle = [
     fs.readFileSync(path.join(ASSETS, 'ml-core.js'), 'utf8'),
     fs.readFileSync(path.join(ASSETS, 'lab-runtime.js'), 'utf8'),
     '(function () {',
     '  const lab = { exports: {} };',
-    '  (function (exports, module) {',
-    source,
-    '  }).call(lab.exports, lab.exports, lab);',
+    '  const load = new Function("exports", "module", ' + serializedSource + ');',
+    '  load.call(lab.exports, lab.exports, lab);',
     '  MLLabRuntime.mountMLLab(lab.exports, document.getElementById("ml-lab-root"));',
     '})();',
-  ].join('\n').replace(/<\/script/gi, match => '<\\/' + match.slice(2));
+  ].join('\n');
 
   const tokens = {
     __TITLE__: titleText,
@@ -87,8 +88,10 @@ function buildLab(srcFile, outFile, sourceBytes, {
   return template.replace(/__(?:TITLE|SOURCE_COMMENT|VENDOR_HREF|INLINE_SCRIPT)__/g, token => tokens[token]);
 }
 
-function build(srcFile, outFile, { vendorDir = findVendorDir(path.dirname(outFile)) } = {}) {
-  if (isLegacy(srcFile)) return legacy.build(srcFile, outFile, { vendorDir });
+function build(srcFile, outFile, { vendorDir } = {}) {
+  if (isLegacy(srcFile)) {
+    return legacy.build(srcFile, outFile, { vendorDir: vendorDir ?? findVendorDir(path.dirname(outFile)) });
+  }
   return buildLab(srcFile, outFile, fs.readFileSync(srcFile), { vendorDir });
 }
 
@@ -101,8 +104,7 @@ if (require.main === module) {
   const srcFile = path.resolve(src);
   const outFile = path.resolve(out);
   const legacySource = isLegacy(srcFile);
-  const vendorDir = findVendorDir(path.dirname(outFile));
-  if (legacySource) verifyVendor(vendorDir);
+  const vendorDir = legacySource ? verifyVendor(findVendorDir(path.dirname(outFile))) : undefined;
   fs.writeFileSync(outFile, build(srcFile, outFile, { vendorDir }));
   if (legacySource) legacy.writeCanvasManifest(srcFile);
   console.log('wrote ' + outFile);

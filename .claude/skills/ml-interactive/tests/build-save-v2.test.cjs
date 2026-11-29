@@ -10,6 +10,8 @@ const { build, verifyVendor, VENDOR_SOURCE } = require('../scripts/build.cjs');
 const { save } = require('../scripts/save.cjs');
 
 const SOURCE = `exports.id = 'sample';
+const opener = '<!--<script >';
+const closer = String.raw\`</ScRiPt>\`;
 module.exports = {
   ...exports,
   title: '실험 <&> $&',
@@ -20,14 +22,14 @@ module.exports = {
     prompt: 'p', options: [{ id: 'a', label: '1' }, { id: 'b', label: '2' }],
     answerId: 'a', explain: 'e', check: { after: { params: { c: 1 } }, tiles: ['t'] },
   },
-  mistakes: { m: [{ title: '1', text: '</ScRiPt>' }, { title: '2', text: '2' }, { title: '3', text: '3' }] },
+  mistakes: { m: [{ title: '1', text: closer }, { title: '2', text: '2' }, { title: '3', text: '3' }] },
   evaluate(st) {
     return {
       tiles: [{ id: 't', label: 't', val: MLCore.dot([st.params.c], [1]) }],
       invariants: [{ id: 'i', label: 'i', val: '1', ok: true }],
       targets: [{ id: 'g', label: '목표', achieved: st.params.c === 1, current: '0', goal: '1' }],
       formula: "a $& b $' __VENDOR_HREF__",
-      summary: 's',
+      summary: opener + ' ' + closer,
     };
   },
 };
@@ -57,7 +59,7 @@ test('v2 bundle preserves replacement tokens and mounts the escaped CommonJS sou
   assert.equal(html.match(/<title>([^<]*)<\/title>/)[1], '실험 &lt;&amp;&gt; $&amp;');
   assert.equal((html.match(/<\/script>/gi) || []).length, 3);
   assert.ok(html.includes('a $& b $\' __VENDOR_HREF__'));
-  assert.ok(html.includes('<\\/ScRiPt>'));
+  assert.ok(!html.includes('<!--<script >'), 'the source must not put the script tokenizer in double-escaped state');
   assert.equal(fs.existsSync(path.join(run, 'canvas.json')), false);
 
   const rootEl = { addEventListener() {}, querySelectorAll() { return []; } };
@@ -70,6 +72,7 @@ test('v2 bundle preserves replacement tokens and mounts the escaped CommonJS sou
   vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/i)[1], browser);
   assert.equal(browser.__ML_LAB__.getState().params.c, 0);
   assert.match(rootEl.innerHTML, /실험/);
+  assert.ok(rootEl.innerHTML.includes('&lt;!--&lt;script &gt; &lt;/ScRiPt&gt;'));
 });
 
 test('v2 CLI links only encoded relative vendor paths and writes no canvas manifest', t => {
@@ -112,6 +115,28 @@ test('v2 build refuses corrupt vendor files and an unlisted browser dependency',
   delete provenance.files[artifact];
   fs.writeFileSync(manifest, JSON.stringify(provenance));
   assert.throws(() => build(src, out, { vendorDir }), /VENDOR_HASH_MISMATCH:katex\/contrib\/auto-render\.min\.js/);
+});
+
+test('v2 preview and save use repository vendor assets by default', t => {
+  const { root, run, src, dest, name } = setup(t);
+  const shadow = path.join(root, 'assets', 'vendor');
+  fs.mkdirSync(shadow, { recursive: true });
+  fs.writeFileSync(path.join(shadow, 'provenance.json'), '{}');
+  const out = path.join(run, 'preview.html');
+  const vendorCss = path.join(VENDOR_SOURCE, 'pretendard/pretendard.css');
+  function firstStylePath(html, file) {
+    const href = html.match(/<link rel="stylesheet" href="([^"]+)"/)[1];
+    return path.resolve(path.dirname(file), decodeURIComponent(href));
+  }
+
+  assert.equal(firstStylePath(build(src, out), out), vendorCss);
+  const cli = spawnSync(process.execPath, [path.join(__dirname, '../scripts/build.cjs'), src, out], { encoding: 'utf8' });
+  assert.equal(cli.status, 0, cli.stderr);
+  assert.equal(firstStylePath(fs.readFileSync(out, 'utf8'), out), vendorCss);
+
+  fs.writeFileSync(path.join(run, 'validation.json'), JSON.stringify(approval(src)));
+  const saved = save({ src, dest, name });
+  assert.equal(firstStylePath(fs.readFileSync(saved.html, 'utf8'), saved.html), vendorCss);
 });
 
 test('save rejects missing, invalid, incomplete and stale validation before creating the target', t => {
@@ -192,6 +217,53 @@ test('save rolls back a write failure after opening its own page', t => {
   assert.deepEqual(fs.readdirSync(dest).sort(), ['.pack', path.basename(previous)]);
   assert.deepEqual(fs.readdirSync(path.join(dest, '.pack')), ['자료_인터렉티브_01_기존']);
   assert.equal(fs.readFileSync(previous, 'utf8'), 'keep');
+});
+
+test('save rolls back its publication if releasing the reservation fails', t => {
+  const { run, src, dest, name } = setup(t);
+  fs.writeFileSync(path.join(run, 'validation.json'), JSON.stringify(approval(src)));
+  fs.mkdirSync(dest, { recursive: true });
+  const lock = path.join(dest, '.ml-interactive-01.lock');
+  const rmdir = fs.rmdirSync;
+  let fail = true;
+  t.mock.method(fs, 'rmdirSync', (file, ...args) => {
+    if (file === lock && fail) {
+      fail = false;
+      throw Object.assign(new Error('injected reservation release failure'), { code: 'EPERM' });
+    }
+    return rmdir(file, ...args);
+  });
+
+  assert.throws(() => save({ src, dest, name }), { code: 'EPERM' });
+  assert.deepEqual(fs.readdirSync(dest), []);
+  assert.equal(save({ src, dest, name }).nn, '01');
+});
+
+test('a reservation superseded during its initial rescan is cleaned up after a release error', t => {
+  const { run, src, dest, name } = setup(t);
+  fs.writeFileSync(path.join(run, 'validation.json'), JSON.stringify(approval(src)));
+  const previous = path.join(dest, '인터렉티브_01_기존.html');
+  const lock = path.join(dest, '.ml-interactive-01.lock');
+  const mkdir = fs.mkdirSync;
+  t.mock.method(fs, 'mkdirSync', (file, ...args) => {
+    const result = mkdir(file, ...args);
+    if (file === lock) fs.writeFileSync(previous, 'keep');
+    return result;
+  });
+  const rmdir = fs.rmdirSync;
+  let fail = true;
+  t.mock.method(fs, 'rmdirSync', (file, ...args) => {
+    if (file === lock && fail) {
+      fail = false;
+      throw Object.assign(new Error('injected reservation release failure'), { code: 'EPERM' });
+    }
+    return rmdir(file, ...args);
+  });
+
+  assert.throws(() => save({ src, dest, name }), { code: 'EPERM' });
+  assert.deepEqual(fs.readdirSync(dest), [path.basename(previous)]);
+  assert.equal(fs.readFileSync(previous, 'utf8'), 'keep');
+  assert.equal(save({ src, dest, name }).nn, '02');
 });
 
 test('overlapping saves with different names reserve different numbers', t => {

@@ -52,6 +52,14 @@ function readOptional(file) {
   }
 }
 
+function releaseNumber(lock) {
+  try {
+    fs.rmdirSync(lock);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+
 // Different titles still share a numbering sequence. Reserve the number before making the archive.
 function reserveNumber(dest) {
   let candidate = Number(nextNumber(dest));
@@ -67,10 +75,15 @@ function reserveNumber(dest) {
     }
 
     // A predecessor could have committed and released the reservation since the first scan.
-    const next = Number(nextNumber(dest));
-    if (next <= candidate) return { nn, lock };
-    fs.rmdirSync(lock);
-    candidate = next;
+    try {
+      const next = Number(nextNumber(dest));
+      if (next <= candidate) return { nn, lock };
+      releaseNumber(lock);
+      candidate = next;
+    } catch (error) {
+      releaseNumber(lock);
+      throw error;
+    }
   }
 }
 
@@ -103,6 +116,8 @@ function publish(dest, name, prepare) {
     } finally {
       fs.closeSync(fd);
     }
+    releaseNumber(lock);
+    lock = undefined;
     return { nn, html, dir };
   } catch (error) {
     try {
@@ -113,8 +128,11 @@ function publish(dest, name, prepare) {
     }
     throw error;
   } finally {
-    if (lock) fs.rmdirSync(lock);
-    if (madeDest) removeEmpty(dest);
+    try {
+      if (lock) releaseNumber(lock);
+    } finally {
+      if (madeDest) removeEmpty(dest);
+    }
   }
 }
 
