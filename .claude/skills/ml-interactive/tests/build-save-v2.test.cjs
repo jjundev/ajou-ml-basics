@@ -53,7 +53,7 @@ function approval(src) {
   };
 }
 
-test('v2 bundle preserves replacement tokens and mounts the escaped CommonJS source', t => {
+test('v2 bundle preserves replacement tokens and passes the decoded CommonJS source to mount', t => {
   const { root, run, src } = setup(t);
   const html = build(src, path.join(root, 'preview.html'), { vendorDir: VENDOR_SOURCE });
   assert.equal(html.match(/<title>([^<]*)<\/title>/)[1], '실험 &lt;&amp;&gt; $&amp;');
@@ -62,17 +62,26 @@ test('v2 bundle preserves replacement tokens and mounts the escaped CommonJS sou
   assert.ok(!html.includes('<!--<script >'), 'the source must not put the script tokenizer in double-escaped state');
   assert.equal(fs.existsSync(path.join(run, 'canvas.json')), false);
 
-  const rootEl = { addEventListener() {}, querySelectorAll() { return []; } };
+  const rootEl = {};
+  let mounted;
   const browser = vm.createContext({
     document: { getElementById: id => id === 'ml-lab-root' ? rootEl : null },
-    innerWidth: 1440,
-    addEventListener() {},
+    set MLLabRuntime(api) {
+      this.runtime = {
+        ...api,
+        mountMLLab(spec, element) {
+          mounted = { spec, element, controller: api.createLabController(spec) };
+        },
+      };
+    },
+    get MLLabRuntime() { return this.runtime; },
   });
   browser.window = browser;
   vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/i)[1], browser);
-  assert.equal(browser.__ML_LAB__.getState().params.c, 0);
-  assert.match(rootEl.innerHTML, /실험/);
-  assert.ok(rootEl.innerHTML.includes('&lt;!--&lt;script &gt; &lt;/ScRiPt&gt;'));
+  assert.equal(mounted.element, rootEl);
+  assert.equal(mounted.controller.getState().params.c, 0);
+  assert.equal(mounted.spec.title, '실험 <&> $&');
+  assert.equal(mounted.controller.getViewModel().result.summary, '<!--<script > </ScRiPt>');
 });
 
 test('v2 CLI links only encoded relative vendor paths and writes no canvas manifest', t => {

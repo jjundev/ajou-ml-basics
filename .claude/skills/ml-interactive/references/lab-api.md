@@ -12,7 +12,7 @@
 | `cases` | 선택 `[{id, label, mode?, modes?, params?, conds?, traceIndex?}]`. `params`·`conds`는 키-값 객체다. 선택한 사례는 지정한 값만 바꾼다. |
 | `params` | 선택 `[{key, label, min, max, step, def, mode?, modes?}]`. 유한한 범위와 양의 간격을 쓰고 `def`는 범위·간격에 맞춘다. |
 | `conds` | 선택 `[{key, label, def, mode?, modes?}]`. `def`는 불리언이고 생략하면 `true`다. |
-| `mistakes` | `{ [modeKey]: [{title, text}, …] }`. 모드마다 공백이 아닌 문구를 3개 이상 쓴다. |
+| `mistakes` | 기존 원고의 선택적 감사 자료. 제공하면 `{ [modeKey]: [{title, text}, …] }` 형식으로 모드별 3개 이상이다. 학습자가 보게 될 피드백은 해당 선택의 `conflictReason`이나 반례에 쓴다. |
 | `evaluate(state, ml)` | 같은 입력에서 같은 객체를 반환한다. `state.mode`는 모드 키, `caseId`는 사례 ID, `params`·`conds`는 입력 값 객체, `traceIndex`는 0부터 시작하는 인덱스다. 입력을 직접 변경하지 않는다. |
 
 `mode` 문자열이나 `modes` 배열은 항목이 보이는 모드를 고른다. 둘 다 없으면 모든 모드에 적용하며 둘을 함께 쓰면 `mode`가 우선한다. 서로 다른 입력에는 고유한 `key`를 둔다. 화면에 숨겨진 입력도 `state`에는 남으므로 계산에서 활성 모드에 맞는 키만 읽는다.
@@ -103,7 +103,7 @@ predict: {
 | `check.cjs` 코드 | 확인할 곳 |
 |---|---|
 | `LOAD_ERROR`, `SCHEMA_INVALID` | CommonJS 로드, 필수 필드, 모드별 입력 |
-| `MISTAKES_INVALID`, `WORKBENCH_INVALID` | 모드별 실수 3개, 슬롯의 유효 보기, 전술 개수, 검산식 |
+| `MISTAKES_INVALID`, `WORKBENCH_INVALID` | 선택적 실수 목록의 형식, 슬롯의 유효 보기, 전술 개수, 검산식 |
 | `EVAL_THROW`, `EVAL_NON_FINITE` | 호출 예외, 객체 반환 여부, 상태별 비유한 수치 |
 | `EXTERNAL_URL`, `HEX_IN_SVG`, `SVG_TEXT_NOTATION` | 외부 URL, SVG의 hex 색상, SVG 텍스트에 노출된 수식 표기 |
 | `BREAKER_NO_BROKEN_EQ` | 깨진 등호가 관찰되고 해당 상태에 반례가 있는지 |

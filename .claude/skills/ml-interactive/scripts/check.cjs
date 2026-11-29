@@ -217,10 +217,10 @@ function check(srcPath, opts = {}) {
     }
   }
 
-  // Mistakes check
-  if (!spec.mistakes || typeof spec.mistakes !== 'object') {
-    add('MISTAKES_INVALID', 'missing spec.mistakes');
-  } else {
+  // Older sources can include a separate misconception list for the authored-math audit.
+  if (spec.mistakes !== undefined && (!spec.mistakes || typeof spec.mistakes !== 'object')) {
+    add('MISTAKES_INVALID', 'invalid spec.mistakes');
+  } else if (spec.mistakes) {
     for (const m of modes) {
       if (!m || !m.key) continue;
       const list = spec.mistakes[m.key];

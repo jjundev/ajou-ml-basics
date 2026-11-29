@@ -319,7 +319,7 @@ test('lab-template.html satisfies offline shell, token, 3-script, and responsive
   const scripts = html.match(/<script\b/gi) || [];
   assert.equal(scripts.length, 3, `expected exactly 3 <script> tags, got ${scripts.length}`);
   assert.ok(!/https?:\/\//i.test(html), 'template must not contain external http(s):// URLs');
-  for (const token of ['#ffffff', '#f7f8fa', '#1677ff', '#17171c', '#212128', '#3182f6', '--tap: 44px', 'data-drawer', '.fig-ink', '.fig-accent', '.fig-danger', '.fig-muted', '.fig-dot']) {
+  for (const token of ['#ffffff', '#f7f8fa', '#1677ff', '#17171c', '#212128', '#3182f6', '--tap: 48px', 'data-drawer', '.fig-ink', '.fig-accent', '.fig-danger', '.fig-muted', '.fig-dot']) {
     assert.ok(html.includes(token), `template missing token ${token}`);
   }
   assert.equal(typeof mountMLLab, 'function');

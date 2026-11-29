@@ -73,10 +73,11 @@ def test_detects_rendered_defects_and_blocks_external_requests(stage):
     build(js, html)
     extra = r"""<style>
       @media(max-width:519px) {
+        body {min-width:410px}
         .stage-visuals.has-both {grid-template-columns:1fr 1fr}
         [data-theme="dark"] .stage {min-width:410px}
         [data-theme="dark"] .panel-left button {min-height:20px;height:20px}
-        .lab-app[data-drawer="right"] .panel-left {display:flex}
+        .lab-app[data-drawer="right"] .panel-left {display:flex;visibility:visible;transform:none}
       }
     </style><div class="card"><span>$mis</span><b>sed$</b>
     <span hidden>$hidden$</span><span class="katex-error">invalid tex</span></div>
@@ -163,6 +164,68 @@ def test_mobile_wraps_tactics_and_contains_wide_math_and_matrix(stage):
         browser.close()
     code, report = probe(html, "--widths", "375", "--themes", "light")
     assert (code, report["defects"]) == (0, [])
+
+
+def test_panel_width_keyboard_pointer_and_reload(stage):
+    html = stage / "panels.html"
+    build(EXAMPLE, html)
+    with sync_playwright() as driver:
+        browser = driver.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        page.goto(html.as_uri())
+        left = page.locator(".panel-left")
+        handle = left.get_by_role("separator")
+        original = left.bounding_box()["width"]
+        assert original == pytest.approx(288, abs=1)
+        handle.focus()
+        page.keyboard.press("ArrowRight")
+        assert left.bounding_box()["width"] == pytest.approx(original + 16, abs=1)
+        page.keyboard.press("Shift+ArrowRight")
+        assert left.bounding_box()["width"] == pytest.approx(original + 80, abs=1)
+        page.reload()
+        assert left.bounding_box()["width"] == pytest.approx(original + 80, abs=1)
+        handle.press("Home")
+        assert left.bounding_box()["width"] == pytest.approx(original, abs=1)
+        bar = handle.bounding_box()
+        x, y = bar["x"] + bar["width"]/2, bar["y"] + bar["height"]/2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + 50, y, steps=5)
+        page.mouse.up()
+        assert left.bounding_box()["width"] == pytest.approx(original + 50, abs=1)
+        handle.dblclick()
+        assert left.bounding_box()["width"] == pytest.approx(original, abs=1)
+
+        page.set_viewport_size({"width": 1024, "height": 812})
+        for _ in range(5):
+            handle.press("Shift+ArrowRight")
+        assert page.locator(".stage").bounding_box()["width"] >= 399
+        page.set_viewport_size({"width": 1023, "height": 812})
+        toggle = page.locator('[data-action="toggle-panel"][data-side="left"]')
+        toggle.click()
+        assert toggle.get_attribute("aria-expanded") == "true"
+        assert left.bounding_box()["width"] == pytest.approx(304, abs=1)
+        page.keyboard.press("Escape")
+        assert toggle.get_attribute("aria-expanded") == "false"
+        assert toggle.evaluate("el => document.activeElement === el")
+        browser.close()
+
+
+def test_authored_text_survives_inline_bundling_and_dom_render(stage):
+    source = stage / "escaped.js"
+    source.write_text("""module.exports = {
+      title: '실험 <&> $&', modes: [{key:'m',label:'기본'}],
+      evaluate: () => ({summary:'<!--<script > </ScRiPt>'})
+    };""", encoding="utf-8")
+    html = stage / "escaped.html"
+    build(source, html)
+    with sync_playwright() as driver:
+        browser = driver.chromium.launch()
+        page = browser.new_page()
+        page.goto(html.as_uri())
+        assert page.locator(".lab-title").inner_text() == "실험 <&> $&"
+        assert page.locator(".panel-right .lab-explanation").text_content() == "<!--<script > </ScRiPt>"
+        browser.close()
 
 
 @pytest.mark.parametrize(("markup", "want"), [

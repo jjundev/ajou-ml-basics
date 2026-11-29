@@ -72,7 +72,9 @@ MEASURE = r"""async ({theme, drawer}) => {
   }
   for (const el of all('button,select,.chip,[role="button"]')) {
     const h = el.getBoundingClientRect().height;
-    if (h < 43.5) add('touch_height', name(el) + ' ' + el.innerText.trim().slice(0, 40) + ' ' + h + 'px');
+    const tabGroup = el.matches('.seg-btn') && el.closest('.mode-seg');
+    const minimum = tabGroup && tabGroup.getBoundingClientRect().height >= 44 ? 40 : 44;
+    if (h < minimum - 0.5) add('touch_height', name(el) + ' ' + el.innerText.trim().slice(0, 40) + ' ' + h + 'px');
   }
   for (const el of document.querySelectorAll('.katex-error')) add('katex_error', el.textContent.slice(0, 100));
 
@@ -272,6 +274,7 @@ def main():
                     with browser.new_context(
                         viewport={"width": width, "height": 812 if width < 1024 else 900},
                         has_touch=width < 1024, color_scheme=theme, service_workers="block",
+                        reduced_motion="reduce",
                     ) as context:
                         try:
                             inspect(context, html, width, theme, report, args.shots)

@@ -418,7 +418,7 @@
   function renderPlot2dSvg(plot2d) {
     var W = 560;
     var H = 380;
-    var pad = { left: 56, right: 32, top: 32, bottom: 48 };
+    var pad = { left: 56, right: 32, top: 44, bottom: 62 };
     var innerW = W - pad.left - pad.right;
     var innerH = H - pad.top - pad.bottom;
 
@@ -455,14 +455,14 @@
       var gx = n(sx(xv));
       parts.push('<line class="fig-grid sym" x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (H - pad.bottom) + '" />');
       parts.push('<line class="fig-axis sym" x1="' + gx + '" y1="' + (H - pad.bottom) + '" x2="' + gx + '" y2="' + (H - pad.bottom + 4) + '" />');
-      parts.push('<text class="fig-muted" x="' + gx + '" y="' + (H - pad.bottom + 20) + '" text-anchor="middle">' + escapeHtml(fmtTick(xv)) + '</text>');
+      parts.push('<text class="fig-muted plot-tick" x="' + gx + '" y="' + (H - pad.bottom + 28) + '" text-anchor="middle">' + escapeHtml(fmtTick(xv)) + '</text>');
     }
     for (var gj = 0; gj <= yTicks; gj++) {
       var yv = yMin + (gj / yTicks) * (yMax - yMin);
       var gy = n(sy(yv));
       parts.push('<line class="fig-grid sym" x1="' + pad.left + '" y1="' + gy + '" x2="' + (W - pad.right) + '" y2="' + gy + '" />');
       parts.push('<line class="fig-axis sym" x1="' + (pad.left - 4) + '" y1="' + gy + '" x2="' + pad.left + '" y2="' + gy + '" />');
-      parts.push('<text class="fig-muted" x="' + (pad.left - 12) + '" y="' + n(gy + 4) + '" text-anchor="end">' + escapeHtml(fmtTick(yv)) + '</text>');
+      parts.push('<text class="fig-muted plot-tick" x="' + (pad.left - 12) + '" y="' + n(gy + 4) + '" text-anchor="end">' + escapeHtml(fmtTick(yv)) + '</text>');
     }
 
     // Axes frame
@@ -471,10 +471,10 @@
 
     // Axis labels (kept well away from axis lines)
     if (plot2d.xLabel) {
-      parts.push('<text class="fig-ink" x="' + n(pad.left + innerW / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + formatSvgText(plot2d.xLabel) + '</text>');
+      parts.push('<text class="fig-ink plot-axis-label" x="' + n(pad.left + innerW / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + formatSvgText(plot2d.xLabel) + '</text>');
     }
     if (plot2d.yLabel) {
-      parts.push('<text class="fig-ink" x="' + pad.left + '" y="16" text-anchor="start">' + formatSvgText(plot2d.yLabel) + '</text>');
+      parts.push('<text class="fig-ink plot-axis-label" x="' + pad.left + '" y="20" text-anchor="start">' + formatSvgText(plot2d.yLabel) + '</text>');
     }
 
     // Band(s)
@@ -1005,13 +1005,17 @@
 
     function togglePanel(side, open) {
       if (side !== 'left' && side !== 'right') return getState();
-      var next = typeof open === 'boolean' ? open : !state.panels[side];
-      state.panels[side] = next;
-      // Single mobile drawer invariant
-      if (next) {
-        state.drawer = side;
-      } else if (state.drawer === side) {
-        state.drawer = 'none';
+      if (options.isDesktop && !options.isDesktop()) {
+        var showDrawer = typeof open === 'boolean' ? open : state.drawer !== side;
+        if (showDrawer) state.drawer = side;
+        else if (state.drawer === side) state.drawer = 'none';
+      } else {
+        state.panels[side] = typeof open === 'boolean' ? open : !state.panels[side];
+        // Keep the standalone controller usable for headless drawer probes.
+        if (!options.isDesktop) {
+          if (state.panels[side]) state.drawer = side;
+          else if (state.drawer === side) state.drawer = 'none';
+        }
       }
       notify();
       return getState();
@@ -1278,8 +1282,7 @@
     if (!pred || pst.dismissed) return '';
     var opts = predictionOptions(pred);
     var html = ['<section class="card predict-card" aria-label="예측하기">'];
-    html.push('<h2 class="card-title">먼저 예측해 보세요</h2>');
-    html.push('<p class="predict-prompt">' + escapeHtml(pred.prompt || '') + '</p>');
+    html.push('<h2 class="card-title predict-prompt">' + escapeHtml(pred.prompt || '예측') + '</h2>');
     html.push('<div class="predict-options">');
     for (var i = 0; i < opts.length; i++) {
       var o = opts[i];
@@ -1287,7 +1290,7 @@
       var sel = pst.choice != null && String(pst.choice) === oid;
       html.push(
         '<button type="button" class="predict-opt' + (sel ? ' is-selected' : '') +
-        '" data-action="answer-predict" data-choice="' + escapeHtml(oid) + '">' +
+        '" aria-pressed="' + sel + '" data-action="answer-predict" data-choice="' + escapeHtml(oid) + '">' +
         escapeHtml(o.label || oid) + '</button>'
       );
     }
@@ -1321,15 +1324,11 @@
     var wb = vm.workbench;
     if (!wb) return '';
     var st = vm.state;
-    var html = ['<section class="card" aria-label="연산 지휘 작업대">'];
+    var html = ['<section class="card workbench-card" aria-label="수식 유도">'];
     html.push('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">');
-    html.push('<h2 class="card-title" style="margin:0;">연산 지휘 작업대</h2>');
+    html.push('<h2 class="card-title" style="margin:0;">' + (wb.setupSlots && wb.setupSlots.slots && wb.setupSlots.slots.length ? '출발식' : '수식 유도') + '</h2>');
     html.push('<button type="button" class="btn-ghost" data-action="reset-wb">처음부터 다시</button>');
     html.push('</div>');
-
-    if (wb.problemCue) {
-      html.push('<p style="margin:0 0 10px 0;">' + escapeHtml(wb.problemCue) + '</p>');
-    }
 
     // 0단계 setupSlots
     if (wb.setupSlots && Array.isArray(wb.setupSlots.slots) && wb.setupSlots.slots.length > 0) {
@@ -1355,6 +1354,7 @@
 
       for (var sj = 0; sj < wb.setupSlots.slots.length; sj++) {
         var sl = wb.setupSlots.slots[sj];
+        var conflict = st.openConflict && st.openConflict.slotId === sl.id ? st.openConflict : null;
         var opts = Array.isArray(sl.options) ? sl.options : [];
         html.push('<div class="wb-slot-row">');
         html.push('<span style="font-size:13px;font-weight:600;color:var(--muted);">' + escapeHtml(sl.label || sl.id) + '</span>');
@@ -1364,21 +1364,22 @@
           var isBad = isSel && op.valid === false;
           html.push(
             '<button type="button" class="chip' + (isSel ? ' is-selected' : '') + (isBad ? ' is-invalid' : '') +
-            '" data-action="set-slot" data-slot="' + escapeHtml(sl.id) + '" data-opt="' + escapeHtml(op.id) + '">' +
+            '" aria-pressed="' + isSel + '"' + (isBad && conflict ? ' aria-describedby="ml-slot-feedback"' : '') +
+            ' data-action="set-slot" data-slot="' + escapeHtml(sl.id) + '" data-opt="' + escapeHtml(op.id) + '">' +
             escapeHtml(op.label || op.id) + (op.dimLabel ? ' (' + escapeHtml(op.dimLabel) + ')' : '') +
             '</button>'
           );
         }
         html.push('</div>');
+        if (conflict) {
+          html.push('<div class="conflict-box" id="ml-slot-feedback" role="status">');
+          if (conflict.conflictTex) html.push('<div>' + texSpan(conflict.conflictTex, true) + '</div>');
+          html.push('<div>' + escapeHtml(conflict.reason || '') + '</div></div>');
+        }
       }
 
       if (st.slotsReady && wb.setupSlots.readyNote) {
         html.push('<div style="font-size:13px;color:var(--ok);font-weight:600;">' + escapeHtml(wb.setupSlots.readyNote) + '</div>');
-      }
-      if (st.openConflict && st.openConflict.slotId) {
-        html.push('<div class="conflict-box"><div class="conflict-title">출발식 슬롯 충돌</div>');
-        if (st.openConflict.conflictTex) html.push('<div>' + texSpan(st.openConflict.conflictTex, true) + '</div>');
-        html.push('<div>' + escapeHtml(st.openConflict.reason || '') + '</div></div>');
       }
       html.push('</div>');
     }
@@ -1428,7 +1429,7 @@
       }
       html.push('</div>');
       if (st.openConflict && !st.openConflict.slotId) {
-        html.push('<div class="conflict-box"><div class="conflict-title">이 전술은 막혀요</div>');
+        html.push('<div class="conflict-box" role="status">');
         if (st.openConflict.conflictTex) html.push('<div>' + texSpan(st.openConflict.conflictTex, true) + '</div>');
         html.push('<div>' + escapeHtml(st.openConflict.reason || '') + '</div></div>');
       }
@@ -1504,7 +1505,7 @@
     if (invs.length === 0 && tgts.length === 0) return '';
 
     var html = ['<section class="tuner-split" aria-label="불변량과 목표">'];
-    html.push('<div class="card"><h2 class="card-title">항상 유지되는 불변량</h2>');
+    if (invs.length) html.push('<div class="card"><h2 class="card-title">불변량</h2>');
     for (var i = 0; i < invs.length; i++) {
       var inv = invs[i];
       var ok = inv && inv.ok !== false;
@@ -1514,9 +1515,9 @@
         (ok ? '유지됨' : '깨짐') + '</span></div>'
       );
     }
-    html.push('</div>');
+    if (invs.length) html.push('</div>');
 
-    html.push('<div class="card"><h2 class="card-title">조율 목표</h2>');
+    if (tgts.length) html.push('<div class="card"><h2 class="card-title">조율 목표</h2>');
     for (var j = 0; j < tgts.length; j++) {
       var tgt = tgts[j];
       var ach = tgt && tgt.achieved === true;
@@ -1526,27 +1527,37 @@
         (ach ? '달성' : '미달성') + '</span></div>'
       );
     }
+    if (tgts.length) html.push('</div>');
+    html.push('</section>');
+    return html.join('');
+  }
+
+  function renderTraceStepsHtml(vm) {
+    var steps = vm.traceSteps || [];
+    if (steps.length === 0) return '';
+    var idx = vm.state.traceIndex;
+    var html = ['<section class="card"><h2 class="card-title">단계</h2><div class="trace-steps">'];
+    for (var i = 0; i < steps.length; i++) {
+      html.push(
+        '<button type="button" class="trace-step' + (i === idx ? ' is-active' : '') +
+        '" aria-current="' + (i === idx ? 'step' : 'false') + '" data-action="trace-step" data-idx="' + i +
+        '"><span class="step-number">' + (i + 1) + '</span><span class="step-label">' + escapeHtml(steps[i].label || '단계 ' + (i + 1)) + '</span></button>'
+      );
+    }
     html.push('</div></section>');
     return html.join('');
   }
 
   function renderTraceBarHtml(vm) {
     var steps = vm.traceSteps || [];
-    if (steps.length === 0) return '';
+    if (!steps.length) return '';
     var idx = vm.state.traceIndex;
-    var html = ['<nav class="trace-bar" aria-label="반복 단계 이동">'];
-    html.push('<button type="button" class="trace-pill" data-action="trace-step" data-idx="0">초기화</button>');
-    html.push('<button type="button" class="trace-pill" data-action="trace-prev"' + (idx <= 0 ? ' disabled' : '') + '>이전</button>');
-    for (var i = 0; i < steps.length; i++) {
-      var s = steps[i];
-      html.push(
-        '<button type="button" class="trace-pill' + (i === idx ? ' is-active' : '') +
-        '" data-action="trace-step" data-idx="' + i + '">' + escapeHtml(s.label || ('Step ' + i)) + '</button>'
-      );
-    }
-    html.push('<button type="button" class="trace-pill" data-action="trace-next"' + (idx >= steps.length - 1 ? ' disabled' : '') + '>다음</button>');
-    html.push('</nav>');
-    return html.join('');
+    return '<nav class="trace-bar" aria-label="반복 단계 이동">' +
+      '<button type="button" class="trace-prev" data-action="trace-prev" aria-label="이전 단계"' + (idx === 0 ? ' disabled' : '') +
+      '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>' +
+      '<span class="trace-position" aria-live="polite">' + (idx + 1) + '/' + steps.length + ' · ' + escapeHtml(steps[idx].label || '단계 ' + (idx + 1)) + '</span>' +
+      '<button type="button" class="trace-next" data-action="trace-next" aria-label="다음 단계"' + (idx === steps.length - 1 ? ' disabled' : '') +
+      '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></nav>';
   }
 
   function renderMatrixViewHtml(matrixView, state) {
@@ -1588,7 +1599,7 @@
     var changes = vm.result && Array.isArray(vm.result.changes) ? vm.result.changes : [];
     if (changes.length === 0) return '';
     var html = ['<section class="card" aria-label="변수 변화">'];
-    html.push('<h2 class="card-title">고정 vs 갱신</h2>');
+    html.push('<h2 class="card-title">변수 변화</h2>');
     for (var i = 0; i < changes.length; i++) {
       var ch = changes[i];
       var isFrozen = ch && ch.frozen === true;
@@ -1599,7 +1610,7 @@
         '<span class="status-pill ' + (isFrozen ? 'is-pending' : 'is-ok') + '">' + (isFrozen ? '고정' : '갱신') + '</span></div>'
       );
       if (isFrozen) {
-        html.push('<div class="change-val">' + escapeHtml(ch.after != null ? ch.after : ch.before) + ' (유지)</div>');
+        html.push('<div class="change-val">' + escapeHtml(ch.after != null ? ch.after : ch.before) + '</div>');
       } else {
         html.push('<div class="change-val">' + escapeHtml(ch.before) + ' → ' + escapeHtml(ch.after) + '</div>');
       }
@@ -1614,7 +1625,7 @@
     if (!container) throw new Error('mountMLLab requires a valid rootEl');
 
     var initialTheme = (opts && opts.theme) || detectInitialTheme();
-    var ctrl = createLabController(spec, Object.assign({}, opts || {}, { theme: initialTheme }));
+    var ctrl = createLabController(spec, Object.assign({}, opts || {}, { theme: initialTheme, isDesktop: isDesktopViewport }));
 
     function applyThemeDom(theme) {
       if (typeof document !== 'undefined' && document.documentElement) {
@@ -1663,6 +1674,110 @@
     }
 
     var liveSlider = null;
+    var app, header, stage, panels = {}, handles = {};
+    var sides = ['left', 'right'];
+    var previousMarkup = {};
+    var desktop = isDesktopViewport();
+    var activeDrawer = 'none';
+    var limits = {left: [220, 480], right: [280, 720]};
+    var widthKey = 'ml-interactive-panel-widths';
+    var widths = {};
+    var drag = null;
+    try {
+      var saved = JSON.parse(safeStorageGet(widthKey));
+      sides.forEach(function (side) {
+        var width = saved && saved[side];
+        if (Number.isFinite(width) && width >= limits[side][0] && width <= limits[side][1]) widths[side] = width;
+      });
+    } catch (_) { /* Storage can contain older or incomplete preferences. */ }
+
+    function panelMarkup(side) {
+      var label = side === 'left' ? '조작' : '설명';
+      return '<aside class="panel-' + side + '" id="ml-panel-' + side + '" aria-label="' + label + '">' +
+        '<div class="panel-resize" data-side="' + side + '" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="ml-panel-' + side +
+        '" aria-label="' + label + ' 패널 너비 조절" title="좌우 화살표로 조절 · Home 또는 두 번 클릭으로 기본 너비"></div>' +
+        '<div class="panel-inner"><div class="drawer-close-row"><strong>' + label + '</strong>' +
+        '<button type="button" data-action="close-drawer" data-side="' + side + '">닫기</button></div>' +
+        '<div class="panel-content"></div></div></aside>';
+    }
+
+    container.innerHTML = '<div class="lab-app"><header class="lab-header"></header><div class="lab-shell">' +
+      panelMarkup('left') + '<main class="stage" id="ml-stage" tabindex="-1"></main>' + panelMarkup('right') +
+      '</div><div class="drawer-backdrop" data-action="close-drawer" aria-hidden="true"></div></div>';
+    app = container.querySelector('.lab-app');
+    header = app.querySelector('.lab-header');
+    stage = app.querySelector('.stage');
+    sides.forEach(function (side) {
+      panels[side] = app.querySelector('.panel-' + side);
+      handles[side] = panels[side].querySelector('.panel-resize');
+    });
+
+    function panelButton(side, st) {
+      var left = side === 'left', label = left ? '조작' : '설명';
+      var open = desktop ? st.panels[side] : st.drawer === side;
+      var x = left ? 3 : 15, edge = left ? 9 : 15;
+      return '<button type="button" class="drawer-toggle" data-action="toggle-panel" data-side="' + side +
+        '" aria-label="' + label + ' 패널" aria-controls="ml-panel-' + side + '" aria-expanded="' + open + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="' + x + '" y="4" width="6" height="16" rx="1"/>' +
+        '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M' + edge + ' 4v16"/></svg><span>' + label + '</span></button>';
+    }
+
+    function sizePanels(changingSide) {
+      if (!desktop) return;
+      var available = app.clientWidth;
+      var preferred = {
+        left: widths.left ?? Math.min(320, Math.max(260, window.innerWidth * .2)),
+        right: widths.right ?? Math.min(400, Math.max(320, window.innerWidth * .24)),
+      };
+      var open = ctrl.getState().panels;
+      var fitted = Object.assign({}, preferred);
+      // Shrink the changed side first. On a narrow desktop both defaults can fit.
+      var first = changingSide || (widths.left == null ? 'right' : 'left');
+      var other = first === 'left' ? 'right' : 'left';
+      [first, other].forEach(function (side) {
+        var opposite = side === 'left' ? 'right' : 'left';
+        var remaining = available - 400 - (open[opposite] ? fitted[opposite] : 0);
+        fitted[side] = Math.round(Math.max(limits[side][0], Math.min(fitted[side], remaining)));
+      });
+      sides.forEach(function (side) {
+        var opposite = side === 'left' ? 'right' : 'left';
+        var max = Math.min(limits[side][1], available - 400 - (open[opposite] ? fitted[opposite] : 0));
+        var property = side === 'left' ? '--pl-user' : '--pr-user';
+        if (widths[side] != null || fitted[side] !== Math.round(preferred[side])) app.style.setProperty(property, fitted[side] + 'px');
+        else app.style.removeProperty(property);
+        var handle = handles[side];
+        handle.setAttribute('aria-valuemin', limits[side][0]);
+        handle.setAttribute('aria-valuemax', Math.max(limits[side][0], Math.floor(max)));
+        handle.setAttribute('aria-valuenow', fitted[side]);
+      });
+    }
+
+    function changeWidth(side, value, save) {
+      if (value == null) delete widths[side];
+      else widths[side] = Math.round(Math.max(limits[side][0], Math.min(value, Number(handles[side].getAttribute('aria-valuemax')))));
+      sizePanels(side);
+      if (save) safeStorageSet(widthKey, JSON.stringify(widths));
+    }
+
+    function writeRegion(name, el, html) {
+      if (previousMarkup[name] === html) return;
+      previousMarkup[name] = html;
+      if (name === 'left' && liveSlider && el.contains(liveSlider)) {
+        // A range must stay connected while the pointer is captured. Its case can still change.
+        var next = document.createElement('template');
+        next.innerHTML = html;
+        var select = el.querySelector('.case-select');
+        if (select) select.replaceWith(next.content.querySelector('.case-select'));
+        liveSlider.parentElement.querySelector('.param-val').textContent = fmtTick(liveSlider.valueAsNumber);
+        return;
+      }
+      var scroller = el.closest('.panel-inner') || el;
+      var top = scroller.scrollTop, left = scroller.scrollLeft;
+      el.innerHTML = html;
+      renderMath(el);
+      scroller.scrollTop = top;
+      scroller.scrollLeft = left;
+    }
 
     function render() {
       var vm = ctrl.getViewModel();
@@ -1670,20 +1785,25 @@
       var res = vm.result || {};
       applyThemeDom(st.theme);
 
-      var desktop = isDesktopViewport();
-      var predictInRight = desktop && st.panels.right;
-
-      var appClasses = ['lab-app'];
-      if (!st.panels.left) appClasses.push('is-left-closed');
-      if (!st.panels.right) appClasses.push('is-right-closed');
-
+      var previous = document.activeElement;
+      var focused = previous && container.contains(previous) && previous.matches('[data-action]');
+      var wasDrawer = activeDrawer;
+      activeDrawer = desktop ? 'none' : st.drawer;
+      app.dataset.drawer = activeDrawer;
+      header.inert = stage.inert = activeDrawer !== 'none';
+      sides.forEach(function (side) {
+        app.classList.toggle('is-' + side + '-closed', !st.panels[side]);
+        panels[side].inert = desktop ? !st.panels[side] : activeDrawer !== side;
+        if (activeDrawer === side) {
+          panels[side].setAttribute('role', 'dialog');
+          panels[side].setAttribute('aria-modal', 'true');
+        } else {
+          panels[side].removeAttribute('role');
+          panels[side].removeAttribute('aria-modal');
+        }
+      });
       var out = [];
-      out.push('<div class="' + appClasses.join(' ') + '" data-drawer="' + escapeHtml(st.drawer) + '">');
-
-      // Header
-      out.push('<header class="lab-header">');
-      out.push('<div class="lab-header-left">');
-      out.push('<button type="button" class="drawer-toggle" data-action="toggle-panel" data-side="left" aria-label="설정 패널">설정</button>');
+      out.push(panelButton('left', st));
       out.push('<h1 class="lab-title">' + escapeHtml(spec.title || '') + '</h1>');
 
       if (vm.modes.length > 1) {
@@ -1694,14 +1814,25 @@
           out.push(
             '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') +
             '" class="seg-btn' + (active ? ' is-active' : '') +
-            '" data-action="set-mode" data-mode="' + escapeHtml(m.key) + '">' + escapeHtml(m.label) + '</button>'
+            '" tabindex="' + (active ? '0' : '-1') + '" aria-controls="ml-stage" data-action="set-mode" data-mode="' + escapeHtml(m.key) + '">' + escapeHtml(m.label) + '</button>'
           );
         }
         out.push('</div>');
       }
 
+      var themeLabel = st.theme === 'dark' ? '밝은 테마로 전환' : '어두운 테마로 전환';
+      var themeIcon = st.theme === 'dark'
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
+        : '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+      out.push('<button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="' + themeLabel +
+        '" title="' + themeLabel + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + themeIcon + '</svg></button>');
+      out.push(panelButton('right', st));
+      writeRegion('header', header, out.join(''));
+      out = [];
+
       if (vm.cases.length > 0) {
-        out.push('<select class="case-select" aria-label="사례" data-action="select-case">');
+        out.push('<section class="card"><h2 class="card-title"><label for="ml-lab-case">사례</label></h2>');
+        out.push('<select id="ml-lab-case" class="case-select" data-action="select-case">');
         for (var ci = 0; ci < vm.cases.length; ci++) {
           var c = vm.cases[ci];
           var cid = caseKeyOf(c, ci);
@@ -1713,25 +1844,8 @@
         if (vm.selectedCaseId === CUSTOM_CASE_ID) {
           out.push('<option value="' + CUSTOM_CASE_ID + '" selected>' + CUSTOM_CASE_LABEL + '</option>');
         }
-        out.push('</select>');
+        out.push('</select></section>');
       }
-      out.push('</div>');
-
-      out.push('<div class="lab-header-right">');
-      out.push(
-        '<button type="button" data-action="toggle-theme" aria-label="테마 전환">' +
-        (st.theme === 'dark' ? '라이트' : '다크') + '</button>'
-      );
-      out.push('<button type="button" class="drawer-toggle" data-action="toggle-panel" data-side="right" aria-label="해설 패널">해설</button>');
-      out.push('</div>');
-      out.push('</header>');
-
-      // Shell
-      out.push('<div class="lab-shell">');
-
-      // Left Panel
-      out.push('<aside class="panel-left" aria-label="설정 및 조건">');
-      out.push('<div class="drawer-close-row"><strong>설정</strong><button type="button" data-action="close-drawer">닫기</button></div>');
 
       if (vm.params.length > 0) {
         out.push('<section class="card"><h2 class="card-title">파라미터</h2>');
@@ -1767,35 +1881,12 @@
         out.push('</div></section>');
       }
 
-      if (vm.mistakes.length > 0) {
-        out.push('<section class="card"><h2 class="card-title">자주 하는 실수</h2>');
-        for (var mki = 0; mki < vm.mistakes.length; mki++) {
-          var mk = vm.mistakes[mki];
-          out.push('<div class="mistake-item"><div class="mistake-title">' + escapeHtml(mk.title) + '</div><div class="mistake-text">' + escapeHtml(mk.text) + '</div></div>');
-        }
-        out.push('</section>');
-      }
-      out.push('</aside>');
-
-      // Center Stage
-      out.push('<main class="stage">');
-      if (!predictInRight) {
-        out.push(renderPredictHtml(vm));
-      }
-
-      if (Array.isArray(res.tiles) && res.tiles.length > 0) {
-        out.push('<div class="tiles-grid">');
-        for (var ti = 0; ti < res.tiles.length; ti++) {
-          var tile = res.tiles[ti];
-          var tVal = typeof tile.val === 'number' && Number.isFinite(tile.val) ? fmtTick(tile.val) : String(tile.val == null ? '' : tile.val);
-          out.push('<div class="tile"><div class="tile-label">' + escapeHtml(tile.label || tile.id || '') + '</div><div class="tile-val">' + escapeHtml(tVal) + '</div></div>');
-        }
-        out.push('</div>');
-      }
+      if (vm.archetype === 'trace') out.push(renderTraceStepsHtml(vm));
+      writeRegion('left', panels.left.querySelector('.panel-content'), out.join(''));
+      out = [];
 
       if (vm.archetype === 'workbench') out.push(renderWorkbenchHtml(vm));
       if (vm.archetype === 'breaker') out.push(renderBreakerHtml(vm));
-      if (vm.archetype === 'tuner') out.push(renderTunerHtml(vm));
 
       // Shared stage visuals (plot2d + matrixView)
       var stageObj = res.stage || {};
@@ -1814,44 +1905,36 @@
         out.push('</div>');
       }
 
-      if (vm.archetype === 'trace') {
-        out.push(renderTraceBarHtml(vm));
+      if (vm.archetype === 'tuner') out.push(renderTunerHtml(vm));
+      if (vm.archetype === 'trace') out.push(renderTraceBarHtml(vm));
+      writeRegion('stage', stage, out.join(''));
+      out = [];
+      if (Array.isArray(res.tiles) && res.tiles.length > 0) {
+        out.push('<div class="tiles-grid" aria-label="결과">');
+        for (var ti = 0; ti < res.tiles.length; ti++) {
+          var tile = res.tiles[ti];
+          var tVal = typeof tile.val === 'number' && Number.isFinite(tile.val) ? fmtTick(tile.val) : String(tile.val == null ? '' : tile.val);
+          out.push('<div class="tile"><div class="tile-val">' + escapeHtml(tVal) + '</div><div class="tile-label">' + escapeHtml(tile.label || tile.id || '') + '</div></div>');
+        }
+        out.push('</div>');
       }
-      out.push('</main>');
-
-      // Right Panel
-      out.push('<aside class="panel-right" aria-label="해설 및 변화">');
-      out.push('<div class="drawer-close-row"><strong>해설</strong><button type="button" data-action="close-drawer">닫기</button></div>');
-      if (predictInRight) {
-        out.push(renderPredictHtml(vm));
-      }
-      out.push(renderChangesHtml(vm));
       if (res.formula) {
-        out.push('<section class="card"><h2 class="card-title">핵심 식</h2><div>' + texSpan(res.formula, true) + '</div></section>');
+        out.push('<section class="card lab-formula" aria-label="현재 단계의 식">' + texSpan(res.formula, true) + '</section>');
       }
-      if (res.summary) {
-        out.push('<section class="card"><h2 class="card-title">현재 상태 요약</h2><p style="margin:0;font-size:14px;">' + escapeHtml(res.summary) + '</p></section>');
+      if (vm.archetype === 'workbench' && vm.workbench && vm.workbench.problemCue) {
+        out.push('<p class="card lab-explanation">' + escapeHtml(vm.workbench.problemCue) + '</p>');
       }
-      out.push('</aside>');
-
-      out.push('</div>'); // .lab-shell
-      out.push('<div class="drawer-backdrop" data-action="close-drawer" aria-hidden="true"></div>');
-      out.push('</div>'); // .lab-app
-
-      var previous = document.activeElement;
-      var focused = previous && container.contains(previous) && previous.matches('[data-action]');
-      if (liveSlider && container.contains(liveSlider)) {
-        // Keep the native range and its ancestors attached throughout pointer capture.
-        var next = document.createElement('template');
-        next.innerHTML = out.join('');
-        ['.lab-header', '.stage', '.panel-right'].forEach(function (selector) {
-          container.querySelector(selector).replaceWith(next.content.querySelector(selector));
-        });
-        liveSlider.parentElement.querySelector('.param-val').textContent = fmtTick(liveSlider.valueAsNumber);
-      } else {
-        container.innerHTML = out.join('');
-      }
-      if (focused && !previous.isConnected) {
+      if (res.summary) out.push('<p class="card lab-explanation">' + escapeHtml(res.summary) + '</p>');
+      out.push(renderChangesHtml(vm));
+      out.push(renderPredictHtml(vm));
+      writeRegion('right', panels.right.querySelector('.panel-content'), out.join(''));
+      sizePanels();
+      if (activeDrawer !== wasDrawer) {
+        var destination = activeDrawer === 'none'
+          ? header.querySelector('[data-action="toggle-panel"][data-side="' + wasDrawer + '"]')
+          : panels[activeDrawer].querySelector('[data-action="close-drawer"]');
+        destination.focus({preventScroll: true});
+      } else if (focused && !previous.isConnected) {
         var selector = Array.from(previous.attributes)
           .filter(function (attr) { return attr.name.startsWith('data-'); })
           .map(function (attr) { return '[' + attr.name + '=' + CSS.escape(attr.value) + ']'; })
@@ -1860,9 +1943,10 @@
         if (!replacement && previous.dataset.action === 'pick-choice') {
           replacement = container.querySelector('[data-action="pick-choice"]') || container.querySelector('[data-action="reset-wb"]');
         }
-        if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true });
+        if ((!replacement || replacement.disabled) && previous.closest('.trace-bar')) replacement = stage.querySelector('.trace-bar button:not(:disabled)');
+        if (!replacement && previous.dataset.action === 'dismiss-predict') replacement = activeDrawer === 'right' ? panels.right.querySelector('[data-action="close-drawer"]') : header.querySelector('[data-side="right"]');
+        if (replacement && !replacement.disabled && !replacement.closest('[inert]')) replacement.focus({ preventScroll: true });
       }
-      renderMath(container);
     }
 
     function onClick(ev) {
@@ -1900,14 +1984,7 @@
       } else if (action === 'toggle-theme') {
         ctrl.setTheme(ctrl.getState().theme === 'dark' ? 'light' : 'dark');
       } else if (action === 'toggle-panel') {
-        var side = target.getAttribute('data-side');
-        if (isDesktopViewport()) {
-          ctrl.togglePanel(side);
-        } else {
-          var curDrawer = ctrl.getState().drawer;
-          if (curDrawer === side) ctrl.closeDrawer();
-          else ctrl.togglePanel(side, true);
-        }
+        ctrl.togglePanel(target.getAttribute('data-side'));
       } else if (action === 'close-drawer') {
         ctrl.closeDrawer();
       }
@@ -1935,20 +2012,97 @@
       }
     }
 
+    function onPointerDown(ev) {
+      var handle = ev.target.closest('.panel-resize');
+      if (!desktop || !handle || ev.button !== 0 || drag) return;
+      var side = handle.dataset.side;
+      ev.preventDefault();
+      handle.focus({preventScroll: true});
+      drag = {side: side, x: ev.clientX, width: panels[side].getBoundingClientRect().width, pointer: ev.pointerId};
+      app.classList.add('is-resizing');
+      handle.setPointerCapture(ev.pointerId);
+    }
+
+    function onPointerMove(ev) {
+      if (!drag || drag.pointer !== ev.pointerId) return;
+      var delta = (ev.clientX - drag.x) * (drag.side === 'left' ? 1 : -1);
+      changeWidth(drag.side, drag.width + delta, false);
+    }
+
+    function endDrag(ev) {
+      if (!drag || (ev && ev.pointerId !== drag.pointer)) return;
+      var handle = handles[drag.side], pointer = drag.pointer;
+      drag = null;
+      app.classList.remove('is-resizing');
+      if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
+      safeStorageSet(widthKey, JSON.stringify(widths));
+    }
+
+    function onDoubleClick(ev) {
+      var handle = ev.target.closest('.panel-resize');
+      if (desktop && handle) changeWidth(handle.dataset.side, null, true);
+    }
+
     function onKeyDown(ev) {
-      if (ev.key === 'Escape') {
-        ctrl.closeDrawer();
+      if (activeDrawer !== 'none') {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          ctrl.closeDrawer();
+        } else if (ev.key === 'Tab') {
+          var stops = Array.from(panels[activeDrawer].querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]'))
+            .filter(function (el) { return el.getClientRects().length && el.tabIndex >= 0; });
+          var first = stops[0], last = stops[stops.length - 1];
+          if (first && ((ev.shiftKey && document.activeElement === first) || (!ev.shiftKey && document.activeElement === last))) {
+            ev.preventDefault();
+            (ev.shiftKey ? last : first).focus();
+          }
+        }
+      }
+      if (!ev.target.closest || !container.contains(ev.target)) return;
+      var tab = ev.target.closest('[role="tab"]');
+      if (tab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) {
+        var tabs = Array.from(tab.parentElement.querySelectorAll('[role="tab"]'));
+        var index = tabs.indexOf(tab);
+        if (ev.key === 'Home') index = 0;
+        else if (ev.key === 'End') index = tabs.length - 1;
+        else index = (index + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        ev.preventDefault();
+        ctrl.setMode(tabs[index].dataset.mode);
+        header.querySelector('[aria-selected="true"]').focus();
+        return;
+      }
+      var handle = ev.target.closest('.panel-resize');
+      if (!desktop || !handle) return;
+      var side = handle.dataset.side;
+      if (ev.key === 'Home') {
+        ev.preventDefault();
+        changeWidth(side, null, true);
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        var step = ev.shiftKey ? 64 : 16;
+        var direction = (ev.key === 'ArrowRight' ? 1 : -1) * (side === 'left' ? 1 : -1);
+        changeWidth(side, Number(handle.getAttribute('aria-valuenow')) + step * direction, true);
       }
     }
 
     function onResize() {
-      render();
+      var next = isDesktopViewport();
+      if (desktop === next) { sizePanels(); return; }
+      endDrag();
+      desktop = next;
+      ctrl.closeDrawer();
     }
 
     var unsub = ctrl.subscribe(render);
     container.addEventListener('click', onClick);
     container.addEventListener('change', onChange);
     container.addEventListener('input', onInput);
+    container.addEventListener('pointerdown', onPointerDown);
+    container.addEventListener('pointermove', onPointerMove);
+    container.addEventListener('pointerup', endDrag);
+    container.addEventListener('pointercancel', endDrag);
+    container.addEventListener('lostpointercapture', endDrag);
+    container.addEventListener('dblclick', onDoubleClick);
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', onKeyDown);
       window.addEventListener('resize', onResize);
@@ -1961,6 +2115,13 @@
       container.removeEventListener('click', onClick);
       container.removeEventListener('change', onChange);
       container.removeEventListener('input', onInput);
+      endDrag();
+      container.removeEventListener('pointerdown', onPointerDown);
+      container.removeEventListener('pointermove', onPointerMove);
+      container.removeEventListener('pointerup', endDrag);
+      container.removeEventListener('pointercancel', endDrag);
+      container.removeEventListener('lostpointercapture', endDrag);
+      container.removeEventListener('dblclick', onDoubleClick);
       if (typeof window !== 'undefined') {
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('resize', onResize);
