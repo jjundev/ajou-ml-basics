@@ -1,0 +1,3707 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ELBO 부등식 사슬과 EM 한 바퀴</title>
+<!-- 생성 파일: .pack/자료_인터렉티브_01_ELBO_부등식_사슬과_EM_한바퀴/lab.js을 고친 뒤 ml-interactive/scripts/build.cjs로 다시 만드세요. -->
+<link rel="stylesheet" href="../../assets/vendor/pretendard/pretendard.css">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<style>
+:root,
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+  --surface-2: #eef1f5;
+  --border: #dfe4ec;
+  --ink: #191f28;
+  --muted: #6b7684;
+  --accent: #1677ff;
+  --accent-soft: rgba(22, 119, 255, 0.1);
+  --danger: #e5484d;
+  --danger-soft: rgba(229, 72, 77, 0.1);
+  --ok: #129a5b;
+  --ok-soft: rgba(18, 154, 91, 0.1);
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --tap: 44px;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+[data-theme="dark"] {
+  --bg: #17171c;
+  --surface: #212128;
+  --surface-2: #2a2a34;
+  --border: #333340;
+  --ink: #f2f4f6;
+  --muted: #9ea6b2;
+  --accent: #3182f6;
+  --accent-soft: rgba(49, 130, 246, 0.16);
+  --danger: #f05a61;
+  --danger-soft: rgba(240, 90, 97, 0.16);
+  --ok: #2bc27a;
+  --ok-soft: rgba(43, 194, 122, 0.16);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+#ml-lab-root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.lab-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Header */
+.lab-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-header-left,
+.lab-header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lab-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* Controls — enforce 44px minimum touch height */
+button,
+select,
+.chip,
+.seg-btn,
+.drawer-toggle,
+.trace-pill,
+.choice-card,
+.predict-opt,
+.cond-toggle {
+  font-family: inherit;
+  font-size: 14px;
+  min-height: var(--tap);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+button,
+.drawer-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+button:hover,
+.drawer-toggle:hover {
+  background: var(--surface-2);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  filter: brightness(0.95);
+  background: var(--accent);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn-ghost:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.case-select {
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: 0 28px 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.mode-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.seg-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 12px;
+  font-weight: 600;
+}
+
+.seg-btn.is-active {
+  background: var(--bg);
+  color: var(--accent);
+  border-color: var(--border);
+}
+
+/* 3-column shell */
+.lab-shell {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.lab-app.is-left-closed .lab-shell {
+  grid-template-columns: 0 minmax(0, 1fr) 320px;
+}
+
+.lab-app.is-right-closed .lab-shell {
+  grid-template-columns: 280px minmax(0, 1fr) 0;
+}
+
+.lab-app.is-left-closed.is-right-closed .lab-shell {
+  grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
+.panel-left,
+.panel-right {
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-left {
+  border-right: 1px solid var(--border);
+}
+
+.panel-right {
+  border-left: 1px solid var(--border);
+}
+
+.lab-app.is-left-closed .panel-left,
+.lab-app.is-right-closed .panel-right {
+  display: none;
+}
+
+.stage {
+  min-width: 0;
+  width: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  container-type: inline-size;
+  background: var(--bg);
+}
+
+.drawer-backdrop {
+  display: none;
+}
+
+.drawer-close-row {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+/* Cards & Sections */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  min-width: 0;
+}
+
+.stage .card {
+  background: var(--bg);
+}
+
+.card-title {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+/* Params & Conds */
+.param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.param-row:last-child {
+  border-bottom: none;
+}
+
+.param-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.param-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.param-slider {
+  width: 100%;
+  min-height: var(--tap);
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.cond-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.cond-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cond-toggle[aria-pressed="false"] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.cond-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.cond-badge.is-on {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.cond-badge.is-off {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Tiles */
+.tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.tile-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.tile-val {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+/* Predict card */
+.predict-card {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.predict-prompt {
+  margin: 0 0 10px 0;
+  font-weight: 600;
+}
+
+.predict-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.predict-opt {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 8px 12px;
+  background: var(--bg);
+}
+
+.predict-opt.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.predict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.predict-compare {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.predict-compare-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+/* Stage visuals: 2-col >= 520px, 1-col < 520px */
+.stage-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.stage-visuals.has-both {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+@container (max-width: 519.98px) {
+  .stage-visuals.has-both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 519.98px) {
+  .stage-visuals.has-both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Plot2D SVG classes — zero hardcoded hex in SVG */
+.plot2d-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+svg.plot2d-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.fig-ink { stroke: var(--ink); fill: none; stroke-width: 2; }
+text.fig-ink { stroke: none; fill: var(--ink); font-size: 12px; font-weight: 500; }
+.fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.2; }
+text.fig-accent { stroke: none; fill: var(--accent); font-size: 12px; font-weight: 600; }
+.fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.2; }
+text.fig-danger { stroke: none; fill: var(--danger); font-size: 12px; font-weight: 600; }
+.fig-muted { stroke: var(--muted); fill: none; stroke-width: 1.5; }
+text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
+.fig-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.fig-dot.fig-danger { fill: var(--danger); }
+.fig-dot.fig-ink { fill: var(--ink); }
+.fig-dot.fig-muted { fill: var(--muted); }
+.fig-dashed { stroke-dasharray: 6 4; }
+.fig-band { stroke: none; fill: var(--accent); fill-opacity: 0.14; }
+.fig-band.fig-danger { fill: var(--danger); }
+.fig-band.fig-muted { fill: var(--muted); }
+.fig-axis { stroke: var(--muted); stroke-width: 1.25; fill: none; }
+.fig-grid { stroke: var(--border); stroke-width: 1; fill: none; }
+.fig-badge-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.fig-err-bg { fill: var(--danger-soft); stroke: var(--danger); stroke-width: 1.2; }
+
+/* MatrixView */
+.matrix-card {
+  min-width: 0;
+}
+
+.matrix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dim-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.matrix-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.matrix-table {
+  border-collapse: collapse;
+  width: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-table td {
+  padding: 2px;
+}
+
+.matrix-cell {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  width: 100%;
+}
+
+.matrix-cell.is-focus {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Workbench */
+.wb-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wb-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.chip.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chip.is-invalid {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.wb-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.conflict-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--ink);
+}
+
+.conflict-title {
+  font-weight: 700;
+  color: var(--danger);
+  margin-bottom: 4px;
+}
+
+.derivation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.derivation-item {
+  padding: 10px 12px;
+  border-left: 3px solid var(--ok);
+  background: var(--surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.verify-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--ok);
+  background: var(--ok-soft);
+}
+
+/* Breaker */
+.eq-chain {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eq-row {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.broken-equation { display: flex; justify-content: center; align-items: baseline; gap: 0.3em; flex-wrap: wrap; }
+.broken-relation { color: var(--danger); }
+.eq-row.is-broken {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.eq-broken-reason {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.counterexample-card {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.branch-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.branch-node {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.branch-node.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Tuner */
+.tuner-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin-bottom: 6px;
+}
+
+.status-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.status-pill.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.status-pill.is-pending {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.status-pill.is-bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Trace */
+.trace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.trace-pill {
+  padding: 0 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.trace-pill.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.change-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  margin-bottom: 6px;
+}
+
+.change-row.is-updated {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.change-val {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+/* Mistakes */
+.mistake-item {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.mistake-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.mistake-text {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 4px 0;
+  margin: 6px 0;
+}
+
+/* Mobile / Tablet single-drawer layout (<= 1023.98px) */
+@media (max-width: 1023.98px) {
+  .lab-shell,
+  .lab-app.is-left-closed .lab-shell,
+  .lab-app.is-right-closed .lab-shell,
+  .lab-app.is-left-closed.is-right-closed .lab-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel-left,
+  .panel-right {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: min(320px, 88vw);
+    z-index: 50;
+    box-shadow: var(--shadow);
+  }
+
+  .panel-left {
+    left: 0;
+  }
+
+  .panel-right {
+    right: 0;
+  }
+
+  .lab-app[data-drawer="left"] .panel-left {
+    display: flex;
+  }
+
+  .lab-app[data-drawer="right"] .panel-right {
+    display: flex;
+  }
+
+  .lab-app[data-drawer="left"] .drawer-backdrop,
+  .lab-app[data-drawer="right"] .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.36);
+  }
+
+  .drawer-close-row {
+    display: flex;
+  }
+}
+</style>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<div id="ml-lab-root"></div>
+<script>(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    const api = factory();
+    root.MLCore = api;
+    root.MLMath = api;
+  }
+})(globalThis, function () {
+  'use strict';
+
+  const PIVOT_EPS = 1e-11;
+  const SYM_EPS = 1e-10;
+  const SIMPLEX_EPS = 1e-9;
+
+  // --- Validation helpers ---
+
+  const isFiniteVec = (a, n) =>
+    Array.isArray(a) && (n === undefined || a.length === n) && a.every(Number.isFinite);
+
+  function isFiniteMatrix(A, rows, cols) {
+    if (!Array.isArray(A) || A.length === 0) return false;
+    if (rows !== undefined && A.length !== rows) return false;
+    const c = cols !== undefined ? cols : (Array.isArray(A[0]) ? A[0].length : -1);
+    if (c <= 0) return false;
+    return A.every((r) => isFiniteVec(r, c));
+  }
+
+  function requireSPD2x2(S) {
+    if (
+      !Array.isArray(S) ||
+      S.length !== 2 ||
+      !S.every((r) => isFiniteVec(r, 2)) ||
+      Math.abs(S[0][1] - S[1][0]) > 1e-12 ||
+      !(S[0][0] > 0) ||
+      !(S[1][1] > 0) ||
+      !(S[0][0] * S[1][1] - S[0][1] * S[1][0] > 0)
+    ) {
+      throw new RangeError('covariance must be finite symmetric SPD');
+    }
+    if (!Number.isFinite(S[0][0] * S[1][1] - S[0][1] * S[1][0])) {
+      throw new RangeError('covariance overflow');
+    }
+  }
+
+  function validateRegression({ xs, ys, n, m0, S0, sigma2 }) {
+    if (
+      !Array.isArray(xs) ||
+      !xs.every(Number.isFinite) ||
+      !isFiniteVec(ys, xs.length) ||
+      !Number.isInteger(n) ||
+      n < 0 ||
+      n > xs.length ||
+      !isFiniteVec(m0, 2) ||
+      !Number.isFinite(sigma2) ||
+      !(sigma2 > 0)
+    ) {
+      throw new RangeError('invalid regression input');
+    }
+    requireSPD2x2(S0);
+  }
+
+  function validatePosterior(p) {
+    if (!p || !isFiniteVec(p.mean, 2)) throw new RangeError('invalid posterior mean');
+    requireSPD2x2(p.cov);
+  }
+
+  function inverseSPD2x2(S) {
+    const [[a, b], [c, d]] = S;
+    const det = a * d - b * c;
+    if (!(det > 0) || !Number.isFinite(det)) throw new RangeError('covariance must be SPD');
+    return [
+      [d / det, -b / det],
+      [-c / det, a / det],
+    ];
+  }
+
+  // --- Legacy K=2 Bayesian Linear Regression (100% compatible with ml-math.js) ---
+
+  function posterior({ xs, ys, n, m0 = [0, 0], S0 = [[1, 0], [0, 1]], sigma2 } = {}) {
+    if (n === undefined && Array.isArray(xs)) n = xs.length;
+    validateRegression({ xs, ys, n, m0, S0, sigma2 });
+    if (n === 0) return { mean: [...m0], cov: S0.map((r) => [...r]), n };
+    const A = inverseSPD2x2(S0);
+    const b = [
+      A[0][0] * m0[0] + A[0][1] * m0[1],
+      A[1][0] * m0[0] + A[1][1] * m0[1],
+    ];
+    const beta = 1 / sigma2;
+    for (let i = 0; i < n; i++) {
+      const x = xs[i];
+      const y = ys[i];
+      A[0][0] += beta;
+      A[0][1] += beta * x;
+      A[1][0] += beta * x;
+      A[1][1] += beta * x * x;
+      b[0] += beta * y;
+      b[1] += beta * x * y;
+    }
+    const cov = inverseSPD2x2(A);
+    const mean = [
+      cov[0][0] * b[0] + cov[0][1] * b[1],
+      cov[1][0] * b[0] + cov[1][1] * b[1],
+    ];
+    validatePosterior({ mean, cov });
+    return { mean, cov, n };
+  }
+
+  function predict(p, x, sigma2) {
+    validatePosterior(p);
+    if (!Number.isFinite(x) || !(sigma2 > 0) || !Number.isFinite(sigma2)) {
+      throw new RangeError('invalid prediction input');
+    }
+    const mean = p.mean[0] + x * p.mean[1];
+    const raw = p.cov[0][0] + 2 * x * p.cov[0][1] + x * x * p.cov[1][1];
+    if (!Number.isFinite(raw) || raw < -1e-12) throw new RangeError('invalid function variance');
+    const functionVariance = Math.max(0, raw);
+    const observationVariance = functionVariance + sigma2;
+    if (![mean, functionVariance, observationVariance].every(Number.isFinite)) {
+      throw new RangeError('prediction overflow');
+    }
+    return { mean, functionVariance, observationVariance };
+  }
+
+  function normalPdf(x, mu, variance) {
+    if (![x, mu, variance].every(Number.isFinite) || !(variance > 0)) {
+      throw new RangeError('normal density needs positive variance');
+    }
+    return Math.exp((-0.5 * (x - mu) ** 2) / variance) / Math.sqrt(2 * Math.PI * variance);
+  }
+
+  function sampleWeights(p, seed, count) {
+    validatePosterior(p);
+    if (!Number.isInteger(seed) || !Number.isInteger(count) || count < 0 || count > 1000) {
+      throw new RangeError('invalid sampling input');
+    }
+    const L00 = Math.sqrt(p.cov[0][0]);
+    const L10 = p.cov[1][0] / L00;
+    const L11 = Math.sqrt(p.cov[1][1] - L10 * L10);
+    let s = seed >>> 0;
+    const u = () => {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      return (s + 0.5) / 4294967296;
+    };
+    return Array.from({ length: count }, () => {
+      const r = Math.sqrt(-2 * Math.log(u()));
+      const a = 2 * Math.PI * u();
+      const z0 = r * Math.cos(a);
+      const z1 = r * Math.sin(a);
+      return [p.mean[0] + L00 * z0, p.mean[1] + L10 * z0 + L11 * z1];
+    });
+  }
+
+  // --- Linear Algebra Primitives ---
+
+  function dot(a, b) {
+    if (!isFiniteVec(a) || !isFiniteVec(b, a.length)) {
+      throw new RangeError('dot requires equal-length finite vectors');
+    }
+    let s = 0;
+    for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+    return s;
+  }
+
+  function norm(a) {
+    if (!isFiniteVec(a)) throw new RangeError('norm requires a finite vector');
+    let s = 0;
+    for (let i = 0; i < a.length; i++) s += a[i] * a[i];
+    return Math.sqrt(s);
+  }
+
+  function transpose(A) {
+    if (!Array.isArray(A)) throw new RangeError('transpose requires a matrix');
+    if (A.length === 0) return [];
+    if (!isFiniteMatrix(A)) throw new RangeError('transpose requires a finite rectangular matrix');
+    const rows = A.length;
+    const cols = A[0].length;
+    const out = Array.from({ length: cols }, () => new Array(rows));
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        out[j][i] = A[i][j];
+      }
+    }
+    return out;
+  }
+
+  function matMul(A, B) {
+    if (!isFiniteMatrix(A) || !isFiniteMatrix(B)) {
+      throw new RangeError('matMul requires finite matrices');
+    }
+    const m = A.length;
+    const k = A[0].length;
+    if (B.length !== k) throw new RangeError('matMul inner dimensions must match');
+    const n = B[0].length;
+    const out = Array.from({ length: m }, () => new Array(n).fill(0));
+    for (let i = 0; i < m; i++) {
+      for (let t = 0; t < k; t++) {
+        const ait = A[i][t];
+        for (let j = 0; j < n; j++) {
+          out[i][j] += ait * B[t][j];
+        }
+      }
+    }
+    return out;
+  }
+
+  function inv2x2(A) {
+    if (!isFiniteMatrix(A, 2, 2)) {
+      throw new RangeError('inv2x2 requires a finite 2x2 matrix');
+    }
+    const [[a, b], [c, d]] = A;
+    const det = a * d - b * c;
+    if (!Number.isFinite(det) || Math.abs(det) <= PIVOT_EPS) {
+      return {
+        ok: false,
+        singular: true,
+        code: 'SINGULAR_MATRIX',
+        reason: '2x2 matrix determinant magnitude <= 1e-11',
+      };
+    }
+    return {
+      ok: true,
+      singular: false,
+      matrix: [
+        [d / det, -b / det],
+        [-c / det, a / det],
+      ],
+    };
+  }
+
+  function solveLinear(A, b) {
+    if (!isFiniteMatrix(A) || A.length !== A[0].length || !isFiniteVec(b, A.length)) {
+      throw new RangeError('solveLinear requires a square finite matrix A and matching vector b');
+    }
+    const n = A.length;
+    const M = A.map((row) => row.slice());
+    const rhs = b.slice();
+
+    for (let col = 0; col < n; col++) {
+      let pivotRow = col;
+      let maxAbs = Math.abs(M[col][col]);
+      for (let r = col + 1; r < n; r++) {
+        const val = Math.abs(M[r][col]);
+        if (val > maxAbs) {
+          maxAbs = val;
+          pivotRow = r;
+        }
+      }
+      if (!Number.isFinite(maxAbs) || maxAbs <= PIVOT_EPS) {
+        return {
+          ok: false,
+          singular: true,
+          code: 'SINGULAR_MATRIX',
+          reason: `Singular matrix: |pivot| <= 1e-11 at column ${col}`,
+        };
+      }
+      if (pivotRow !== col) {
+        const tmpRow = M[col];
+        M[col] = M[pivotRow];
+        M[pivotRow] = tmpRow;
+        const tmpRhs = rhs[col];
+        rhs[col] = rhs[pivotRow];
+        rhs[pivotRow] = tmpRhs;
+      }
+      const pivot = M[col][col];
+      for (let r = col + 1; r < n; r++) {
+        const factor = M[r][col] / pivot;
+        M[r][col] = 0;
+        for (let c = col + 1; c < n; c++) {
+          M[r][c] -= factor * M[col][c];
+        }
+        rhs[r] -= factor * rhs[col];
+      }
+    }
+
+    const x = new Array(n);
+    for (let i = n - 1; i >= 0; i--) {
+      let sum = rhs[i];
+      for (let j = i + 1; j < n; j++) {
+        sum -= M[i][j] * x[j];
+      }
+      const xi = sum / M[i][i];
+      if (!Number.isFinite(xi)) {
+        return {
+          ok: false,
+          singular: true,
+          code: 'SINGULAR_MATRIX',
+          reason: 'Non-finite value produced during back-substitution',
+        };
+      }
+      x[i] = xi;
+    }
+    return { ok: true, singular: false, x };
+  }
+
+  function invSym(A) {
+    if (!isFiniteMatrix(A) || A.length !== A[0].length) {
+      throw new RangeError('invSym requires a square finite matrix');
+    }
+    const n = A.length;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        if (Math.abs(A[i][j] - A[j][i]) > SYM_EPS) {
+          return {
+            ok: false,
+            singular: true,
+            code: 'NOT_SYMMETRIC',
+            reason: `Matrix is not symmetric at (${i}, ${j})`,
+          };
+        }
+      }
+    }
+    const cols = [];
+    for (let j = 0; j < n; j++) {
+      const e = new Array(n).fill(0);
+      e[j] = 1;
+      const sol = solveLinear(A, e);
+      if (!sol.ok) {
+        return {
+          ok: false,
+          singular: true,
+          code: sol.code,
+          reason: sol.reason,
+        };
+      }
+      cols.push(sol.x);
+    }
+    const inv = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (_, j) => 0.5 * (cols[j][i] + cols[i][j]))
+    );
+    return { ok: true, singular: false, matrix: inv };
+  }
+
+  // --- Eigendecomposition ---
+
+  function normalize2(vx, vy) {
+    const len = Math.hypot(vx, vy);
+    if (len <= 1e-14) return [1, 0];
+    return [vx / len, vy / len];
+  }
+
+  function eigSym2x2(A) {
+    if (!isFiniteMatrix(A, 2, 2)) {
+      throw new RangeError('eigSym2x2 requires a finite 2x2 matrix');
+    }
+    if (Math.abs(A[0][1] - A[1][0]) > SYM_EPS) {
+      return {
+        ok: false,
+        code: 'NOT_SYMMETRIC',
+        reason: '2x2 matrix is not symmetric',
+      };
+    }
+    const a = A[0][0];
+    const b = 0.5 * (A[0][1] + A[1][0]);
+    const d = A[1][1];
+    const tr = a + d;
+    const disc = Math.hypot(a - d, 2 * b);
+    const l1 = 0.5 * (tr + disc);
+    const l2 = 0.5 * (tr - disc);
+
+    let v1;
+    let v2;
+    if (Math.abs(b) <= 1e-14) {
+      if (a >= d) {
+        v1 = [1, 0];
+        v2 = [0, 1];
+      } else {
+        v1 = [0, 1];
+        v2 = [1, 0];
+      }
+    } else {
+      const n1 = Math.hypot(b, l1 - a);
+      const n2 = Math.hypot(l1 - d, b);
+      v1 = n1 >= n2 ? normalize2(b, l1 - a) : normalize2(l1 - d, b);
+      v2 = [-v1[1], v1[0]];
+    }
+    return { ok: true, values: [l1, l2], vectors: [v1, v2] };
+  }
+
+  function eigSym3x3(A) {
+    if (!isFiniteMatrix(A, 3, 3)) {
+      throw new RangeError('eigSym3x3 requires a finite 3x3 matrix');
+    }
+    for (let i = 0; i < 3; i++) {
+      for (let j = i + 1; j < 3; j++) {
+        if (Math.abs(A[i][j] - A[j][i]) > SYM_EPS) {
+          return {
+            ok: false,
+            code: 'NOT_SYMMETRIC',
+            reason: `3x3 matrix is not symmetric at (${i}, ${j})`,
+          };
+        }
+      }
+    }
+    const D = [
+      [A[0][0], 0.5 * (A[0][1] + A[1][0]), 0.5 * (A[0][2] + A[2][0])],
+      [0.5 * (A[0][1] + A[1][0]), A[1][1], 0.5 * (A[1][2] + A[2][1])],
+      [0.5 * (A[0][2] + A[2][0]), 0.5 * (A[1][2] + A[2][1]), A[2][2]],
+    ];
+    const V = [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ];
+    const pairs = [
+      [0, 1],
+      [0, 2],
+      [1, 2],
+    ];
+
+    for (let sweep = 0; sweep < 50; sweep++) {
+      let maxOff = 0;
+      for (const [p, q] of pairs) {
+        const apq = D[p][q];
+        const absApq = Math.abs(apq);
+        if (absApq > maxOff) maxOff = absApq;
+        if (absApq <= 1e-15) continue;
+        const tau = (D[q][q] - D[p][p]) / (2 * apq);
+        const t =
+          tau >= 0
+            ? 1 / (tau + Math.hypot(1, tau))
+            : -1 / (-tau + Math.hypot(1, tau));
+        const c = 1 / Math.hypot(1, t);
+        const s = t * c;
+
+        D[p][p] -= t * apq;
+        D[q][q] += t * apq;
+        D[p][q] = 0;
+        D[q][p] = 0;
+
+        const r = 3 - p - q;
+        const arp = D[r][p];
+        const arq = D[r][q];
+        D[r][p] = D[p][r] = c * arp - s * arq;
+        D[r][q] = D[q][r] = s * arp + c * arq;
+
+        for (let k = 0; k < 3; k++) {
+          const vkp = V[k][p];
+          const vkq = V[k][q];
+          V[k][p] = c * vkp - s * vkq;
+          V[k][q] = s * vkp + c * vkq;
+        }
+      }
+      if (maxOff <= 1e-14) break;
+    }
+
+    const vals = [D[0][0], D[1][1], D[2][2]];
+    const vecs = [0, 1, 2].map((j) => {
+      const col = [V[0][j], V[1][j], V[2][j]];
+      const nrm = norm(col);
+      return nrm > 0 ? col.map((x) => x / nrm) : col;
+    });
+    const order = [0, 1, 2].sort((i, j) => vals[j] - vals[i]);
+    return {
+      ok: true,
+      values: [vals[order[0]], vals[order[1]], vals[order[2]]],
+      vectors: order.map((i) => vecs[i]),
+    };
+  }
+
+  function eig2x2(A) {
+    if (!isFiniteMatrix(A, 2, 2)) {
+      throw new RangeError('eig2x2 requires a finite 2x2 matrix');
+    }
+    const [[a, b], [c, d]] = A;
+    const tr = a + d;
+    const disc = (a - d) * (a - d) + 4 * b * c;
+    if (disc < -1e-12) {
+      return {
+        real: false,
+        values: [0.5 * tr, 0.5 * Math.sqrt(-disc)],
+      };
+    }
+    const sq = Math.sqrt(Math.max(0, disc));
+    const l1 = 0.5 * (tr + sq);
+    const l2 = 0.5 * (tr - sq);
+
+    const vecFor = (lam) => {
+      const n1 = Math.hypot(b, lam - a);
+      const n2 = Math.hypot(lam - d, c);
+      if (n1 <= 1e-14 && n2 <= 1e-14) return null;
+      return n1 >= n2 ? normalize2(b, lam - a) : normalize2(lam - d, c);
+    };
+
+    const v1 = vecFor(l1);
+    const v2 = vecFor(l2);
+    if (!v1 && !v2) {
+      return {
+        real: true,
+        values: [l1, l2],
+        vectors: [
+          [1, 0],
+          [0, 1],
+        ],
+      };
+    }
+    return {
+      real: true,
+      values: [l1, l2],
+      vectors: [v1 || [1, 0], v2 || v1 || [0, 1]],
+    };
+  }
+
+  // --- Orthogonality, Projection, and Ridge Regression ---
+
+  function gramSchmidt(vectors) {
+    if (!Array.isArray(vectors) || vectors.length === 0 || !isFiniteVec(vectors[0])) {
+      throw new RangeError('gramSchmidt requires a non-empty list of finite vectors');
+    }
+    const dim = vectors[0].length;
+    if (!vectors.every((v) => isFiniteVec(v, dim))) {
+      throw new RangeError('gramSchmidt vectors must share the same finite dimension');
+    }
+    const orthogonal = [];
+    const orthonormal = [];
+    for (let k = 0; k < vectors.length; k++) {
+      const u = vectors[k].slice();
+      for (let j = 0; j < orthonormal.length; j++) {
+        const q = orthonormal[j];
+        const proj = dot(u, q);
+        for (let i = 0; i < dim; i++) u[i] -= proj * q[i];
+      }
+      const nrm = norm(u);
+      if (!Number.isFinite(nrm) || nrm <= PIVOT_EPS) {
+        return {
+          ok: false,
+          singular: true,
+          reason: `Vector at index ${k} is linearly dependent`,
+        };
+      }
+      orthogonal.push(u);
+      orthonormal.push(u.map((v) => v / nrm));
+    }
+    return { ok: true, singular: false, orthogonal, orthonormal };
+  }
+
+  function projectOnto(x, unitBasis) {
+    if (!isFiniteVec(x)) throw new RangeError('projectOnto requires a finite vector x');
+    if (!Array.isArray(unitBasis) || !unitBasis.every((q) => isFiniteVec(q, x.length))) {
+      throw new RangeError('projectOnto unitBasis vectors must match dimension of x');
+    }
+    const coords = unitBasis.map((q) => dot(x, q));
+    const proj = new Array(x.length).fill(0);
+    for (let k = 0; k < unitBasis.length; k++) {
+      const ck = coords[k];
+      const q = unitBasis[k];
+      for (let i = 0; i < x.length; i++) proj[i] += ck * q[i];
+    }
+    const residual = x.map((xi, i) => xi - proj[i]);
+    return {
+      coords,
+      proj,
+      residual,
+      projNormSq: dot(proj, proj),
+      resNormSq: dot(residual, residual),
+    };
+  }
+
+  function ridgeFit(Phi, y, lambda) {
+    if (!isFiniteMatrix(Phi)) throw new RangeError('ridgeFit requires a finite design matrix Phi');
+    const N = Phi.length;
+    const D = Phi[0].length;
+    if (!isFiniteVec(y, N)) throw new RangeError('ridgeFit requires finite y matching Phi rows');
+    if (!Number.isFinite(lambda) || lambda < 0) {
+      throw new RangeError('ridgeFit requires finite lambda >= 0');
+    }
+    const PhiT = transpose(Phi);
+    const A = matMul(PhiT, Phi);
+    for (let d = 0; d < D; d++) A[d][d] += lambda;
+    const b = new Array(D).fill(0);
+    for (let d = 0; d < D; d++) {
+      let s = 0;
+      for (let i = 0; i < N; i++) s += PhiT[d][i] * y[i];
+      b[d] = s;
+    }
+    const sol = solveLinear(A, b);
+    if (!sol.ok) {
+      return { ok: false, singular: true, reason: sol.reason };
+    }
+    return { ok: true, singular: false, weights: sol.x };
+  }
+
+  // --- Geometry & Probability ---
+
+  function gaussianEllipse2D(mean, cov, radius, segments = 64) {
+    if (!isFiniteVec(mean, 2)) throw new RangeError('gaussianEllipse2D requires 2D mean');
+    if (!Number.isFinite(radius) || radius < 0) {
+      throw new RangeError('gaussianEllipse2D requires finite radius >= 0');
+    }
+    if (!Number.isInteger(segments) || segments < 3) {
+      throw new RangeError('gaussianEllipse2D requires integer segments >= 3');
+    }
+    const eig = eigSym2x2(cov);
+    if (!eig.ok || eig.values[1] < -1e-12) {
+      throw new RangeError('gaussianEllipse2D requires symmetric positive semi-definite 2x2 cov');
+    }
+    const s0 = radius * Math.sqrt(Math.max(0, eig.values[0]));
+    const s1 = radius * Math.sqrt(Math.max(0, eig.values[1]));
+    const [u0, u1] = eig.vectors;
+    const pts = new Array(segments);
+    for (let i = 0; i < segments; i++) {
+      const theta = (2 * Math.PI * i) / segments;
+      const c = Math.cos(theta);
+      const s = Math.sin(theta);
+      pts[i] = [
+        mean[0] + s0 * c * u0[0] + s1 * s * u1[0],
+        mean[1] + s0 * c * u0[1] + s1 * s * u1[1],
+      ];
+    }
+    return pts;
+  }
+
+  function logSumExp(arr) {
+    let m = -Infinity;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] > m) m = arr[i];
+    }
+    if (m === -Infinity) return -Infinity;
+    let sum = 0;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] !== -Infinity) sum += Math.exp(arr[i] - m);
+    }
+    return m + Math.log(sum);
+  }
+
+  function validateGmmParams(xs, pis, mus, vars) {
+    if (!isFiniteVec(xs) || xs.length === 0) {
+      throw new RangeError('GMM requires non-empty finite xs');
+    }
+    if (!isFiniteVec(pis) || pis.length === 0) {
+      throw new RangeError('GMM requires non-empty finite mixing weights pis');
+    }
+    const K = pis.length;
+    if (!isFiniteVec(mus, K) || !isFiniteVec(vars, K)) {
+      throw new RangeError('GMM mus and vars must match length of pis');
+    }
+    let piSum = 0;
+    for (let k = 0; k < K; k++) {
+      if (pis[k] < 0 || pis[k] > 1) throw new RangeError('GMM mixing weights must be in [0, 1]');
+      if (!(vars[k] > 0)) throw new RangeError('GMM variances must be positive');
+      piSum += pis[k];
+    }
+    if (Math.abs(piSum - 1) > SIMPLEX_EPS) {
+      throw new RangeError('GMM mixing weights must sum to 1');
+    }
+  }
+
+  function gmm1dLogLik(xs, pis, mus, vars) {
+    validateGmmParams(xs, pis, mus, vars);
+    const K = pis.length;
+    const logTerms = new Array(K);
+    let total = 0;
+    for (let n = 0; n < xs.length; n++) {
+      const x = xs[n];
+      for (let k = 0; k < K; k++) {
+        if (pis[k] === 0) {
+          logTerms[k] = -Infinity;
+        } else {
+          const diff = x - mus[k];
+          logTerms[k] =
+            Math.log(pis[k]) - 0.5 * (Math.log(2 * Math.PI * vars[k]) + (diff * diff) / vars[k]);
+        }
+      }
+      total += logSumExp(logTerms);
+    }
+    return total;
+  }
+
+  function gmm1dEStep(xs, pis, mus, vars) {
+    validateGmmParams(xs, pis, mus, vars);
+    const N = xs.length;
+    const K = pis.length;
+    const resp = Array.from({ length: N }, () => new Array(K));
+    const Nk = new Array(K).fill(0);
+    const logTerms = new Array(K);
+    let logLik = 0;
+
+    for (let n = 0; n < N; n++) {
+      const x = xs[n];
+      for (let k = 0; k < K; k++) {
+        if (pis[k] === 0) {
+          logTerms[k] = -Infinity;
+        } else {
+          const diff = x - mus[k];
+          logTerms[k] =
+            Math.log(pis[k]) - 0.5 * (Math.log(2 * Math.PI * vars[k]) + (diff * diff) / vars[k]);
+        }
+      }
+      const lse = logSumExp(logTerms);
+      logLik += lse;
+      for (let k = 0; k < K; k++) {
+        const r = logTerms[k] === -Infinity ? 0 : Math.exp(logTerms[k] - lse);
+        resp[n][k] = r;
+        Nk[k] += r;
+      }
+    }
+    return { resp, Nk, logLik };
+  }
+
+  function gmm1dMStep(xs, resp, opts = {}) {
+    if (!isFiniteVec(xs) || xs.length === 0) {
+      throw new RangeError('gmm1dMStep requires non-empty finite xs');
+    }
+    if (!isFiniteMatrix(resp, xs.length)) {
+      throw new RangeError('gmm1dMStep requires resp matrix matching xs length');
+    }
+    const N = xs.length;
+    const K = resp[0].length;
+    const Nk = new Array(K).fill(0);
+    for (let n = 0; n < N; n++) {
+      for (let k = 0; k < K; k++) Nk[k] += resp[n][k];
+    }
+
+    const pis =
+      opts.freezePi && isFiniteVec(opts.pis, K)
+        ? opts.pis.slice()
+        : Nk.map((nk) => nk / N);
+
+    const mus =
+      opts.freezeMu && isFiniteVec(opts.mus, K)
+        ? opts.mus.slice()
+        : Array.from({ length: K }, (_, k) => {
+            if (Nk[k] <= 1e-12) return opts.mus ? opts.mus[k] : 0;
+            let num = 0;
+            for (let n = 0; n < N; n++) num += resp[n][k] * xs[n];
+            return num / Nk[k];
+          });
+
+    const vars =
+      opts.freezeVar && isFiniteVec(opts.vars, K)
+        ? opts.vars.slice()
+        : Array.from({ length: K }, (_, k) => {
+            if (Nk[k] <= 1e-12) return opts.vars ? opts.vars[k] : 1e-6;
+            const mu = mus[k];
+            let num = 0;
+            for (let n = 0; n < N; n++) {
+              const d = xs[n] - mu;
+              num += resp[n][k] * d * d;
+            }
+            return Math.max(num / Nk[k], 1e-9);
+          });
+
+    return { pis, mus, vars };
+  }
+
+  function elboDiscrete(jointProbs, qProbs) {
+    if (!isFiniteVec(jointProbs) || jointProbs.length === 0) {
+      throw new RangeError('elboDiscrete requires non-empty finite jointProbs');
+    }
+    const K = jointProbs.length;
+    let evidence = 0;
+    for (let k = 0; k < K; k++) {
+      if (jointProbs[k] < 0) throw new RangeError('jointProbs must be non-negative');
+      evidence += jointProbs[k];
+    }
+    if (!(evidence > 0) || !Number.isFinite(evidence)) {
+      throw new RangeError('jointProbs must have positive evidence sum');
+    }
+
+    if (!isFiniteVec(qProbs, K)) {
+      throw new RangeError('qProbs must be a finite vector matching jointProbs length');
+    }
+    let qSum = 0;
+    for (let k = 0; k < K; k++) {
+      if (qProbs[k] < 0 || qProbs[k] > 1) {
+        throw new RangeError('qProbs entries must lie in [0, 1]');
+      }
+      qSum += qProbs[k];
+    }
+    if (Math.abs(qSum - 1) > SIMPLEX_EPS) {
+      throw new RangeError('qProbs must form a valid probability simplex (sum to 1)');
+    }
+
+    const logEvidence = Math.log(evidence);
+    const qPosterior = jointProbs.map((p) => p / evidence);
+    let expectedCompleteLogLik = 0;
+    let entropy = 0;
+    let kl = 0;
+
+    for (let k = 0; k < K; k++) {
+      const q = qProbs[k];
+      if (q === 0) continue; // 0 * log(0) = 0 convention
+      const pJoint = jointProbs[k];
+      const pPost = qPosterior[k];
+      expectedCompleteLogLik += q * Math.log(pJoint);
+      entropy -= q * Math.log(q);
+      kl += q * Math.log(q / pPost);
+    }
+
+    const elbo = expectedCompleteLogLik + entropy;
+    return {
+      logEvidence,
+      elbo,
+      kl,
+      qPosterior,
+      expectedCompleteLogLik,
+      entropy,
+    };
+  }
+
+  return {
+    posterior,
+    predict,
+    normalPdf,
+    sampleWeights,
+    dot,
+    norm,
+    transpose,
+    matMul,
+    inv2x2,
+    invSym,
+    solveLinear,
+    eigSym2x2,
+    eigSym3x3,
+    eig2x2,
+    gramSchmidt,
+    projectOnto,
+    ridgeFit,
+    gaussianEllipse2D,
+    gmm1dLogLik,
+    gmm1dEStep,
+    gmm1dMStep,
+    elboDiscrete,
+  };
+});
+
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    var api = factory();
+    root.MLLabRuntime = api;
+  }
+})(globalThis, function () {
+  'use strict';
+
+  var CUSTOM_CASE_ID = '__custom__';
+  var CUSTOM_CASE_LABEL = '직접 설정';
+
+  function cloneVal(v) {
+    if (v === null || v === undefined || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(cloneVal);
+    var out = {};
+    var keys = Object.keys(v);
+    for (var i = 0; i < keys.length; i++) {
+      out[keys[i]] = cloneVal(v[keys[i]]);
+    }
+    return out;
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getModes(spec) {
+    if (Array.isArray(spec.modes) && spec.modes.length > 0) return spec.modes;
+    return [{ key: 'default', label: '기본', archetype: spec.archetype || 'tuner' }];
+  }
+
+  function getModeObj(spec, modeKey) {
+    var modes = getModes(spec);
+    if (modeKey) {
+      for (var i = 0; i < modes.length; i++) {
+        if (modes[i] && modes[i].key === modeKey) return modes[i];
+      }
+    }
+    return modes[0];
+  }
+
+  function getModeArchetype(spec, modeObj) {
+    return (modeObj && modeObj.archetype) || spec.archetype || 'tuner';
+  }
+
+  function appliesToMode(item, modeKey) {
+    if (!item || typeof item !== 'object') return false;
+    if (item.mode != null) return item.mode === modeKey;
+    if (Array.isArray(item.modes)) return item.modes.indexOf(modeKey) !== -1;
+    return true;
+  }
+
+  function getTraceSteps(spec, modeObj) {
+    if (modeObj && Array.isArray(modeObj.traceSteps)) return modeObj.traceSteps;
+    if (Array.isArray(spec.traceSteps)) return spec.traceSteps;
+    if (spec.traceSteps && typeof spec.traceSteps === 'object' && modeObj && Array.isArray(spec.traceSteps[modeObj.key])) {
+      return spec.traceSteps[modeObj.key];
+    }
+    return [];
+  }
+
+  function normalizeTraceIndex(spec, modeKey, value) {
+    var steps = getTraceSteps(spec, getModeObj(spec, modeKey));
+    var number = Number(value);
+    var index = Number.isFinite(number) ? Math.max(0, Math.floor(number)) : 0;
+    return steps.length ? Math.min(index, steps.length - 1) : index;
+  }
+
+  function getPredictConfig(spec, modeObj) {
+    if (modeObj && modeObj.predict) return modeObj.predict;
+    if (spec.predict && (!spec.predict.mode || (modeObj && spec.predict.mode === modeObj.key))) {
+      return spec.predict;
+    }
+    return null;
+  }
+
+  function predictionOptions(pred) {
+    if (!pred) return [];
+    return Array.isArray(pred.options) ? pred.options : (pred.choices || []);
+  }
+
+  function predictionId(option, index) {
+    return option.id ?? option.key ?? option.value ?? index;
+  }
+
+  function resolveWorkbench(spec, modeObj, state, ml) {
+    var raw = (modeObj && modeObj.workbench) || spec.workbench || null;
+    if (!raw) return null;
+    if (typeof raw === 'function') {
+      return raw(state, ml) || null;
+    }
+    return raw;
+  }
+
+  function caseKeyOf(c, idx) {
+    if (!c) return String(idx);
+    if (c.id !== undefined) return String(c.id);
+    if (c.key !== undefined) return String(c.key);
+    return String(idx);
+  }
+
+  function numEq(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') {
+      return Math.abs(a - b) <= 1e-9;
+    }
+    return a === b;
+  }
+
+  function applyPatchToState(state, patch) {
+    if (!patch || typeof patch !== 'object') return;
+    if (patch.params && typeof patch.params === 'object') {
+      var pKeys = Object.keys(patch.params);
+      for (var i = 0; i < pKeys.length; i++) {
+        state.params[pKeys[i]] = patch.params[pKeys[i]];
+      }
+    }
+    if (patch.conds && typeof patch.conds === 'object') {
+      var cKeys = Object.keys(patch.conds);
+      for (var j = 0; j < cKeys.length; j++) {
+        state.conds[cKeys[j]] = Boolean(patch.conds[cKeys[j]]);
+      }
+    }
+    if (patch.preset && typeof patch.preset === 'object') {
+      applyPatchToState(state, patch.preset);
+    }
+    if (patch.state && typeof patch.state === 'object') {
+      var sKeys = Object.keys(patch.state);
+      for (var k = 0; k < sKeys.length; k++) {
+        state[sKeys[k]] = cloneVal(patch.state[sKeys[k]]);
+      }
+    }
+    if (patch.traceIndex !== undefined) {
+      state.traceIndex = patch.traceIndex;
+    }
+  }
+
+  function matchCaseId(spec, modeKey, state) {
+    var cases = (Array.isArray(spec.cases) ? spec.cases : []).filter(function (c) {
+      return appliesToMode(c, modeKey);
+    });
+    if (cases.length === 0) return null;
+    var firstMatch = CUSTOM_CASE_ID;
+
+    for (var i = 0; i < cases.length; i++) {
+      var c = cases[i];
+      var match = true;
+      var cParams = (c.params && typeof c.params === 'object') ? c.params : (c.preset && c.preset.params ? c.preset.params : null);
+      var cConds = (c.conds && typeof c.conds === 'object') ? c.conds : (c.preset && c.preset.conds ? c.preset.conds : null);
+
+      if (cParams) {
+        var pKeys = Object.keys(cParams);
+        for (var p = 0; p < pKeys.length; p++) {
+          if (!numEq(state.params[pKeys[p]], cParams[pKeys[p]])) {
+            match = false;
+            break;
+          }
+        }
+      }
+      if (match && cConds) {
+        var cKeys = Object.keys(cConds);
+        for (var q = 0; q < cKeys.length; q++) {
+          if (Boolean(state.conds[cKeys[q]]) !== Boolean(cConds[cKeys[q]])) {
+            match = false;
+            break;
+          }
+        }
+      }
+      if (match && c.traceIndex !== undefined && state.traceIndex !== normalizeTraceIndex(spec, modeKey, c.traceIndex)) {
+        match = false;
+      }
+      if (match) {
+        var id = caseKeyOf(c, i);
+        if (id === state.caseId) return id;
+        if (firstMatch === CUSTOM_CASE_ID) firstMatch = id;
+      }
+    }
+    return firstMatch;
+  }
+
+  function computeSlotsInit(wb) {
+    var slotChoices = {};
+    var slotsReady = true;
+    var slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var opts = Array.isArray(slot.options) ? slot.options : [];
+      var chosenId = slot.def !== undefined ? slot.def : (opts[0] ? opts[0].id : null);
+      slotChoices[slot.id] = chosenId;
+      var chosenOpt = null;
+      for (var j = 0; j < opts.length; j++) {
+        if (opts[j] && opts[j].id === chosenId) {
+          chosenOpt = opts[j];
+          break;
+        }
+      }
+      if (!chosenOpt || chosenOpt.valid !== true) {
+        slotsReady = false;
+      }
+    }
+    return { slotChoices: slotChoices, slotsReady: slotsReady };
+  }
+
+  function computeSlotsReady(wb, slotChoices) {
+    var slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var opts = Array.isArray(slot.options) ? slot.options : [];
+      var chosenId = slotChoices ? slotChoices[slot.id] : null;
+      var chosenOpt = null;
+      for (var j = 0; j < opts.length; j++) {
+        if (opts[j] && opts[j].id === chosenId) {
+          chosenOpt = opts[j];
+          break;
+        }
+      }
+      if (!chosenOpt || chosenOpt.valid !== true) return false;
+    }
+    return true;
+  }
+
+  function validSlotsMap(wb) {
+    var out = {};
+    var slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var opts = Array.isArray(slot.options) ? slot.options : [];
+      var okOpt = null;
+      for (var j = 0; j < opts.length; j++) {
+        if (opts[j] && opts[j].valid === true) {
+          okOpt = opts[j];
+          break;
+        }
+      }
+      if (!okOpt && opts[0]) okOpt = opts[0];
+      out[slot.id] = okOpt ? okOpt.id : (slot.def !== undefined ? slot.def : null);
+    }
+    return out;
+  }
+
+  function syncLegacyAliases(state) {
+    state.caseKey = state.caseId;
+    state.workbenchSlots = state.slotChoices;
+    state.workbenchConflict = state.openConflict;
+    return state;
+  }
+
+  function resetScenarioWorkbench(spec, state, ml) {
+    state.workbenchStep = 0;
+    state.workbenchChoices = {};
+    state.openConflict = null;
+    state.workbenchCompleted = false;
+    state.slotChoices = {};
+    state.slotsReady = true;
+    syncLegacyAliases(state);
+    var wb = resolveWorkbench(spec, getModeObj(spec, state.mode), state, ml);
+    Object.assign(state, computeSlotsInit(wb));
+    syncLegacyAliases(state);
+    return wb;
+  }
+
+  function createInitialState(spec, modeKey, ml) {
+    var modeObj = getModeObj(spec, modeKey);
+    var activeMode = modeObj ? modeObj.key : 'default';
+
+    var params = {};
+    var pList = Array.isArray(spec.params) ? spec.params : [];
+    for (var i = 0; i < pList.length; i++) {
+      var p = pList[i];
+      if (!p || !p.key) continue;
+      params[p.key] = p.def !== undefined ? p.def : (p.min !== undefined ? p.min : 0);
+    }
+
+    var conds = {};
+    var cList = Array.isArray(spec.conds) ? spec.conds : [];
+    for (var j = 0; j < cList.length; j++) {
+      var c = cList[j];
+      if (!c || !c.key) continue;
+      conds[c.key] = c.def !== undefined ? Boolean(c.def) : true;
+    }
+
+    var toggles = { dimBadge: true };
+    if (Array.isArray(spec.toggles)) {
+      for (var t = 0; t < spec.toggles.length; t++) {
+        var tg = spec.toggles[t];
+        if (tg && tg.key) toggles[tg.key] = tg.def !== undefined ? Boolean(tg.def) : true;
+      }
+    }
+
+    var state = {
+      mode: activeMode,
+      caseId: null,
+      caseKey: null,
+      params: params,
+      conds: conds,
+      stepIndex: 0,
+      traceIndex: 0,
+      slotChoices: {},
+      workbenchSlots: {},
+      slotsReady: true,
+      workbenchStep: 0,
+      workbenchChoices: {},
+      openConflict: null,
+      workbenchConflict: null,
+      workbenchCompleted: false,
+      predict: {
+        choice: null,
+        submitted: false,
+        verified: false,
+        dismissed: false,
+        comparison: null,
+      },
+      focusCell: null,
+      toggles: toggles,
+      theme: 'light',
+      panels: { left: true, right: true },
+      drawer: 'none',
+    };
+
+    state.caseId = matchCaseId(spec, activeMode, state);
+    syncLegacyAliases(state);
+
+    resetScenarioWorkbench(spec, state, ml);
+    return state;
+  }
+
+  // --- SVG Plot2D Renderer ---
+
+  function formatSvgText(raw) {
+    var str = String(raw == null ? '' : raw).trim();
+    // Strip wrapping $...$ if passed
+    if (str.length >= 2 && str[0] === '$' && str[str.length - 1] === '$') {
+      str = str.slice(1, -1);
+    }
+    // Replace common LaTeX greek/math tokens to clean Unicode for SVG text
+    var tokenMap = {
+      '\\pi': 'π',
+      '\\theta': 'θ',
+      '\\lambda': 'λ',
+      '\\mu': 'μ',
+      '\\sigma': 'σ',
+      '\\Sigma': 'Σ',
+      '\\Phi': 'Φ',
+      '\\Delta': 'Δ',
+      '\\alpha': 'α',
+      '\\beta': 'β',
+      '\\gamma': 'γ',
+      '\\le': '≤',
+      '\\ge': '≥',
+      '\\neq': '≠',
+      '\\cdot': '·',
+      '\\times': '×',
+      '\\infty': '∞',
+    };
+    var tKeys = Object.keys(tokenMap);
+    for (var k = 0; k < tKeys.length; k++) {
+      str = str.split(tKeys[k]).join(tokenMap[tKeys[k]]);
+    }
+    // Strip any remaining bare $ or backslash commands
+    str = str.replace(/\$/g, '').replace(/\\([A-Za-z]+)/g, '$1');
+
+    // Tokenize subscripts and superscripts cleanly
+    var out = '';
+    var i = 0;
+    while (i < str.length) {
+      var ch = str[i];
+      if ((ch === '_' || ch === '^') && i + 1 < str.length) {
+        var shift = ch === '_' ? 'sub' : 'super';
+        var inner = '';
+        if (str[i + 1] === '{') {
+          var close = str.indexOf('}', i + 2);
+          if (close !== -1) {
+            inner = str.slice(i + 2, close);
+            i = close + 1;
+          } else {
+            inner = str.slice(i + 2);
+            i = str.length;
+          }
+        } else {
+          var m = str.slice(i + 1).match(/^[\p{L}\p{M}\p{N}+-]+/u);
+          if (m) {
+            inner = m[0];
+            i += 1 + inner.length;
+          } else {
+            out += escapeHtml(ch);
+            i += 1;
+            continue;
+          }
+        }
+        out += '<tspan baseline-shift="' + shift + '" font-size="78%">' + escapeHtml(inner) + '</tspan>';
+      } else {
+        out += escapeHtml(ch);
+        i += 1;
+      }
+    }
+    return out;
+  }
+
+  function sanitizeFigClass(cls, fallback) {
+    var c = String(cls || fallback || 'fig-ink').trim();
+    var parts = c.split(/\s+/).filter(function (p) {
+      return /^fig-[a-z0-9-]+$/.test(p) || p === 'sym';
+    });
+    return parts.length > 0 ? parts.join(' ') : (fallback || 'fig-ink');
+  }
+
+  function fmtTick(v) {
+    if (!Number.isFinite(v)) return '0';
+    if (Math.abs(v) < 1e-10) return '0';
+    if (Math.abs(v) >= 100 || Math.abs(v - Math.round(v)) < 1e-6) return String(Math.round(v));
+    return String(Number(v.toFixed(2)));
+  }
+
+  function renderPlot2dSvg(plot2d) {
+    var W = 560;
+    var H = 380;
+    var pad = { left: 56, right: 32, top: 32, bottom: 48 };
+    var innerW = W - pad.left - pad.right;
+    var innerH = H - pad.top - pad.bottom;
+
+    if (!plot2d || typeof plot2d !== 'object') {
+      return '<svg xmlns="http://www.w3.org/2000/svg" class="plot2d-svg" viewBox="0 0 560 380"></svg>';
+    }
+
+    var xDom = Array.isArray(plot2d.xDomain) && plot2d.xDomain.length === 2 ? plot2d.xDomain : [0, 1];
+    var yDom = Array.isArray(plot2d.yDomain) && plot2d.yDomain.length === 2 ? plot2d.yDomain : [0, 1];
+    var xMin = Number.isFinite(xDom[0]) ? xDom[0] : 0;
+    var xMax = Number.isFinite(xDom[1]) && xDom[1] !== xMin ? xDom[1] : xMin + 1;
+    var yMin = Number.isFinite(yDom[0]) ? yDom[0] : 0;
+    var yMax = Number.isFinite(yDom[1]) && yDom[1] !== yMin ? yDom[1] : yMin + 1;
+
+    function sx(x) {
+      return pad.left + ((x - xMin) / (xMax - xMin)) * innerW;
+    }
+    function sy(y) {
+      return pad.top + (1 - (y - yMin) / (yMax - yMin)) * innerH;
+    }
+    function n(v) {
+      return Number(v.toFixed(2));
+    }
+
+    var parts = [];
+    var ariaLabel = escapeHtml(plot2d.title || plot2d.ariaLabel || '2D 그래프');
+    parts.push('<svg xmlns="http://www.w3.org/2000/svg" class="plot2d-svg" viewBox="0 0 560 380" role="img" aria-label="' + ariaLabel + '">');
+
+    // Grid & ticks
+    var xTicks = 4;
+    var yTicks = 4;
+    for (var gi = 0; gi <= xTicks; gi++) {
+      var xv = xMin + (gi / xTicks) * (xMax - xMin);
+      var gx = n(sx(xv));
+      parts.push('<line class="fig-grid sym" x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (H - pad.bottom) + '" />');
+      parts.push('<line class="fig-axis sym" x1="' + gx + '" y1="' + (H - pad.bottom) + '" x2="' + gx + '" y2="' + (H - pad.bottom + 4) + '" />');
+      parts.push('<text class="fig-muted" x="' + gx + '" y="' + (H - pad.bottom + 20) + '" text-anchor="middle">' + escapeHtml(fmtTick(xv)) + '</text>');
+    }
+    for (var gj = 0; gj <= yTicks; gj++) {
+      var yv = yMin + (gj / yTicks) * (yMax - yMin);
+      var gy = n(sy(yv));
+      parts.push('<line class="fig-grid sym" x1="' + pad.left + '" y1="' + gy + '" x2="' + (W - pad.right) + '" y2="' + gy + '" />');
+      parts.push('<line class="fig-axis sym" x1="' + (pad.left - 4) + '" y1="' + gy + '" x2="' + pad.left + '" y2="' + gy + '" />');
+      parts.push('<text class="fig-muted" x="' + (pad.left - 12) + '" y="' + n(gy + 4) + '" text-anchor="end">' + escapeHtml(fmtTick(yv)) + '</text>');
+    }
+
+    // Axes frame
+    parts.push('<line class="fig-axis" x1="' + pad.left + '" y1="' + (H - pad.bottom) + '" x2="' + (W - pad.right) + '" y2="' + (H - pad.bottom) + '" />');
+    parts.push('<line class="fig-axis" x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (H - pad.bottom) + '" />');
+
+    // Axis labels (kept well away from axis lines)
+    if (plot2d.xLabel) {
+      parts.push('<text class="fig-ink" x="' + n(pad.left + innerW / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + formatSvgText(plot2d.xLabel) + '</text>');
+    }
+    if (plot2d.yLabel) {
+      parts.push('<text class="fig-ink" x="' + pad.left + '" y="16" text-anchor="start">' + formatSvgText(plot2d.yLabel) + '</text>');
+    }
+
+    // Band(s)
+    var bands = [];
+    if (Array.isArray(plot2d.bands)) bands = plot2d.bands;
+    else if (plot2d.band && typeof plot2d.band === 'object') bands = [plot2d.band];
+    for (var bi = 0; bi < bands.length; bi++) {
+      var band = bands[bi];
+      if (!band || !Array.isArray(band.upper) || !Array.isArray(band.lower) || band.upper.length < 2 || band.lower.length < 2) continue;
+      var poly = [];
+      for (var bu = 0; bu < band.upper.length; bu++) {
+        var pu = band.upper[bu];
+        if (Array.isArray(pu) && Number.isFinite(pu[0]) && Number.isFinite(pu[1])) {
+          poly.push(n(sx(pu[0])) + ',' + n(sy(pu[1])));
+        }
+      }
+      for (var bl = band.lower.length - 1; bl >= 0; bl--) {
+        var pl = band.lower[bl];
+        if (Array.isArray(pl) && Number.isFinite(pl[0]) && Number.isFinite(pl[1])) {
+          poly.push(n(sx(pl[0])) + ',' + n(sy(pl[1])));
+        }
+      }
+      if (poly.length >= 3) {
+        var bCls = 'fig-band ' + sanitizeFigClass(band.cls, 'fig-accent');
+        parts.push('<polygon class="' + bCls.trim() + '" points="' + poly.join(' ') + '" />');
+      }
+    }
+
+    // Reference lines: hline & vline
+    var hlines = Array.isArray(plot2d.hline) ? plot2d.hline : (plot2d.hline ? [plot2d.hline] : []);
+    for (var hi = 0; hi < hlines.length; hi++) {
+      var hl = typeof hlines[hi] === 'number' ? { y: hlines[hi] } : hlines[hi];
+      if (!hl || !Number.isFinite(hl.y)) continue;
+      var hy = n(sy(hl.y));
+      var hCls = sanitizeFigClass(hl.cls, 'fig-muted') + ' fig-dashed';
+      parts.push('<line class="' + hCls + '" x1="' + pad.left + '" y1="' + hy + '" x2="' + (W - pad.right) + '" y2="' + hy + '" />');
+      if (hl.label) {
+        var hlY = hy - 12 < pad.top + 10 ? hy + 18 : hy - 12;
+        parts.push('<text class="' + sanitizeFigClass(hl.cls, 'fig-muted') + '" x="' + (W - pad.right - 4) + '" y="' + n(hlY) + '" text-anchor="end">' + formatSvgText(hl.label) + '</text>');
+      }
+    }
+
+    var vlines = Array.isArray(plot2d.vline) ? plot2d.vline : (plot2d.vline ? [plot2d.vline] : []);
+    for (var vi = 0; vi < vlines.length; vi++) {
+      var vl = typeof vlines[vi] === 'number' ? { x: vlines[vi] } : vlines[vi];
+      if (!vl || !Number.isFinite(vl.x)) continue;
+      var vx = n(sx(vl.x));
+      var vCls = sanitizeFigClass(vl.cls, 'fig-muted') + ' fig-dashed';
+      parts.push('<line class="' + vCls + '" x1="' + vx + '" y1="' + pad.top + '" x2="' + vx + '" y2="' + (H - pad.bottom) + '" />');
+      if (vl.label) {
+        var vlX = vx + 12 > W - pad.right - 40 ? vx - 12 : vx + 12;
+        var vlAnchor = vx + 12 > W - pad.right - 40 ? 'end' : 'start';
+        parts.push('<text class="' + sanitizeFigClass(vl.cls, 'fig-muted') + '" x="' + n(vlX) + '" y="' + (pad.top + 16) + '" text-anchor="' + vlAnchor + '">' + formatSvgText(vl.label) + '</text>');
+      }
+    }
+
+    // Ellipse(s)
+    var ellipses = Array.isArray(plot2d.ellipses) ? plot2d.ellipses : (plot2d.ellipse ? [plot2d.ellipse] : []);
+    for (var ei = 0; ei < ellipses.length; ei++) {
+      var el = ellipses[ei];
+      if (!el || !Number.isFinite(el.cx) || !Number.isFinite(el.cy)) continue;
+      var ecx = n(sx(el.cx));
+      var ecy = n(sy(el.cy));
+      var erx = n(Math.abs((el.rx || 0.1) / (xMax - xMin)) * innerW);
+      var ery = n(Math.abs((el.ry || 0.1) / (yMax - yMin)) * innerH);
+      var rot = Number.isFinite(el.angleDeg) ? -el.angleDeg : 0;
+      var eCls = sanitizeFigClass(el.cls, 'fig-accent');
+      parts.push('<ellipse class="' + eCls + '" cx="' + ecx + '" cy="' + ecy + '" rx="' + erx + '" ry="' + ery + '" transform="rotate(' + n(rot) + ' ' + ecx + ' ' + ecy + ')" />');
+    }
+
+    // Curves & DashedCurves
+    function drawCurves(list, isDashed, defaultCls) {
+      for (var ci = 0; ci < list.length; ci++) {
+        var c = list[ci];
+        if (!c) continue;
+        var pts = Array.isArray(c) ? c : (Array.isArray(c.points) ? c.points : []);
+        var dParts = [];
+        var lastSvgPt = null;
+        for (var pi = 0; pi < pts.length; pi++) {
+          var pt = pts[pi];
+          var px = Array.isArray(pt) ? pt[0] : pt.x;
+          var py = Array.isArray(pt) ? pt[1] : pt.y;
+          if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+          var xSvg = n(sx(px));
+          var ySvg = n(sy(py));
+          dParts.push((dParts.length === 0 ? 'M' : 'L') + xSvg + ' ' + ySvg);
+          lastSvgPt = { x: xSvg, y: ySvg };
+        }
+        if (dParts.length >= 2) {
+          var cCls = sanitizeFigClass(c.cls, defaultCls) + (isDashed ? ' fig-dashed' : '');
+          parts.push('<path class="' + cCls + '" d="' + dParts.join(' ') + '" />');
+          if (c.label && lastSvgPt) {
+            var lx = Math.min(W - pad.right - 4, lastSvgPt.x - 4);
+            var ly = isDashed ? Math.min(H - pad.bottom - 12, lastSvgPt.y + 20) : Math.max(pad.top + 14, lastSvgPt.y - 14);
+            parts.push('<text class="' + sanitizeFigClass(c.cls, defaultCls) + '" x="' + n(lx) + '" y="' + n(ly) + '" text-anchor="end">' + formatSvgText(c.label) + '</text>');
+          }
+        }
+      }
+    }
+
+    var curves = Array.isArray(plot2d.curves) ? plot2d.curves : (plot2d.curve ? [plot2d.curve] : []);
+    drawCurves(curves, false, 'fig-ink');
+
+    var dashedCurves = Array.isArray(plot2d.dashedCurves) ? plot2d.dashedCurves : (plot2d.dashedCurve ? [plot2d.dashedCurve] : []);
+    drawCurves(dashedCurves, true, 'fig-accent');
+
+    // Vectors
+    var vectors = Array.isArray(plot2d.vectors) ? plot2d.vectors : [];
+    for (var veci = 0; veci < vectors.length; veci++) {
+      var v = vectors[veci];
+      if (!v || !Number.isFinite(v.x0) || !Number.isFinite(v.y0) || !Number.isFinite(v.x1) || !Number.isFinite(v.y1)) continue;
+      var vx0 = n(sx(v.x0));
+      var vy0 = n(sy(v.y0));
+      var vx1 = n(sx(v.x1));
+      var vy1 = n(sy(v.y1));
+      var vCls2 = sanitizeFigClass(v.cls, 'fig-accent');
+      parts.push('<line class="' + vCls2 + '" x1="' + vx0 + '" y1="' + vy0 + '" x2="' + vx1 + '" y2="' + vy1 + '" />');
+      var ang = Math.atan2(vy1 - vy0, vx1 - vx0);
+      var ah = 8;
+      var ax1 = n(vx1 - ah * Math.cos(ang - 0.45));
+      var ay1 = n(vy1 - ah * Math.sin(ang - 0.45));
+      var ax2 = n(vx1 - ah * Math.cos(ang + 0.45));
+      var ay2 = n(vy1 - ah * Math.sin(ang + 0.45));
+      parts.push('<polygon class="fig-dot sym ' + vCls2 + '" points="' + vx1 + ',' + vy1 + ' ' + ax1 + ',' + ay1 + ' ' + ax2 + ',' + ay2 + '" />');
+      if (v.label) {
+        var vlx = n(vx1 + 12);
+        var vly = n(vy1 - 12);
+        if (vlx > W - pad.right - 24) vlx = n(vx1 - 14);
+        if (vly < pad.top + 14) vly = n(vy1 + 18);
+        parts.push('<text class="' + vCls2 + '" x="' + vlx + '" y="' + vly + '" text-anchor="start">' + formatSvgText(v.label) + '</text>');
+      }
+    }
+
+    // Points
+    var points = Array.isArray(plot2d.points) ? plot2d.points : [];
+    for (var pti = 0; pti < points.length; pti++) {
+      var ptObj = points[pti];
+      if (!ptObj || !Number.isFinite(ptObj.x) || !Number.isFinite(ptObj.y)) continue;
+      var ptx = n(sx(ptObj.x));
+      var pty = n(sy(ptObj.y));
+      var ptCls = sanitizeFigClass(ptObj.cls, 'fig-accent');
+      parts.push('<circle class="fig-dot sym ' + ptCls + '" cx="' + ptx + '" cy="' + pty + '" r="' + (ptObj.r || 4.5) + '" />');
+      if (ptObj.label) {
+        var plx = ptx + 12;
+        var ply = pty - 12;
+        var anchor = 'start';
+        if (plx > W - pad.right - 36) {
+          plx = ptx - 12;
+          anchor = 'end';
+        }
+        if (ply < pad.top + 14) ply = pty + 20;
+        parts.push('<text class="' + ptCls + '" x="' + n(plx) + '" y="' + n(ply) + '" text-anchor="' + anchor + '">' + formatSvgText(ptObj.label) + '</text>');
+      }
+    }
+
+    // Static-offset badges
+    var badges = Array.isArray(plot2d.badges) ? plot2d.badges : [];
+    for (var bdi = 0; bdi < badges.length; bdi++) {
+      var bd = badges[bdi];
+      if (!bd || !bd.text) continue;
+      var bx = Number.isFinite(bd.x) ? sx(bd.x) : (pad.left + innerW - 70);
+      var by = Number.isFinite(bd.y) ? sy(bd.y) : (pad.top + 18 + bdi * 28);
+      var bw = Math.max(64, Math.min(180, String(bd.text).length * 8 + 20));
+      var bh = 24;
+      var rx = Math.max(pad.left + 6, Math.min(W - pad.right - bw - 6, bx - bw / 2));
+      var ry = Math.max(pad.top + 4, Math.min(H - pad.bottom - bh - 4, by - bh / 2));
+      parts.push('<rect class="fig-badge-bg sym" x="' + n(rx) + '" y="' + n(ry) + '" width="' + n(bw) + '" height="' + bh + '" rx="6" />');
+      parts.push('<text class="' + sanitizeFigClass(bd.cls, 'fig-ink') + '" x="' + n(rx + bw / 2) + '" y="' + n(ry + 16) + '" text-anchor="middle">' + formatSvgText(bd.text) + '</text>');
+    }
+
+    // Error badge
+    if (plot2d.errBadge && plot2d.errBadge.text) {
+      var ebText = String(plot2d.errBadge.text);
+      var ebw = Math.max(96, Math.min(240, ebText.length * 8 + 24));
+      var ebh = 26;
+      var erx = W - pad.right - ebw - 4;
+      var ery = pad.top + 4;
+      parts.push('<rect class="fig-err-bg sym" x="' + n(erx) + '" y="' + n(ery) + '" width="' + n(ebw) + '" height="' + ebh + '" rx="6" />');
+      parts.push('<text class="fig-danger" x="' + n(erx + ebw / 2) + '" y="' + n(ery + 17) + '" text-anchor="middle">' + formatSvgText(ebText) + '</text>');
+    }
+
+    parts.push('</svg>');
+    return parts.join('');
+  }
+
+  // --- Headless State Controller ---
+
+  function createLabController(spec, opts) {
+    if (!spec || typeof spec !== 'object') {
+      throw new TypeError('spec must be an object');
+    }
+    var options = opts || {};
+    var ml = options.ml || globalThis.MLCore || globalThis.MLMath || null;
+    var listeners = [];
+
+    var state = createInitialState(spec, options.mode || null, ml);
+    if (options.theme === 'dark' || options.theme === 'light') {
+      state.theme = options.theme;
+    }
+
+    function notify() {
+      for (var i = 0; i < listeners.length; i++) {
+        listeners[i](getViewModel());
+      }
+    }
+
+    function refreshCaseMatch() {
+      state.caseId = matchCaseId(spec, state.mode, state);
+      syncLegacyAliases(state);
+    }
+
+    function safeEvaluate(st) {
+      if (typeof spec.evaluate !== 'function') return {};
+      return spec.evaluate(st, ml) || {};
+    }
+
+    function getState() {
+      return cloneVal(state);
+    }
+
+    function getViewModel() {
+      var modeObj = getModeObj(spec, state.mode);
+      var archetype = getModeArchetype(spec, modeObj);
+      var wb = resolveWorkbench(spec, modeObj, state, ml);
+      var evalRes = safeEvaluate(state);
+      var cases = (Array.isArray(spec.cases) ? spec.cases : []).filter(function (c) {
+        return appliesToMode(c, state.mode);
+      });
+      var selectedCaseId = state.caseId;
+      var selectedCaseLabel = '';
+      if (selectedCaseId === CUSTOM_CASE_ID) {
+        selectedCaseLabel = CUSTOM_CASE_LABEL;
+      } else {
+        for (var i = 0; i < cases.length; i++) {
+          if (caseKeyOf(cases[i], i) === selectedCaseId) {
+            selectedCaseLabel = cases[i].label || selectedCaseId;
+            break;
+          }
+        }
+      }
+
+      return {
+        spec: spec,
+        state: cloneVal(state),
+        modeObj: modeObj,
+        archetype: archetype,
+        modes: getModes(spec),
+        cases: cases,
+        selectedCaseId: selectedCaseId,
+        selectedCaseLabel: selectedCaseLabel,
+        params: (Array.isArray(spec.params) ? spec.params : []).filter(function (p) { return appliesToMode(p, state.mode); }),
+        conds: (Array.isArray(spec.conds) ? spec.conds : []).filter(function (c) { return appliesToMode(c, state.mode); }),
+        traceSteps: getTraceSteps(spec, modeObj),
+        predictConfig: getPredictConfig(spec, modeObj),
+        workbench: wb,
+        mistakes: (spec.mistakes && Array.isArray(spec.mistakes[state.mode])) ? spec.mistakes[state.mode] : [],
+        result: evalRes,
+      };
+    }
+
+    function setMode(modeKey) {
+      var modeObj = getModeObj(spec, modeKey);
+      if (!modeObj) return getState();
+      state.mode = modeObj.key;
+      state.traceIndex = 0;
+      state.focusCell = null;
+      state.predict = { choice: null, submitted: false, verified: false, dismissed: false, comparison: null };
+      refreshCaseMatch();
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function selectCase(caseId) {
+      if (caseId === CUSTOM_CASE_ID) {
+        state.caseId = CUSTOM_CASE_ID;
+        syncLegacyAliases(state);
+        notify();
+        return getState();
+      }
+      var cases = (Array.isArray(spec.cases) ? spec.cases : []).filter(function (c) {
+        return appliesToMode(c, state.mode);
+      });
+      var found = null;
+      for (var i = 0; i < cases.length; i++) {
+        if (caseKeyOf(cases[i], i) === String(caseId)) {
+          found = cases[i];
+          break;
+        }
+      }
+      if (!found) return getState();
+      applyPatchToState(state, found);
+      state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
+      state.caseId = String(caseId);
+      syncLegacyAliases(state);
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function setParam(key, value) {
+      var num = Number(value);
+      if (!Number.isFinite(num)) return getState();
+      var pList = Array.isArray(spec.params) ? spec.params : [];
+      for (var i = 0; i < pList.length; i++) {
+        if (pList[i] && pList[i].key === key) {
+          if (pList[i].min !== undefined) num = Math.max(pList[i].min, num);
+          if (pList[i].max !== undefined) num = Math.min(pList[i].max, num);
+          break;
+        }
+      }
+      state.params[key] = num;
+      refreshCaseMatch();
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function toggleCond(key, value) {
+      if (typeof value === 'boolean') {
+        state.conds[key] = value;
+      } else {
+        state.conds[key] = !state.conds[key];
+      }
+      refreshCaseMatch();
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function setTraceIndex(idx) {
+      state.traceIndex = normalizeTraceIndex(spec, state.mode, idx);
+      refreshCaseMatch();
+      notify();
+      return getState();
+    }
+
+    function setSlot(slotId, optionId) {
+      var modeObj = getModeObj(spec, state.mode);
+      var wb = resolveWorkbench(spec, modeObj, state, ml);
+      state.slotChoices[slotId] = optionId;
+      state.slotsReady = computeSlotsReady(wb, state.slotChoices);
+
+      var slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+      var badOpt = null;
+      for (var i = 0; i < slots.length; i++) {
+        if (slots[i] && slots[i].id === slotId) {
+          var opts = Array.isArray(slots[i].options) ? slots[i].options : [];
+          for (var j = 0; j < opts.length; j++) {
+            if (opts[j] && opts[j].id === optionId && opts[j].valid === false) {
+              badOpt = opts[j];
+            }
+          }
+          break;
+        }
+      }
+
+      if (badOpt) {
+        state.openConflict = {
+          slotId: slotId,
+          optionId: optionId,
+          conflictTex: badOpt.conflictTex || null,
+          reason: badOpt.conflictReason || badOpt.reason || '슬롯 조합이 맞지 않아요.',
+        };
+      } else if (state.openConflict && state.openConflict.slotId === slotId) {
+        state.openConflict = null;
+      }
+      syncLegacyAliases(state);
+      notify();
+      return getState();
+    }
+
+    function pickChoice(stepRef, choiceId) {
+      var modeObj = getModeObj(spec, state.mode);
+      var wb = resolveWorkbench(spec, modeObj, state, ml);
+      if (!wb || !Array.isArray(wb.decisionSteps)) return getState();
+      if (!state.slotsReady) return getState();
+
+      var dSteps = wb.decisionSteps;
+      var stepIdx = -1;
+      if (typeof stepRef === 'number') {
+        stepIdx = stepRef;
+      } else {
+        for (var i = 0; i < dSteps.length; i++) {
+          if (dSteps[i] && dSteps[i].id === stepRef) {
+            stepIdx = i;
+            break;
+          }
+        }
+      }
+      if (!Number.isInteger(stepIdx) || stepIdx !== state.workbenchStep || stepIdx >= dSteps.length) return getState();
+
+      var step = dSteps[stepIdx];
+      var choices = Array.isArray(step.choices) ? step.choices : [];
+      var ch = null;
+      for (var j = 0; j < choices.length; j++) {
+        if (choices[j] && choices[j].id === choiceId) {
+          ch = choices[j];
+          break;
+        }
+      }
+      if (!ch) return getState();
+
+      if (ch.valid === false) {
+        state.openConflict = {
+          stepIndex: stepIdx,
+          stepId: step.id != null ? step.id : String(stepIdx),
+          choiceId: ch.id,
+          conflictTex: ch.conflictTex || null,
+          reason: ch.conflictReason || ch.reason || '이 전술은 현재 단계에서 성립하지 않아요.',
+        };
+      } else {
+        state.openConflict = null;
+        state.workbenchChoices[step.id != null ? step.id : String(stepIdx)] = ch.id;
+        state.workbenchStep = Math.min(dSteps.length, Math.max(state.workbenchStep, stepIdx + 1));
+        state.workbenchCompleted = state.workbenchStep >= dSteps.length;
+      }
+      syncLegacyAliases(state);
+      notify();
+      return getState();
+    }
+
+    function resetWorkbench() {
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function answerPredict(choiceId) {
+      var opts = predictionOptions(getPredictConfig(spec, getModeObj(spec, state.mode)));
+      var index = opts.findIndex(function (opt, i) {
+        return String(predictionId(opt, i)) === String(choiceId);
+      });
+      if (index < 0) return getState();
+      state.predict.comparison = null;
+      state.predict.choice = predictionId(opts[index], index);
+      state.predict.submitted = true;
+      state.predict.verified = false;
+      state.predict.dismissed = false;
+      notify();
+      return getState();
+    }
+
+    function verifyPredict() {
+      var modeObj = getModeObj(spec, state.mode);
+      var pred = getPredictConfig(spec, modeObj);
+      if (!pred || !state.predict.submitted || state.predict.choice == null) return getState();
+
+      var beforeState = cloneVal(state);
+      if (pred.check && pred.check.before) {
+        applyPatchToState(beforeState, pred.check.before);
+        beforeState.traceIndex = normalizeTraceIndex(spec, beforeState.mode, beforeState.traceIndex);
+        beforeState.caseId = matchCaseId(spec, beforeState.mode, beforeState);
+        resetScenarioWorkbench(spec, beforeState, ml);
+      }
+      var beforeRes = safeEvaluate(beforeState);
+      var beforeTiles = Array.isArray(beforeRes.tiles) ? beforeRes.tiles : [];
+
+      if (pred.check && pred.check.after) {
+        applyPatchToState(state, pred.check.after);
+        state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
+        refreshCaseMatch();
+        resetScenarioWorkbench(spec, state, ml);
+      }
+      var afterRes = safeEvaluate(state);
+      var afterTiles = Array.isArray(afterRes.tiles) ? afterRes.tiles : [];
+
+      var comparison = [];
+      for (var i = 0; i < afterTiles.length; i++) {
+        var at = afterTiles[i];
+        var bt = null;
+        for (var j = 0; j < beforeTiles.length; j++) {
+          if (beforeTiles[j] && at && beforeTiles[j].id === at.id) {
+            bt = beforeTiles[j];
+            break;
+          }
+        }
+        if (!bt && beforeTiles[i]) bt = beforeTiles[i];
+        comparison.push({
+          id: at && at.id != null ? at.id : String(i),
+          label: (at && at.label) || (bt && bt.label) || String(i),
+          before: bt ? bt.val : null,
+          after: at ? at.val : null,
+        });
+      }
+
+      state.predict.submitted = true;
+      state.predict.verified = true;
+      state.predict.dismissed = false;
+      state.predict.comparison = comparison;
+      notify();
+      return getState();
+    }
+
+    function dismissPredict() {
+      state.predict.dismissed = true;
+      notify();
+      return getState();
+    }
+
+    function focusMatrixCell(row, col, matrixId) {
+      if (row === null || row === undefined || col === null || col === undefined) {
+        state.focusCell = null;
+      } else if (
+        state.focusCell &&
+        state.focusCell.row === row &&
+        state.focusCell.col === col &&
+        (matrixId === undefined || state.focusCell.matrixId === matrixId)
+      ) {
+        state.focusCell = null;
+      } else {
+        state.focusCell = { row: row, col: col, matrixId: matrixId || 'main' };
+      }
+      notify();
+      return getState();
+    }
+
+    function setTheme(theme) {
+      if (theme !== 'light' && theme !== 'dark') return getState();
+      state.theme = theme;
+      notify();
+      return getState();
+    }
+
+    function togglePanel(side, open) {
+      if (side !== 'left' && side !== 'right') return getState();
+      var next = typeof open === 'boolean' ? open : !state.panels[side];
+      state.panels[side] = next;
+      // Single mobile drawer invariant
+      if (next) {
+        state.drawer = side;
+      } else if (state.drawer === side) {
+        state.drawer = 'none';
+      }
+      notify();
+      return getState();
+    }
+
+    function closeDrawer() {
+      state.drawer = 'none';
+      notify();
+      return getState();
+    }
+
+    function setToggle(key, value) {
+      state.toggles[key] = typeof value === 'boolean' ? value : !state.toggles[key];
+      notify();
+      return getState();
+    }
+
+    function listProbeStates() {
+      var probes = [];
+      getModes(spec).forEach(function (mode) {
+        function start() { return createLabController(spec, { mode: mode.key, ml: ml }); }
+        function add(label, snapshot) {
+          probes.push({ label: 'mode:' + mode.key + ':' + label, state: snapshot });
+        }
+        function active(items) {
+          return (items || []).filter(function (item) { return appliesToMode(item, mode.key); });
+        }
+
+        add('default', start().getState());
+        active(spec.cases).forEach(function (item, index) {
+          var id = caseKeyOf(item, index);
+          add('case:' + id, start().selectCase(id));
+        });
+        active(spec.steps).forEach(function (step, index) {
+          var patch = { stepIndex: index, params: {}, conds: {} };
+          applyPatchToState(patch, step);
+          add('step:' + (step.id ?? step.key ?? index), start().applyProbeState(patch));
+        });
+        active(spec.params).forEach(function (param) {
+          ['min', 'max'].forEach(function (limit) {
+            if (param[limit] !== undefined) {
+              add('param:' + param.key + ':' + limit, start().setParam(param.key, param[limit]));
+            }
+          });
+        });
+        active(spec.conds).forEach(function (cond) {
+          add('cond:' + cond.key + ':flip', start().toggleCond(cond.key));
+        });
+        var last = getTraceSteps(spec, mode).length - 1;
+        if (last >= 0) {
+          new Set([0, Math.floor(last / 2), last]).forEach(function (index) {
+            add('trace:' + index, start().setTraceIndex(index));
+          });
+        }
+
+        var pred = getPredictConfig(spec, mode);
+        var options = predictionOptions(pred);
+        if (options.length) {
+          var index = options.findIndex(function (o) { return o.correct === true || o.valid === true; });
+          var correct = Math.max(0, index);
+          var prediction = start();
+          add('predict:answered', prediction.answerPredict(predictionId(options[0], 0)));
+          prediction.answerPredict(pred.answer ?? predictionId(options[correct], correct));
+          add('predict:verified', prediction.verifyPredict());
+        }
+
+        if (getModeArchetype(spec, mode) !== 'workbench') return;
+        var work = start();
+        var wb = resolveWorkbench(spec, mode, work.getState(), ml);
+        if (!wb) return;
+        add('workbench:slots:init', work.getState());
+        var ready = validSlotsMap(wb);
+        Object.keys(ready).forEach(function (id) { work.setSlot(id, ready[id]); });
+        add('workbench:slots:ready', work.getState());
+        var slots = (wb.setupSlots && wb.setupSlots.slots) || [];
+        slots.forEach(function (slot) {
+          var bad = (slot.options || []).find(function (o) { return o.valid === false; });
+          if (bad) {
+            add('workbench:slot:' + slot.id + ':invalid:' + bad.id, work.setSlot(slot.id, bad.id));
+            work.setSlot(slot.id, ready[slot.id]);
+          }
+        });
+
+        var progress = work.getState();
+        while (!progress.workbenchCompleted) {
+          var i = progress.workbenchStep;
+          var current = resolveWorkbench(spec, mode, progress, ml);
+          var step = current && current.decisionSteps && current.decisionSteps[i];
+          if (!step) break;
+          var choices = step.choices || [];
+          choices.forEach(function (choice) {
+            if (choice.valid === false) {
+              add('workbench:step:' + (step.id ?? i) + ':conflict:' + choice.id, work.pickChoice(i, choice.id));
+            }
+          });
+          var good = choices.find(function (choice) { return choice.valid === true; });
+          if (!good) break;
+          progress = work.pickChoice(i, good.id);
+          if (progress.workbenchStep <= i) break;
+        }
+        if (work.getState().workbenchCompleted) add('workbench:complete', work.getState());
+      });
+      return probes;
+    }
+
+    function applyProbeState(input) {
+      var patch = (input && input.state && typeof input.state === 'object') ? input.state : input;
+      if (!patch || typeof patch !== 'object') return getState();
+
+      var targetMode = patch.mode || state.mode;
+      var fresh = createInitialState(spec, targetMode, ml);
+
+      if (patch.params && typeof patch.params === 'object') {
+        Object.assign(fresh.params, cloneVal(patch.params));
+      }
+      if (patch.conds && typeof patch.conds === 'object') {
+        Object.assign(fresh.conds, cloneVal(patch.conds));
+      }
+      if (patch.toggles && typeof patch.toggles === 'object') {
+        Object.assign(fresh.toggles, cloneVal(patch.toggles));
+      }
+      if (patch.stepIndex !== undefined) fresh.stepIndex = patch.stepIndex;
+      if (patch.traceIndex !== undefined) {
+        fresh.traceIndex = normalizeTraceIndex(spec, fresh.mode, patch.traceIndex);
+      }
+      if (patch.caseId !== undefined) fresh.caseId = patch.caseId;
+      else if (patch.caseKey !== undefined) fresh.caseId = patch.caseKey;
+      else fresh.caseId = matchCaseId(spec, fresh.mode, fresh);
+
+      var wb = resetScenarioWorkbench(spec, fresh, ml);
+      var slotSrc = patch.slotChoices || patch.workbenchSlots;
+      if (slotSrc && typeof slotSrc === 'object') {
+        fresh.slotChoices = cloneVal(slotSrc);
+      }
+      if (patch.workbenchChoices && typeof patch.workbenchChoices === 'object') {
+        fresh.workbenchChoices = cloneVal(patch.workbenchChoices);
+      }
+      fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
+      var requestedStep = Number.isInteger(patch.workbenchStep) ? Math.max(0, patch.workbenchStep) : 0;
+      var initialCount = (wb && wb.decisionSteps || []).length;
+      var acceptedCount = Object.keys(fresh.workbenchChoices).length;
+      fresh.workbenchStep = Math.min(requestedStep, Math.max(initialCount, acceptedCount));
+      var conflictSrc = patch.openConflict !== undefined ? patch.openConflict : patch.workbenchConflict;
+      fresh.openConflict = conflictSrc ? cloneVal(conflictSrc) : null;
+      fresh.workbenchCompleted = Boolean(patch.workbenchCompleted);
+      syncLegacyAliases(fresh);
+      wb = resolveWorkbench(spec, getModeObj(spec, fresh.mode), fresh, ml);
+      fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
+      var maxSteps = (wb && Array.isArray(wb.decisionSteps)) ? wb.decisionSteps.length : 0;
+      // A completed view may hide decisions that the learner already accepted.
+      var replayLimit = fresh.workbenchCompleted ? Math.max(maxSteps, acceptedCount) : maxSteps;
+      fresh.workbenchStep = Math.min(requestedStep, replayLimit);
+      if (patch.workbenchCompleted === undefined) {
+        fresh.workbenchCompleted = maxSteps > 0 && fresh.workbenchStep >= maxSteps;
+      }
+
+      if (patch.predict && typeof patch.predict === 'object') {
+        fresh.predict = Object.assign({}, fresh.predict, cloneVal(patch.predict));
+      }
+      if (patch.focusCell !== undefined) {
+        fresh.focusCell = cloneVal(patch.focusCell);
+      }
+      if (patch.theme === 'dark' || patch.theme === 'light') {
+        fresh.theme = patch.theme;
+      } else {
+        fresh.theme = state.theme;
+      }
+      fresh.panels = cloneVal(state.panels);
+      fresh.drawer = state.drawer;
+
+      syncLegacyAliases(fresh);
+      state = fresh;
+      notify();
+      return getState();
+    }
+
+    function subscribe(fn) {
+      if (typeof fn === 'function') listeners.push(fn);
+      return function () {
+        var idx = listeners.indexOf(fn);
+        if (idx !== -1) listeners.splice(idx, 1);
+      };
+    }
+
+    return {
+      getState: getState,
+      getViewModel: getViewModel,
+      setMode: setMode,
+      selectCase: selectCase,
+      setParam: setParam,
+      toggleCond: toggleCond,
+      setTraceIndex: setTraceIndex,
+      setSlot: setSlot,
+      pickChoice: pickChoice,
+      resetWorkbench: resetWorkbench,
+      answerPredict: answerPredict,
+      verifyPredict: verifyPredict,
+      dismissPredict: dismissPredict,
+      focusMatrixCell: focusMatrixCell,
+      setTheme: setTheme,
+      togglePanel: togglePanel,
+      closeDrawer: closeDrawer,
+      setToggle: setToggle,
+      listProbeStates: listProbeStates,
+      applyProbeState: applyProbeState,
+      subscribe: subscribe,
+    };
+  }
+
+  // --- Browser DOM Mounting ---
+
+  function safeStorageGet(key) {
+    try {
+      return globalThis.localStorage ? globalThis.localStorage.getItem(key) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      if (globalThis.localStorage) globalThis.localStorage.setItem(key, val);
+    } catch (_) {
+      // Ignore blocked storage
+    }
+  }
+
+  function detectInitialTheme() {
+    var saved = safeStorageGet('od-theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    try {
+      if (globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+    } catch (_) {
+      // Ignore
+    }
+    return 'light';
+  }
+
+  function texSpan(tex, display) {
+    if (!tex) return '';
+    return '<span class="tex-slot" data-tex="' + escapeHtml(tex) + '"' + (display ? ' data-display="1"' : '') + '></span>';
+  }
+
+  function renderPredictHtml(vm) {
+    var pred = vm.predictConfig;
+    var pst = vm.state.predict;
+    if (!pred || pst.dismissed) return '';
+    var opts = predictionOptions(pred);
+    var html = ['<section class="card predict-card" aria-label="예측하기">'];
+    html.push('<h2 class="card-title">먼저 예측해 보세요</h2>');
+    html.push('<p class="predict-prompt">' + escapeHtml(pred.prompt || '') + '</p>');
+    html.push('<div class="predict-options">');
+    for (var i = 0; i < opts.length; i++) {
+      var o = opts[i];
+      var oid = String(predictionId(o, i));
+      var sel = pst.choice != null && String(pst.choice) === oid;
+      html.push(
+        '<button type="button" class="predict-opt' + (sel ? ' is-selected' : '') +
+        '" data-action="answer-predict" data-choice="' + escapeHtml(oid) + '">' +
+        escapeHtml(o.label || oid) + '</button>'
+      );
+    }
+    html.push('</div>');
+    html.push('<div class="predict-actions">');
+    html.push('<button type="button" class="btn-primary" data-action="verify-predict"' + (pst.choice == null ? ' disabled' : '') + '>실험에서 확인</button>');
+    html.push('<button type="button" class="btn-ghost" data-action="dismiss-predict">바로 실험하기</button>');
+    html.push('</div>');
+
+    if (pst.verified) {
+      if (Array.isArray(pst.comparison) && pst.comparison.length > 0) {
+        html.push('<div class="predict-compare">');
+        for (var j = 0; j < pst.comparison.length; j++) {
+          var row = pst.comparison[j];
+          html.push(
+            '<div class="predict-compare-row"><span>' + escapeHtml(row.label) +
+            '</span><span>' + escapeHtml(row.before) + ' → ' + escapeHtml(row.after) + '</span></div>'
+          );
+        }
+        html.push('</div>');
+      }
+      if (pred.explain) {
+        html.push('<p style="margin:10px 0 0 0;font-size:14px;">' + escapeHtml(pred.explain) + '</p>');
+      }
+    }
+    html.push('</section>');
+    return html.join('');
+  }
+
+  function renderWorkbenchHtml(vm) {
+    var wb = vm.workbench;
+    if (!wb) return '';
+    var st = vm.state;
+    var html = ['<section class="card" aria-label="연산 지휘 작업대">'];
+    html.push('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">');
+    html.push('<h2 class="card-title" style="margin:0;">연산 지휘 작업대</h2>');
+    html.push('<button type="button" class="btn-ghost" data-action="reset-wb">처음부터 다시</button>');
+    html.push('</div>');
+
+    if (wb.problemCue) {
+      html.push('<p style="margin:0 0 10px 0;">' + escapeHtml(wb.problemCue) + '</p>');
+    }
+
+    // 0단계 setupSlots
+    if (wb.setupSlots && Array.isArray(wb.setupSlots.slots) && wb.setupSlots.slots.length > 0) {
+      html.push('<div class="wb-slots">');
+      if (wb.setupSlots.templateTex) {
+        var filledTex = wb.setupSlots.templateTex;
+        for (var si = 0; si < wb.setupSlots.slots.length; si++) {
+          var slotObj = wb.setupSlots.slots[si];
+          var chosenId = st.slotChoices[slotObj.id];
+          var chosenOpt = null;
+          var sOpts = Array.isArray(slotObj.options) ? slotObj.options : [];
+          for (var soi = 0; soi < sOpts.length; soi++) {
+            if (sOpts[soi] && sOpts[soi].id === chosenId) {
+              chosenOpt = sOpts[soi];
+              break;
+            }
+          }
+          var rep = chosenOpt && chosenOpt.tex ? chosenOpt.tex : '\\square';
+          filledTex = filledTex.split('\\slot{' + si + '}').join(rep);
+        }
+        html.push('<div class="katex-display">' + texSpan(filledTex, true) + '</div>');
+      }
+
+      for (var sj = 0; sj < wb.setupSlots.slots.length; sj++) {
+        var sl = wb.setupSlots.slots[sj];
+        var opts = Array.isArray(sl.options) ? sl.options : [];
+        html.push('<div class="wb-slot-row">');
+        html.push('<span style="font-size:13px;font-weight:600;color:var(--muted);">' + escapeHtml(sl.label || sl.id) + '</span>');
+        for (var ok = 0; ok < opts.length; ok++) {
+          var op = opts[ok];
+          var isSel = st.slotChoices[sl.id] === op.id;
+          var isBad = isSel && op.valid === false;
+          html.push(
+            '<button type="button" class="chip' + (isSel ? ' is-selected' : '') + (isBad ? ' is-invalid' : '') +
+            '" data-action="set-slot" data-slot="' + escapeHtml(sl.id) + '" data-opt="' + escapeHtml(op.id) + '">' +
+            escapeHtml(op.label || op.id) + (op.dimLabel ? ' (' + escapeHtml(op.dimLabel) + ')' : '') +
+            '</button>'
+          );
+        }
+        html.push('</div>');
+      }
+
+      if (st.slotsReady && wb.setupSlots.readyNote) {
+        html.push('<div style="font-size:13px;color:var(--ok);font-weight:600;">' + escapeHtml(wb.setupSlots.readyNote) + '</div>');
+      }
+      if (st.openConflict && st.openConflict.slotId) {
+        html.push('<div class="conflict-box"><div class="conflict-title">출발식 슬롯 충돌</div>');
+        if (st.openConflict.conflictTex) html.push('<div>' + texSpan(st.openConflict.conflictTex, true) + '</div>');
+        html.push('<div>' + escapeHtml(st.openConflict.reason || '') + '</div></div>');
+      }
+      html.push('</div>');
+    }
+
+    // Cumulative derivation for completed steps
+    var dSteps = Array.isArray(wb.decisionSteps) ? wb.decisionSteps : [];
+    if (st.workbenchStep > 0) {
+      html.push('<div class="derivation-list">');
+      for (var di = 0; di < Math.min(st.workbenchStep, dSteps.length); di++) {
+        var prevStep = dSteps[di];
+        var chosenChoiceId = st.workbenchChoices[prevStep.id != null ? prevStep.id : String(di)];
+        var chosenChoice = null;
+        var pChoices = Array.isArray(prevStep.choices) ? prevStep.choices : [];
+        for (var pci = 0; pci < pChoices.length; pci++) {
+          if (pChoices[pci] && (pChoices[pci].id === chosenChoiceId || pChoices[pci].valid === true)) {
+            chosenChoice = pChoices[pci];
+            if (pChoices[pci].id === chosenChoiceId) break;
+          }
+        }
+        html.push('<div class="derivation-item">');
+        html.push('<div style="font-size:12px;font-weight:700;color:var(--ok);">' + escapeHtml(prevStep.goal || ('단계 ' + (di + 1))) + '</div>');
+        if (chosenChoice && chosenChoice.resultTex) {
+          html.push('<div>' + texSpan(chosenChoice.resultTex, true) + '</div>');
+        }
+        if (chosenChoice && chosenChoice.why) {
+          html.push('<div style="font-size:13px;color:var(--muted);">' + escapeHtml(chosenChoice.why) + '</div>');
+        }
+        html.push('</div>');
+      }
+      html.push('</div>');
+    }
+
+    // Active decision step
+    if (st.slotsReady && st.workbenchStep < dSteps.length) {
+      var curStep = dSteps[st.workbenchStep];
+      html.push('<div style="margin-top:8px;">');
+      html.push('<div style="font-size:13px;font-weight:700;color:var(--accent);">' + escapeHtml(curStep.goal || ('단계 ' + (st.workbenchStep + 1))) + '</div>');
+      if (curStep.prompt) html.push('<p style="margin:4px 0 8px 0;">' + escapeHtml(curStep.prompt) + '</p>');
+      html.push('<div class="wb-choices">');
+      var curChoices = Array.isArray(curStep.choices) ? curStep.choices : [];
+      for (var ci = 0; ci < curChoices.length; ci++) {
+        var ch = curChoices[ci];
+        html.push(
+          '<button type="button" class="choice-card" data-action="pick-choice" data-step="' + st.workbenchStep +
+          '" data-choice="' + escapeHtml(ch.id) + '">' + escapeHtml(ch.label || ch.id) + '</button>'
+        );
+      }
+      html.push('</div>');
+      if (st.openConflict && !st.openConflict.slotId) {
+        html.push('<div class="conflict-box"><div class="conflict-title">이 전술은 막혀요</div>');
+        if (st.openConflict.conflictTex) html.push('<div>' + texSpan(st.openConflict.conflictTex, true) + '</div>');
+        html.push('<div>' + escapeHtml(st.openConflict.reason || '') + '</div></div>');
+      }
+      html.push('</div>');
+    } else if (st.slotsReady && st.workbenchStep >= dSteps.length && wb.verifyNote) {
+      html.push('<div class="verify-box"><div style="font-size:13px;font-weight:700;color:var(--ok);margin-bottom:4px;">검산 완료</div>');
+      html.push('<div>' + texSpan(wb.verifyNote, true) + '</div></div>');
+    }
+
+    html.push('</section>');
+    return html.join('');
+  }
+
+  function renderBreakerHtml(vm) {
+    var res = vm.result || {};
+    var html = [];
+    if (Array.isArray(res.eqChain) && res.eqChain.length > 0) {
+      html.push('<section class="card" aria-label="조건 연동 등호 체인">');
+      html.push('<h2 class="card-title">등호 사슬 점검</h2>');
+      html.push('<div class="eq-chain">');
+      for (var i = 0; i < res.eqChain.length; i++) {
+        var row = res.eqChain[i];
+        var broken = row && row.valid === false;
+        var rel = broken ? (row.brokenRel || '\\neq') : (row.rel || '=');
+        var expr = (row.lhs || '') + ' ' + rel + ' ' + (row.rhs || '');
+        html.push('<div class="eq-row' + (broken ? ' is-broken' : '') + '">');
+        if (broken) {
+          html.push('<div class="broken-equation">' + texSpan(row.lhs) + '<span class="broken-relation">' +
+            texSpan(rel) + '</span>' + texSpan(row.rhs) + '</div>');
+        } else {
+          html.push('<div>' + texSpan(expr, true) + '</div>');
+        }
+        if (broken && row.brokenReason) {
+          html.push('<div class="eq-broken-reason">' + escapeHtml(row.brokenReason) + '</div>');
+        }
+        html.push('</div>');
+      }
+      html.push('</div></section>');
+    }
+
+    if (res.counterexample && typeof res.counterexample === 'object') {
+      var ce = res.counterexample;
+      html.push('<section class="card counterexample-card" aria-label="최소 반례">');
+      html.push('<h2 class="card-title" style="color:var(--danger);">' + escapeHtml(ce.title || '최소 반례') + '</h2>');
+      if (ce.matrixTex) html.push('<div>' + texSpan(ce.matrixTex, true) + '</div>');
+      if (ce.checkTex) html.push('<div>' + texSpan(ce.checkTex, true) + '</div>');
+      if (ce.takeaway) html.push('<p style="margin:6px 0 0 0;font-size:14px;">' + escapeHtml(ce.takeaway) + '</p>');
+      html.push('</section>');
+    }
+
+    if (Array.isArray(res.branchTree) && res.branchTree.length > 0) {
+      html.push('<section class="card" aria-label="판정 분기">');
+      html.push('<h2 class="card-title">판정 분기</h2>');
+      html.push('<div class="branch-tree">');
+      for (var b = 0; b < res.branchTree.length; b++) {
+        var node = res.branchTree[b];
+        html.push(
+          '<div class="branch-node' + (node.active ? ' is-active' : '') + '">' +
+          '<strong>' + escapeHtml(node.label || '') + '</strong>' +
+          (node.detail ? '<div style="font-size:13px;color:var(--muted);">' + escapeHtml(node.detail) + '</div>' : '') +
+          '</div>'
+        );
+      }
+      html.push('</div></section>');
+    }
+    return html.join('');
+  }
+
+  function renderTunerHtml(vm) {
+    var res = vm.result || {};
+    var invs = Array.isArray(res.invariants) ? res.invariants : [];
+    var tgts = Array.isArray(res.targets) ? res.targets : [];
+    if (invs.length === 0 && tgts.length === 0) return '';
+
+    var html = ['<section class="tuner-split" aria-label="불변량과 목표">'];
+    html.push('<div class="card"><h2 class="card-title">항상 유지되는 불변량</h2>');
+    for (var i = 0; i < invs.length; i++) {
+      var inv = invs[i];
+      var ok = inv && inv.ok !== false;
+      html.push(
+        '<div class="status-item"><span>' + escapeHtml(inv.label || inv.id || '') +
+        '</span><span class="status-pill ' + (ok ? 'is-ok' : 'is-bad') + '">' +
+        (ok ? '유지됨' : '깨짐') + '</span></div>'
+      );
+    }
+    html.push('</div>');
+
+    html.push('<div class="card"><h2 class="card-title">조율 목표</h2>');
+    for (var j = 0; j < tgts.length; j++) {
+      var tgt = tgts[j];
+      var ach = tgt && tgt.achieved === true;
+      html.push(
+        '<div class="status-item"><span>' + escapeHtml(tgt.label || tgt.id || '') +
+        '</span><span class="status-pill ' + (ach ? 'is-ok' : 'is-pending') + '">' +
+        (ach ? '달성' : '미달성') + '</span></div>'
+      );
+    }
+    html.push('</div></section>');
+    return html.join('');
+  }
+
+  function renderTraceBarHtml(vm) {
+    var steps = vm.traceSteps || [];
+    if (steps.length === 0) return '';
+    var idx = vm.state.traceIndex;
+    var html = ['<nav class="trace-bar" aria-label="반복 단계 이동">'];
+    html.push('<button type="button" class="trace-pill" data-action="trace-step" data-idx="0">초기화</button>');
+    html.push('<button type="button" class="trace-pill" data-action="trace-prev"' + (idx <= 0 ? ' disabled' : '') + '>이전</button>');
+    for (var i = 0; i < steps.length; i++) {
+      var s = steps[i];
+      html.push(
+        '<button type="button" class="trace-pill' + (i === idx ? ' is-active' : '') +
+        '" data-action="trace-step" data-idx="' + i + '">' + escapeHtml(s.label || ('Step ' + i)) + '</button>'
+      );
+    }
+    html.push('<button type="button" class="trace-pill" data-action="trace-next"' + (idx >= steps.length - 1 ? ' disabled' : '') + '>다음</button>');
+    html.push('</nav>');
+    return html.join('');
+  }
+
+  function renderMatrixViewHtml(matrixView, state) {
+    if (!matrixView || !Array.isArray(matrixView.data) || matrixView.data.length === 0) return '';
+    var rows = matrixView.data.length;
+    var cols = Array.isArray(matrixView.data[0]) ? matrixView.data[0].length : 0;
+    var mid = matrixView.id || 'main';
+    var showDim = state.toggles && state.toggles.dimBadge !== false;
+    var focus = state.focusCell;
+
+    var html = ['<section class="card matrix-card" aria-label="행렬 보기">'];
+    html.push('<div class="matrix-head">');
+    html.push('<h2 class="card-title" style="margin:0;">' + escapeHtml(matrixView.title || '행렬') + '</h2>');
+    if (showDim) {
+      html.push('<span class="dim-chip">' + rows + ' × ' + cols + '</span>');
+    }
+    html.push('</div>');
+    html.push('<div class="matrix-scroll"><table class="matrix-table"><tbody>');
+    for (var r = 0; r < rows; r++) {
+      html.push('<tr>');
+      var rowArr = matrixView.data[r] || [];
+      for (var c = 0; c < rowArr.length; c++) {
+        var val = rowArr[c];
+        var text = typeof val === 'number' && Number.isFinite(val) ? fmtTick(val) : String(val == null ? '' : val);
+        var isFocus = focus && focus.row === r && focus.col === c && focus.matrixId === mid;
+        html.push(
+          '<td><button type="button" class="matrix-cell' + (isFocus ? ' is-focus' : '') +
+          '" data-action="focus-cell" data-row="' + r + '" data-col="' + c + '" data-mid="' + escapeHtml(mid) + '">' +
+          escapeHtml(text) + '</button></td>'
+        );
+      }
+      html.push('</tr>');
+    }
+    html.push('</tbody></table></div></section>');
+    return html.join('');
+  }
+
+  function renderChangesHtml(vm) {
+    var changes = vm.result && Array.isArray(vm.result.changes) ? vm.result.changes : [];
+    if (changes.length === 0) return '';
+    var html = ['<section class="card" aria-label="변수 변화">'];
+    html.push('<h2 class="card-title">고정 vs 갱신</h2>');
+    for (var i = 0; i < changes.length; i++) {
+      var ch = changes[i];
+      var isFrozen = ch && ch.frozen === true;
+      html.push('<div class="change-row' + (isFrozen ? '' : ' is-updated') + '">');
+      html.push(
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+        '<strong>' + escapeHtml(ch.label || ch.id || '') + '</strong>' +
+        '<span class="status-pill ' + (isFrozen ? 'is-pending' : 'is-ok') + '">' + (isFrozen ? '고정' : '갱신') + '</span></div>'
+      );
+      if (isFrozen) {
+        html.push('<div class="change-val">' + escapeHtml(ch.after != null ? ch.after : ch.before) + ' (유지)</div>');
+      } else {
+        html.push('<div class="change-val">' + escapeHtml(ch.before) + ' → ' + escapeHtml(ch.after) + '</div>');
+      }
+      html.push('</div>');
+    }
+    html.push('</section>');
+    return html.join('');
+  }
+
+  function mountMLLab(spec, rootEl, opts) {
+    var container = rootEl || (typeof document !== 'undefined' ? document.getElementById('ml-lab-root') : null);
+    if (!container) throw new Error('mountMLLab requires a valid rootEl');
+
+    var initialTheme = (opts && opts.theme) || detectInitialTheme();
+    var ctrl = createLabController(spec, Object.assign({}, opts || {}, { theme: initialTheme }));
+
+    function applyThemeDom(theme) {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+      safeStorageSet('od-theme', theme);
+    }
+
+    applyThemeDom(initialTheme);
+
+    function isDesktopViewport() {
+      try {
+        return typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+      } catch (_) {
+        return true;
+      }
+    }
+
+    function renderMath(el) {
+      if (typeof globalThis.katex !== 'undefined' && globalThis.katex && typeof globalThis.katex.render === 'function') {
+        var slots = el.querySelectorAll('[data-tex]');
+        for (var i = 0; i < slots.length; i++) {
+          var node = slots[i];
+          var tex = node.getAttribute('data-tex') || '';
+          var display = node.getAttribute('data-display') === '1';
+          try {
+            globalThis.katex.render(tex, node, { displayMode: display, throwOnError: false });
+          } catch (_) {
+            node.textContent = tex;
+          }
+        }
+      }
+      if (typeof globalThis.renderMathInElement === 'function') {
+        try {
+          globalThis.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+            ],
+            throwOnError: false,
+          });
+        } catch (_) {
+          // Ignore
+        }
+      }
+    }
+
+    var liveSlider = null;
+
+    function render() {
+      var vm = ctrl.getViewModel();
+      var st = vm.state;
+      var res = vm.result || {};
+      applyThemeDom(st.theme);
+
+      var desktop = isDesktopViewport();
+      var predictInRight = desktop && st.panels.right;
+
+      var appClasses = ['lab-app'];
+      if (!st.panels.left) appClasses.push('is-left-closed');
+      if (!st.panels.right) appClasses.push('is-right-closed');
+
+      var out = [];
+      out.push('<div class="' + appClasses.join(' ') + '" data-drawer="' + escapeHtml(st.drawer) + '">');
+
+      // Header
+      out.push('<header class="lab-header">');
+      out.push('<div class="lab-header-left">');
+      out.push('<button type="button" class="drawer-toggle" data-action="toggle-panel" data-side="left" aria-label="설정 패널">설정</button>');
+      out.push('<h1 class="lab-title">' + escapeHtml(spec.title || '') + '</h1>');
+
+      if (vm.modes.length > 1) {
+        out.push('<div class="mode-seg" role="tablist" aria-label="모드 선택">');
+        for (var mi = 0; mi < vm.modes.length; mi++) {
+          var m = vm.modes[mi];
+          var active = m.key === st.mode;
+          out.push(
+            '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') +
+            '" class="seg-btn' + (active ? ' is-active' : '') +
+            '" data-action="set-mode" data-mode="' + escapeHtml(m.key) + '">' + escapeHtml(m.label) + '</button>'
+          );
+        }
+        out.push('</div>');
+      }
+
+      if (vm.cases.length > 0) {
+        out.push('<select class="case-select" aria-label="사례" data-action="select-case">');
+        for (var ci = 0; ci < vm.cases.length; ci++) {
+          var c = vm.cases[ci];
+          var cid = caseKeyOf(c, ci);
+          out.push(
+            '<option value="' + escapeHtml(cid) + '"' + (vm.selectedCaseId === cid ? ' selected' : '') + '>' +
+            escapeHtml(c.label || cid) + '</option>'
+          );
+        }
+        if (vm.selectedCaseId === CUSTOM_CASE_ID) {
+          out.push('<option value="' + CUSTOM_CASE_ID + '" selected>' + CUSTOM_CASE_LABEL + '</option>');
+        }
+        out.push('</select>');
+      }
+      out.push('</div>');
+
+      out.push('<div class="lab-header-right">');
+      out.push(
+        '<button type="button" data-action="toggle-theme" aria-label="테마 전환">' +
+        (st.theme === 'dark' ? '라이트' : '다크') + '</button>'
+      );
+      out.push('<button type="button" class="drawer-toggle" data-action="toggle-panel" data-side="right" aria-label="해설 패널">해설</button>');
+      out.push('</div>');
+      out.push('</header>');
+
+      // Shell
+      out.push('<div class="lab-shell">');
+
+      // Left Panel
+      out.push('<aside class="panel-left" aria-label="설정 및 조건">');
+      out.push('<div class="drawer-close-row"><strong>설정</strong><button type="button" data-action="close-drawer">닫기</button></div>');
+
+      if (vm.params.length > 0) {
+        out.push('<section class="card"><h2 class="card-title">파라미터</h2>');
+        for (var pi = 0; pi < vm.params.length; pi++) {
+          var p = vm.params[pi];
+          var val = st.params[p.key];
+          out.push('<div class="param-row">');
+          out.push('<div class="param-head"><label for="param-' + escapeHtml(p.key) + '">' + escapeHtml(p.label || p.key) + '</label><span class="param-val">' + escapeHtml(fmtTick(val)) + '</span></div>');
+          out.push(
+            '<input id="param-' + escapeHtml(p.key) + '" class="param-slider" type="range" data-action="set-param" data-key="' +
+            escapeHtml(p.key) + '" min="' + escapeHtml(p.min != null ? p.min : 0) +
+            '" max="' + escapeHtml(p.max != null ? p.max : 10) +
+            '" step="' + escapeHtml(p.step != null ? p.step : 0.1) +
+            '" value="' + escapeHtml(val) + '">'
+          );
+          out.push('</div>');
+        }
+        out.push('</section>');
+      }
+
+      if (vm.conds.length > 0) {
+        out.push('<section class="card"><h2 class="card-title">전제 조건</h2><div style="display:flex;flex-direction:column;gap:8px;">');
+        for (var coi = 0; coi < vm.conds.length; coi++) {
+          var cond = vm.conds[coi];
+          var on = Boolean(st.conds[cond.key]);
+          out.push(
+            '<button type="button" class="cond-toggle" aria-pressed="' + (on ? 'true' : 'false') +
+            '" data-action="toggle-cond" data-key="' + escapeHtml(cond.key) + '">' +
+            '<span>' + escapeHtml(cond.label || cond.key) + '</span>' +
+            '<span class="cond-badge ' + (on ? 'is-on' : 'is-off') + '">' + (on ? '유지' : '깨짐') + '</span></button>'
+          );
+        }
+        out.push('</div></section>');
+      }
+
+      if (vm.mistakes.length > 0) {
+        out.push('<section class="card"><h2 class="card-title">자주 하는 실수</h2>');
+        for (var mki = 0; mki < vm.mistakes.length; mki++) {
+          var mk = vm.mistakes[mki];
+          out.push('<div class="mistake-item"><div class="mistake-title">' + escapeHtml(mk.title) + '</div><div class="mistake-text">' + escapeHtml(mk.text) + '</div></div>');
+        }
+        out.push('</section>');
+      }
+      out.push('</aside>');
+
+      // Center Stage
+      out.push('<main class="stage">');
+      if (!predictInRight) {
+        out.push(renderPredictHtml(vm));
+      }
+
+      if (Array.isArray(res.tiles) && res.tiles.length > 0) {
+        out.push('<div class="tiles-grid">');
+        for (var ti = 0; ti < res.tiles.length; ti++) {
+          var tile = res.tiles[ti];
+          var tVal = typeof tile.val === 'number' && Number.isFinite(tile.val) ? fmtTick(tile.val) : String(tile.val == null ? '' : tile.val);
+          out.push('<div class="tile"><div class="tile-label">' + escapeHtml(tile.label || tile.id || '') + '</div><div class="tile-val">' + escapeHtml(tVal) + '</div></div>');
+        }
+        out.push('</div>');
+      }
+
+      if (vm.archetype === 'workbench') out.push(renderWorkbenchHtml(vm));
+      if (vm.archetype === 'breaker') out.push(renderBreakerHtml(vm));
+      if (vm.archetype === 'tuner') out.push(renderTunerHtml(vm));
+
+      // Shared stage visuals (plot2d + matrixView)
+      var stageObj = res.stage || {};
+      var hasPlot = Boolean(stageObj.plot2d || stageObj.svg);
+      var hasMatrix = Boolean(stageObj.matrixView && Array.isArray(stageObj.matrixView.data) && stageObj.matrixView.data.length > 0);
+      if (hasPlot || hasMatrix) {
+        out.push('<div class="stage-visuals' + (hasPlot && hasMatrix ? ' has-both' : '') + '">');
+        if (hasPlot) {
+          out.push('<section class="card plot2d-wrap" aria-label="시각화">');
+          out.push(stageObj.plot2d ? renderPlot2dSvg(stageObj.plot2d) : stageObj.svg);
+          out.push('</section>');
+        }
+        if (hasMatrix) {
+          out.push(renderMatrixViewHtml(stageObj.matrixView, st));
+        }
+        out.push('</div>');
+      }
+
+      if (vm.archetype === 'trace') {
+        out.push(renderTraceBarHtml(vm));
+      }
+      out.push('</main>');
+
+      // Right Panel
+      out.push('<aside class="panel-right" aria-label="해설 및 변화">');
+      out.push('<div class="drawer-close-row"><strong>해설</strong><button type="button" data-action="close-drawer">닫기</button></div>');
+      if (predictInRight) {
+        out.push(renderPredictHtml(vm));
+      }
+      out.push(renderChangesHtml(vm));
+      if (res.formula) {
+        out.push('<section class="card"><h2 class="card-title">핵심 식</h2><div>' + texSpan(res.formula, true) + '</div></section>');
+      }
+      if (res.summary) {
+        out.push('<section class="card"><h2 class="card-title">현재 상태 요약</h2><p style="margin:0;font-size:14px;">' + escapeHtml(res.summary) + '</p></section>');
+      }
+      out.push('</aside>');
+
+      out.push('</div>'); // .lab-shell
+      out.push('<div class="drawer-backdrop" data-action="close-drawer" aria-hidden="true"></div>');
+      out.push('</div>'); // .lab-app
+
+      var previous = document.activeElement;
+      var focused = previous && container.contains(previous) && previous.matches('[data-action]');
+      if (liveSlider && container.contains(liveSlider)) {
+        // Keep the native range and its ancestors attached throughout pointer capture.
+        var next = document.createElement('template');
+        next.innerHTML = out.join('');
+        ['.lab-header', '.stage', '.panel-right'].forEach(function (selector) {
+          container.querySelector(selector).replaceWith(next.content.querySelector(selector));
+        });
+        liveSlider.parentElement.querySelector('.param-val').textContent = fmtTick(liveSlider.valueAsNumber);
+      } else {
+        container.innerHTML = out.join('');
+      }
+      if (focused && !previous.isConnected) {
+        var selector = Array.from(previous.attributes)
+          .filter(function (attr) { return attr.name.startsWith('data-'); })
+          .map(function (attr) { return '[' + attr.name + '=' + CSS.escape(attr.value) + ']'; })
+          .join('');
+        var replacement = container.querySelector(selector);
+        if (!replacement && previous.dataset.action === 'pick-choice') {
+          replacement = container.querySelector('[data-action="pick-choice"]') || container.querySelector('[data-action="reset-wb"]');
+        }
+        if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true });
+      }
+      renderMath(container);
+    }
+
+    function onClick(ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+      if (!target) return;
+      var action = target.getAttribute('data-action');
+      if (action === 'set-mode') {
+        ctrl.setMode(target.getAttribute('data-mode'));
+      } else if (action === 'toggle-cond') {
+        ctrl.toggleCond(target.getAttribute('data-key'));
+      } else if (action === 'set-slot') {
+        ctrl.setSlot(target.getAttribute('data-slot'), target.getAttribute('data-opt'));
+      } else if (action === 'pick-choice') {
+        ctrl.pickChoice(Number(target.getAttribute('data-step')), target.getAttribute('data-choice'));
+      } else if (action === 'reset-wb') {
+        ctrl.resetWorkbench();
+      } else if (action === 'answer-predict') {
+        ctrl.answerPredict(target.getAttribute('data-choice'));
+      } else if (action === 'verify-predict') {
+        ctrl.verifyPredict();
+      } else if (action === 'dismiss-predict') {
+        ctrl.dismissPredict();
+      } else if (action === 'trace-step') {
+        ctrl.setTraceIndex(Number(target.getAttribute('data-idx')));
+      } else if (action === 'trace-prev') {
+        ctrl.setTraceIndex(ctrl.getState().traceIndex - 1);
+      } else if (action === 'trace-next') {
+        ctrl.setTraceIndex(ctrl.getState().traceIndex + 1);
+      } else if (action === 'focus-cell') {
+        ctrl.focusMatrixCell(
+          Number(target.getAttribute('data-row')),
+          Number(target.getAttribute('data-col')),
+          target.getAttribute('data-mid')
+        );
+      } else if (action === 'toggle-theme') {
+        ctrl.setTheme(ctrl.getState().theme === 'dark' ? 'light' : 'dark');
+      } else if (action === 'toggle-panel') {
+        var side = target.getAttribute('data-side');
+        if (isDesktopViewport()) {
+          ctrl.togglePanel(side);
+        } else {
+          var curDrawer = ctrl.getState().drawer;
+          if (curDrawer === side) ctrl.closeDrawer();
+          else ctrl.togglePanel(side, true);
+        }
+      } else if (action === 'close-drawer') {
+        ctrl.closeDrawer();
+      }
+    }
+
+    function onChange(ev) {
+      var target = ev.target;
+      if (!target || !target.getAttribute) return;
+      var action = target.getAttribute('data-action');
+      if (action === 'select-case') {
+        ctrl.selectCase(target.value);
+      }
+    }
+
+    function onInput(ev) {
+      var target = ev.target;
+      if (!target || !target.getAttribute) return;
+      if (target.getAttribute('data-action') === 'set-param') {
+        liveSlider = target;
+        try {
+          ctrl.setParam(target.getAttribute('data-key'), Number(target.value));
+        } finally {
+          liveSlider = null;
+        }
+      }
+    }
+
+    function onKeyDown(ev) {
+      if (ev.key === 'Escape') {
+        ctrl.closeDrawer();
+      }
+    }
+
+    function onResize() {
+      render();
+    }
+
+    var unsub = ctrl.subscribe(render);
+    container.addEventListener('click', onClick);
+    container.addEventListener('change', onChange);
+    container.addEventListener('input', onInput);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('resize', onResize);
+    }
+
+    render();
+
+    function destroy() {
+      unsub();
+      container.removeEventListener('click', onClick);
+      container.removeEventListener('change', onChange);
+      container.removeEventListener('input', onInput);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('resize', onResize);
+        if (window.__ML_LAB__ === api) {
+          delete window.__ML_LAB__;
+        }
+      }
+      container.innerHTML = '';
+    }
+
+    var api = {
+      getState: ctrl.getState,
+      setMode: ctrl.setMode,
+      selectCase: ctrl.selectCase,
+      setParam: ctrl.setParam,
+      toggleCond: ctrl.toggleCond,
+      setTraceIndex: ctrl.setTraceIndex,
+      setSlot: ctrl.setSlot,
+      pickChoice: ctrl.pickChoice,
+      resetWorkbench: ctrl.resetWorkbench,
+      answerPredict: ctrl.answerPredict,
+      verifyPredict: ctrl.verifyPredict,
+      dismissPredict: ctrl.dismissPredict,
+      focusMatrixCell: ctrl.focusMatrixCell,
+      setTheme: ctrl.setTheme,
+      togglePanel: ctrl.togglePanel,
+      closeDrawer: ctrl.closeDrawer,
+      listProbeStates: ctrl.listProbeStates,
+      applyProbeState: ctrl.applyProbeState,
+      destroy: destroy,
+    };
+
+    if (typeof window !== 'undefined') {
+      window.__ML_LAB__ = api;
+    }
+
+    return api;
+  }
+
+  return {
+    createLabController: createLabController,
+    renderPlot2dSvg: renderPlot2dSvg,
+    mountMLLab: mountMLLab,
+  };
+});
+
+(function () {
+  const lab = { exports: {} };
+  const load = new Function("exports", "module", "// Both coordinates are independent observations. Only the mixture weights are fitted.\nconst initialWeights = [0.5, 0.5];\nconst means = [0, 0];\nconst variances = [1, 4];\nconst isStationary = state => state.caseId === 'stationary';\nconst mistakes = [\n  { title: '엔트로피의 자리', text: '완전 데이터 로그우도의 기댓값에 q의 엔트로피를 더해야 ELBO가 돼요.' },\n  { title: '고정할 분포', text: 'M-step에서는 E-step에서 구한 책임도를 고정하고 혼합비를 골라요.' },\n  { title: '같아지는 조건', text: '현재 q가 현재 혼합비의 사후분포와 같으면 KL은 0이에요.' },\n];\n\nfunction workbench(state) {\n  const fixed = isStationary(state);\n  return {\n    problemCue: '두 독립 관측을 x, 숨은 성분을 z, 성분에 줄 확률분포를 q라고 해요. L은 두 점의 로그우도, B는 ELBO예요. KL은 q와 사후분포의 차이를 재요. 평균과 분산은 고정하고 θ 중 첫 성분의 혼합비 π₁만 골라요. 둘째 혼합비는 1−π₁예요.',\n    setupSlots: {\n      templateTex: 'L(\\\\theta)=\\\\slot{0}+\\\\slot{1}',\n      readyNote: '로그우도에서 하한 B를 빼면 q로 평균 낸 log(q(z)/p(z|x,θ))가 남아요. 이 값이 q에서 사후분포로 잰 KL이에요.',\n      slots: [\n        { id: 'base', label: '하한', def: null, options: [\n          { id: 'elbo', label: 'ELBO', tex: 'B(q,\\\\theta)', valid: true },\n          { id: 'joint', label: '결합 로그밀도의 기댓값', tex: '\\\\mathbb E_q\\\\log p(x,z|\\\\theta)', valid: false,\n            conflictReason: '결합 로그밀도의 기댓값에는 q의 엔트로피가 빠져 있어요.' },\n        ] },\n        { id: 'gap', label: '간격', def: null, options: [\n          { id: 'reverse', label: '사후분포에서 q로', tex: 'D_{\\\\rm KL}(p\\\\Vert q)', valid: false,\n            conflictReason: '로그우도에서 하한을 빼면 q로 평균 낸 log(q(z)/p(z|x,θ))가 남아요. 그래서 KL의 첫 인수는 q이고 둘째는 사후분포예요.' },\n          { id: 'forward', label: 'q에서 사후분포로', tex: 'D_{\\\\rm KL}(q\\\\Vert p(z|x,\\\\theta))', valid: true },\n        ] },\n      ],\n    },\n    decisionSteps: [\n      { id: 'touch', goal: '① 출발점에서 등호 만들기', prompt: '옛 혼합비에서 하한을 로그우도에 어떻게 붙일까요?', choices: [\n        { id: 'drop', label: '엔트로피를 빼고 기댓값만 써요', valid: false,\n          conflictTex: '-1.8431+0.6365\\\\approx-1.2066',\n          conflictReason: '첫 관측 하나만 보면 기댓값은 −1.8431이에요. 사후분포의 엔트로피 0.6365를 더해야 그 점의 로그우도 −1.2066이 돼요.' },\n        { id: 'posterior', label: 'q를 옛 사후분포로 맞춰요', valid: true,\n          resultTex: 'L(\\\\theta^t)=B(q^t,\\\\theta^t)',\n          why: '위첨자 t는 현재 반복 번호예요. E-step에서 qᵗ를 현재 사후분포로 두면 KL이 0이어서 첫 등호가 생겨요.' },\n      ] },\n      { id: 'maximize', goal: '② 같은 하한에서 혼합비 고르기', prompt: '어떤 두 값을 비교해야 다음 부등식이 생길까요?', choices: [\n        { id: 'weight', label: 'q를 고정하고 혼합비를 골라요', valid: true,\n          resultTex: 'B(q^t,\\\\theta^t)\\\\le B(q^t,\\\\theta^{t+1})',\n          why: 'Q는 결합 로그밀도의 기댓값이고, B=Q+H(qᵗ)에서 엔트로피 H(qᵗ)는 고정돼요. 따라서 Q를 최대화하면 같은 하한 B도 최대가 돼요. 옛 혼합비도 후보예요. 그래서 하한은 줄지 않아요.' },\n        { id: 'both', label: '각 후보 혼합비에서 q도 다시 맞춰요', valid: false,\n          conflictTex: 'B(q^t,\\\\theta^{t+1})\\\\quad\\\\text{vs.}\\\\quad B(q^{t+1},\\\\theta^{t+1})',\n          conflictReason: 'q까지 다시 맞추면 후보마다 하한 곡선이 달라져요. M-step은 옛 책임도로 만든 한 곡선 위에서 최대점을 찾아요.' },\n      ] },\n      { id: 'ceiling', goal: '③ 새 로그우도에 연결하기', prompt: '새 혼합비에서 하한과 로그우도 중 어느 쪽이 클까요?', choices: [\n        { id: 'negative', label: 'KL을 빼서 로그우도를 구해요', valid: false,\n          conflictTex: 'D_{\\\\rm KL}\\\\ge 0',\n          conflictReason: '로그우도에서 하한을 뺀 값이 KL이에요. 하한에 KL을 더하면 로그우도가 돼요.' },\n        { id: 'positive', label: '하한에 음이 아닌 KL을 더해요', valid: true,\n          resultTex: 'B(q^t,\\\\theta^{t+1})\\\\le L(\\\\theta^{t+1})',\n          why: '세 줄을 이으면 로그우도는 줄지 않아요. 검산식의 ΔB는 qᵗ를 고정한 하한 상승량이고, KL은 qᵗ에서 새 사후분포로 잰 간격이에요. 둘이 같은 분포면 마지막도 등호예요.' },\n      ] },\n    ],\n    verifyNote: fixed ? '\\\\Delta L=0+0=\\\\log 1=0'\n      : '\\\\Delta L=\\\\log(19/18)\\\\approx\\\\underbrace{0.0279}_{\\\\Delta B}+\\\\underbrace{0.0262}_{\\\\rm KL}=0.0541',\n  };\n}\n\nconst traceSteps = [\n  { id: 'start', label: '출발' }, { id: 'first-e', label: 'E₁ · 하한 밀착' },\n  { id: 'first-m', label: 'M₁ · 고정 q 위 최대화' }, { id: 'read', label: '새 로그우도 확인' },\n  { id: 'second-e', label: 'E₂ · 다음 밀착' },\n];\nconst predict = {\n  prompt: 'q는 각 관측이 어느 성분에서 나왔는지에 줄 확률이에요. 이 q를 고정한 M-step 직후, 새 로그우도는 하한과 비교해 어디에 있을까요? 주 예에서는 첫 성분 혼합비 π₁이 1/2에서 7/12로 옮겨요.',\n  options: [\n    { id: 'above', label: '하한 이상이에요', correct: true },\n    { id: 'below', label: '하한보다 항상 낮아요', correct: false },\n    { id: 'equal', label: '언제나 하한과 같아요', correct: false },\n  ],\n  explain: '옛 q와 새 사후분포 사이의 KL만큼 로그우도가 높아요. 주 예의 틈은 0.0262예요. 정지점에서는 혼합비와 사후분포가 유지돼 틈이 0이에요.',\n  check: { before: { traceIndex: 1 }, after: { traceIndex: 3 } },\n};\n\nfunction experiment(state, ml) {\n  const fixed = isStationary(state);\n  const xs = [0, Math.sqrt((fixed ? 16 : 8) * Math.log(2) / 3)];\n  const densities = xs.map(x => variances.map(v => ml.normalPdf(x, 0, v)));\n  const first = ml.gmm1dEStep(xs, initialWeights, means, variances);\n  const next = ml.gmm1dMStep(xs, first.resp, { freezeMu: true, freezeVar: true, mus: means, vars: variances });\n  const second = ml.gmm1dEStep(xs, next.pis, means, variances);\n  const i = state.traceIndex;\n  const q = i === 0 ? [initialWeights, initialWeights] : i === 4 ? second.resp : first.resp;\n  const pi = i \u003c 2 ? 0.5 : next.pis[0];\n  function values(weight) {\n    const terms = densities.map(([a, b], n) => ml.elboDiscrete([weight * a, (1 - weight) * b], q[n]));\n    return {\n      likelihood: terms[0].logEvidence + terms[1].logEvidence,\n      bound: terms[0].elbo + terms[1].elbo, gap: terms[0].kl + terms[1].kl,\n    };\n  }\n  const current = values(pi);\n  const grid = [...new Set([...Array.from({ length: 81 }, (_, k) => (10 + k) / 100), fixed ? 0.5 : 7/12])].sort((a,b) => a-b);\n  const samples = grid.map(weight => ({ weight, ...values(weight) }));\n  const qStart = '(1/2, 1/2)';\n  const qFirst = fixed ? '(2/3, 1/3)' : '(2/3, 1/2)';\n  const qSecond = fixed ? qFirst : '(14/19, 7/12)';\n  const qWords = [qStart, qFirst, qFirst, qFirst, qSecond];\n  const weightWords = ['1/2', '1/2', fixed ? '1/2' : '7/12', fixed ? '1/2' : '7/12', fixed ? '1/2' : '7/12'];\n  const data = fixed ? '(교과서 보충) 둘째 점은 √(16 ln 2/3)예요. ' : '둘째 점은 √(8 ln 2/3)예요. ';\n  const details = [\n    data + '첫 점은 0이에요. x는 두 관측 (x₁, x₂), zₙ은 n번째 관측의 성분 번호예요. θ는 모델의 파라미터이고 위첨자 t는 갱신 전 반복을 뜻해요. 평균 0과 분산 1·4를 고정하고 π₁만 갱신해요. 처음에는 두 점 모두 첫 성분 확률을 1/2로 놓아요.',\n    fixed ? '두 점의 성분 밀도비가 2와 1/2라서 첫 성분 책임도는 2/3와 1/3이에요. 옛 혼합비에서 두 곡선이 닿아요.'\n      : '첫 점의 성분 밀도비는 2이고 둘째 점에서는 두 밀도가 같아요. 첫 성분 책임도는 2/3와 1/2예요. π₁=1/2에서 두 곡선이 닿아요.',\n    fixed ? '책임도 평균 (2/3+1/3)/2가 1/2예요. 하한을 최대화해도 혼합비는 그대로예요.'\n      : '첫 성분의 유효 개수는 2/3+1/2=7/6이에요. 두 점으로 나눈 7/12에서 옛 q의 하한이 가장 높아요.',\n    fixed ? '두 점 모두 혼합밀도가 그대로예요. 우도비는 1이고 로그우도와 하한의 틈은 0이에요.'\n      : '첫 점의 혼합밀도비는 (1+7/12)/(1+1/2)=19/18이고 둘째 점은 1이에요. 전체 로그우도가 ln(19/18)만큼 올라요.',\n    fixed ? '같은 혼합비의 사후분포를 다시 구하니 두 책임도도 그대로예요. 등호인 채 한 바퀴를 마쳐요.'\n      : '새 혼합비에서 책임도를 다시 구해요. 두 점의 첫 성분 확률이 14/19와 7/12가 되면서 하한이 새 로그우도에 닿아요.',\n  ];\n  const changes = [\n    { id: 'pi', label: '첫 성분 혼합비 π₁', before: weightWords[Math.max(0,i-1)], after: weightWords[i], frozen: i !== 2 },\n    { id: 'q', label: '두 점의 첫 성분 확률 q', before: qWords[Math.max(0,i-1)], after: qWords[i], frozen: i !== 1 && i !== 4 },\n  ];\n  if (i === 3) changes.push({ id: 'reading', label: '두 점의 우도비 판독', before: '미확인', after: fixed ? '1' : '19/18', frozen: false });\n  return {\n    tiles: [\n      { id: 'pi', label: '혼합비 π₁', val: weightWords[i] },\n      { id: 'likelihood', label: '로그우도 · 실선', val: current.likelihood.toFixed(4) },\n      { id: 'bound', label: '하한 · 점선', val: current.bound.toFixed(4) },\n      { id: 'gap', label: 'KL 간격', val: Math.abs(current.gap).toFixed(4) },\n    ],\n    summary: details[i], changes,\n    formula: [\n      'q(z_n=1)=1/2', 'q^t(z)=p(z|x,\\\\theta^t)',\n      '\\\\pi_1^{t+1}=\\\\tfrac12\\\\sum_{n=1}^{2}q^t(z_n=1)',\n      fixed ? '\\\\Delta L=\\\\log 1=0' : '\\\\Delta L=\\\\log(19/18)',\n      'q^{t+1}(z)=p(z|x,\\\\theta^{t+1})',\n    ][i],\n    stage: { plot2d: {\n      title: '첫 성분 혼합비에 따른 두 점의 로그우도와 현재 q의 하한',\n      xLabel: '첫 성분 혼합비 π₁', yLabel: '두 점의 합  ·  실선 로그우도  /  점선 하한',\n      xDomain: [0.1, 0.9], yDomain: fixed ? [-4.8,-3.4] : [-4.9,-2.7],\n      curves: [{ cls: 'fig-ink', points: samples.map(s => [s.weight, s.likelihood]) }],\n      dashedCurves: [{ cls: 'fig-accent', points: samples.map(s => [s.weight, s.bound]) }],\n      vline: { x: pi, cls: 'fig-muted' },\n      points: [{ x: pi, y: current.likelihood, cls: 'fig-ink', r: 4 }, { x: pi, y: current.bound, cls: 'fig-accent', r: 2.5 }],\n    } },\n  };\n}\n\nmodule.exports = {\n  id: '1125-em-elbo', title: 'ELBO 부등식 사슬과 EM 한 바퀴',\n  modes: [\n    { key: 'chain', label: '부등식 사슬', archetype: 'workbench', workbench },\n    { key: 'step', label: 'EM 한 바퀴', archetype: 'trace', traceSteps, predict },\n  ],\n  cases: [{ id: 'lecture', label: '정리노트 예시' }, { id: 'stationary', label: '정지점 (교과서 보충)' }],\n  mistakes: { chain: mistakes, step: mistakes },\n  evaluate(state, ml) {\n    if (state.mode === 'step') return experiment(state, ml);\n    return { summary: isStationary(state)\n      ? '(교과서 보충) 두 점의 첫 성분 책임도가 2/3와 1/3이면 평균은 1/2예요. 혼합비가 유지될 때 부등식에서 등호가 되는 곳을 찾아보세요.'\n      : '첫 성분 책임도 2/3와 1/2의 평균은 7/12예요. 혼합비를 1/2에서 그 값으로 옮길 때 로그우도가 줄지 않는 이유를 세 줄로 이어요.' };\n  },\n};\n");
+  load.call(lab.exports, lab.exports, lab);
+  MLLabRuntime.mountMLLab(lab.exports, document.getElementById("ml-lab-root"));
+})();</script>
+</body>
+</html>
