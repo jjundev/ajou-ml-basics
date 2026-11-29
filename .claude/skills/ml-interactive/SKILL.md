@@ -1,50 +1,95 @@
 ---
 name: ml-interactive
-description: 머신러닝기초 날짜나 주제로 수치·분포·그래프를 조작하는 인터랙티브 자료가 필요할 때 사용한다. 인터랙티브 HTML 생성, ML 시각 실험, 기존 자료 연결 또는 /ml-interactive [MMDD|주제]에 사용한다. 정리노트와 복습문제 생성은 ml-review-pack을 사용한다.
+description: 머신러닝기초에서 복습문제 손풀이의 출발식, 다음 전술, 전제 조건, 불변량, 반복 갱신을 직접 실험하는 HTML이 필요할 때 사용한다. /ml-interactive [MMDD|MMDD-MMDD|주제], 한 문항 브리프, 기존 인터랙티브 연결·복원 요청에 적용한다.
 ---
 
 # 머신러닝 인터랙티브
 
-공통 그래프·수식 전개 셸로 개념을 직접 조작하는 HTML을 만들고 정리노트의 해당 설명에 현재 탭에서 열리는 링크를 연결한다. 원본은 `.claude/skills/ml-interactive`, `.agents/skills/ml-interactive`는 상대 심볼릭 링크다. Node.js 20 이상이 필요하다.
+학생이 손풀이 중 망설이는 판단 하나를 조작으로 연습하게 한다. 정리노트와 복습문제 제작은 `ml-review-pack`을 사용한다. 새 자료의 원본은 순수 CommonJS `lab.js` 한 파일이다.
 
-## 대상과 근거
+## 대상 찾기
 
-REPO는 현재 머신러닝 프로젝트다. `복습노트/`, `STT/`, `강의노트/`, `교과서/Mathematics_for_Machine_Learning.pdf`를 확인한다. 인자 없이 호출하면 날짜·주제 사용법을 안내한다.
-
-```powershell
-node SKILL/scripts/resolve.cjs REPO '1014'
-node SKILL/scripts/resolve.cjs REPO '가우시안 곱'
-```
-
-출력의 folder, notes, noteHtml, stt, existing, next는 실제 파일 경로다. 구형 루트 MD와 .pack MD를 모두 읽고 같은 이름이면 .pack이 우선이다. NFC/NFD 경로를 임의로 다시 조합하지 않는다. 날짜 범위가 모호하면 AMBIGUOUS_TARGET을 보고한다.
-
-정리노트·STT·강의 PDF·MML 관련 절을 읽어 배운 범위와 예고를 구별한다. PDF 페이지는 실제 파일에서 확인한다. 수식이 충돌하면 유도와 교과서로 검산하고 교정 근거를 기록한다.
-
-## 생성
-
-1. [주제 선정](references/topic-selection.md)을 읽는다. 날짜는 좋은 후보 2–4개, 특정 주제는 1개가 기본이다. 부족하면 억지로 채우지 않는다. existing의 제목과 HTML 내용을 읽어 같은 실험을 중복 생성하지 않는다.
-2. OS 임시 폴더에 새 RUN을 만든다. 주제별 brief.md에 목표·조작 변수·관찰할 변화·모드·출처·학습용 데이터·단순화를 적는다. 실행은 사용자가 선택한 방식과 실제 도구에 맞추며 모델이나 위임을 강제하지 않는다.
-3. assets/template.dc.html을 RUN/n/Main.dc.html로 복사한다. [장면 계약](references/scene-api.md)과 [디자인](references/design.md)에 따라 제목·슬롯·주제 훅을 저작한다. 모드별 `view`는 그래프형(기본 `graph`) 또는 수식 전개형(`formula`)으로 고른다. 수식형은 STEPS의 수식 데이터로 공통 본문을 사용하고 DOM 삽입·버튼 복제 없이 작성한다. 제목과 도구 정렬·공통 스크롤바·간결한 설명을 기본으로 삼는다. 그래프형 단계 상세는 공통 `revealStepDetail()`로 왼쪽 패널 안에 드러내고 선택한 단계 버튼도 보이게 유지한다. 이미 보이면 스크롤하지 않고, 동작 줄이기에서는 즉시 이동하며 상세가 없으면 건너뛴다. 수식 본문의 기존 자동 스크롤은 유지한다. 평면 그래프는 정면 고정 시점, 의미 있는 시간 변화만 playback을 쓴다. compute(state)의 같은 결과에서 그래프와 패널을 만든다. K=2 회귀에는 MLMath를 재사용하고 다른 모델은 별도 순수 계산과 독립 정답을 준비한다.
-4. check.cjs SOURCE가 ok여야 한다. steps.cjs SOURCE로 preset·수치·문구를 대조한다. [수학 검증](references/math-validation.md)에 따라 다른 계산 경로로 검산하고 행렬 차원·공분산·분산/표준편차·밀도/확률을 원자료에 대조한다. 근거와 결과는 evidence/에 둔다. 이어서 형제 스킬 [ml-note-audit](../ml-note-audit/SKILL.md)의 "생성 절차에서 부를 때"로 설명 감사를 한다. `<대상>`은 SOURCE의 STEPS 수식·설명 문구·패널 문장, `<형제 자료>`는 같은 날짜의 정리노트다. 결과는 evidence/audit.md에 두고 Critical·Important를 고친 뒤 4단계를 다시 확인한다.
-5. build.cjs SOURCE PREVIEW로 로컬 수식·폰트 미리보기를 만든다. 도구 준비는 [디자인](references/design.md)의 브라우저 도구 절을 따른다. 실제 브라우저에서 1440×900·375×812, 두 테마·모든 모드, 입력 최소/최대/빈 값, 단계, 초기화, 키보드, drawer/Escape를 확인한다. 수식·콘솔 오류, 외부 리소스 요청, 가로 넘침이 없어야 한다. 캡처를 눈으로 확인한다. 첫 콘텐츠의 불필요한 구분선, 모든 스크롤 영역의 스타일, 제목과 도구 정렬을 확인한다. 확대·축소·초기화는 현재 본문(그래프 또는 수식)에 작동해야 하며, 그래프형은 PC·모바일의 마지막 단계를 선택했을 때 상세와 선택 버튼이 함께 보이는지, 이미 보이는 상세에는 스크롤하지 않는지, 동작 줄이기에서 즉시 이동하는지 확인한다. 수식형은 단계 누적·현재 단계 설명·양 끝 버튼 비활성화와 본문 자동 스크롤도 검증한다.
-6. 통과한 주제만 save.cjs SOURCE DEST '한국어_이름'으로 저장한다. 반환한 nn/html/dir을 사용하고 번호를 하드코딩하거나 덮어쓰지 않는다. dir에 brief·evidence와 상대 note-links.json을 저장한 뒤 아래 연결을 수행한다. 최종 공개 경로에서도 수식·폰트를 확인한다.
-
-HTML은 날짜 폴더의 인터렉티브_NN_<이름>.html, 원본·근거는 .pack/자료_인터렉티브_NN_<이름>/이다. vendor는 저장소 루트의 assets/vendor/를 상대 경로로 공유하고 provenance 해시 불일치는 중단한다. 다른 과목 저장소·vendor는 수정하지 않는다.
-
-## 연결과 복원
-
-연결만 요청되면 새 번호·자료를 만들지 않는다. [노트 연결](references/note-links.md)을 읽고 기존 자료와 설명을 대조해 절 ID·실제 조작에 맞는 안내·위치를 정한다. 본문·위젯·스타일·스크립트·MD·PDF는 보존하고 연결 문장과 `target="_self"`만 바꾼다. 새 링크에는 `rel`을 추가하지 않고 기존 링크의 `rel`과 그 밖의 속성은 보존한다.
+저장소 루트에서 실행한다. Node.js 20 이상과 `uv run python`(Python 3.14)이 필요하다. 저장소의 pytest·Playwright와 로컬 Chromium을 사용하며 npm 패키지 설치 없이 실행한다. 인자 없이 호출하면 아래 조회 방법을 안내한다.
 
 ```powershell
-node SKILL/scripts/link-notes.cjs RUN/note-links.json --dry-run
-node SKILL/scripts/link-notes.cjs RUN/note-links.json
-node SKILL/scripts/link-notes.cjs RUN/note-links.json
-node SKILL/scripts/relink.cjs REPO '1014' --dry-run
-node SKILL/scripts/relink.cjs REPO '전체'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+$repo = (Get-Location).Path
+$skill = '.claude/skills/ml-interactive'
+$resolved = node "$skill/scripts/resolve.cjs" "$repo" '1125' | ConvertFrom-Json
 ```
 
-재실행은 unchanged여야 한다. 재생성한 노트에는 저장된 상대 명세로 복원한다. 절 ID가 바뀌면 내용을 읽어 새 대응을 정하고 명세를 갱신한다. 확정할 수 없으면 skipped 이유를 보고하며 임의의 절·페이지 끝에 붙이지 않는다. metadata 없는 자료는 내용을 읽어 명세를 먼저 만든다. 실제 클릭으로 현재 탭에서 목적지가 열리고 뒤로 가기로 정리노트에 돌아오는지, 모바일에서도 안내가 보이는지 확인한다.
+날짜 대신 등록된 기간 이름(`MMDD-MMDD`)이나 `'가우시안 곱'`처럼 주제를 넘길 수 있다. `folder`·`notes`·`noteHtml`·`stt`·`stts`의 반환 경로와 `existing`의 실제 파일명을 사용한다. 같은 이름의 노트 MD는 `.pack`이 우선이다. 디스크의 NFC/NFD 파일명과 대소문자를 유지한다. `AMBIGUOUS_TARGET`·`NO_TARGET`이면 날짜나 기간을 확인한다.
 
-## 완료와 보류
+특정 복습문제 하나에서 시작할 때는 UTF-8(BOM 없음) `problem.json`을 만든다. 예를 들어 `{"dest":"1125","problem":"EM 1번","decision":"M-step에서 고정하는 항"}`을 저장하고 아래처럼 넘긴다. `dest`는 날짜·기간·주제이고, 다른 필드는 저작용 근거로 반환된다. CLI 위치 인자로 대상을 주면 그 값이 `dest`보다 우선한다. 브리프 입력은 실험 한 편을 대상으로 한다.
 
-주제별 실패는 통과한 다른 주제를 막지 않는다. 생성 성공과 연결 보류를 구분한다. 파일·모드·조작·단순화/보충·수학/화면 검증·연결 절·added/updated/unchanged/skipped·RUN과 백업을 보고한다. 자동 커밋·외부 게시를 하지 않는다.
+```powershell
+$resolved = node "$skill/scripts/resolve.cjs" "$repo" --brief 'problem.json' | ConvertFrom-Json
+```
+
+## 저작
+
+1. [주제 선정](references/topic-selection.md)을 따라 정리노트, STT, 강의 PDF, MML 해당 절과 `existing`·인접 `.widget`을 대조한다. 날짜·기간 요청은 2–4개 후보를 검토하고 통과한 주제만 만든다. 특정 주제·문항은 한 편이 기본이다.
+2. 주제마다 `tmp/ml-interactive/<runId>`에 작업 디렉터리를 만든다. `brief.md`에 손풀이의 선택, 오답이 성립하지 않는 이유, 조작과 관찰, 근거 페이지·절, 학습용 데이터, 독립 검산 기준을 적는다.
+3. [lab.js 계약](references/lab-api.md)과 [실행 가능한 예제](references/example-lab.js)를 읽고 아래 모드 중 필요한 것을 쓴다. 그래프·행렬은 같은 `evaluate(state, ml)` 결과를 읽는다. [화면 설계](references/design.md)의 반응형·접근성 규칙을 적용한다.
+
+| 아키타입 | 학생이 하는 판단 |
+|---|---|
+| `workbench` | 출발식 슬롯을 채우고 타당한 대수 전술로 유도를 진행해요. |
+| `breaker` | 전제를 바꾸고 등호가 깨지는 이유를 최소 반례로 확인해요. |
+| `tuner` | 입력이 바뀌어도 유지되는 값과 특정 조건에서 달성되는 목표를 찾아요. |
+| `trace` | 반 스텝마다 고정하거나 갱신하는 변수를 구분해요. |
+
+학습자 문구는 해요체를 쓴다. 강의 밖 보충에는 `(교과서 보충)`을 표시한다. 복습문제 원본의 답 숫자를 그대로 입력받아 계산하는 화면은 제외한다.
+
+## 4개 발행 게이트
+
+아래 파일은 이번 주제의 RUN에 둔다. `lab.js`를 작성한 뒤 첫 검사를 시작할 때 소스 SHA-256을 기록한다. 같은 바이트에서 모든 근거를 만들고 저장 직전에 해시를 다시 대조한다. 소스를 고쳤으면 네 게이트를 새 소스에서 다시 실행한다.
+
+```powershell
+$run = 'tmp/ml-interactive/' + [guid]::NewGuid().ToString('N')
+New-Item -ItemType Directory -Path "$run/evidence" -Force | Out-Null
+$lab = "$run/lab.js"
+# 이 경로에 lab.js와 brief.md를 작성한 뒤 해시를 계산한다.
+uv run python -c 'import hashlib,pathlib,sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$lab"
+```
+
+POSIX 셸에서는 `repo="$PWD"`, `skill=.claude/skills/ml-interactive`, `run=$(mktemp -d tmp/ml-interactive/run.XXXXXX)`, `lab="$run/lab.js"`를 사용한다. `mktemp` 전에 `mkdir -p tmp/ml-interactive`, 이후 `mkdir -p "$run/evidence"`를 실행한다. 조회·저장의 JSON에서 `folder`·`noteHtml`·`nn`·`html`·`dir`을 읽는다. 아래 `node`와 `uv run python` 명령은 두 셸에서 동일하다.
+
+1. **`machine`**. `check.cjs`가 `ok`인지 확인한다. `trace.json`에서 상태별 변화와 예측 수치를 대조한다.
+   ```text
+   node "$skill/scripts/check.cjs" "$lab"
+   node "$skill/scripts/steps.cjs" "$lab" --out "$run/evidence/trace.json" --authored-math "$run/evidence/authored-math.md"
+   ```
+2. **`math_audit`**. [수학 검증](references/math-validation.md)의 독립 Python 검산과 미분 린트를 실행한다. [ml-note-audit](../ml-note-audit/SKILL.md)의 생성 절차에 새 자료의 검산용 수식·설명과 형제 정리노트를 넘긴다. Critical·Important 0건을 확인한다. 검산 스크립트·결과·`audit.md`를 `evidence/`에 둔다.
+3. **`probe`**. 작업 디렉터리에 HTML을 빌드해 `file://`로 검사한다. `probe.json`에서 `defect_count: 0`과 `blocked_requests: []`를 확인한다.
+   ```text
+   node "$skill/scripts/build.cjs" "$lab" "$run/preview.html"
+   uv run python "$skill/scripts/probe_interactive.py" "$run/preview.html" --out "$run/evidence/probe.json" --shots "$run/evidence/shots"
+   ```
+4. **`browser`**. 실제 브라우저에서 조작하고 PC·모바일·두 테마 캡처를 읽는다. [브라우저 검수표](references/design.md#브라우저-검수)를 따라 `evidence/browser.md`에 확인한 상태와 결과를 기록한다.
+
+네 게이트를 모두 통과한 뒤 `lab.js` 옆에 `validation.json`을 쓴다. `source_sha256`에 첫 검사에서 기록하고 재확인한 소스 파일의 소문자 SHA-256을 넣는다. `probe.json`의 SHA-256은 미리보기 HTML 해시다.
+
+```json
+{
+  "schema_version": 2,
+  "source_sha256": "<lab.js의 SHA-256>",
+  "gates": { "machine": "pass", "math_audit": "pass", "probe": "pass", "browser": "pass" }
+}
+```
+
+## 발행과 노트 연결
+
+`$destination`은 `resolve.cjs`가 반환한 `folder`, `$name`은 자료의 한국어 이름이다. 발행 명령을 실행하고 반환 JSON의 실제 경로를 사용한다.
+
+```text
+node "$skill/scripts/save.cjs" "$lab" "$destination" "$name"
+```
+
+보관 경로는 `복습노트/<range>/.pack/자료_인터렉티브_NN_<이름>/`이고, 공개 HTML은 날짜 폴더의 `인터렉티브_NN_<이름>.html`이다. `save.cjs`는 소스·검증 기록·존재하는 `brief.md`를 보관한다. 반환된 `dir`에 `evidence/`와 저장용 `note-links.json`을 복사한다. 발행 번호는 도구가 예약한다. `VALIDATION_MISSING`·`VALIDATION_INCOMPLETE`·`HASH_MISMATCH`면 필요한 검증을 복구하고 같은 소스로 다시 시도한다. `VENDOR_HASH_MISMATCH`면 루트 vendor 무결성을 확인한다.
+
+[노트 연결](references/note-links.md)의 실행용 `{notes:[…]}`에는 실제 절대 경로를, 보관용 `{v:1,links:[…]}`에는 저장소 상대 경로를 쓴다. 각 절차에서 실제 파일명을 그대로 넘긴다. `link-notes.cjs`에서 dry-run으로 대상을 확인하고 적용한 뒤, 다시 실행해 `unchanged`를 확인한다. 정리노트에서 실제 클릭과 뒤로 가기를 확인하고, 공개 경로에서도 수식과 폰트가 로드되는지 본다. 생성이 끝나고 연결할 절이 불명확하면 보류 이유를 기록한다.
+
+연결만 요청되면 기존 자료를 연결한다. 노트 재생성 후에는 `node "$skill/scripts/relink.cjs" "$repo" '1125' --dry-run`으로 확인하고 `--dry-run`을 빼고 적용한다. 기존 v1 자료·`.widget`·본문·Markdown·PDF를 보존한다. 노트 쓰기는 `data-ml-interactive` 안내 링크와 같은 절의 기존 링크 `target="_self"` 보정으로 제한한다. 기존 `.dc.html` 재빌드는 `legacy/`의 v1 도구에 격리되며, 공통 스크립트는 명시적인 `.dc.html` 입력을 그쪽으로 넘긴다.
+
+주제마다 결과 파일, 조작, 근거, 게이트 결과, 연결 절과 `added`·`updated`·`unchanged`·`skipped`를 보고한다. 한 주제의 실패와 이미 통과한 다른 주제의 발행을 각각 처리한다.
