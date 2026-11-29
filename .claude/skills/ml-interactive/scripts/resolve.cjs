@@ -30,6 +30,42 @@ function sttFor(repo, date) {
   return hit ? path.join(dir, hit.name) : null;
 }
 
+function sttsForRange(repo, start, end) {
+  if (!start || !end) return [];
+  const dir = child(repo, 'STT');
+  if (!dir) return [];
+  const hits = [];
+  for (const d of list(dir)) {
+    if (!d.isFile()) continue;
+    const name = nfc(d.name);
+    const m = name.match(/^(\d{4})[ _]머러기\.md$/);
+    if (m && m[1] >= start && m[1] <= end) {
+      hits.push({ date: m[1], name, path: path.join(dir, d.name) });
+    }
+  }
+  hits.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name)));
+  return hits.map((h) => h.path);
+}
+
+function loadBrief(briefPath) {
+  let raw;
+  try {
+    raw = fs.readFileSync(briefPath, 'utf8');
+  } catch (e) {
+    throw fail('BRIEF_INVALID');
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    throw fail('BRIEF_INVALID');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw fail('BRIEF_INVALID');
+  }
+  return parsed;
+}
+
 function dateFolders(notesDir) {
   return list(notesDir).filter((d) => d.isDirectory() && /^\d{4}(-\d{4})?$/.test(d.name))
     .map((d) => ({ name: d.name, start: d.name.slice(0, 4), end: d.name.slice(-4), path: path.join(notesDir, d.name) }));
@@ -65,8 +101,9 @@ function nextNumber(folder) {
   return String(max + 1).padStart(2, '0');
 }
 
-function resolve({ repo, arg }) {
-  const a = nfc(String(arg || '')).trim();
+function resolve({ repo, arg, briefPath }) {
+  const brief = briefPath ? loadBrief(briefPath) : undefined;
+  const a = nfc(String(arg || (brief && brief.dest) || '')).trim();
   if (!a) throw fail('NO_ARG');
   const notesDir = child(repo, '복습노트') || path.join(repo, '복습노트');
   const folders = dateFolders(notesDir);
@@ -107,20 +144,42 @@ function resolve({ repo, arg }) {
   }
 
   const exists = fs.existsSync(folder);
-  return {
+  const stt = sttFor(repo, date);
+  const rangeMatch = nfc(path.basename(folder)).match(/^(\d{4})-(\d{4})$/);
+  const stts = rangeMatch ? sttsForRange(repo, rangeMatch[1], rangeMatch[2]) : (stt ? [stt] : []);
+  const result = {
     kind, folder, exists, date,
     notes: exists ? notesIn(folder) : [],
     noteHtml: exists ? list(folder).filter((d) => d.isFile() && /^정리노트_.*\.html$/.test(nfc(d.name))).map((d) => path.join(folder, d.name)) : [],
-    stt: sttFor(repo, date),
+    stt,
+    stts,
     existing: exists ? existingIn(folder) : [],
     next: exists ? nextNumber(folder) : '01',
   };
+  if (brief !== undefined) result.brief = brief;
+  return result;
 }
 
 if (require.main === module) {
-  const [repo, ...rest] = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  let briefPath;
+  const positional = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--brief' && i + 1 < argv.length) {
+      briefPath = argv[++i];
+    } else if (argv[i].startsWith('--brief=')) {
+      briefPath = argv[i].slice('--brief='.length);
+    } else {
+      positional.push(argv[i]);
+    }
+  }
+  const [repo, ...rest] = positional;
   try {
-    console.log(JSON.stringify(resolve({ repo: path.resolve(repo || '.'), arg: rest.join(' ') }), null, 2));
+    console.log(JSON.stringify(resolve({
+      repo: path.resolve(repo || '.'),
+      arg: rest.join(' '),
+      briefPath: briefPath ? path.resolve(briefPath) : undefined,
+    }), null, 2));
   } catch (e) {
     if (!e.code) throw e;
     console.log(JSON.stringify({ error: e.code }));

@@ -1,226 +1,587 @@
-// Checks a topic's Main.dc.html against the template contract (references/scene-api.md).
-// Usage: node check.cjs <Main.dc.html> [--allow-template]   → prints "ok" (exit 0) or one error per line (exit 1)
-// check() returns {ok, errors: codes, details: the same codes with the exception message when there was one}.
+// Validates a v2 lab.js specification (or delegates legacy .dc.html to legacy/check-dc.cjs).
+// Usage: node check.cjs <lab.js | Main.dc.html> [--allow-template]
 const fs = require('node:fs');
-const { readDc, loadComponent, makeCtx, makeCanvas } = require('./harness.cjs');
+const path = require('node:path');
 
-const SHELL = ['class="app"', 'class="topbar"', 'class="layout', 'panel panel-left', 'panel panel-right', 'class="scrim',
-  'class="stage"', 'ref="{{canvasRef}}"', 'class="view-btns"', '@media (max-width: 1023.98px)', 'aria-label="{{themeLabel}}"'];
-const EVENTS = ['onClick', 'onKeyDown', 'onMouseEnter', 'onMouseLeave', 'onChange'];
-const FRAMES = 120;
+const VALID_ARCHETYPES = new Set(['workbench', 'breaker', 'tuner', 'trace']);
+const ALLOWED_XML_URLS = /https?:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink)\b/gi;
+const EXTERNAL_URL_RE = /https?:\/\/[^\s"'<>)]+/i;
+const HEX_COLOR_RE = /(?<!&)#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![0-9a-fA-F])/;
+const SVG_TEXT_RE = /<text\b[^>]*>([\s\S]*?)<\/text>/gi;
+const SVG_NOTATION_RE = /(?:[A-Za-z0-9]_[A-Za-z0-9]|[A-Za-z0-9]\^[A-Za-z0-9+-]|\$|\\[A-Za-z]+)/;
 
-// Markup between </helmet> and </x-dc>: the part the runtime compiles.
-function bodyMarkup(src) {
-  return src.slice(src.indexOf('</helmet>') + '</helmet>'.length, src.indexOf('</x-dc>'));
-}
-
-// The runtime only parses {{dotted.path}}; sc-if value, sc-for list, ref and on* must be exactly one hole.
-function holeSyntax(markup) {
-  const bad = new Set();
-  const plain = markup.replace(/\shint-[\w-]+="[^"]*"/g, '');
-  for (const m of plain.matchAll(/\{\{([\s\S]*?)\}\}/g)) if (!/^\s*[\w.$]+\s*$/.test(m[1])) bad.add(m[1].trim());
-  for (const m of plain.matchAll(/<(sc-if|sc-for)\b[^>]*>|\s(ref|on[A-Za-z]+)="([^"]*)"/g)) {
-    const attrs = m[1] ? [...m[0].matchAll(/\s(value|list)="([^"]*)"/g)].map((x) => [x[1], x[2]]) : [[m[2], m[3]]];
-    for (const [name, val] of attrs) if (val.includes('{{') && !/^\s*\{\{\s*[\w.$]+\s*\}\}\s*$/.test(val)) bad.add(name);
+function ensureMLCoreGlobal() {
+  if (!globalThis.MLCore) {
+    const core = require('../assets/ml-core.js');
+    globalThis.MLCore = core;
+    if (!globalThis.MLMath) globalThis.MLMath = core;
   }
-  return [...bad];
 }
 
-const dig = (o, segs) => segs.reduce((x, k) => (x == null ? undefined : x[k]), o);
+function loadLabSpec(srcPath) {
+  ensureMLCoreGlobal();
+  const abs = path.resolve(srcPath);
+  delete require.cache[abs];
+  const spec = require(abs);
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) {
+    throw new Error('lab.js must export a plain spec object');
+  }
+  return spec;
+}
 
-// Every {{hole}} must resolve: its first name is a renderVals key or an enclosing <sc-for as> name,
-// and the full dotted path is defined in at least one checked state (for loop items: in at least one item).
-// `vals` is every renderVals() result the render checks produced.
-function unknownHoles(markup, vals) {
-  const bad = new Set(), scope = [];
-  const keys = new Set(vals.flatMap((v) => Object.keys(v)));
-  const items = (list) => (list ? vals.flatMap((v) => { const a = dig(v, list); return Array.isArray(a) ? a : []; }) : []);
-  // Returns the top-level list path for a loop variable path, or null when it cannot be judged.
-  const judge = (path) => {
-    const segs = path.split('.'), loop = [...scope].reverse().find((e) => e.as === segs[0]);
-    if (loop) {
-      const its = items(loop.list);
-      if (segs.length > 1 && its.length && its.every((it) => dig(it, segs.slice(1)) === undefined)) bad.add(path);
-      return null;
-    }
-    if (!keys.has(segs[0])) { bad.add(segs[0]); return null; }
-    if (segs.length > 1 && vals.every((v) => dig(v, segs) === undefined)) bad.add(path);
-    return segs;
+function getModes(spec) {
+  if (Array.isArray(spec.modes) && spec.modes.length > 0) return spec.modes;
+  return [{ key: 'default', label: 'default', archetype: spec.archetype }];
+}
+
+function modeArchetype(spec, modeObj) {
+  return (modeObj && modeObj.archetype) || spec.archetype || null;
+}
+
+function appliesToMode(item, modeKey) {
+  if (!item || typeof item !== 'object') return false;
+  if (item.mode != null) return item.mode === modeKey;
+  if (Array.isArray(item.modes)) return item.modes.includes(modeKey);
+  return true;
+}
+
+function getWorkbench(spec, modeObj) {
+  return (modeObj && modeObj.workbench) || spec.workbench || null;
+}
+
+function getTraceSteps(spec, modeObj) {
+  if (modeObj && Array.isArray(modeObj.traceSteps)) return modeObj.traceSteps;
+  if (Array.isArray(spec.traceSteps)) return spec.traceSteps;
+  if (spec.traceSteps && typeof spec.traceSteps === 'object' && modeObj && Array.isArray(spec.traceSteps[modeObj.key])) {
+    return spec.traceSteps[modeObj.key];
+  }
+  return null;
+}
+
+function getPredict(spec, modeObj) {
+  if (modeObj && modeObj.predict) return modeObj.predict;
+  if (spec.predict && (!spec.predict.mode || (modeObj && spec.predict.mode === modeObj.key))) {
+    return spec.predict;
+  }
+  return null;
+}
+
+function validSlotsMap(wb) {
+  const out = {};
+  const slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+  for (const slot of slots) {
+    const opts = Array.isArray(slot.options) ? slot.options : [];
+    const okOpt = opts.find((o) => o && o.valid === true) || opts[0];
+    out[slot.id] = okOpt ? okOpt.id : (slot.def ?? null);
+  }
+  return out;
+}
+
+function buildDefaultState(spec, modeKey) {
+  const modes = getModes(spec);
+  const modeObj = (modeKey ? modes.find((m) => m.key === modeKey) : null) || modes[0];
+  const activeMode = modeObj ? modeObj.key : 'default';
+
+  const params = {};
+  for (const p of (Array.isArray(spec.params) ? spec.params : [])) {
+    if (!p || !p.key) continue;
+    params[p.key] = p.def !== undefined ? p.def : (p.min !== undefined ? p.min : 0);
+  }
+
+  const conds = {};
+  for (const c of (Array.isArray(spec.conds) ? spec.conds : [])) {
+    if (!c || !c.key) continue;
+    conds[c.key] = c.def !== undefined ? Boolean(c.def) : true;
+  }
+
+  const cases = (Array.isArray(spec.cases) ? spec.cases : []).filter((c) => appliesToMode(c, activeMode));
+  const caseKey = cases.length > 0 ? (cases[0].key ?? cases[0].id ?? '0') : null;
+
+  const wb = getWorkbench(spec, modeObj);
+  const workbenchSlots = {};
+  let slotsReady = true;
+  const slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+  for (const slot of slots) {
+    const opts = Array.isArray(slot.options) ? slot.options : [];
+    const chosenId = slot.def !== undefined ? slot.def : (opts[0] ? opts[0].id : null);
+    workbenchSlots[slot.id] = chosenId;
+    const chosenOpt = opts.find((o) => o && o.id === chosenId);
+    if (!chosenOpt || chosenOpt.valid !== true) slotsReady = false;
+  }
+
+  return {
+    mode: activeMode,
+    params,
+    conds,
+    caseKey,
+    stepIndex: 0,
+    traceIndex: 0,
+    predict: { choice: null, submitted: false, verified: false },
+    workbenchSlots,
+    slotsReady,
+    workbenchStep: 0,
+    workbenchChoices: {},
+    workbenchConflict: null,
+    workbenchCompleted: false,
+    theme: 'light',
   };
-  const re = /<sc-for\b[^>]*>|<\/sc-for>|\shint-[\w-]+="[^"]*"|\{\{\s*([\w$.]+)\s*\}\}/g;
-  let m;
-  while ((m = re.exec(markup))) {
-    const tok = m[0];
-    if (tok.startsWith('<sc-for')) {
-      const list = tok.match(/list="\{\{\s*([\w$.]+)\s*\}\}"/), as = tok.match(/\sas="([\w$]+)"/);
-      scope.push({ as: as ? as[1] : '', list: list ? judge(list[1]) : null });
-    } else if (tok === '</sc-for>') scope.pop();
-    else if (m[1]) judge(m[1]);
-  }
-  return [...bad];
 }
 
-// Topic data the shell relies on. Steps are numbered from 1 in STEPS order.
-// A step with f names its phase: the process name the playback label shows at that f
-// (one whole ' · ' part of a '<과정 이름> · f / fmax' label, so '억제자' does not pass on '억제자 이동').
-function topicChecks(topic, add) {
-  const modes = topic.MODES || [];
-  for (const m of modes) for (const k of ['cam', 'fit', 'D', 'canvasLabel']) if (m[k] == null) add('TOPIC_INVALID:MODES.' + m.key + '.' + k);
-  for(const m of modes){
-    if(m.view!=null && !['graph','formula'].includes(m.view))add('TOPIC_INVALID:MODES.'+m.key+'.view');
-    if(m.view==='formula'){
-      const rows=(topic.STEPS||[]).filter(s=>s.mode===m.key);
-      const text=v=>typeof v==='string'&&v.trim().length>0;
-      if(!rows.length||rows.some(s=>!text(s.title)||!(text(s.tex) ? !s.left && !s.right : text(s.left)&&text(s.right))))add('TOPIC_INVALID:MODES.'+m.key+'.formula');
-      if(m.playback || m.autoSpin || m.rotatable)add('TOPIC_INVALID:MODES.'+m.key+'.formula.motion');
+function applyPatch(state, patch) {
+  if (!patch || typeof patch !== 'object') return;
+  if (patch.params && typeof patch.params === 'object') Object.assign(state.params, patch.params);
+  if (patch.conds && typeof patch.conds === 'object') Object.assign(state.conds, patch.conds);
+  if (patch.preset && typeof patch.preset === 'object') applyPatch(state, patch.preset);
+  if (patch.state && typeof patch.state === 'object') Object.assign(state, patch.state);
+  if (patch.traceIndex !== undefined) state.traceIndex = patch.traceIndex;
+}
+
+function buildProbeStates(spec) {
+  const probes = [];
+  const modes = getModes(spec);
+
+  for (const m of modes) {
+    const base = () => structuredClone(buildDefaultState(spec, m.key));
+
+    // 1. Per-mode default
+    probes.push({ label: `mode:${m.key}:default`, state: base() });
+
+    // 2. Cases
+    const cases = (Array.isArray(spec.cases) ? spec.cases : []).filter((c) => appliesToMode(c, m.key));
+    cases.forEach((c, idx) => {
+      const s = base();
+      applyPatch(s, c);
+      s.caseKey = c.key ?? c.id ?? String(idx);
+      probes.push({ label: `mode:${m.key}:case:${s.caseKey}`, state: s });
+    });
+
+    // 3. Steps
+    const steps = (Array.isArray(spec.steps) ? spec.steps : []).filter((st) => appliesToMode(st, m.key));
+    steps.forEach((st, idx) => {
+      const s = base();
+      s.stepIndex = idx;
+      applyPatch(s, st);
+      probes.push({ label: `mode:${m.key}:step:${st.id ?? st.key ?? idx}`, state: s });
+    });
+
+    // 4. Params min & max
+    const params = (Array.isArray(spec.params) ? spec.params : []).filter((p) => appliesToMode(p, m.key));
+    for (const p of params) {
+      if (p.min !== undefined) {
+        const s = base();
+        s.params[p.key] = p.min;
+        probes.push({ label: `mode:${m.key}:param:${p.key}:min`, state: s });
+      }
+      if (p.max !== undefined) {
+        const s = base();
+        s.params[p.key] = p.max;
+        probes.push({ label: `mode:${m.key}:param:${p.key}:max`, state: s });
+      }
+    }
+
+    // 5. Conds single-flip
+    const conds = (Array.isArray(spec.conds) ? spec.conds : []).filter((c) => appliesToMode(c, m.key));
+    for (const c of conds) {
+      const s = base();
+      s.conds[c.key] = !s.conds[c.key];
+      probes.push({ label: `mode:${m.key}:cond:${c.key}:flip`, state: s });
+    }
+
+    // 6. traceSteps indices (0, mid, length - 1)
+    const traceArr = getTraceSteps(spec, m);
+    if (traceArr && traceArr.length > 0) {
+      const rawIndices = [0, Math.floor((traceArr.length - 1) / 2), traceArr.length - 1];
+      const uniqueIndices = [...new Set(rawIndices)].sort((a, b) => a - b);
+      for (const idx of uniqueIndices) {
+        const s = base();
+        s.traceIndex = idx;
+        probes.push({ label: `mode:${m.key}:trace:${idx}`, state: s });
+      }
+    }
+
+    // 7. predict answered / verified states
+    const pred = getPredict(spec, m);
+    if (pred) {
+      const opts = Array.isArray(pred.options) ? pred.options : (Array.isArray(pred.choices) ? pred.choices : []);
+      const firstChoice = opts[0] ? (opts[0].id ?? opts[0].key ?? opts[0].value ?? 0) : 0;
+      const correctOpt = opts.find((o) => o && (o.correct === true || o.valid === true));
+      const verifiedChoice = pred.answer !== undefined
+        ? pred.answer
+        : (correctOpt ? (correctOpt.id ?? correctOpt.key ?? correctOpt.value ?? firstChoice) : firstChoice);
+
+      const sAns = base();
+      sAns.predict = { choice: firstChoice, submitted: true, verified: false };
+      probes.push({ label: `mode:${m.key}:predict:answered`, state: sAns });
+
+      const sVer = base();
+      sVer.predict = { choice: verifiedChoice, submitted: true, verified: true };
+      if (pred.check && pred.check.after) applyPatch(sVer, pred.check.after);
+      probes.push({ label: `mode:${m.key}:predict:verified`, state: sVer });
+    }
+
+    // 8. workbench states
+    if (modeArchetype(spec, m) === 'workbench') {
+      const wb = getWorkbench(spec, m);
+      if (wb) {
+        const validSlots = validSlotsMap(wb);
+        const slots = (wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+
+        // Initial slot state
+        probes.push({ label: `mode:${m.key}:workbench:slots:init`, state: base() });
+
+        // Single invalid slot option per slot
+        for (const slot of slots) {
+          const opts = Array.isArray(slot.options) ? slot.options : [];
+          const badOpt = opts.find((o) => o && o.valid === false);
+          if (badOpt) {
+            const s = base();
+            s.workbenchSlots = { ...validSlots, [slot.id]: badOpt.id };
+            s.slotsReady = false;
+            s.workbenchConflict = { slotId: slot.id, optionId: badOpt.id };
+            probes.push({ label: `mode:${m.key}:workbench:slot:${slot.id}:invalid:${badOpt.id}`, state: s });
+          }
+        }
+
+        // Slot-ready state
+        const makeReady = () => {
+          const s = base();
+          s.workbenchSlots = { ...validSlots };
+          s.slotsReady = true;
+          s.workbenchStep = 0;
+          s.workbenchChoices = {};
+          s.workbenchConflict = null;
+          s.workbenchCompleted = false;
+          return s;
+        };
+        probes.push({ label: `mode:${m.key}:workbench:slots:ready`, state: makeReady() });
+
+        // Each decisionSteps[i] with each valid: false choice conflict open
+        const dSteps = Array.isArray(wb.decisionSteps) ? wb.decisionSteps : [];
+        const accChoices = {};
+        for (let i = 0; i < dSteps.length; i++) {
+          const step = dSteps[i];
+          const choices = Array.isArray(step && step.choices) ? step.choices : [];
+          for (const ch of choices) {
+            if (ch && ch.valid === false) {
+              const s = makeReady();
+              s.workbenchStep = i;
+              s.workbenchChoices = { ...accChoices, [step.id]: ch.id };
+              s.workbenchConflict = { stepId: step.id, choiceId: ch.id };
+              probes.push({
+                label: `mode:${m.key}:workbench:step:${step.id ?? i}:conflict:${ch.id}`,
+                state: s,
+              });
+            }
+          }
+          const okChoice = choices.find((ch) => ch && ch.valid === true);
+          if (okChoice && step && step.id != null) {
+            accChoices[step.id] = okChoice.id;
+          }
+        }
+
+        // Full valid completion
+        const sDone = makeReady();
+        sDone.workbenchStep = dSteps.length;
+        sDone.workbenchChoices = { ...accChoices };
+        sDone.workbenchConflict = null;
+        sDone.workbenchCompleted = true;
+        probes.push({ label: `mode:${m.key}:workbench:complete`, state: sDone });
+      }
     }
   }
-  (topic.STEPS || []).forEach((s, i) => {
-    const n = i + 1, m = modes.find((d) => d.key === s.mode);
-    if (!m) add('TOPIC_INVALID:STEPS[' + n + '].mode');
-    else if (s.f != null && (!m.playback || !(s.f >= 0 && s.f <= m.playback.fmax))) add('TOPIC_INVALID:STEPS[' + n + '].f');
-    else if (s.f != null) phaseCheck(s, n, m.playback, add);
-  });
-  for (const m of modes) {
-    const list = topic.MISTAKES && topic.MISTAKES[m.key];
-    if (!Array.isArray(list) || !list.length) add('TOPIC_INVALID:MISTAKES.' + m.key);
-  }
-  for (const t of ['light', 'dark']) if (!topic.PAL || !topic.PAL[t]) add('TOPIC_INVALID:PAL.' + t);
+
+  return probes;
 }
 
-function phaseCheck(s, n, playback, add) {
-  const phase = typeof s.phase === 'string' ? s.phase.trim() : '';
-  if (!phase) return add('TOPIC_INVALID:STEPS[' + n + '].phase');
-  let label;
+function hasExternalUrl(str) {
+  if (typeof str !== 'string' || !str) return false;
+  const cleaned = str.replace(ALLOWED_XML_URLS, '');
+  return EXTERNAL_URL_RE.test(cleaned);
+}
+
+function findNonFinite(val, pathPrefix = '') {
+  if (typeof val === 'number') {
+    return Number.isFinite(val) ? null : (pathPrefix || 'number');
+  }
+  if (Array.isArray(val)) {
+    for (let i = 0; i < val.length; i++) {
+      const hit = findNonFinite(val[i], `${pathPrefix}[${i}]`);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (val && typeof val === 'object') {
+    for (const [k, v] of Object.entries(val)) {
+      const hit = findNonFinite(v, pathPrefix ? `${pathPrefix}.${k}` : k);
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+function collectStringsAndSvgs(val, svgs, strings) {
+  if (typeof val === 'string') {
+    strings.push(val);
+    if (val.includes('<svg')) svgs.push(val);
+    return;
+  }
+  if (Array.isArray(val)) {
+    for (const item of val) collectStringsAndSvgs(item, svgs, strings);
+    return;
+  }
+  if (val && typeof val === 'object') {
+    for (const [k, v] of Object.entries(val)) {
+      if (k === 'svg' && typeof v === 'string') {
+        svgs.push(v);
+        strings.push(v);
+      } else {
+        collectStringsAndSvgs(v, svgs, strings);
+      }
+    }
+  }
+}
+
+function inspectSvg(svg, label, add) {
+  if (HEX_COLOR_RE.test(svg)) {
+    const m = svg.match(HEX_COLOR_RE);
+    add('HEX_IN_SVG', `${label}: ${m[0]}`);
+  }
+  let m;
+  SVG_TEXT_RE.lastIndex = 0;
+  while ((m = SVG_TEXT_RE.exec(svg)) !== null) {
+    const plain = m[1].replace(/<[^>]+>/g, '');
+    if (SVG_NOTATION_RE.test(plain)) {
+      add('SVG_TEXT_NOTATION', `${label}: ${plain.trim()}`);
+    }
+  }
+}
+
+function check(srcPath, opts = {}) {
+  if (String(srcPath).toLowerCase().endsWith('.dc.html')) {
+    return require('../legacy/check-dc.cjs').check(srcPath, opts);
+  }
+
+  const errors = [];
+  const details = [];
+  const add = (code, detail) => {
+    if (!errors.includes(code)) errors.push(code);
+    details.push(detail ? `${code} — ${detail}` : code);
+  };
+
+  let rawSrc;
   try {
-    label = String(playback.label(s.f));
+    rawSrc = fs.readFileSync(srcPath, 'utf8');
   } catch (e) {
-    return add('STEP_OFF_PHASE:' + n, e);
+    add('LOAD_ERROR', e.message);
+    return { ok: false, errors, details };
   }
-  const parts = label.split(' · ').map((x) => x.trim());
-  if (parts.length > 1 ? !parts.includes(phase) : !label.includes(phase)) add('STEP_OFF_PHASE:' + n, "기대 '" + s.phase + "', 실제 '" + label + "'");
-}
 
-function renderChecks(file, modes, add) {
-  const vals = [];
-  for (const narrow of [true, false]) {
-    for (const theme of ['light', 'dark']) {
-      for (const mode of modes) {
-        try {
-          const { c } = loadComponent(file, { narrow });
-          c.setTheme(theme);
-          c.setMode(mode);
-          vals.push(c.renderVals());
-        } catch (e) {
-          add('RENDER_THROWS:' + (narrow ? 'narrow' : 'wide') + '-' + theme + '-' + mode, e);
+  if (hasExternalUrl(rawSrc)) {
+    add('EXTERNAL_URL', 'source contains external http(s) URL');
+  }
+
+  let spec;
+  try {
+    spec = loadLabSpec(srcPath);
+  } catch (e) {
+    add('LOAD_ERROR', e.message);
+    return { ok: false, errors, details };
+  }
+
+  // Schema checks
+  if (typeof spec.id !== 'string' || !spec.id.trim()) add('SCHEMA_INVALID', 'missing spec.id');
+  if (typeof spec.title !== 'string' || !spec.title.trim()) add('SCHEMA_INVALID', 'missing spec.title');
+  if (typeof spec.evaluate !== 'function') add('SCHEMA_INVALID', 'missing spec.evaluate()');
+  if (!Array.isArray(spec.modes) || spec.modes.length === 0) {
+    add('SCHEMA_INVALID', 'spec.modes must be a non-empty array');
+  }
+  if (spec.archetype !== undefined && !VALID_ARCHETYPES.has(spec.archetype)) {
+    add('SCHEMA_INVALID', `unknown archetype: ${spec.archetype}`);
+  }
+
+  const modes = Array.isArray(spec.modes) ? spec.modes : [];
+  const seenModeKeys = new Set();
+  for (const m of modes) {
+    if (!m || typeof m.key !== 'string' || !m.key.trim() || typeof m.label !== 'string' || !m.label.trim()) {
+      add('SCHEMA_INVALID', 'mode must have non-empty key and label');
+      continue;
+    }
+    if (seenModeKeys.has(m.key)) add('SCHEMA_INVALID', `duplicate mode key: ${m.key}`);
+    seenModeKeys.add(m.key);
+
+    const arch = modeArchetype(spec, m);
+    if (!arch || !VALID_ARCHETYPES.has(arch)) {
+      add('SCHEMA_INVALID', `mode ${m.key} has invalid archetype: ${arch}`);
+    }
+    if (arch === 'breaker') {
+      const modeConds = (Array.isArray(spec.conds) ? spec.conds : []).filter((c) => appliesToMode(c, m.key));
+      if (modeConds.length === 0) add('SCHEMA_INVALID', `breaker mode ${m.key} requires >= 1 cond`);
+    }
+    if (arch === 'tuner') {
+      const modeParams = (Array.isArray(spec.params) ? spec.params : []).filter((p) => appliesToMode(p, m.key));
+      if (modeParams.length === 0) add('SCHEMA_INVALID', `tuner mode ${m.key} requires >= 1 param`);
+    }
+    if (arch === 'trace') {
+      const tr = getTraceSteps(spec, m);
+      if (!Array.isArray(tr) || tr.length < 2) {
+        add('SCHEMA_INVALID', `trace mode ${m.key} requires traceSteps with length >= 2`);
+      }
+    }
+  }
+
+  // Mistakes check
+  if (!spec.mistakes || typeof spec.mistakes !== 'object') {
+    add('MISTAKES_INVALID', 'missing spec.mistakes');
+  } else {
+    for (const m of modes) {
+      if (!m || !m.key) continue;
+      const list = spec.mistakes[m.key];
+      const validList = Array.isArray(list) && list.length >= 3 && list.every(
+        (it) => it && typeof it.title === 'string' && it.title.trim() && typeof it.text === 'string' && it.text.trim()
+      );
+      if (!validList) {
+        add('MISTAKES_INVALID', `mistakes.${m.key} must have >= 3 valid {title, text} items`);
+      }
+    }
+  }
+
+  // Workbench static checks
+  for (const m of modes) {
+    if (modeArchetype(spec, m) !== 'workbench') continue;
+    const wb = getWorkbench(spec, m);
+    if (!wb || typeof wb !== 'object') {
+      add('WORKBENCH_INVALID', `mode ${m.key} missing workbench config`);
+      continue;
+    }
+    const dSteps = wb.decisionSteps;
+    if (!Array.isArray(dSteps) || dSteps.length < 2) {
+      add('WORKBENCH_INVALID', `mode ${m.key} decisionSteps must have >= 2 steps`);
+    } else {
+      dSteps.forEach((step, idx) => {
+        const choices = Array.isArray(step && step.choices) ? step.choices : [];
+        const nValid = choices.filter((c) => c && c.valid === true).length;
+        const nInvalid = choices.filter((c) => c && c.valid === false).length;
+        if (nValid !== 1 || nInvalid < 1) {
+          add('WORKBENCH_INVALID', `mode ${m.key} decisionSteps[${idx}] needs exactly 1 valid:true and >=1 valid:false choice`);
+        }
+      });
+    }
+    if (typeof wb.verifyNote !== 'string' || !wb.verifyNote.trim()) {
+      add('WORKBENCH_INVALID', `mode ${m.key} missing workbench.verifyNote`);
+    }
+    if (wb.setupSlots && Array.isArray(wb.setupSlots.slots)) {
+      for (const slot of wb.setupSlots.slots) {
+        const opts = Array.isArray(slot && slot.options) ? slot.options : [];
+        if (!opts.some((o) => o && o.valid === true)) {
+          add('WORKBENCH_INVALID', `mode ${m.key} setupSlot ${slot && slot.id} missing valid:true option`);
         }
       }
     }
   }
-  return vals;
-}
 
-// Draws each mode directly (tick() swallows exceptions): sweeps playback 0→fmax and the
-// camera around, light then dark, then each view option flipped once. Non-finite numbers
-// reaching the canvas mean a blank scene (e.g. a missing cam.zoom).
-const nonFinite = (calls) => calls.some((x) => x.args.some((a) => typeof a === 'number' && !Number.isFinite(a)));
+  // Evaluate all probe states without early return when evaluate is callable
+  if (typeof spec.evaluate === 'function') {
+    const probes = buildProbeStates(spec);
+    const byMode = new Map();
 
-function drawChecks(file, modes, add) {
-  for (const mode of modes) {
-    let c, calls, last = 0;
-    try {
-      ({ c } = loadComponent(file, { narrow: false }));
-      c.setMode(mode);
-      const made = makeCtx();
-      calls = made.calls;
-      c.attachCanvas(makeCanvas(made.ctx, 800, 600));
-    } catch (e) {
-      add('DRAW_THROWS:' + mode, e);
-      continue;
-    }
-    const pb = c.modeDef(mode).playback;
-    try {
-      if (pb) c.setState({ playing: true });
-      for (let k = 0; k < FRAMES; k++) {
-        if (k === FRAMES / 2) c.setTheme('dark');
-        if (pb) { c.sim.f = pb.fmax * k / (FRAMES - 1); c.setState({ f: c.sim.f }); }
-        c.cam.yaw += 0.05;
-        last = calls.length;
-        c.draw(0.016, (k + 1) * 16);
+    for (const probe of probes) {
+      let res;
+      try {
+        res = spec.evaluate(probe.state);
+      } catch (e) {
+        add('EVAL_THROW', `${probe.label}: ${e.message}`);
+        continue;
       }
-      const end = calls.slice(last);
-      if (c.modeDef(mode).view !== 'formula' && !end.some((x) => x.op === 'arc' || x.op === 'lineTo' || x.op === 'fillText')) add('SCENE_EMPTY:' + mode);
-      if (nonFinite(calls)) add('SCENE_NAN:' + mode);
-      for (const t of c.renderVals().toggles) {
-        t.toggle();
-        c.draw(0.016, 0);
-        c.renderVals().toggles.find((x) => x.label === t.label).toggle();
+      if (!res || typeof res !== 'object') {
+        add('EVAL_THROW', `${probe.label}: evaluate() must return an object`);
+        continue;
       }
-    } catch (e) {
-      add('DRAW_THROWS:' + mode, e);
+
+      const badNum = findNonFinite(res);
+      if (badNum) {
+        add('EVAL_NON_FINITE', `${probe.label}: non-finite number at ${badNum}`);
+      }
+
+      const svgs = [];
+      const strings = [];
+      collectStringsAndSvgs(res, svgs, strings);
+      for (const svg of svgs) inspectSvg(svg, probe.label, add);
+      for (const s of strings) {
+        if (hasExternalUrl(s)) add('EXTERNAL_URL', `${probe.label}: evaluate output contains external URL`);
+      }
+
+      const modeKey = probe.state.mode;
+      if (!byMode.has(modeKey)) byMode.set(modeKey, []);
+      byMode.get(modeKey).push({ probe, res });
+    }
+
+    // Archetype runtime checks
+    for (const m of modes) {
+      if (!m || !m.key) continue;
+      const arch = modeArchetype(spec, m);
+      const entries = byMode.get(m.key) || [];
+
+      if (arch === 'breaker') {
+        let sawBroken = false;
+        let brokenMissingCe = false;
+        for (const { res } of entries) {
+          const broken = Array.isArray(res.eqChain) && res.eqChain.some((row) => row && row.valid === false);
+          if (broken) {
+            sawBroken = true;
+            const ce = res.counterexample;
+            if (!ce || typeof ce !== 'object' || !ce.title) {
+              brokenMissingCe = true;
+            }
+          }
+        }
+        if (!sawBroken) {
+          add('BREAKER_NO_BROKEN_EQ', `mode ${m.key} never produced valid:false in eqChain`);
+        } else if (brokenMissingCe) {
+          add('BREAKER_NO_BROKEN_EQ', `mode ${m.key} produced valid:false in eqChain without counterexample`);
+        }
+      }
+
+      if (arch === 'tuner') {
+        let sawTrue = false;
+        let sawFalse = false;
+        for (const { probe, res } of entries) {
+          if (Array.isArray(res.invariants)) {
+            for (const inv of res.invariants) {
+              if (!inv || inv.ok !== true) {
+                add('TUNER_INVARIANT_BROKEN', `${probe.label}: invariant ${inv && (inv.id || inv.label)} ok !== true`);
+              }
+            }
+          }
+          if (Array.isArray(res.targets)) {
+            for (const tgt of res.targets) {
+              if (tgt && tgt.achieved === true) sawTrue = true;
+              if (tgt && tgt.achieved === false) sawFalse = true;
+            }
+          }
+        }
+        if (!(sawTrue && sawFalse)) {
+          add('TUNER_TARGET_STATIC', `mode ${m.key} targets never flipped between achieved:false and achieved:true`);
+        }
+      }
+
+      if (arch === 'trace') {
+        const positiveEntries = entries.filter(({ probe }) => probe.state.traceIndex > 0);
+        if (positiveEntries.length === 0) {
+          add('TRACE_NO_DIFF', `mode ${m.key} has no traceIndex > 0 probes`);
+        } else {
+          for (const { probe, res } of positiveEntries) {
+            const changes = Array.isArray(res.changes) ? res.changes : [];
+            const hasFrozen = changes.some((c) => c && c.frozen === true);
+            const hasUpdated = changes.some((c) => c && c.frozen === false);
+            if (!hasFrozen || !hasUpdated) {
+              add('TRACE_NO_DIFF', `${probe.label}: changes must include both frozen:true and frozen:false items`);
+            }
+          }
+        }
+      }
     }
   }
-}
 
-// Picks each step from a fresh component and draws the frame it jumps to.
-function stepChecks(file, add) {
-  let c;
-  try {
-    ({ c } = loadComponent(file, { narrow: false }));
-    c.attachCanvas(makeCanvas(makeCtx().ctx, 800, 600));
-  } catch (e) { return; }
-  const n = (c.T.STEPS || []).length;
-  for (let i = 0; i < n; i++) {
-    try {
-      c.pickStep(i);
-      c.renderVals();
-      c.draw(0.016, 0);
-    } catch (e) {
-      add('DRAW_THROWS:step' + (i + 1), e);
-    }
-  }
-}
-
-function check(file, opts = {}) {
-  const errors = [], details = [];
-  const add = (code, e) => {
-    if (errors.includes(code)) return;
-    errors.push(code);
-    details.push(e ? code + ' — ' + String((e && e.message) || e).split('\n')[0] : code);
-  };
-  const src = readDc(file);
-  const head = src.slice(0, src.indexOf('data-dc-script'));
-  const markup = bodyMarkup(src);
-
-  for (const s of SHELL) if (!head.includes(s)) add('SHELL_MISSING:' + s);
-  for (const m of markup.matchAll(/\s(on[A-Z]\w*)=/g)) if (!EVENTS.includes(m[1])) add('EVENT_UNSUPPORTED:' + m[1]);
-  for (const h of holeSyntax(markup)) add('HOLE_SYNTAX:' + h);
-  for (const m of markup.matchAll(/(?<!&)#[0-9a-fA-F]{6}(?![0-9a-fA-F])/g)) add('HEX_IN_MARKUP:' + m[0]);
-
-  let topic;
-  try {
-    topic = loadComponent(file).c.topic();
-  } catch (e) {
-    add('RENDER_THROWS:load', e);
-    return { ok: false, errors, details };
-  }
-  topicChecks(topic, add);
-  const modes = topic.MODES.map((m) => m.key);
-  const vals = renderChecks(file, modes, add);
-  for (const h of unknownHoles(markup, vals)) add('HOLE_UNKNOWN:' + h);
-  drawChecks(file, modes, add);
-  stepChecks(file, add);
-  const finiteTree=v=>typeof v==='number'?Number.isFinite(v):Array.isArray(v)?v.every(finiteTree):v&&typeof v==='object'?Object.values(v).every(finiteTree):true;
-  (topic.PRESETS||[{}]).forEach((preset,i)=>{
-    try{const {c}=loadComponent(file);c.setState(preset);if(c.compute&&!finiteTree(c.compute(c.state)))add('RESULT_NAN:'+i);
-      for(const mode of modes){c.setMode(mode);c.setState(preset);c.renderVals();const made=makeCtx();c.attachCanvas(makeCanvas(made.ctx));c.draw(.016,0);if(nonFinite(made.calls))add('RESULT_NAN:'+i);}
-    }catch(e){add('INPUT_THROWS:'+i,e);}
-  });
-
-  if (!opts.allowTemplate) {
-    for (const p of ['__TITLE__']) if (src.includes(p)) add('TEMPLATE_LEFT:' + p);
-    if (topic.DEMO === true) add('TEMPLATE_LEFT:DEMO');
-  }
   return { ok: errors.length === 0, errors, details };
 }
 
@@ -228,7 +589,7 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const file = args.find((a) => !a.startsWith('--'));
   if (!file || !fs.existsSync(file)) {
-    console.error('usage: node check.cjs <Main.dc.html> [--allow-template]');
+    console.error('usage: node check.cjs <lab.js | Main.dc.html> [--allow-template]');
     process.exit(2);
   }
   const r = check(file, { allowTemplate: args.includes('--allow-template') });
@@ -236,4 +597,4 @@ if (require.main === module) {
   process.exit(r.ok ? 0 : 1);
 }
 
-module.exports = { check };
+module.exports = { loadLabSpec, buildDefaultState, buildProbeStates, check };
