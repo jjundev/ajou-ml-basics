@@ -74,6 +74,15 @@
     return null;
   }
 
+  function predictionOptions(pred) {
+    if (!pred) return [];
+    return Array.isArray(pred.options) ? pred.options : (pred.choices || []);
+  }
+
+  function predictionId(option, index) {
+    return option.id ?? option.key ?? option.value ?? index;
+  }
+
   function resolveWorkbench(spec, modeObj, state, ml) {
     var raw = (modeObj && modeObj.workbench) || spec.workbench || null;
     if (!raw) return null;
@@ -130,6 +139,7 @@
       return appliesToMode(c, modeKey);
     });
     if (cases.length === 0) return null;
+    var firstMatch = CUSTOM_CASE_ID;
 
     for (var i = 0; i < cases.length; i++) {
       var c = cases[i];
@@ -158,9 +168,13 @@
       if (match && c.traceIndex !== undefined && state.traceIndex !== c.traceIndex) {
         match = false;
       }
-      if (match) return caseKeyOf(c, i);
+      if (match) {
+        var id = caseKeyOf(c, i);
+        if (id === state.caseId) return id;
+        if (firstMatch === CUSTOM_CASE_ID) firstMatch = id;
+      }
     }
-    return CUSTOM_CASE_ID;
+    return firstMatch;
   }
 
   function computeSlotsInit(wb) {
@@ -230,6 +244,20 @@
     return state;
   }
 
+  function resetScenarioWorkbench(spec, state, ml) {
+    state.workbenchStep = 0;
+    state.workbenchChoices = {};
+    state.openConflict = null;
+    state.workbenchCompleted = false;
+    state.slotChoices = {};
+    state.slotsReady = true;
+    syncLegacyAliases(state);
+    var wb = resolveWorkbench(spec, getModeObj(spec, state.mode), state, ml);
+    Object.assign(state, computeSlotsInit(wb));
+    syncLegacyAliases(state);
+    return wb;
+  }
+
   function createInitialState(spec, modeKey, ml) {
     var modeObj = getModeObj(spec, modeKey);
     var activeMode = modeObj ? modeObj.key : 'default';
@@ -291,12 +319,7 @@
     state.caseId = matchCaseId(spec, activeMode, state);
     syncLegacyAliases(state);
 
-    var wb = resolveWorkbench(spec, modeObj, state, ml);
-    var slotInit = computeSlotsInit(wb);
-    state.slotChoices = slotInit.slotChoices;
-    state.slotsReady = slotInit.slotsReady;
-    syncLegacyAliases(state);
-
+    resetScenarioWorkbench(spec, state, ml);
     return state;
   }
 
@@ -353,7 +376,7 @@
             i = str.length;
           }
         } else {
-          var m = str.slice(i + 1).match(/^[A-Za-z0-9+-]+/);
+          var m = str.slice(i + 1).match(/^[\p{L}\p{M}\p{N}+-]+/u);
           if (m) {
             inner = m[0];
             i += 1 + inner.length;
@@ -653,19 +676,6 @@
       }
     }
 
-    function resetWorkbenchInternal() {
-      var modeObj = getModeObj(spec, state.mode);
-      var wb = resolveWorkbench(spec, modeObj, state, ml);
-      var init = computeSlotsInit(wb);
-      state.slotChoices = init.slotChoices;
-      state.slotsReady = init.slotsReady;
-      state.workbenchStep = 0;
-      state.workbenchChoices = {};
-      state.openConflict = null;
-      state.workbenchCompleted = false;
-      syncLegacyAliases(state);
-    }
-
     function refreshCaseMatch() {
       state.caseId = matchCaseId(spec, state.mode, state);
       syncLegacyAliases(state);
@@ -728,7 +738,7 @@
       state.focusCell = null;
       state.predict = { choice: null, submitted: false, verified: false, dismissed: false, comparison: null };
       refreshCaseMatch();
-      resetWorkbenchInternal();
+      resetScenarioWorkbench(spec, state, ml);
       notify();
       return getState();
     }
@@ -754,7 +764,7 @@
       applyPatchToState(state, found);
       state.caseId = String(caseId);
       syncLegacyAliases(state);
-      resetWorkbenchInternal();
+      resetScenarioWorkbench(spec, state, ml);
       notify();
       return getState();
     }
@@ -772,7 +782,7 @@
       }
       state.params[key] = num;
       refreshCaseMatch();
-      resetWorkbenchInternal();
+      resetScenarioWorkbench(spec, state, ml);
       notify();
       return getState();
     }
@@ -784,7 +794,7 @@
         state.conds[key] = !state.conds[key];
       }
       refreshCaseMatch();
-      resetWorkbenchInternal();
+      resetScenarioWorkbench(spec, state, ml);
       notify();
       return getState();
     }
@@ -853,7 +863,7 @@
           }
         }
       }
-      if (stepIdx < 0 || stepIdx >= dSteps.length) return getState();
+      if (!Number.isInteger(stepIdx) || stepIdx !== state.workbenchStep || stepIdx >= dSteps.length) return getState();
 
       var step = dSteps[stepIdx];
       var choices = Array.isArray(step.choices) ? step.choices : [];
@@ -886,13 +896,19 @@
     }
 
     function resetWorkbench() {
-      resetWorkbenchInternal();
+      resetScenarioWorkbench(spec, state, ml);
       notify();
       return getState();
     }
 
     function answerPredict(choiceId) {
-      state.predict.choice = choiceId;
+      var opts = predictionOptions(getPredictConfig(spec, getModeObj(spec, state.mode)));
+      var index = opts.findIndex(function (opt, i) {
+        return String(predictionId(opt, i)) === String(choiceId);
+      });
+      if (index < 0) return getState();
+      state.predict.comparison = null;
+      state.predict.choice = predictionId(opts[index], index);
       state.predict.submitted = true;
       state.predict.verified = false;
       state.predict.dismissed = false;
@@ -903,13 +919,13 @@
     function verifyPredict() {
       var modeObj = getModeObj(spec, state.mode);
       var pred = getPredictConfig(spec, modeObj);
-      if (!pred) return getState();
+      if (!pred || !state.predict.submitted || state.predict.choice == null) return getState();
 
       var beforeState = cloneVal(state);
       if (pred.check && pred.check.before) {
         applyPatchToState(beforeState, pred.check.before);
         beforeState.caseId = matchCaseId(spec, beforeState.mode, beforeState);
-        syncLegacyAliases(beforeState);
+        resetScenarioWorkbench(spec, beforeState, ml);
       }
       var beforeRes = safeEvaluate(beforeState);
       var beforeTiles = Array.isArray(beforeRes.tiles) ? beforeRes.tiles : [];
@@ -917,7 +933,7 @@
       if (pred.check && pred.check.after) {
         applyPatchToState(state, pred.check.after);
         refreshCaseMatch();
-        resetWorkbenchInternal();
+        resetScenarioWorkbench(spec, state, ml);
       }
       var afterRes = safeEvaluate(state);
       var afterTiles = Array.isArray(afterRes.tiles) ? afterRes.tiles : [];
@@ -1007,209 +1023,85 @@
 
     function listProbeStates() {
       var probes = [];
-      var modes = getModes(spec);
+      getModes(spec).forEach(function (mode) {
+        function start() { return createLabController(spec, { mode: mode.key, ml: ml }); }
+        function add(label, snapshot) {
+          probes.push({ label: 'mode:' + mode.key + ':' + label, state: snapshot });
+        }
+        function active(items) {
+          return (items || []).filter(function (item) { return appliesToMode(item, mode.key); });
+        }
 
-      for (var mi = 0; mi < modes.length; mi++) {
-        var m = modes[mi];
-        var base = function () {
-          return cloneVal(createInitialState(spec, m.key, ml));
-        };
-
-        // 1. Default
-        probes.push({ label: 'mode:' + m.key + ':default', state: base() });
-
-        // 2. Cases
-        var cases = (Array.isArray(spec.cases) ? spec.cases : []).filter(function (c) {
-          return appliesToMode(c, m.key);
+        add('default', start().getState());
+        active(spec.cases).forEach(function (item, index) {
+          var id = caseKeyOf(item, index);
+          add('case:' + id, start().selectCase(id));
         });
-        for (var ci = 0; ci < cases.length; ci++) {
-          var cs = base();
-          applyPatchToState(cs, cases[ci]);
-          cs.caseId = caseKeyOf(cases[ci], ci);
-          syncLegacyAliases(cs);
-          probes.push({ label: 'mode:' + m.key + ':case:' + cs.caseId, state: cs });
-        }
-
-        // 3. Steps
-        var steps = (Array.isArray(spec.steps) ? spec.steps : []).filter(function (st) {
-          return appliesToMode(st, m.key);
+        active(spec.steps).forEach(function (step, index) {
+          var patch = { stepIndex: index, params: {}, conds: {} };
+          applyPatchToState(patch, step);
+          add('step:' + (step.id ?? step.key ?? index), start().applyProbeState(patch));
         });
-        for (var si = 0; si < steps.length; si++) {
-          var ss = base();
-          ss.stepIndex = si;
-          applyPatchToState(ss, steps[si]);
-          syncLegacyAliases(ss);
-          probes.push({ label: 'mode:' + m.key + ':step:' + (steps[si].id || steps[si].key || si), state: ss });
-        }
-
-        // 4. Params min & max
-        var params = (Array.isArray(spec.params) ? spec.params : []).filter(function (p) {
-          return appliesToMode(p, m.key);
-        });
-        for (var pi = 0; pi < params.length; pi++) {
-          var p = params[pi];
-          if (p.min !== undefined) {
-            var sMin = base();
-            sMin.params[p.key] = p.min;
-            sMin.caseId = matchCaseId(spec, m.key, sMin);
-            syncLegacyAliases(sMin);
-            probes.push({ label: 'mode:' + m.key + ':param:' + p.key + ':min', state: sMin });
-          }
-          if (p.max !== undefined) {
-            var sMax = base();
-            sMax.params[p.key] = p.max;
-            sMax.caseId = matchCaseId(spec, m.key, sMax);
-            syncLegacyAliases(sMax);
-            probes.push({ label: 'mode:' + m.key + ':param:' + p.key + ':max', state: sMax });
-          }
-        }
-
-        // 5. Conds flip
-        var conds = (Array.isArray(spec.conds) ? spec.conds : []).filter(function (c) {
-          return appliesToMode(c, m.key);
-        });
-        for (var coi = 0; coi < conds.length; coi++) {
-          var sc = base();
-          sc.conds[conds[coi].key] = !sc.conds[conds[coi].key];
-          sc.caseId = matchCaseId(spec, m.key, sc);
-          syncLegacyAliases(sc);
-          probes.push({ label: 'mode:' + m.key + ':cond:' + conds[coi].key + ':flip', state: sc });
-        }
-
-        // 6. Trace indices (0, mid, last)
-        var traceArr = getTraceSteps(spec, m);
-        if (traceArr.length > 0) {
-          var rawIdx = [0, Math.floor((traceArr.length - 1) / 2), traceArr.length - 1];
-          var uniq = [];
-          for (var ti = 0; ti < rawIdx.length; ti++) {
-            if (uniq.indexOf(rawIdx[ti]) === -1) uniq.push(rawIdx[ti]);
-          }
-          uniq.sort(function (a, b) { return a - b; });
-          for (var tu = 0; tu < uniq.length; tu++) {
-            var stTr = base();
-            stTr.traceIndex = uniq[tu];
-            syncLegacyAliases(stTr);
-            probes.push({ label: 'mode:' + m.key + ':trace:' + uniq[tu], state: stTr });
-          }
-        }
-
-        // 7. Predict answered / verified
-        var pred = getPredictConfig(spec, m);
-        if (pred) {
-          var pOpts = Array.isArray(pred.options) ? pred.options : (Array.isArray(pred.choices) ? pred.choices : []);
-          var firstChoice = pOpts[0] ? (pOpts[0].id != null ? pOpts[0].id : (pOpts[0].key != null ? pOpts[0].key : 0)) : 0;
-          var correctOpt = null;
-          for (var po = 0; po < pOpts.length; po++) {
-            if (pOpts[po] && (pOpts[po].correct === true || pOpts[po].valid === true)) {
-              correctOpt = pOpts[po];
-              break;
+        active(spec.params).forEach(function (param) {
+          ['min', 'max'].forEach(function (limit) {
+            if (param[limit] !== undefined) {
+              add('param:' + param.key + ':' + limit, start().setParam(param.key, param[limit]));
             }
-          }
-          var verChoice = pred.answer !== undefined
-            ? pred.answer
-            : (correctOpt ? (correctOpt.id != null ? correctOpt.id : firstChoice) : firstChoice);
-
-          var sAns = base();
-          sAns.predict = { choice: firstChoice, submitted: true, verified: false, dismissed: false, comparison: null };
-          probes.push({ label: 'mode:' + m.key + ':predict:answered', state: sAns });
-
-          var sVer = base();
-          sVer.predict = { choice: verChoice, submitted: true, verified: true, dismissed: false, comparison: null };
-          if (pred.check && pred.check.after) applyPatchToState(sVer, pred.check.after);
-          sVer.caseId = matchCaseId(spec, m.key, sVer);
-          syncLegacyAliases(sVer);
-          probes.push({ label: 'mode:' + m.key + ':predict:verified', state: sVer });
+          });
+        });
+        active(spec.conds).forEach(function (cond) {
+          add('cond:' + cond.key + ':flip', start().toggleCond(cond.key));
+        });
+        var last = getTraceSteps(spec, mode).length - 1;
+        if (last >= 0) {
+          new Set([0, Math.floor(last / 2), last]).forEach(function (index) {
+            add('trace:' + index, start().setTraceIndex(index));
+          });
         }
 
-        // 8. Workbench states
-        if (getModeArchetype(spec, m) === 'workbench') {
-          var baseSt = base();
-          var wb = resolveWorkbench(spec, m, baseSt, ml);
-          if (wb) {
-            var validSlots = validSlotsMap(wb);
-            var slots = (wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
-
-            probes.push({ label: 'mode:' + m.key + ':workbench:slots:init', state: baseSt });
-
-            for (var sli = 0; sli < slots.length; sli++) {
-              var slot = slots[sli];
-              var sOpts = Array.isArray(slot.options) ? slot.options : [];
-              var badOpt = null;
-              for (var so = 0; so < sOpts.length; so++) {
-                if (sOpts[so] && sOpts[so].valid === false) {
-                  badOpt = sOpts[so];
-                  break;
-                }
-              }
-              if (badOpt) {
-                var sBadSlot = base();
-                sBadSlot.slotChoices = cloneVal(validSlots);
-                sBadSlot.slotChoices[slot.id] = badOpt.id;
-                sBadSlot.slotsReady = false;
-                sBadSlot.openConflict = { slotId: slot.id, optionId: badOpt.id, reason: badOpt.conflictReason || '' };
-                syncLegacyAliases(sBadSlot);
-                probes.push({ label: 'mode:' + m.key + ':workbench:slot:' + slot.id + ':invalid:' + badOpt.id, state: sBadSlot });
-              }
-            }
-
-            var makeReady = function () {
-              var sr = base();
-              sr.slotChoices = cloneVal(validSlots);
-              sr.slotsReady = true;
-              sr.workbenchStep = 0;
-              sr.workbenchChoices = {};
-              sr.openConflict = null;
-              sr.workbenchCompleted = false;
-              syncLegacyAliases(sr);
-              return sr;
-            };
-            probes.push({ label: 'mode:' + m.key + ':workbench:slots:ready', state: makeReady() });
-
-            var dSteps = Array.isArray(wb.decisionSteps) ? wb.decisionSteps : [];
-            var accChoices = {};
-            for (var di = 0; di < dSteps.length; di++) {
-              var dStep = dSteps[di];
-              var dChoices = Array.isArray(dStep && dStep.choices) ? dStep.choices : [];
-              var okCh = null;
-              for (var dci = 0; dci < dChoices.length; dci++) {
-                var dch = dChoices[dci];
-                if (dch && dch.valid === false) {
-                  var sConf = makeReady();
-                  sConf.workbenchStep = di;
-                  sConf.workbenchChoices = cloneVal(accChoices);
-                  sConf.workbenchChoices[dStep.id != null ? dStep.id : String(di)] = dch.id;
-                  sConf.openConflict = {
-                    stepIndex: di,
-                    stepId: dStep.id != null ? dStep.id : String(di),
-                    choiceId: dch.id,
-                    conflictTex: dch.conflictTex || null,
-                    reason: dch.conflictReason || '',
-                  };
-                  syncLegacyAliases(sConf);
-                  probes.push({
-                    label: 'mode:' + m.key + ':workbench:step:' + (dStep.id != null ? dStep.id : di) + ':conflict:' + dch.id,
-                    state: sConf,
-                  });
-                } else if (dch && dch.valid === true && !okCh) {
-                  okCh = dch;
-                }
-              }
-              if (okCh) {
-                accChoices[dStep.id != null ? dStep.id : String(di)] = okCh.id;
-              }
-            }
-
-            var sDone = makeReady();
-            sDone.workbenchStep = dSteps.length;
-            sDone.workbenchChoices = cloneVal(accChoices);
-            sDone.openConflict = null;
-            sDone.workbenchCompleted = true;
-            syncLegacyAliases(sDone);
-            probes.push({ label: 'mode:' + m.key + ':workbench:complete', state: sDone });
-          }
+        var pred = getPredictConfig(spec, mode);
+        var options = predictionOptions(pred);
+        if (options.length) {
+          var index = options.findIndex(function (o) { return o.correct === true || o.valid === true; });
+          var correct = Math.max(0, index);
+          var prediction = start();
+          add('predict:answered', prediction.answerPredict(predictionId(options[0], 0)));
+          prediction.answerPredict(pred.answer ?? predictionId(options[correct], correct));
+          add('predict:verified', prediction.verifyPredict());
         }
-      }
 
+        if (getModeArchetype(spec, mode) !== 'workbench') return;
+        var work = start();
+        var wb = resolveWorkbench(spec, mode, work.getState(), ml);
+        if (!wb) return;
+        add('workbench:slots:init', work.getState());
+        var ready = validSlotsMap(wb);
+        Object.keys(ready).forEach(function (id) { work.setSlot(id, ready[id]); });
+        add('workbench:slots:ready', work.getState());
+        var slots = (wb.setupSlots && wb.setupSlots.slots) || [];
+        slots.forEach(function (slot) {
+          var bad = (slot.options || []).find(function (o) { return o.valid === false; });
+          if (bad) {
+            add('workbench:slot:' + slot.id + ':invalid:' + bad.id, work.setSlot(slot.id, bad.id));
+            work.setSlot(slot.id, ready[slot.id]);
+          }
+        });
+
+        var count = (wb.decisionSteps || []).length;
+        for (var i = 0; i < count; i++) {
+          var step = resolveWorkbench(spec, mode, work.getState(), ml).decisionSteps[i];
+          var choices = step.choices || [];
+          choices.forEach(function (choice) {
+            if (choice.valid === false) {
+              add('workbench:step:' + (step.id ?? i) + ':conflict:' + choice.id, work.pickChoice(i, choice.id));
+            }
+          });
+          var good = choices.find(function (choice) { return choice.valid === true; });
+          if (!good) break;
+          work.pickChoice(i, good.id);
+        }
+        if (work.getState().workbenchCompleted) add('workbench:complete', work.getState());
+      });
       return probes;
     }
 
@@ -1239,12 +1131,12 @@
         fresh.traceIndex = Math.max(0, Math.min(Math.max(0, tr.length - 1), patch.traceIndex));
       }
 
-      var wb = resolveWorkbench(spec, getModeObj(spec, fresh.mode), fresh, ml);
+      var wb = resetScenarioWorkbench(spec, fresh, ml);
       var slotSrc = patch.slotChoices || patch.workbenchSlots;
       if (slotSrc && typeof slotSrc === 'object') {
         fresh.slotChoices = cloneVal(slotSrc);
       }
-      fresh.slotsReady = patch.slotsReady !== undefined ? Boolean(patch.slotsReady) : computeSlotsReady(wb, fresh.slotChoices);
+      fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
 
       var maxSteps = (wb && Array.isArray(wb.decisionSteps)) ? wb.decisionSteps.length : 0;
       if (patch.workbenchStep !== undefined) {
@@ -1352,14 +1244,14 @@
     var pred = vm.predictConfig;
     var pst = vm.state.predict;
     if (!pred || pst.dismissed) return '';
-    var opts = Array.isArray(pred.options) ? pred.options : (Array.isArray(pred.choices) ? pred.choices : []);
+    var opts = predictionOptions(pred);
     var html = ['<section class="card predict-card" aria-label="예측하기">'];
     html.push('<h2 class="card-title">먼저 예측해 보세요</h2>');
     html.push('<p class="predict-prompt">' + escapeHtml(pred.prompt || '') + '</p>');
     html.push('<div class="predict-options">');
     for (var i = 0; i < opts.length; i++) {
       var o = opts[i];
-      var oid = o.id != null ? String(o.id) : String(i);
+      var oid = String(predictionId(o, i));
       var sel = pst.choice != null && String(pst.choice) === oid;
       html.push(
         '<button type="button" class="predict-opt' + (sel ? ' is-selected' : '') +
@@ -1369,7 +1261,7 @@
     }
     html.push('</div>');
     html.push('<div class="predict-actions">');
-    html.push('<button type="button" class="btn-primary" data-action="verify-predict">실험에서 확인</button>');
+    html.push('<button type="button" class="btn-primary" data-action="verify-predict"' + (pst.choice == null ? ' disabled' : '') + '>실험에서 확인</button>');
     html.push('<button type="button" class="btn-ghost" data-action="dismiss-predict">바로 실험하기</button>');
     html.push('</div>');
 
@@ -1531,7 +1423,12 @@
         var rel = broken ? (row.brokenRel || '\\neq') : (row.rel || '=');
         var expr = (row.lhs || '') + ' ' + rel + ' ' + (row.rhs || '');
         html.push('<div class="eq-row' + (broken ? ' is-broken' : '') + '">');
-        html.push('<div>' + texSpan(expr, true) + '</div>');
+        if (broken) {
+          html.push('<div class="broken-equation">' + texSpan(row.lhs) + '<span class="broken-relation">' +
+            texSpan(rel) + '</span>' + texSpan(row.rhs) + '</div>');
+        } else {
+          html.push('<div>' + texSpan(expr, true) + '</div>');
+        }
         if (broken && row.brokenReason) {
           html.push('<div class="eq-broken-reason">' + escapeHtml(row.brokenReason) + '</div>');
         }
@@ -1733,6 +1630,8 @@
       }
     }
 
+    var liveSlider = null;
+
     function render() {
       var vm = ctrl.getViewModel();
       var st = vm.state;
@@ -1907,7 +1806,30 @@
       out.push('<div class="drawer-backdrop" data-action="close-drawer" aria-hidden="true"></div>');
       out.push('</div>'); // .lab-app
 
-      container.innerHTML = out.join('');
+      var previous = document.activeElement;
+      var focused = previous && container.contains(previous) && previous.matches('[data-action]');
+      if (liveSlider && container.contains(liveSlider)) {
+        // Keep the native range and its ancestors attached throughout pointer capture.
+        var next = document.createElement('template');
+        next.innerHTML = out.join('');
+        ['.lab-header', '.stage', '.panel-right'].forEach(function (selector) {
+          container.querySelector(selector).replaceWith(next.content.querySelector(selector));
+        });
+        liveSlider.parentElement.querySelector('.param-val').textContent = fmtTick(liveSlider.valueAsNumber);
+      } else {
+        container.innerHTML = out.join('');
+      }
+      if (focused && !previous.isConnected) {
+        var selector = Array.from(previous.attributes)
+          .filter(function (attr) { return attr.name.startsWith('data-'); })
+          .map(function (attr) { return '[' + attr.name + '=' + CSS.escape(attr.value) + ']'; })
+          .join('');
+        var replacement = container.querySelector(selector);
+        if (!replacement && previous.dataset.action === 'pick-choice') {
+          replacement = container.querySelector('[data-action="pick-choice"]') || container.querySelector('[data-action="reset-wb"]');
+        }
+        if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true });
+      }
       renderMath(container);
     }
 
@@ -1965,8 +1887,6 @@
       var action = target.getAttribute('data-action');
       if (action === 'select-case') {
         ctrl.selectCase(target.value);
-      } else if (action === 'set-param') {
-        ctrl.setParam(target.getAttribute('data-key'), Number(target.value));
       }
     }
 
@@ -1974,7 +1894,12 @@
       var target = ev.target;
       if (!target || !target.getAttribute) return;
       if (target.getAttribute('data-action') === 'set-param') {
-        ctrl.setParam(target.getAttribute('data-key'), Number(target.value));
+        liveSlider = target;
+        try {
+          ctrl.setParam(target.getAttribute('data-key'), Number(target.value));
+        } finally {
+          liveSlider = null;
+        }
       }
     }
 

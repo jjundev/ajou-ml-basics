@@ -203,3 +203,12 @@ test('collectSteps and CLI --out / --authored-math produce valid artifacts', (t)
   const md = fs.readFileSync(outMd, 'utf8');
   assert.ok(md.includes('$x = y$'));
 });
+
+test('trace and authored formulas receive the shared math core', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ml-core-steps-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const file = path.join(dir, 'lab.js');
+  fs.writeFileSync(file, "module.exports = { evaluate(state, ml) { return {formula: 'd=' + ml.dot([2], [3])}; } };");
+  assert.equal(collectSteps(file)[0].result.formula, 'd=6');
+  assert.match(extractAuthoredMath(require(file)), /d=6/);
+});

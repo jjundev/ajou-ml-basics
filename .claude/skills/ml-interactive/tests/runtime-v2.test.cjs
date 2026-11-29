@@ -324,3 +324,97 @@ test('lab-template.html satisfies offline shell, token, 3-script, and responsive
   }
   assert.equal(typeof mountMLLab, 'function');
 });
+
+test('scenario callback sees the new initial step and cleared aliases', () => {
+  const spec = makeFunctionalWorkbenchSpec();
+  const define = spec.workbench;
+  spec.workbench = state => {
+    const wb = define(state);
+    if (state.caseId === 'b') {
+      assert.equal(wb.decisionSteps[state.workbenchStep].id, 'b1');
+      assert.equal(state.workbenchConflict, null);
+      assert.notEqual(state.workbenchSlots.s0, 'okA');
+    }
+    return wb;
+  };
+  const ctrl = createLabController(spec);
+  ctrl.pickChoice(0, 'goodChoice');
+  ctrl.pickChoice(1, 'goodChoice2');
+  ctrl.pickChoice(2, 'badChoice3');
+  ctrl.selectCase('b');
+  assert.equal(ctrl.getState().slotChoices.s0, 'okB');
+});
+
+test('only the current integer step or its id accepts a tactic', () => {
+  const ctrl = createLabController(makeFunctionalWorkbenchSpec());
+  for (const step of [2, 'a3', 0.3, NaN]) {
+    ctrl.pickChoice(step, 'goodChoice3');
+    assert.equal(ctrl.getState().workbenchStep, 0);
+  }
+  ctrl.pickChoice('a1', 'goodChoice');
+  ctrl.pickChoice(0, 'badChoice');
+  assert.equal(ctrl.getState().openConflict, null);
+});
+
+test('verification waits for an offered prediction choice', () => {
+  const ctrl = createLabController(makeFunctionalWorkbenchSpec());
+  const start = ctrl.getState();
+  ctrl.verifyPredict();
+  assert.deepEqual(ctrl.getState(), start);
+  ctrl.answerPredict('unknown');
+  ctrl.verifyPredict();
+  assert.deepEqual(ctrl.getState(), start);
+});
+
+test('all machine and browser probes replay real controller transitions', () => {
+  const spec = makeFunctionalWorkbenchSpec();
+  spec.predict.options = [{value: 'down'}, {key: 'up', correct: true}];
+  const ctrl = createLabController(spec);
+  const probes = ctrl.listProbeStates();
+  const live = createLabController(spec);
+  function compare(label) {
+    const probe = probes.find(p => p.label === 'mode:wb:' + label);
+    assert.deepEqual(ctrl.applyProbeState(probe), live.getState(), label);
+  }
+  live.selectCase('b');
+  compare('case:b');
+  live.selectCase('a');
+  live.pickChoice(0, 'goodChoice');
+  live.pickChoice(1, 'badChoice2');
+  compare('workbench:step:a2:conflict:badChoice2');
+  live.resetWorkbench();
+  live.answerPredict('down');
+  compare('predict:answered');
+  live.answerPredict('up');
+  live.verifyPredict();
+  compare('predict:verified');
+  assert.deepEqual(require('../scripts/check.cjs').buildProbeStates(spec), probes);
+});
+
+test('Greek and braced SVG subscripts are rendered as subscripts', () => {
+  const svg = renderPlot2dSvg({xLabel: 'q_θ', yLabel: 'r_{θ2}'});
+  assert.match(svg, /q<tspan baseline-shift="sub" font-size="78%">θ<\/tspan>/);
+  assert.match(svg, /r<tspan baseline-shift="sub" font-size="78%">θ2<\/tspan>/);
+});
+
+test('explicit case survives a mode switch and a trace-only prediction', () => {
+  const spec = makeFunctionalWorkbenchSpec();
+  spec.cases = [{key:'a'}, {key:'b'}];
+  spec.predict.check = {after: {traceIndex:1}};
+  const ctrl = createLabController(spec);
+  ctrl.selectCase('b');
+  ctrl.setMode('tr');
+  assert.equal(ctrl.getState().caseKey, 'b');
+  ctrl.answerPredict('up');
+  ctrl.verifyPredict();
+  assert.equal(ctrl.getState().caseKey, 'b');
+});
+
+test('prediction before tiles use the initial slots of the before scenario', () => {
+  const spec = makeFunctionalWorkbenchSpec();
+  spec.predict.check = {before: spec.cases[1], after: spec.cases[0]};
+  spec.evaluate = state => ({tiles: [{id: 'slot', val: state.slotChoices.s0}]});
+  const ctrl = createLabController(spec);
+  ctrl.answerPredict('up');
+  assert.deepEqual(ctrl.verifyPredict().predict.comparison.map(row => [row.before, row.after]), [['okB', 'okA']]);
+});

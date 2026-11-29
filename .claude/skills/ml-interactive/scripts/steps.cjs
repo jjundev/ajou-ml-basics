@@ -3,6 +3,7 @@
 // Usage: node scripts/steps.cjs <lab.js> [--out <trace.json>] [--authored-math <authored-math.md>]
 const fs = require('node:fs');
 const path = require('node:path');
+const ml = require('../assets/ml-core.js');
 const { loadLabSpec, buildDefaultState, buildProbeStates } = require('./check.cjs');
 
 function wrapTex(s) {
@@ -28,7 +29,7 @@ function collectSteps(srcPath) {
   return probes.map(({ label, state }) => ({
     label,
     state,
-    result: spec.evaluate(state),
+    result: spec.evaluate(state, ml),
   }));
 }
 
@@ -117,7 +118,7 @@ function extractAuthoredMath(spec) {
       if (!m || !m.key) continue;
       let res;
       try {
-        res = spec.evaluate(buildDefaultState(spec, m.key));
+        res = spec.evaluate(buildDefaultState(spec, m.key), ml);
       } catch (_) {
         continue;
       }

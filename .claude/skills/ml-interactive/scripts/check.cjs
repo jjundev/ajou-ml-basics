@@ -3,6 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const ml = require('../assets/ml-core.js');
+const { createLabController } = require('../assets/lab-runtime.js');
+
 const VALID_ARCHETYPES = new Set(['workbench', 'breaker', 'tuner', 'trace']);
 const ALLOWED_XML_URLS = /https?:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink)\b/gi;
 const EXTERNAL_URL_RE = /https?:\/\/[^\s"'<>)]+/i;
@@ -58,239 +61,12 @@ function getTraceSteps(spec, modeObj) {
   return null;
 }
 
-function getPredict(spec, modeObj) {
-  if (modeObj && modeObj.predict) return modeObj.predict;
-  if (spec.predict && (!spec.predict.mode || (modeObj && spec.predict.mode === modeObj.key))) {
-    return spec.predict;
-  }
-  return null;
-}
-
-function validSlotsMap(wb) {
-  const out = {};
-  const slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
-  for (const slot of slots) {
-    const opts = Array.isArray(slot.options) ? slot.options : [];
-    const okOpt = opts.find((o) => o && o.valid === true) || opts[0];
-    out[slot.id] = okOpt ? okOpt.id : (slot.def ?? null);
-  }
-  return out;
-}
-
 function buildDefaultState(spec, modeKey) {
-  const modes = getModes(spec);
-  const modeObj = (modeKey ? modes.find((m) => m.key === modeKey) : null) || modes[0];
-  const activeMode = modeObj ? modeObj.key : 'default';
-
-  const params = {};
-  for (const p of (Array.isArray(spec.params) ? spec.params : [])) {
-    if (!p || !p.key) continue;
-    params[p.key] = p.def !== undefined ? p.def : (p.min !== undefined ? p.min : 0);
-  }
-
-  const conds = {};
-  for (const c of (Array.isArray(spec.conds) ? spec.conds : [])) {
-    if (!c || !c.key) continue;
-    conds[c.key] = c.def !== undefined ? Boolean(c.def) : true;
-  }
-
-  const cases = (Array.isArray(spec.cases) ? spec.cases : []).filter((c) => appliesToMode(c, activeMode));
-  const caseKey = cases.length > 0 ? (cases[0].key ?? cases[0].id ?? '0') : null;
-
-  const wb = getWorkbench(spec, modeObj);
-  const workbenchSlots = {};
-  let slotsReady = true;
-  const slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
-  for (const slot of slots) {
-    const opts = Array.isArray(slot.options) ? slot.options : [];
-    const chosenId = slot.def !== undefined ? slot.def : (opts[0] ? opts[0].id : null);
-    workbenchSlots[slot.id] = chosenId;
-    const chosenOpt = opts.find((o) => o && o.id === chosenId);
-    if (!chosenOpt || chosenOpt.valid !== true) slotsReady = false;
-  }
-
-  return {
-    mode: activeMode,
-    params,
-    conds,
-    caseKey,
-    stepIndex: 0,
-    traceIndex: 0,
-    predict: { choice: null, submitted: false, verified: false },
-    workbenchSlots,
-    slotsReady,
-    workbenchStep: 0,
-    workbenchChoices: {},
-    workbenchConflict: null,
-    workbenchCompleted: false,
-    theme: 'light',
-  };
-}
-
-function applyPatch(state, patch) {
-  if (!patch || typeof patch !== 'object') return;
-  if (patch.params && typeof patch.params === 'object') Object.assign(state.params, patch.params);
-  if (patch.conds && typeof patch.conds === 'object') Object.assign(state.conds, patch.conds);
-  if (patch.preset && typeof patch.preset === 'object') applyPatch(state, patch.preset);
-  if (patch.state && typeof patch.state === 'object') Object.assign(state, patch.state);
-  if (patch.traceIndex !== undefined) state.traceIndex = patch.traceIndex;
+  return createLabController(spec, {mode: modeKey, ml}).getState();
 }
 
 function buildProbeStates(spec) {
-  const probes = [];
-  const modes = getModes(spec);
-
-  for (const m of modes) {
-    const base = () => structuredClone(buildDefaultState(spec, m.key));
-
-    // 1. Per-mode default
-    probes.push({ label: `mode:${m.key}:default`, state: base() });
-
-    // 2. Cases
-    const cases = (Array.isArray(spec.cases) ? spec.cases : []).filter((c) => appliesToMode(c, m.key));
-    cases.forEach((c, idx) => {
-      const s = base();
-      applyPatch(s, c);
-      s.caseKey = c.key ?? c.id ?? String(idx);
-      probes.push({ label: `mode:${m.key}:case:${s.caseKey}`, state: s });
-    });
-
-    // 3. Steps
-    const steps = (Array.isArray(spec.steps) ? spec.steps : []).filter((st) => appliesToMode(st, m.key));
-    steps.forEach((st, idx) => {
-      const s = base();
-      s.stepIndex = idx;
-      applyPatch(s, st);
-      probes.push({ label: `mode:${m.key}:step:${st.id ?? st.key ?? idx}`, state: s });
-    });
-
-    // 4. Params min & max
-    const params = (Array.isArray(spec.params) ? spec.params : []).filter((p) => appliesToMode(p, m.key));
-    for (const p of params) {
-      if (p.min !== undefined) {
-        const s = base();
-        s.params[p.key] = p.min;
-        probes.push({ label: `mode:${m.key}:param:${p.key}:min`, state: s });
-      }
-      if (p.max !== undefined) {
-        const s = base();
-        s.params[p.key] = p.max;
-        probes.push({ label: `mode:${m.key}:param:${p.key}:max`, state: s });
-      }
-    }
-
-    // 5. Conds single-flip
-    const conds = (Array.isArray(spec.conds) ? spec.conds : []).filter((c) => appliesToMode(c, m.key));
-    for (const c of conds) {
-      const s = base();
-      s.conds[c.key] = !s.conds[c.key];
-      probes.push({ label: `mode:${m.key}:cond:${c.key}:flip`, state: s });
-    }
-
-    // 6. traceSteps indices (0, mid, length - 1)
-    const traceArr = getTraceSteps(spec, m);
-    if (traceArr && traceArr.length > 0) {
-      const rawIndices = [0, Math.floor((traceArr.length - 1) / 2), traceArr.length - 1];
-      const uniqueIndices = [...new Set(rawIndices)].sort((a, b) => a - b);
-      for (const idx of uniqueIndices) {
-        const s = base();
-        s.traceIndex = idx;
-        probes.push({ label: `mode:${m.key}:trace:${idx}`, state: s });
-      }
-    }
-
-    // 7. predict answered / verified states
-    const pred = getPredict(spec, m);
-    if (pred) {
-      const opts = Array.isArray(pred.options) ? pred.options : (Array.isArray(pred.choices) ? pred.choices : []);
-      const firstChoice = opts[0] ? (opts[0].id ?? opts[0].key ?? opts[0].value ?? 0) : 0;
-      const correctOpt = opts.find((o) => o && (o.correct === true || o.valid === true));
-      const verifiedChoice = pred.answer !== undefined
-        ? pred.answer
-        : (correctOpt ? (correctOpt.id ?? correctOpt.key ?? correctOpt.value ?? firstChoice) : firstChoice);
-
-      const sAns = base();
-      sAns.predict = { choice: firstChoice, submitted: true, verified: false };
-      probes.push({ label: `mode:${m.key}:predict:answered`, state: sAns });
-
-      const sVer = base();
-      sVer.predict = { choice: verifiedChoice, submitted: true, verified: true };
-      if (pred.check && pred.check.after) applyPatch(sVer, pred.check.after);
-      probes.push({ label: `mode:${m.key}:predict:verified`, state: sVer });
-    }
-
-    // 8. workbench states
-    if (modeArchetype(spec, m) === 'workbench') {
-      const wb = getWorkbench(spec, m);
-      if (wb) {
-        const validSlots = validSlotsMap(wb);
-        const slots = (wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
-
-        // Initial slot state
-        probes.push({ label: `mode:${m.key}:workbench:slots:init`, state: base() });
-
-        // Single invalid slot option per slot
-        for (const slot of slots) {
-          const opts = Array.isArray(slot.options) ? slot.options : [];
-          const badOpt = opts.find((o) => o && o.valid === false);
-          if (badOpt) {
-            const s = base();
-            s.workbenchSlots = { ...validSlots, [slot.id]: badOpt.id };
-            s.slotsReady = false;
-            s.workbenchConflict = { slotId: slot.id, optionId: badOpt.id };
-            probes.push({ label: `mode:${m.key}:workbench:slot:${slot.id}:invalid:${badOpt.id}`, state: s });
-          }
-        }
-
-        // Slot-ready state
-        const makeReady = () => {
-          const s = base();
-          s.workbenchSlots = { ...validSlots };
-          s.slotsReady = true;
-          s.workbenchStep = 0;
-          s.workbenchChoices = {};
-          s.workbenchConflict = null;
-          s.workbenchCompleted = false;
-          return s;
-        };
-        probes.push({ label: `mode:${m.key}:workbench:slots:ready`, state: makeReady() });
-
-        // Each decisionSteps[i] with each valid: false choice conflict open
-        const dSteps = Array.isArray(wb.decisionSteps) ? wb.decisionSteps : [];
-        const accChoices = {};
-        for (let i = 0; i < dSteps.length; i++) {
-          const step = dSteps[i];
-          const choices = Array.isArray(step && step.choices) ? step.choices : [];
-          for (const ch of choices) {
-            if (ch && ch.valid === false) {
-              const s = makeReady();
-              s.workbenchStep = i;
-              s.workbenchChoices = { ...accChoices, [step.id]: ch.id };
-              s.workbenchConflict = { stepId: step.id, choiceId: ch.id };
-              probes.push({
-                label: `mode:${m.key}:workbench:step:${step.id ?? i}:conflict:${ch.id}`,
-                state: s,
-              });
-            }
-          }
-          const okChoice = choices.find((ch) => ch && ch.valid === true);
-          if (okChoice && step && step.id != null) {
-            accChoices[step.id] = okChoice.id;
-          }
-        }
-
-        // Full valid completion
-        const sDone = makeReady();
-        sDone.workbenchStep = dSteps.length;
-        sDone.workbenchChoices = { ...accChoices };
-        sDone.workbenchConflict = null;
-        sDone.workbenchCompleted = true;
-        probes.push({ label: `mode:${m.key}:workbench:complete`, state: sDone });
-      }
-    }
-  }
-
-  return probes;
+  return createLabController(spec, {ml}).listProbeStates();
 }
 
 function hasExternalUrl(str) {
@@ -448,7 +224,15 @@ function check(srcPath, opts = {}) {
   // Workbench static checks
   for (const m of modes) {
     if (modeArchetype(spec, m) !== 'workbench') continue;
-    const wb = getWorkbench(spec, m);
+    let wb = getWorkbench(spec, m);
+    if (typeof wb === 'function') {
+      try {
+        wb = wb(buildDefaultState(spec, m.key), ml);
+      } catch (error) {
+        add('WORKBENCH_INVALID', error.message);
+        continue;
+      }
+    }
     if (!wb || typeof wb !== 'object') {
       add('WORKBENCH_INVALID', `mode ${m.key} missing workbench config`);
       continue;
@@ -481,13 +265,18 @@ function check(srcPath, opts = {}) {
 
   // Evaluate all probe states without early return when evaluate is callable
   if (typeof spec.evaluate === 'function') {
-    const probes = buildProbeStates(spec);
+    let probes = [];
+    try {
+      probes = buildProbeStates(spec);
+    } catch (error) {
+      add('EVAL_THROW', 'probe enumeration: ' + error.message);
+    }
     const byMode = new Map();
 
     for (const probe of probes) {
       let res;
       try {
-        res = spec.evaluate(probe.state);
+        res = spec.evaluate(probe.state, ml);
       } catch (e) {
         add('EVAL_THROW', `${probe.label}: ${e.message}`);
         continue;

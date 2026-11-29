@@ -21,7 +21,7 @@ test('accepts valid workbench + breaker dual-mode spec and enumerates trap probe
       { key: 'b', label: '조건', archetype: 'breaker' }
     ],
     conds: [{ key: 'sym', label: '대칭 유지', def: true, mode: 'b' }],
-    workbench: {
+    workbench(state, ml) { return {
       problemCue: '행렬 미분 점검',
       setupSlots: {
         templateTex: String.raw\`\\slot{0} = 0\`,
@@ -42,12 +42,13 @@ test('accepts valid workbench + breaker dual-mode spec and enumerates trap probe
         ]}
       ],
       verifyNote: String.raw\`A(A^{-1}q)=q\`
-    },
+    }; },
     mistakes: {
       w: [{ title: 'a', text: '1' }, { title: 'b', text: '2' }, { title: 'c', text: '3' }],
       b: [{ title: 'a', text: '1' }, { title: 'b', text: '2' }, { title: 'c', text: '3' }]
     },
-    evaluate(state) {
+    evaluate(state, ml) {
+      ml.dot([1], [1]);
       if (state.mode === 'b') {
         const ok = !!state.conds.sym;
         return {
