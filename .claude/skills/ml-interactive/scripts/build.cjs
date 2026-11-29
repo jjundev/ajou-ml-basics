@@ -1,17 +1,18 @@
-// Builds a standalone page (opens directly in a browser) from a .dc.html source.
-// Usage: node build.cjs <자료_인터렉티브_NN_<이름>/Main.dc.html> <인터렉티브_NN_<이름>.html>
+// Bundles a lab.js or a legacy Main.dc.html for opening directly in a browser.
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { loadLabSpec } = require('./check.cjs');
+const legacy = require('../legacy/build-dc.cjs');
 
-const RUNTIME_PATH = path.join(__dirname, '..', 'assets', 'dc-runtime.js');
-const FONT_CSS = 'assets/vendor/pretendard/pretendard.css';
+const ASSETS = path.join(__dirname, '../assets');
 const VENDOR_SOURCE = path.resolve(__dirname, '../../../../assets/vendor');
-const crypto = require('node:crypto');
-
-function titleOf(src) {
-  const m = src.match(/<title>([\s\S]*?)<\/title>/);
-  return m ? m[1].trim() : '';
-}
+const VENDOR_ASSETS = [
+  'pretendard/pretendard.css',
+  'katex/katex.min.css',
+  'katex/katex.min.js',
+  'katex/contrib/auto-render.min.js',
+];
 
 function findVendorDir(fromDir) {
   let cur = path.resolve(fromDir);
@@ -19,93 +20,95 @@ function findVendorDir(fromDir) {
     const candidate = path.join(cur, 'assets', 'vendor');
     if (fs.existsSync(path.join(candidate, 'provenance.json'))) return candidate;
     const parent = path.dirname(cur);
-    if (parent === cur) break;
+    if (parent === cur) return VENDOR_SOURCE;
     cur = parent;
   }
-  return VENDOR_SOURCE;
 }
 
 function verifyVendor(vendorDir = VENDOR_SOURCE) {
   const root = path.resolve(vendorDir);
-  const manifestPath = path.join(root, 'provenance.json');
-  if (!fs.existsSync(manifestPath)) throw new Error('VENDOR_HASH_MISMATCH:provenance');
-  const files = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).files;
-  const hash = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-  for (const [rel, want] of Object.entries(files)) {
-    const f = path.join(root, rel);
-    if (!fs.existsSync(f) || hash(f) !== want) throw new Error('VENDOR_HASH_MISMATCH:' + rel);
+  let files;
+  try {
+    files = JSON.parse(fs.readFileSync(path.join(root, 'provenance.json'), 'utf8')).files;
+  } catch (error) {
+    throw new Error('VENDOR_HASH_MISMATCH:provenance', { cause: error });
+  }
+  if (!files || typeof files !== 'object' || Array.isArray(files)) {
+    throw new Error('VENDOR_HASH_MISMATCH:provenance');
+  }
+  for (const rel of VENDOR_ASSETS) {
+    if (!Object.hasOwn(files, rel)) throw new Error('VENDOR_HASH_MISMATCH:' + rel);
+  }
+  for (const [rel, expected] of Object.entries(files)) {
+    let actual;
+    try {
+      actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, rel))).digest('hex');
+    } catch (error) {
+      throw new Error('VENDOR_HASH_MISMATCH:' + rel, { cause: error });
+    }
+    if (actual !== expected) throw new Error('VENDOR_HASH_MISMATCH:' + rel);
   }
   return root;
 }
 
-function build(srcFile, outFile, { vendorDir = findVendorDir(path.dirname(outFile)) } = {}) {
-  const src = fs.readFileSync(srcFile, 'utf8');
-  // Uploaded /_blob fonts only resolve inside the canvas; the page loads Pretendard from the CDN like the notes.
-  const helmet = src.match(/<helmet>([\s\S]*?)<\/helmet>/)[1].replace(/@font-face\s*{[^}]*}\n?/g, '').trim();
-  const markup = src.slice(src.indexOf('</helmet>') + '</helmet>'.length, src.indexOf('</x-dc>')).trim();
-  const script = src.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)[1].trim();
-  const runtime = fs.readFileSync(RUNTIME_PATH, 'utf8').trim();
-  const vh=path.relative(path.dirname(outFile),vendorDir).split(path.sep).map(encodeURIComponent).join('/');
-  const math=fs.readFileSync(path.join(__dirname,'../assets/ml-math.js'),'utf8');
-  const rel = path.relative(path.dirname(outFile), srcFile).split(path.sep).join('/');
-  return [
-    '<!doctype html>',
-    '<html lang="ko">',
-    '<head>',
-    '<meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-    `<title>${titleOf(src)}</title>`,
-    `<!-- 생성 파일: ${rel}을 고친 뒤 ml-interactive/scripts/build.cjs로 다시 만드세요. -->`,
-    `<link rel="stylesheet" href="${vh}/pretendard/pretendard.css">`,
-    `<link rel="stylesheet" href="${vh}/katex/katex.min.css">`,
-    `<script src="${vh}/katex/katex.min.js"></script>`,
-    helmet,
-    '</head>',
-    '<body>',
-    '<div id="dc-root"></div>',
-    '<template id="dc-template">',
-    markup,
-    '</template>',
-    '<script>',
-    math,
-    runtime,
-    script,
-    'mountDC(Component);',
-    '</script>',
-    '</body>',
-    '</html>',
-    '',
-  ].join('\n');
+const isLegacy = file => file.toLowerCase().endsWith('.dc.html');
+
+function buildLab(srcFile, outFile, sourceBytes, {
+  vendorDir = findVendorDir(path.dirname(outFile)), archivePath = srcFile,
+} = {}) {
+  const outDir = path.dirname(outFile);
+  const vendorPath = path.relative(outDir, verifyVendor(vendorDir));
+  if (path.isAbsolute(vendorPath)) throw new Error('Vendor and output must share a filesystem root');
+  const vendorHref = vendorPath.split(path.sep).map(encodeURIComponent).join('/') || '.';
+  const source = sourceBytes.toString('utf8').replace(/^\uFEFF/, '').replace(/^#![^\r\n]*/, '');
+  const { title } = loadLabSpec(srcFile, source);
+  const titleText = String(title ?? '').replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
+  const sourceRel = path.relative(outDir, archivePath).split(path.sep).join('/');
+  const safeSourceRel = sourceRel.replaceAll('--', '%2D%2D').replaceAll('<', '%3C').replaceAll('>', '%3E');
+  const bundle = [
+    fs.readFileSync(path.join(ASSETS, 'ml-core.js'), 'utf8'),
+    fs.readFileSync(path.join(ASSETS, 'lab-runtime.js'), 'utf8'),
+    '(function () {',
+    '  const lab = { exports: {} };',
+    '  (function (exports, module) {',
+    source,
+    '  }).call(lab.exports, lab.exports, lab);',
+    '  MLLabRuntime.mountMLLab(lab.exports, document.getElementById("ml-lab-root"));',
+    '})();',
+  ].join('\n').replace(/<\/script/gi, match => '<\\/' + match.slice(2));
+
+  const tokens = {
+    __TITLE__: titleText,
+    __SOURCE_COMMENT__: '생성 파일: ' + safeSourceRel + '을 고친 뒤 ml-interactive/scripts/build.cjs로 다시 만드세요.',
+    __VENDOR_HREF__: vendorHref,
+    __INLINE_SCRIPT__: bundle,
+  };
+  const template = fs.readFileSync(path.join(ASSETS, 'lab-template.html'), 'utf8');
+  return template.replace(/__(?:TITLE|SOURCE_COMMENT|VENDOR_HREF|INLINE_SCRIPT)__/g, token => tokens[token]);
 }
 
-// Manifest for publishing the source folder as a Design canvas later.
-function canvasJson(title) {
-  return JSON.stringify({
-    v: 3,
-    createdOnFiles: { v: 1, at: new Date().toISOString() },
-    title,
-    launch: { view: 'focused', file: 'Main.dc.html' },
-    pages: [],
-    boards: { 'Main.dc.html': { x: 0, y: 0, w: 1440, h: 900, title, expand: 'fill', is_interactive: true } },
-    order: ['Main.dc.html'],
-    notes: {},
-    designSystems: [],
-  });
+function build(srcFile, outFile, { vendorDir = findVendorDir(path.dirname(outFile)) } = {}) {
+  if (isLegacy(srcFile)) return legacy.build(srcFile, outFile, { vendorDir });
+  return buildLab(srcFile, outFile, fs.readFileSync(srcFile), { vendorDir });
 }
 
 if (require.main === module) {
-  const [srcArg,outArg]=process.argv.slice(2);
-  const srcFile=srcArg&&path.resolve(srcArg),outFile=outArg&&path.resolve(outArg);
-  if (!srcFile || !outFile) {
-    console.error('usage: node build.cjs <Main.dc.html> <out.html>');
+  const [src, out] = process.argv.slice(2);
+  if (!src || !out) {
+    console.error('usage: node build.cjs <lab.js | Main.dc.html> <out.html>');
     process.exit(2);
   }
-  const vendorDir = verifyVendor(findVendorDir(path.dirname(outFile)));
-  const html = build(srcFile, outFile, { vendorDir });
-  fs.writeFileSync(outFile, html);
-  const manifest = path.join(path.dirname(srcFile), 'canvas.json');
-  if (!fs.existsSync(manifest)) fs.writeFileSync(manifest, canvasJson(titleOf(fs.readFileSync(srcFile, 'utf8'))));
+  const srcFile = path.resolve(src);
+  const outFile = path.resolve(out);
+  const legacySource = isLegacy(srcFile);
+  const vendorDir = findVendorDir(path.dirname(outFile));
+  if (legacySource) verifyVendor(vendorDir);
+  fs.writeFileSync(outFile, build(srcFile, outFile, { vendorDir }));
+  if (legacySource) legacy.writeCanvasManifest(srcFile);
   console.log('wrote ' + outFile);
 }
 
-module.exports = { build, canvasJson, titleOf, FONT_CSS, verifyVendor, findVendorDir, VENDOR_SOURCE };
+module.exports = {
+  build, buildLab, verifyVendor, findVendorDir, VENDOR_SOURCE,
+  canvasJson: legacy.canvasJson, titleOf: legacy.titleOf, FONT_CSS: legacy.FONT_CSS,
+};

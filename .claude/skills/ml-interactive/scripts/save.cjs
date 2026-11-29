@@ -1,66 +1,152 @@
-// Saves one topic into a 복습노트 folder under the next free number, then builds its page.
-// Usage: node save.cjs <RUN/n/Main.dc.html> <DEST> <name>   → {"nn", "html", "dir"} JSON (exit 0), usage (exit 2) or the error (exit 1) on stderr
-// Files are 인터렉티브_NN_<name>.html and .pack/자료_인터렉티브_NN_<name>/; spaces in name become '_'.
-// Never overwrites: the number skips every 인터렉티브_NN* and .pack/자료_인터렉티브_NN*. Nothing is written next to the source.
+// Publishes one checked lab under the next free review-note number.
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { buildLab } = require('./build.cjs');
 const { nextNumber } = require('./resolve.cjs');
-const { build, canvasJson, titleOf, verifyVendor, findVendorDir } = require('./build.cjs');
+const legacy = require('../legacy/save-dc.cjs');
 
-// A file name part: no path or reserved characters, no leading dot.
+const GATES = ['machine', 'math_audit', 'probe', 'browser'];
+
 function cleanName(name) {
-  const n = String(name == null ? '' : name).trim().replace(/\s+/g, '_');
+  const n = String(name ?? '').trim().replace(/\s+/g, '_');
   if (!n || /[\\/:*?"<>|]/.test(n) || n.startsWith('.')) throw new Error('bad name: ' + JSON.stringify(name));
   return n;
 }
 
-function save({ src, dest, name }) {
+function validationError(code, cause) {
+  return Object.assign(new Error(code, { cause }), { code });
+}
+
+function validatedBytes(src, validationPath) {
+  let receipt;
+  try {
+    receipt = fs.readFileSync(validationPath);
+  } catch (error) {
+    if (error.code === 'ENOENT') throw validationError('VALIDATION_MISSING', error);
+    throw error;
+  }
+  let validation;
+  try {
+    validation = JSON.parse(receipt.toString('utf8').replace(/^\uFEFF/, ''));
+  } catch (error) {
+    throw validationError('VALIDATION_INCOMPLETE', error);
+  }
+  if (validation?.schema_version !== 2 || typeof validation.source_sha256 !== 'string' ||
+      !GATES.every(gate => validation.gates?.[gate] === 'pass')) {
+    throw validationError('VALIDATION_INCOMPLETE');
+  }
+
+  const source = fs.readFileSync(src);
+  const sha = crypto.createHash('sha256').update(source).digest('hex');
+  if (validation.source_sha256 !== sha) throw validationError('HASH_MISMATCH');
+  return { source, receipt };
+}
+
+function readOptional(file) {
+  try {
+    return fs.readFileSync(file);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  }
+}
+
+// Different titles still share a numbering sequence. Reserve the number before making the archive.
+function reserveNumber(dest) {
+  let candidate = Number(nextNumber(dest));
+  for (;;) {
+    const nn = String(candidate).padStart(2, '0');
+    const lock = path.join(dest, '.ml-interactive-' + nn + '.lock');
+    try {
+      fs.mkdirSync(lock);
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      candidate++;
+      continue;
+    }
+
+    // A predecessor could have committed and released the reservation since the first scan.
+    const next = Number(nextNumber(dest));
+    if (next <= candidate) return { nn, lock };
+    fs.rmdirSync(lock);
+    candidate = next;
+  }
+}
+
+function removeEmpty(dir) {
+  try {
+    fs.rmdirSync(dir);
+  } catch (error) {
+    if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error;
+  }
+}
+
+function publish(dest, name, prepare) {
+  const madeDest = fs.mkdirSync(dest, { recursive: true }) !== undefined;
+  const pack = path.join(dest, '.pack');
+  let lock, madePack, dir, madeDir, html, madeHtml;
+  try {
+    const reservation = reserveNumber(dest);
+    lock = reservation.lock;
+    const { nn } = reservation;
+    dir = path.join(pack, '자료_인터렉티브_' + nn + '_' + name);
+    html = path.join(dest, '인터렉티브_' + nn + '_' + name + '.html');
+    madePack = fs.mkdirSync(pack, { recursive: true }) !== undefined;
+    fs.mkdirSync(dir);
+    madeDir = true;
+    const output = prepare({ dir, html });
+    const fd = fs.openSync(html, 'wx');
+    madeHtml = true;
+    try {
+      fs.writeFileSync(fd, output);
+    } finally {
+      fs.closeSync(fd);
+    }
+    return { nn, html, dir };
+  } catch (error) {
+    try {
+      if (madeHtml) fs.unlinkSync(html);
+    } finally {
+      if (madeDir) fs.rmSync(dir, { recursive: true, force: true });
+      if (madePack) removeEmpty(pack);
+    }
+    throw error;
+  } finally {
+    if (lock) fs.rmdirSync(lock);
+    if (madeDest) removeEmpty(dest);
+  }
+}
+
+function save({ src, dest, name, validationPath, vendorDir }) {
   name = cleanName(name);
   src = path.resolve(src);
   dest = path.resolve(dest);
-  fs.mkdirSync(dest, { recursive: true });
-  const nn = nextNumber(dest);
-  const assets = path.join(dest, '.pack');
-  const hadAssets = fs.existsSync(assets);
-  const dir = path.join(assets, '자료_인터렉티브_' + nn + '_' + name);
-  const html = path.join(dest, '인터렉티브_' + nn + '_' + name + '.html');
-  fs.mkdirSync(assets, { recursive: true });
-  const dropEmptyAssets = () => { if (!hadAssets) try { fs.rmdirSync(assets); } catch (e) { /* not empty: keep */ } };
-  try {
-    fs.mkdirSync(dir); // not recursive: fails instead of writing into a folder that appeared meanwhile
-  } catch (e) {
-    dropEmptyAssets();
-    throw e;
-  }
-  let ownsHtml=false;
-  try {
-    const copy = path.join(dir, 'Main.dc.html');
-    fs.copyFileSync(src, copy);
-    fs.writeFileSync(path.join(dir, 'canvas.json'), canvasJson(titleOf(fs.readFileSync(copy, 'utf8'))));
-    const vendorDir = verifyVendor(findVendorDir(dest));
-    const output = build(copy, html, { vendorDir });
-    const fd=fs.openSync(html,'wx'); ownsHtml=true;
-    try{fs.writeFileSync(fd,output);}finally{fs.closeSync(fd);}
-  } catch (e) {
-    if(ownsHtml) fs.unlinkSync(html);
-    // A half-made number would push every later save past a gap.
-    fs.rmSync(dir, { recursive: true, force: true });
-    dropEmptyAssets();
-    throw e;
-  }
-  return { nn, html, dir };
+  if (src.toLowerCase().endsWith('.dc.html')) return legacy.save({ src, dest, name, vendorDir }, publish);
+
+  const sourceDir = path.dirname(src);
+  const { source, receipt } = validatedBytes(src, validationPath || path.join(sourceDir, 'validation.json'));
+  const brief = readOptional(path.join(sourceDir, 'brief.md'));
+  return publish(dest, name, ({ dir, html }) => {
+    const archivePath = path.join(dir, 'lab.js');
+    const output = buildLab(src, html, source, { vendorDir, archivePath });
+    fs.writeFileSync(archivePath, source, { flag: 'wx' });
+    fs.writeFileSync(path.join(dir, 'validation.json'), receipt, { flag: 'wx' });
+    if (brief !== null) fs.writeFileSync(path.join(dir, 'brief.md'), brief, { flag: 'wx' });
+    return output;
+  });
 }
 
 if (require.main === module) {
   const [src, dest, name] = process.argv.slice(2);
   if (!src || !dest || !name || !fs.existsSync(src) || !fs.statSync(src).isFile()) {
-    console.error('usage: node save.cjs <RUN/n/Main.dc.html> <DEST> <name>');
+    console.error('usage: node save.cjs <lab.js | Main.dc.html> <DEST> <name>');
     process.exit(2);
   }
   try {
     console.log(JSON.stringify(save({ src, dest, name })));
-  } catch (e) {
-    console.error('save failed: ' + String(e.message || e).split('\n')[0]);
+  } catch (error) {
+    console.error('save failed: ' + String(error.message || error).split('\n')[0]);
     process.exit(1);
   }
 }

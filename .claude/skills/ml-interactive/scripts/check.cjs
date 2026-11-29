@@ -2,6 +2,8 @@
 // Usage: node check.cjs <lab.js | Main.dc.html> [--allow-template]
 const fs = require('node:fs');
 const path = require('node:path');
+const { createRequire } = require('node:module');
+const { compileFunction } = require('node:vm');
 
 const ml = require('../assets/ml-core.js');
 const { createLabController } = require('../assets/lab-runtime.js');
@@ -21,11 +23,20 @@ function ensureMLCoreGlobal() {
   }
 }
 
-function loadLabSpec(srcPath) {
+function loadLabSpec(srcPath, source) {
   ensureMLCoreGlobal();
   const abs = path.resolve(srcPath);
-  delete require.cache[abs];
-  const spec = require(abs);
+  let spec;
+  if (source === undefined) {
+    delete require.cache[abs];
+    spec = require(abs);
+  } else {
+    // Use the supplied snapshot so the title and inline bundle come from the same bytes.
+    const commonJS = { exports: {} };
+    const load = compileFunction(source, ['exports', 'require', 'module', '__filename', '__dirname'], { filename: abs });
+    load.call(commonJS.exports, commonJS.exports, createRequire(abs), commonJS, abs, path.dirname(abs));
+    spec = commonJS.exports;
+  }
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) {
     throw new Error('lab.js must export a plain spec object');
   }
