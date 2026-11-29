@@ -42,7 +42,7 @@
 
 ## 예측 카드
 
-`breaker`·`tuner`·`trace`에 `mode.predict`를 둔다. `options`는 적어도 두 개의 `{id, label, correct}` 보기로, 정답에 `correct: true`를 준다. 자동 프로브는 `predict.answer`가 있으면 해당 ID를 쓰고, 없으면 `correct: true` 또는 `valid: true`인 첫 보기를 찾는다. 예제의 `answerId`는 보기 선택에 사용되지 않으므로 `correct`를 함께 읽는다.
+`breaker`·`tuner`·`trace`에 `mode.predict`를 둔다. `options`는 적어도 두 개의 `{id, label, correct}` 보기로, 정답에 `correct: true`를 준다. 자동 프로브는 `answerId`, 호환 필드 `answer`, `correct: true` 또는 `valid: true`인 첫 보기, 첫 보기 순으로 검증할 답을 정한다. 모드의 `predict`가 최상위 공통 `predict`보다 우선한다. `tuner`와 `trace`에는 해당 모드에 적용되는 예측이 필요하다.
 
 ```js
 predict: {
@@ -51,12 +51,13 @@ predict: {
     { id: 'zero', label: '0이 돼요', correct: true },
     { id: 'same', label: '3으로 유지돼요', correct: false },
   ],
+  answerId: 'zero',
   explain: '근사점이 (3, 0)까지 이동해서 가로 잔차가 사라져요.',
-  check: { before: { params: { t: 0 } }, after: { params: { t: 1.5 } } },
+  check: { before: { params: { t: 0 } }, after: { params: { t: 1.5 } }, tiles: ['residual'] },
 }
 ```
 
-`check.before`·`after`는 `params`·`conds`·`traceIndex`를 일부 또는 전부 지정한다. “실험에서 확인”은 변경 전 평가를 비교용으로만 계산하고, 변경 후 입력을 현재 상태에 적용한 뒤 두 평가의 타일 값을 비교해 `explain`을 표시한다. 두 평가에 같은 타일 ID를 쓴다. 런타임은 변경 후 전체 타일을 비교하므로 `check.tiles`로 표시 항목을 선별할 수 없다. “바로 실험하기”는 상태를 유지하고 카드를 접는다.
+`check.before`·`after`는 `params`·`conds`·`traceIndex`를 일부 또는 전부 지정한다. “실험에서 확인”은 변경 전 평가를 비교용으로만 계산하고, 변경 후 입력을 현재 상태에 적용한 뒤 두 평가의 타일 값을 비교해 `explain`을 표시한다. 두 평가에 같은 타일 ID를 쓴다. 선택 항목 `check.tiles`에 비교할 타일 ID 배열을 넣는다. 생략하면 변경 후의 전체 타일을 비교한다. 사례·입력·추적 단계를 바꾸면 이전 예측 비교가 초기화된다. “바로 실험하기”는 상태를 유지하고 카드를 접는다.
 
 ## 그래프와 행렬
 
@@ -106,7 +107,7 @@ predict: {
 | `EVAL_THROW`, `EVAL_NON_FINITE` | 호출 예외, 객체 반환 여부, 상태별 비유한 수치 |
 | `EXTERNAL_URL`, `HEX_IN_SVG`, `SVG_TEXT_NOTATION` | 외부 URL, SVG의 hex 색상, SVG 텍스트에 노출된 수식 표기 |
 | `BREAKER_NO_BROKEN_EQ` | 깨진 등호가 관찰되고 해당 상태에 반례가 있는지 |
-| `TUNER_INVARIANT_BROKEN`, `TUNER_TARGET_STATIC` | 프로브 상태의 불변량 참, 목표의 참·거짓 전환 |
+| `TUNER_INVARIANT_BROKEN`, `TUNER_TARGET_STATIC` | 프로브 상태의 불변량 참, 각 목표 ID의 참·거짓 전환 |
 | `TRACE_NO_DIFF` | 양의 인덱스에서 고정·갱신 변수가 함께 있는지 |
 
 기계 검사는 기본·열거된 상태를 검사한다. 중간 조합의 수학적 성질은 [독립 검증](math-validation.md)과 브라우저 조작으로 확인한다.

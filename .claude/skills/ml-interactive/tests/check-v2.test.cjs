@@ -168,6 +168,7 @@ test('flags EVAL_NON_FINITE and MISTAKES_INVALID', (t) => {
 
 test('accepts valid tuner + trace dual-mode spec and delegates .dc.html to legacy/check-dc.cjs', (t) => {
   const f = writeSpec(t, `module.exports = {
+    predict: {options: [{id:'one'}, {id:'two'}]},
     id: 'tt-ok', title: '조율과 추적', archetype: 'tuner',
     modes: [
       { key: 't', label: '조율', archetype: 'tuner' },
@@ -221,3 +222,37 @@ test('flags LOAD_ERROR, SCHEMA_INVALID, and EVAL_THROW', (t) => {
   assert.ok(res.errors.includes('SCHEMA_INVALID'));
   assert.ok(res.errors.includes('EVAL_THROW'));
 });
+
+const examplePath = JSON.stringify(require.resolve('../references/example-lab.js'));
+function alteredExample(t, edits) {
+  return check(writeSpec(t, 'const spec = {...require(' + examplePath + ')};\n' +
+    'spec.modes = spec.modes.map(m => ({...m}));\n' + edits + '\nmodule.exports = spec;'));
+}
+
+test('workbench validates the definition of the secondary case', t => {
+  const result = alteredExample(t, "spec.cases = [{id:'secondary'}];\n" +
+    "const mode = spec.modes[0], wb = mode.workbench;\n" +
+    "spec.params = [...spec.params,{key:'k',def:0}]; spec.cases[0].params={k:1};\n" +
+    "mode.workbench = s => s.caseId === 'secondary' ? {...wb, decisionSteps:[]} : wb;");
+  assert.ok(result.errors.includes('WORKBENCH_INVALID'), result.details.join('\n'));
+});
+for (const key of ['tune', 'trace']) {
+  test(key + ' requires its own applicable prediction', t => {
+    const result = alteredExample(t, "delete spec.modes.find(m=>m.key===" + JSON.stringify(key) + ").predict;");
+    assert.ok(result.errors.includes('SCHEMA_INVALID'), result.details.join('\n'));
+  });
+}
+for (const [name, mode, patch, code] of [
+  ['absent invariants','tune','delete res.invariants','TUNER_INVARIANT_BROKEN'],
+  ['individually static targets','tune',"res.targets=[{id:'a',achieved:true},{id:'b',achieved:false}]",'TUNER_TARGET_STATIC'],
+  ['partial counterexample','break',"if(res.counterexample) res.counterexample={title:'x'}",'BREAKER_NO_BROKEN_EQ'],
+  ['incomplete trace update','trace',"for(const change of res.changes) if(!change.frozen) delete change.after",'TRACE_NO_DIFF'],
+  ['unclassified relation','break',"res.eqChain.push({lhs:'A',rhs:'B',rel:'='})",'BREAKER_NO_BROKEN_EQ'],
+  ['missing broken reason','break',"for(const row of res.eqChain) delete row.brokenReason",'BREAKER_NO_BROKEN_EQ'],
+]) {
+  test('rejects ' + name, t => {
+    const result = alteredExample(t, 'const original=spec.evaluate; spec.evaluate=(s,ml)=>{const res=original(s,ml);' +
+      'if(s.mode===' + JSON.stringify(mode) + '){' + patch + ';}return res;};');
+    assert.ok(result.errors.includes(code), result.details.join('\n'));
+  });
+}

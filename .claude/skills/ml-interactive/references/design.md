@@ -12,7 +12,7 @@
 
 `uv run python .claude/skills/ml-interactive/scripts/probe_interactive.py --help`로 옵션을 확인한다. Chromium 실행 파일이 없다면 `uv run python -m playwright install chromium`으로 준비한다. `file://`에서 오프라인으로 열며 Playwright가 외부 네트워크를 차단한다. 저장소 루트 `assets/vendor/provenance.json`의 SHA-256을 확인한 로컬 Pretendard·KaTeX만 상대 경로로 참조한다. HTTP(S) 요청이나 로컬 자산 로드 실패가 생기면 원인을 고친다.
 
-기본 프로브는 1440×900·375×812 × 라이트·다크에서 런타임이 열거한 상태를 순회한다. 상태 라벨에는 기본·사례·극값·조건 반전·대표 추적 인덱스·예측·작업대 충돌과 완료가 포함된다. 모바일에서는 무대·왼쪽 서랍·오른쪽 서랍·Escape로 닫은 상태를 검사한다. 합격은 `defect_count: 0`, `blocked_requests: []`다. 콘솔·페이지 오류, KaTeX 오류와 미렌더 수식 구분자, 잘린 내용과 넘침, SVG 간격, 터치 높이, 서랍 결함이 있으면 JSON의 화면 폭·테마·상태를 재현한다. `--shots`는 각 모드의 대표 캡처를 남긴다.
+기본 프로브는 1440×900·375×812 × 라이트·다크에서 런타임이 열거한 상태를 순회한다. 상태 라벨에는 기본·사례·극값·조건 반전·대표 추적 인덱스·예측·사례별 작업대의 슬롯 선택·전술 충돌·정답 수락·완료가 포함된다. 모바일에서는 무대·왼쪽 서랍·오른쪽 서랍·Escape로 닫은 상태를 검사한다. 합격은 `defect_count: 0`, `blocked_requests: []`다. 콘솔·페이지 오류, KaTeX 오류와 미렌더 수식 구분자, 잘린 내용과 넘침, SVG 간격, 터치 높이, 서랍 결함이 있으면 JSON의 화면 폭·테마·상태를 재현한다. `--shots`는 각 모드의 대표 캡처를 남긴다.
 
 ## 브라우저 검수
 

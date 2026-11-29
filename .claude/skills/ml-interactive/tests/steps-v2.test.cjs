@@ -212,3 +212,23 @@ test('trace and authored formulas receive the shared math core', t => {
   assert.equal(collectSteps(file)[0].result.formula, 'd=6');
   assert.match(extractAuthoredMath(require(file)), /d=6/);
 });
+
+test('math lint checks functional case-only gradients and excludes unvalidated equality rows', t => {
+  const wrong = String.raw`\nabla_\theta L = \Phi^\top(\Phi\theta - y)`;
+  const spec = {
+    archetype: 'workbench',
+    params: [{key:'k',def:0}], cases: [{id:'alt',params:{k:1}}],
+    workbench: state => ({
+      decisionSteps: [0,1].map(i => ({id:'s'+i, choices:[
+        {id:'good', valid:true, resultTex: i && state.caseId==='alt' ? wrong : 'y=0'},
+        {id:'bad', valid:false, conflictTex: 'TRAP'},
+      ]})),
+      verifyNote: 'y=0',
+    }),
+    evaluate: () => ({eqChain:[{lhs:'unclassified', rel:'=', rhs:'0'}]}),
+  };
+  const math = extractAuthoredMath(spec);
+  assert.ok(!math.includes('unclassified'));
+  assert.ok(!math.includes('TRAP'));
+  assert.equal(runVectorDerivCheck(t, math).status, 'fail');
+});

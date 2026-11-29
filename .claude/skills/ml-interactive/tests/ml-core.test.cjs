@@ -235,3 +235,24 @@ test('sampleWeights is deterministic by seed and UMD exposes MLCore & MLMath in 
   assert.equal(typeof sandbox.MLCore.posterior, 'function');
   assert.equal(sandbox.MLMath, sandbox.MLCore);
 });
+
+test('small rotations retain their conjugate eigenvalues and scaled real matrices retain eigenvectors', () => {
+  for (const scale of [1e-7, 1e-180, 1e160]) {
+    const rotation = MLCore.eig2x2([[0, -scale], [scale, 0]]);
+    assert.equal(rotation.real, false);
+    assert.deepEqual(rotation.values, [0, scale]);
+    const real = MLCore.eig2x2([[0, scale], [scale, 0]]);
+    assert.equal(real.real, true);
+    assert.deepEqual(real.values, [scale, -scale]);
+    for (const [i,[x,y]] of real.vectors.entries()) {
+      assert.ok(Math.abs(y - (i === 0 ? x : -x)) < 1e-14);
+      assert.ok(Math.abs(Math.hypot(x,y) - 1) < 1e-14);
+    }
+  }
+});
+
+test('exact repeated eigenvalue remains real when off-diagonal magnitudes differ', () => {
+  const result = MLCore.eig2x2([[0, 2], [-8, 8]]);
+  assert.equal(result.real, true);
+  assert.deepEqual(result.values, [4, 4]);
+});

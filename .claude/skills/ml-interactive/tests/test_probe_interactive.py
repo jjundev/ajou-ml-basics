@@ -44,7 +44,8 @@ def test_example_lab_passes_all_viewports_and_themes(stage):
     assert (code, report["defects"]) == (0, [])
     assert report["defect_count"] == 0
     assert report["blocked_requests"] == []
-    assert report["states_checked"] == 4 * 22
+    # Each viewport/theme also replays one valid slot and two accepted tactics.
+    assert report["states_checked"] == 4 * 25
     assert report["sha256"] == hashlib.sha256(html.read_bytes()).hexdigest()
     assert not Path(report["html"]).is_absolute()
     for width in (1440, 375):

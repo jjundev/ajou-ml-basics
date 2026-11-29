@@ -73,6 +73,10 @@
     return steps.length ? Math.min(index, steps.length - 1) : index;
   }
 
+  function initialPrediction() {
+    return { choice: null, submitted: false, verified: false, dismissed: false, comparison: null };
+  }
+
   function getPredictConfig(spec, modeObj) {
     if (modeObj && modeObj.predict) return modeObj.predict;
     if (spec.predict && (!spec.predict.mode || (modeObj && spec.predict.mode === modeObj.key))) {
@@ -309,13 +313,7 @@
       openConflict: null,
       workbenchConflict: null,
       workbenchCompleted: false,
-      predict: {
-        choice: null,
-        submitted: false,
-        verified: false,
-        dismissed: false,
-        comparison: null,
-      },
+      predict: initialPrediction(),
       focusCell: null,
       toggles: toggles,
       theme: 'light',
@@ -743,7 +741,7 @@
       state.mode = modeObj.key;
       state.traceIndex = 0;
       state.focusCell = null;
-      state.predict = { choice: null, submitted: false, verified: false, dismissed: false, comparison: null };
+      state.predict = initialPrediction();
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
       notify();
@@ -752,6 +750,7 @@
 
     function selectCase(caseId) {
       if (caseId === CUSTOM_CASE_ID) {
+        if (state.caseId !== CUSTOM_CASE_ID) state.predict = initialPrediction();
         state.caseId = CUSTOM_CASE_ID;
         syncLegacyAliases(state);
         notify();
@@ -768,6 +767,7 @@
         }
       }
       if (!found) return getState();
+      state.predict = initialPrediction();
       applyPatchToState(state, found);
       state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
       state.caseId = String(caseId);
@@ -788,6 +788,7 @@
           break;
         }
       }
+      if (state.params[key] !== num) state.predict = initialPrediction();
       state.params[key] = num;
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
@@ -796,11 +797,9 @@
     }
 
     function toggleCond(key, value) {
-      if (typeof value === 'boolean') {
-        state.conds[key] = value;
-      } else {
-        state.conds[key] = !state.conds[key];
-      }
+      var next = typeof value === 'boolean' ? value : !state.conds[key];
+      if (state.conds[key] !== next) state.predict = initialPrediction();
+      state.conds[key] = next;
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
       notify();
@@ -808,7 +807,9 @@
     }
 
     function setTraceIndex(idx) {
-      state.traceIndex = normalizeTraceIndex(spec, state.mode, idx);
+      var next = normalizeTraceIndex(spec, state.mode, idx);
+      if (state.traceIndex !== next) state.predict = initialPrediction();
+      state.traceIndex = next;
       refreshCaseMatch();
       notify();
       return getState();
@@ -947,6 +948,7 @@
       var comparison = [];
       for (var i = 0; i < afterTiles.length; i++) {
         var at = afterTiles[i];
+        if (pred.check && Array.isArray(pred.check.tiles) && !pred.check.tiles.includes(at && at.id)) continue;
         var bt = null;
         for (var j = 0; j < beforeTiles.length; j++) {
           if (beforeTiles[j] && at && beforeTiles[j].id === at.id) {
@@ -954,7 +956,7 @@
             break;
           }
         }
-        if (!bt && beforeTiles[i]) bt = beforeTiles[i];
+        if (!bt && at && at.id == null && beforeTiles[i]) bt = beforeTiles[i];
         comparison.push({
           id: at && at.id != null ? at.id : String(i),
           label: (at && at.label) || (bt && bt.label) || String(i),
@@ -1072,45 +1074,60 @@
           var correct = Math.max(0, index);
           var prediction = start();
           add('predict:answered', prediction.answerPredict(predictionId(options[0], 0)));
-          prediction.answerPredict(pred.answer ?? predictionId(options[correct], correct));
+          prediction.answerPredict(pred.answerId ?? pred.answer ?? predictionId(options[correct], correct));
           add('predict:verified', prediction.verifyPredict());
         }
 
         if (getModeArchetype(spec, mode) !== 'workbench') return;
-        var work = start();
-        var wb = resolveWorkbench(spec, mode, work.getState(), ml);
-        if (!wb) return;
-        add('workbench:slots:init', work.getState());
-        var ready = validSlotsMap(wb);
-        Object.keys(ready).forEach(function (id) { work.setSlot(id, ready[id]); });
-        add('workbench:slots:ready', work.getState());
-        var slots = (wb.setupSlots && wb.setupSlots.slots) || [];
-        slots.forEach(function (slot) {
-          var bad = (slot.options || []).find(function (o) { return o.valid === false; });
-          if (bad) {
-            add('workbench:slot:' + slot.id + ':invalid:' + bad.id, work.setSlot(slot.id, bad.id));
+        function probeWorkbench(work, prefix) {
+          var wb = resolveWorkbench(spec, mode, work.getState(), ml);
+          if (!wb) return;
+          add(prefix + 'workbench:slots:init', work.getState());
+          var ready = validSlotsMap(wb);
+          Object.keys(ready).forEach(function (id) { work.setSlot(id, ready[id]); });
+          add(prefix + 'workbench:slots:ready', work.getState());
+          var slots = (wb.setupSlots && wb.setupSlots.slots) || [];
+          slots.forEach(function (slot) {
+            (slot.options || []).forEach(function (option) {
+              var kind = option.valid === false ? 'invalid' : 'valid';
+              add(prefix + 'workbench:slot:' + slot.id + ':' + kind + ':' + option.id, work.setSlot(slot.id, option.id));
+            });
             work.setSlot(slot.id, ready[slot.id]);
+          });
+
+          var progress = work.getState();
+          while (!progress.workbenchCompleted) {
+            var i = progress.workbenchStep;
+            var current = resolveWorkbench(spec, mode, progress, ml);
+            var step = current && current.decisionSteps && current.decisionSteps[i];
+            if (!step) break;
+            var choices = step.choices || [];
+            choices.forEach(function (choice) {
+              if (choice.valid === false) {
+                add(prefix + 'workbench:step:' + (step.id ?? i) + ':conflict:' + choice.id, work.pickChoice(i, choice.id));
+              }
+            });
+            var good = choices.find(function (choice) { return choice.valid === true; });
+            if (!good) break;
+            progress = work.pickChoice(i, good.id);
+            if (progress.workbenchStep <= i) break;
+            add(prefix + 'workbench:step:' + (step.id ?? i) + ':accepted:' + good.id, progress);
+          }
+          if (work.getState().workbenchCompleted) add(prefix + 'workbench:complete', work.getState());
+        }
+
+        var initial = start();
+        var initialCase = initial.getState();
+        probeWorkbench(initial, '');
+        active(spec.cases).forEach(function (item, index) {
+          var id = caseKeyOf(item, index);
+          var work = start();
+          var selected = work.selectCase(id);
+          // A declared case can already be the initial state.
+          if (id !== initialCase.caseId || JSON.stringify(selected) !== JSON.stringify(initialCase)) {
+            probeWorkbench(work, 'case:' + id + ':');
           }
         });
-
-        var progress = work.getState();
-        while (!progress.workbenchCompleted) {
-          var i = progress.workbenchStep;
-          var current = resolveWorkbench(spec, mode, progress, ml);
-          var step = current && current.decisionSteps && current.decisionSteps[i];
-          if (!step) break;
-          var choices = step.choices || [];
-          choices.forEach(function (choice) {
-            if (choice.valid === false) {
-              add('workbench:step:' + (step.id ?? i) + ':conflict:' + choice.id, work.pickChoice(i, choice.id));
-            }
-          });
-          var good = choices.find(function (choice) { return choice.valid === true; });
-          if (!good) break;
-          progress = work.pickChoice(i, good.id);
-          if (progress.workbenchStep <= i) break;
-        }
-        if (work.getState().workbenchCompleted) add('workbench:complete', work.getState());
       });
       return probes;
     }
@@ -1985,6 +2002,8 @@
 
   return {
     createLabController: createLabController,
+    resolveWorkbench: resolveWorkbench,
+    getPredictConfig: getPredictConfig,
     renderPlot2dSvg: renderPlot2dSvg,
     mountMLLab: mountMLLab,
   };

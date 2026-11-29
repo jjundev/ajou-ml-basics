@@ -519,3 +519,57 @@ test('completed probe preserves its accepted path when the completion view has f
   assert.deepEqual(ctrl.applyProbeState(complete), finished);
   assert.equal(ctrl.applyProbeState({workbenchCompleted: true, workbenchStep: 99}).workbenchStep, 2);
 });
+
+test('switching case clears the previous verified comparison', () => {
+  const ctrl = createLabController(makeFunctionalWorkbenchSpec());
+  ctrl.answerPredict('up');
+  assert.equal(ctrl.verifyPredict().predict.comparison[0].after, 40);
+  const state = ctrl.selectCase('b');
+  assert.equal(state.predict.comparison, null);
+  assert.equal(state.predict.verified, false);
+});
+
+test('verified probe honors answerId before aliases and compares only requested tile IDs', () => {
+  const spec = makeFunctionalWorkbenchSpec();
+  spec.predict.answerId = 'down';
+  spec.predict.answer = 'up';
+  spec.predict.check.tiles = ['wanted'];
+  spec.evaluate = state => ({tiles: [
+    {id: 'other', val: 5}, {id: 'wanted', val: state.params.k},
+  ]});
+  const probes = createLabController(spec).listProbeStates();
+  const prediction = probes.find(p => p.label === 'mode:wb:predict:verified').state.predict;
+  assert.equal(prediction.choice, 'down');
+  assert.deepEqual(prediction.comparison.map(t => [t.id, t.before, t.after]), [['wanted', 1, 4]]);
+});
+
+test('every declared workbench case exercises slot conflicts, tactics and completion', () => {
+  const ctrl = createLabController(makeFunctionalWorkbenchSpec());
+  const probes = ctrl.listProbeStates().filter(p => p.state.mode === 'wb' && p.state.caseId === 'b');
+  const live = createLabController(makeFunctionalWorkbenchSpec());
+  live.selectCase('b');
+  function includes(state) {
+    assert.ok(probes.some(p => JSON.stringify(p.state) === JSON.stringify(state)), JSON.stringify(state.openConflict || state.workbenchChoices));
+  }
+  includes(live.setSlot('s0','badB'));
+  live.setSlot('s0','okB');
+  includes(live.pickChoice(0,'badB1'));
+  includes(live.pickChoice(0,'goodB1'));
+  includes(live.pickChoice(1,'badB2'));
+  includes(live.pickChoice(1,'goodB2'));
+});
+
+test('authored math includes each functional case and progress-dependent valid formula once', () => {
+  const spec = makeFunctionalWorkbenchSpec();
+  const get = spec.workbench;
+  spec.workbench = state => {
+    const wb = get(state);
+    if (state.workbenchChoices.b1) wb.decisionSteps[1].choices[0].resultTex = 'y = 17';
+    return wb;
+  };
+  const md = require('../scripts/steps.cjs').extractAuthoredMath(spec);
+  for (const entry of ['$B$', '$x = 1$', '$y = 17$', '완료예요.', '$x + y = 3$', '$r_3 = 0$']) {
+    assert.equal(md.split(entry).length - 1, 1, entry);
+  }
+  for (const trap of ['오답 B', 'B^{-1}', 'x = 0', '차원이 안 맞아요.']) assert.ok(!md.includes(trap), trap);
+});

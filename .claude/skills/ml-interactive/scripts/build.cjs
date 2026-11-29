@@ -53,6 +53,10 @@ function verifyVendor(vendorDir = VENDOR_SOURCE) {
 
 const isLegacy = file => file.toLowerCase().endsWith('.dc.html');
 
+function readBundleAsset(name) {
+  return fs.readFileSync(path.join(ASSETS, name), 'utf8').replace(/\r\n?/g, '\n');
+}
+
 function buildLab(srcFile, outFile, sourceBytes, {
   vendorDir = VENDOR_SOURCE, archivePath = srcFile,
 } = {}) {
@@ -68,8 +72,8 @@ function buildLab(srcFile, outFile, sourceBytes, {
   // Keep authored markup out of the HTML script tokenizer without changing the JavaScript source.
   const serializedSource = JSON.stringify(source).replaceAll('<', '\\u003c');
   const bundle = [
-    fs.readFileSync(path.join(ASSETS, 'ml-core.js'), 'utf8'),
-    fs.readFileSync(path.join(ASSETS, 'lab-runtime.js'), 'utf8'),
+    readBundleAsset('ml-core.js'),
+    readBundleAsset('lab-runtime.js'),
     '(function () {',
     '  const lab = { exports: {} };',
     '  const load = new Function("exports", "module", ' + serializedSource + ');',
@@ -84,7 +88,7 @@ function buildLab(srcFile, outFile, sourceBytes, {
     __VENDOR_HREF__: vendorHref,
     __INLINE_SCRIPT__: bundle,
   };
-  const template = fs.readFileSync(path.join(ASSETS, 'lab-template.html'), 'utf8');
+  const template = readBundleAsset('lab-template.html');
   return template.replace(/__(?:TITLE|SOURCE_COMMENT|VENDOR_HREF|INLINE_SCRIPT)__/g, token => tokens[token]);
 }
 

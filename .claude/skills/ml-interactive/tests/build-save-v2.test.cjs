@@ -283,3 +283,26 @@ test('overlapping saves with different names reserve different numbers', t => {
   assert.ok(fs.existsSync(first.html));
   assert.ok(fs.existsSync(second.html));
 });
+
+test('Windows and LF checkouts bundle identical HTML while keeping authored CRLF bytes', t => {
+  const {root, src} = setup(t);
+  fs.writeFileSync(src, SOURCE.replaceAll('\n', '\r\n'));
+  const copy = path.join(root, 'skill');
+  for (const folder of ['scripts', 'assets', 'legacy']) {
+    fs.cpSync(path.join(__dirname, '..', folder), path.join(copy, folder), {recursive:true});
+  }
+  const builder = require(path.join(copy, 'scripts/build.cjs'));
+  const out = path.join(root, 'preview.html');
+  function checkout(eol) {
+    for (const name of ['ml-core.js', 'lab-runtime.js', 'lab-template.html']) {
+      const target = path.join(copy, 'assets', name);
+      fs.writeFileSync(target, fs.readFileSync(target,'utf8').replace(/\r?\n/g, eol));
+    }
+    return builder.build(src, out, {vendorDir: VENDOR_SOURCE});
+  }
+  const windows = checkout('\r\n');
+  const lf = checkout('\n');
+  assert.ok(windows.includes('\\r\\n'), 'authored bytes retain CRLF in serialized source');
+  assert.equal(crypto.createHash('sha256').update(windows).digest('hex'),
+    crypto.createHash('sha256').update(lf).digest('hex'));
+});

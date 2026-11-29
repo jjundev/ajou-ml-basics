@@ -462,28 +462,32 @@
     if (!isFiniteMatrix(A, 2, 2)) {
       throw new RangeError('eig2x2 requires a finite 2x2 matrix');
     }
+    // Center on the trace first: a large common diagonal does not change the
+    // discriminant or the eigenvectors of the remaining traceless matrix.
     const [[a, b], [c, d]] = A;
-    const tr = a + d;
-    const disc = (a - d) * (a - d) + 4 * b * c;
-    if (disc < -1e-12) {
-      return {
-        real: false,
-        values: [0.5 * tr, 0.5 * Math.sqrt(-disc)],
-      };
-    }
-    const sq = Math.sqrt(Math.max(0, disc));
-    const l1 = 0.5 * (tr + sq);
-    const l2 = 0.5 * (tr - sq);
+    const midpoint = a / 2 + d / 2;
+    const halfDiff = a / 2 - d / 2;
+    // Form (halfDiff² + b*c)/scale without squaring a tiny or huge entry.
+    const larger = Math.max(Math.abs(b), Math.abs(c));
+    const smaller = Math.min(Math.abs(b), Math.abs(c));
+    const scale = Math.max(Math.abs(halfDiff), larger);
+    const signedSmaller = (b < 0) !== (c < 0) ? -smaller : smaller;
+    const disc = scale ? (halfDiff / scale) * halfDiff + (larger / scale) * signedSmaller : 0;
+    const offset = Math.abs(disc) === scale ? scale : Math.sqrt(scale) * Math.sqrt(Math.abs(disc));
+    if (disc < 0) return { real: false, values: [midpoint, offset] };
+    const l1 = midpoint + offset;
+    const l2 = midpoint - offset;
 
-    const vecFor = (lam) => {
-      const n1 = Math.hypot(b, lam - a);
-      const n2 = Math.hypot(lam - d, c);
-      if (n1 <= 1e-14 && n2 <= 1e-14) return null;
-      return n1 >= n2 ? normalize2(b, lam - a) : normalize2(lam - d, c);
+    const vecFor = (delta) => {
+      const vx = [b, delta - halfDiff];
+      const vy = [delta + halfDiff, c];
+      const v = Math.hypot(...vx) >= Math.hypot(...vy) ? vx : vy;
+      const largest = Math.max(Math.abs(v[0]), Math.abs(v[1]));
+      return largest ? normalize2(v[0] / largest, v[1] / largest) : null;
     };
 
-    const v1 = vecFor(l1);
-    const v2 = vecFor(l2);
+    const v1 = vecFor(offset);
+    const v2 = vecFor(-offset);
     if (!v1 && !v2) {
       return {
         real: true,

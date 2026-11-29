@@ -1343,28 +1343,32 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
     if (!isFiniteMatrix(A, 2, 2)) {
       throw new RangeError('eig2x2 requires a finite 2x2 matrix');
     }
+    // Center on the trace first: a large common diagonal does not change the
+    // discriminant or the eigenvectors of the remaining traceless matrix.
     const [[a, b], [c, d]] = A;
-    const tr = a + d;
-    const disc = (a - d) * (a - d) + 4 * b * c;
-    if (disc < -1e-12) {
-      return {
-        real: false,
-        values: [0.5 * tr, 0.5 * Math.sqrt(-disc)],
-      };
-    }
-    const sq = Math.sqrt(Math.max(0, disc));
-    const l1 = 0.5 * (tr + sq);
-    const l2 = 0.5 * (tr - sq);
+    const midpoint = a / 2 + d / 2;
+    const halfDiff = a / 2 - d / 2;
+    // Form (halfDiff² + b*c)/scale without squaring a tiny or huge entry.
+    const larger = Math.max(Math.abs(b), Math.abs(c));
+    const smaller = Math.min(Math.abs(b), Math.abs(c));
+    const scale = Math.max(Math.abs(halfDiff), larger);
+    const signedSmaller = (b < 0) !== (c < 0) ? -smaller : smaller;
+    const disc = scale ? (halfDiff / scale) * halfDiff + (larger / scale) * signedSmaller : 0;
+    const offset = Math.abs(disc) === scale ? scale : Math.sqrt(scale) * Math.sqrt(Math.abs(disc));
+    if (disc < 0) return { real: false, values: [midpoint, offset] };
+    const l1 = midpoint + offset;
+    const l2 = midpoint - offset;
 
-    const vecFor = (lam) => {
-      const n1 = Math.hypot(b, lam - a);
-      const n2 = Math.hypot(lam - d, c);
-      if (n1 <= 1e-14 && n2 <= 1e-14) return null;
-      return n1 >= n2 ? normalize2(b, lam - a) : normalize2(lam - d, c);
+    const vecFor = (delta) => {
+      const vx = [b, delta - halfDiff];
+      const vy = [delta + halfDiff, c];
+      const v = Math.hypot(...vx) >= Math.hypot(...vy) ? vx : vy;
+      const largest = Math.max(Math.abs(v[0]), Math.abs(v[1]));
+      return largest ? normalize2(v[0] / largest, v[1] / largest) : null;
     };
 
-    const v1 = vecFor(l1);
-    const v2 = vecFor(l2);
+    const v1 = vecFor(offset);
+    const v2 = vecFor(-offset);
     if (!v1 && !v2) {
       return {
         real: true,
@@ -1780,6 +1784,10 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
     return steps.length ? Math.min(index, steps.length - 1) : index;
   }
 
+  function initialPrediction() {
+    return { choice: null, submitted: false, verified: false, dismissed: false, comparison: null };
+  }
+
   function getPredictConfig(spec, modeObj) {
     if (modeObj && modeObj.predict) return modeObj.predict;
     if (spec.predict && (!spec.predict.mode || (modeObj && spec.predict.mode === modeObj.key))) {
@@ -2016,13 +2024,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
       openConflict: null,
       workbenchConflict: null,
       workbenchCompleted: false,
-      predict: {
-        choice: null,
-        submitted: false,
-        verified: false,
-        dismissed: false,
-        comparison: null,
-      },
+      predict: initialPrediction(),
       focusCell: null,
       toggles: toggles,
       theme: 'light',
@@ -2450,7 +2452,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
       state.mode = modeObj.key;
       state.traceIndex = 0;
       state.focusCell = null;
-      state.predict = { choice: null, submitted: false, verified: false, dismissed: false, comparison: null };
+      state.predict = initialPrediction();
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
       notify();
@@ -2459,6 +2461,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
 
     function selectCase(caseId) {
       if (caseId === CUSTOM_CASE_ID) {
+        if (state.caseId !== CUSTOM_CASE_ID) state.predict = initialPrediction();
         state.caseId = CUSTOM_CASE_ID;
         syncLegacyAliases(state);
         notify();
@@ -2475,6 +2478,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
         }
       }
       if (!found) return getState();
+      state.predict = initialPrediction();
       applyPatchToState(state, found);
       state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
       state.caseId = String(caseId);
@@ -2495,6 +2499,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
           break;
         }
       }
+      if (state.params[key] !== num) state.predict = initialPrediction();
       state.params[key] = num;
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
@@ -2503,11 +2508,9 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
     }
 
     function toggleCond(key, value) {
-      if (typeof value === 'boolean') {
-        state.conds[key] = value;
-      } else {
-        state.conds[key] = !state.conds[key];
-      }
+      var next = typeof value === 'boolean' ? value : !state.conds[key];
+      if (state.conds[key] !== next) state.predict = initialPrediction();
+      state.conds[key] = next;
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
       notify();
@@ -2515,7 +2518,9 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
     }
 
     function setTraceIndex(idx) {
-      state.traceIndex = normalizeTraceIndex(spec, state.mode, idx);
+      var next = normalizeTraceIndex(spec, state.mode, idx);
+      if (state.traceIndex !== next) state.predict = initialPrediction();
+      state.traceIndex = next;
       refreshCaseMatch();
       notify();
       return getState();
@@ -2654,6 +2659,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
       var comparison = [];
       for (var i = 0; i < afterTiles.length; i++) {
         var at = afterTiles[i];
+        if (pred.check && Array.isArray(pred.check.tiles) && !pred.check.tiles.includes(at && at.id)) continue;
         var bt = null;
         for (var j = 0; j < beforeTiles.length; j++) {
           if (beforeTiles[j] && at && beforeTiles[j].id === at.id) {
@@ -2661,7 +2667,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
             break;
           }
         }
-        if (!bt && beforeTiles[i]) bt = beforeTiles[i];
+        if (!bt && at && at.id == null && beforeTiles[i]) bt = beforeTiles[i];
         comparison.push({
           id: at && at.id != null ? at.id : String(i),
           label: (at && at.label) || (bt && bt.label) || String(i),
@@ -2779,45 +2785,60 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
           var correct = Math.max(0, index);
           var prediction = start();
           add('predict:answered', prediction.answerPredict(predictionId(options[0], 0)));
-          prediction.answerPredict(pred.answer ?? predictionId(options[correct], correct));
+          prediction.answerPredict(pred.answerId ?? pred.answer ?? predictionId(options[correct], correct));
           add('predict:verified', prediction.verifyPredict());
         }
 
         if (getModeArchetype(spec, mode) !== 'workbench') return;
-        var work = start();
-        var wb = resolveWorkbench(spec, mode, work.getState(), ml);
-        if (!wb) return;
-        add('workbench:slots:init', work.getState());
-        var ready = validSlotsMap(wb);
-        Object.keys(ready).forEach(function (id) { work.setSlot(id, ready[id]); });
-        add('workbench:slots:ready', work.getState());
-        var slots = (wb.setupSlots && wb.setupSlots.slots) || [];
-        slots.forEach(function (slot) {
-          var bad = (slot.options || []).find(function (o) { return o.valid === false; });
-          if (bad) {
-            add('workbench:slot:' + slot.id + ':invalid:' + bad.id, work.setSlot(slot.id, bad.id));
+        function probeWorkbench(work, prefix) {
+          var wb = resolveWorkbench(spec, mode, work.getState(), ml);
+          if (!wb) return;
+          add(prefix + 'workbench:slots:init', work.getState());
+          var ready = validSlotsMap(wb);
+          Object.keys(ready).forEach(function (id) { work.setSlot(id, ready[id]); });
+          add(prefix + 'workbench:slots:ready', work.getState());
+          var slots = (wb.setupSlots && wb.setupSlots.slots) || [];
+          slots.forEach(function (slot) {
+            (slot.options || []).forEach(function (option) {
+              var kind = option.valid === false ? 'invalid' : 'valid';
+              add(prefix + 'workbench:slot:' + slot.id + ':' + kind + ':' + option.id, work.setSlot(slot.id, option.id));
+            });
             work.setSlot(slot.id, ready[slot.id]);
+          });
+
+          var progress = work.getState();
+          while (!progress.workbenchCompleted) {
+            var i = progress.workbenchStep;
+            var current = resolveWorkbench(spec, mode, progress, ml);
+            var step = current && current.decisionSteps && current.decisionSteps[i];
+            if (!step) break;
+            var choices = step.choices || [];
+            choices.forEach(function (choice) {
+              if (choice.valid === false) {
+                add(prefix + 'workbench:step:' + (step.id ?? i) + ':conflict:' + choice.id, work.pickChoice(i, choice.id));
+              }
+            });
+            var good = choices.find(function (choice) { return choice.valid === true; });
+            if (!good) break;
+            progress = work.pickChoice(i, good.id);
+            if (progress.workbenchStep <= i) break;
+            add(prefix + 'workbench:step:' + (step.id ?? i) + ':accepted:' + good.id, progress);
+          }
+          if (work.getState().workbenchCompleted) add(prefix + 'workbench:complete', work.getState());
+        }
+
+        var initial = start();
+        var initialCase = initial.getState();
+        probeWorkbench(initial, '');
+        active(spec.cases).forEach(function (item, index) {
+          var id = caseKeyOf(item, index);
+          var work = start();
+          var selected = work.selectCase(id);
+          // A declared case can already be the initial state.
+          if (id !== initialCase.caseId || JSON.stringify(selected) !== JSON.stringify(initialCase)) {
+            probeWorkbench(work, 'case:' + id + ':');
           }
         });
-
-        var progress = work.getState();
-        while (!progress.workbenchCompleted) {
-          var i = progress.workbenchStep;
-          var current = resolveWorkbench(spec, mode, progress, ml);
-          var step = current && current.decisionSteps && current.decisionSteps[i];
-          if (!step) break;
-          var choices = step.choices || [];
-          choices.forEach(function (choice) {
-            if (choice.valid === false) {
-              add('workbench:step:' + (step.id ?? i) + ':conflict:' + choice.id, work.pickChoice(i, choice.id));
-            }
-          });
-          var good = choices.find(function (choice) { return choice.valid === true; });
-          if (!good) break;
-          progress = work.pickChoice(i, good.id);
-          if (progress.workbenchStep <= i) break;
-        }
-        if (work.getState().workbenchCompleted) add('workbench:complete', work.getState());
       });
       return probes;
     }
@@ -3692,6 +3713,8 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
 
   return {
     createLabController: createLabController,
+    resolveWorkbench: resolveWorkbench,
+    getPredictConfig: getPredictConfig,
     renderPlot2dSvg: renderPlot2dSvg,
     mountMLLab: mountMLLab,
   };

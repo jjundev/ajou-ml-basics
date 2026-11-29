@@ -6,7 +6,7 @@ const { createRequire } = require('node:module');
 const { compileFunction } = require('node:vm');
 
 const ml = require('../assets/ml-core.js');
-const { createLabController } = require('../assets/lab-runtime.js');
+const { createLabController, getPredictConfig, resolveWorkbench } = require('../assets/lab-runtime.js');
 
 const VALID_ARCHETYPES = new Set(['workbench', 'breaker', 'tuner', 'trace']);
 const ALLOWED_XML_URLS = /https?:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink)\b/gi;
@@ -43,11 +43,6 @@ function loadLabSpec(srcPath, source) {
   return spec;
 }
 
-function getModes(spec) {
-  if (Array.isArray(spec.modes) && spec.modes.length > 0) return spec.modes;
-  return [{ key: 'default', label: 'default', archetype: spec.archetype }];
-}
-
 function modeArchetype(spec, modeObj) {
   return (modeObj && modeObj.archetype) || spec.archetype || null;
 }
@@ -57,10 +52,6 @@ function appliesToMode(item, modeKey) {
   if (item.mode != null) return item.mode === modeKey;
   if (Array.isArray(item.modes)) return item.modes.includes(modeKey);
   return true;
-}
-
-function getWorkbench(spec, modeObj) {
-  return (modeObj && modeObj.workbench) || spec.workbench || null;
 }
 
 function getTraceSteps(spec, modeObj) {
@@ -78,6 +69,10 @@ function buildDefaultState(spec, modeKey) {
 
 function buildProbeStates(spec) {
   return createLabController(spec, {ml}).listProbeStates();
+}
+
+function hasText(value) {
+  return typeof value === 'string' && !!value.trim();
 }
 
 function hasExternalUrl(str) {
@@ -200,6 +195,12 @@ function check(srcPath, opts = {}) {
     if (!arch || !VALID_ARCHETYPES.has(arch)) {
       add('SCHEMA_INVALID', `mode ${m.key} has invalid archetype: ${arch}`);
     }
+    if (arch === 'tuner' || arch === 'trace') {
+      const pred = getPredictConfig(spec, m);
+      if (!pred || !Array.isArray(pred.options ?? pred.choices) || !(pred.options ?? pred.choices).length) {
+        add('SCHEMA_INVALID', `${arch} mode ${m.key} requires a prediction with choices`);
+      }
+    }
     if (arch === 'breaker') {
       const modeConds = (Array.isArray(spec.conds) ? spec.conds : []).filter((c) => appliesToMode(c, m.key));
       if (modeConds.length === 0) add('SCHEMA_INVALID', `breaker mode ${m.key} requires >= 1 cond`);
@@ -232,43 +233,32 @@ function check(srcPath, opts = {}) {
     }
   }
 
-  // Workbench static checks
-  for (const m of modes) {
-    if (modeArchetype(spec, m) !== 'workbench') continue;
-    let wb = getWorkbench(spec, m);
-    if (typeof wb === 'function') {
-      try {
-        wb = wb(buildDefaultState(spec, m.key), ml);
-      } catch (error) {
-        add('WORKBENCH_INVALID', error.message);
-        continue;
-      }
-    }
+  function checkWorkbench(wb, location) {
     if (!wb || typeof wb !== 'object') {
-      add('WORKBENCH_INVALID', `mode ${m.key} missing workbench config`);
-      continue;
+      add('WORKBENCH_INVALID', location + ' missing workbench config');
+      return;
     }
     const dSteps = wb.decisionSteps;
     if (!Array.isArray(dSteps) || dSteps.length < 2) {
-      add('WORKBENCH_INVALID', `mode ${m.key} decisionSteps must have >= 2 steps`);
+      add('WORKBENCH_INVALID', `${location} decisionSteps must have >= 2 steps`);
     } else {
       dSteps.forEach((step, idx) => {
         const choices = Array.isArray(step && step.choices) ? step.choices : [];
         const nValid = choices.filter((c) => c && c.valid === true).length;
         const nInvalid = choices.filter((c) => c && c.valid === false).length;
-        if (nValid !== 1 || nInvalid < 1) {
-          add('WORKBENCH_INVALID', `mode ${m.key} decisionSteps[${idx}] needs exactly 1 valid:true and >=1 valid:false choice`);
+        if (nValid !== 1 || nInvalid < 1 || nInvalid > 2) {
+          add('WORKBENCH_INVALID', `${location} decisionSteps[${idx}] needs exactly 1 valid:true and 1–2 valid:false choice`);
         }
       });
     }
     if (typeof wb.verifyNote !== 'string' || !wb.verifyNote.trim()) {
-      add('WORKBENCH_INVALID', `mode ${m.key} missing workbench.verifyNote`);
+      add('WORKBENCH_INVALID', `${location} missing workbench.verifyNote`);
     }
     if (wb.setupSlots && Array.isArray(wb.setupSlots.slots)) {
       for (const slot of wb.setupSlots.slots) {
         const opts = Array.isArray(slot && slot.options) ? slot.options : [];
         if (!opts.some((o) => o && o.valid === true)) {
-          add('WORKBENCH_INVALID', `mode ${m.key} setupSlot ${slot && slot.id} missing valid:true option`);
+          add('WORKBENCH_INVALID', `${location} setupSlot ${slot && slot.id} missing valid:true option`);
         }
       }
     }
@@ -285,6 +275,14 @@ function check(srcPath, opts = {}) {
     const byMode = new Map();
 
     for (const probe of probes) {
+      const mode = modes.find(m => m && m.key === probe.state.mode);
+      if (modeArchetype(spec, mode) === 'workbench') {
+        try {
+          checkWorkbench(resolveWorkbench(spec, mode, probe.state, ml), probe.label);
+        } catch (error) {
+          add('WORKBENCH_INVALID', probe.label + ': ' + error.message);
+        }
+      }
       let res;
       try {
         res = spec.evaluate(probe.state, ml);
@@ -323,44 +321,51 @@ function check(srcPath, opts = {}) {
 
       if (arch === 'breaker') {
         let sawBroken = false;
-        let brokenMissingCe = false;
-        for (const { res } of entries) {
-          const broken = Array.isArray(res.eqChain) && res.eqChain.some((row) => row && row.valid === false);
-          if (broken) {
-            sawBroken = true;
-            const ce = res.counterexample;
-            if (!ce || typeof ce !== 'object' || !ce.title) {
-              brokenMissingCe = true;
+        for (const { probe, res } of entries) {
+          if (!Array.isArray(res.eqChain) || !res.eqChain.length) {
+            add('BREAKER_NO_BROKEN_EQ', probe.label + ': missing eqChain');
+            continue;
+          }
+          if (res.eqChain.some(row => !row || typeof row.valid !== 'boolean')) {
+            add('BREAKER_NO_BROKEN_EQ', probe.label + ': each relation requires a boolean valid flag');
+          }
+          const broken = res.eqChain.filter(row => row && row.valid === false);
+          if (!broken.length) continue;
+          sawBroken = true;
+          for (const row of broken) {
+            if (!['\\neq', '\\ne', '≠'].includes(row.brokenRel) || !hasText(row.brokenReason)) {
+              add('BREAKER_NO_BROKEN_EQ', probe.label + ': broken relation needs inequality and brokenReason');
             }
           }
+          const ce = res.counterexample;
+          if (!ce || !['title', 'matrixTex', 'checkTex', 'takeaway'].every(key => hasText(ce[key]))) {
+            add('BREAKER_NO_BROKEN_EQ', probe.label + ': incomplete counterexample');
+          }
         }
-        if (!sawBroken) {
-          add('BREAKER_NO_BROKEN_EQ', `mode ${m.key} never produced valid:false in eqChain`);
-        } else if (brokenMissingCe) {
-          add('BREAKER_NO_BROKEN_EQ', `mode ${m.key} produced valid:false in eqChain without counterexample`);
-        }
+        if (!sawBroken) add('BREAKER_NO_BROKEN_EQ', 'mode ' + m.key + ' never produced a broken relation');
       }
 
       if (arch === 'tuner') {
-        let sawTrue = false;
-        let sawFalse = false;
+        const targetStates = new Map();
         for (const { probe, res } of entries) {
-          if (Array.isArray(res.invariants)) {
-            for (const inv of res.invariants) {
-              if (!inv || inv.ok !== true) {
-                add('TUNER_INVARIANT_BROKEN', `${probe.label}: invariant ${inv && (inv.id || inv.label)} ok !== true`);
-              }
-            }
+          if (!Array.isArray(res.invariants) || !res.invariants.length || res.invariants.some(inv => inv?.ok !== true)) {
+            add('TUNER_INVARIANT_BROKEN', probe.label + ': requires nonempty invariants with ok:true');
           }
-          if (Array.isArray(res.targets)) {
-            for (const tgt of res.targets) {
-              if (tgt && tgt.achieved === true) sawTrue = true;
-              if (tgt && tgt.achieved === false) sawFalse = true;
+          if (!Array.isArray(res.targets) || !res.targets.length) {
+            add('TUNER_TARGET_STATIC', probe.label + ': missing targets');
+            continue;
+          }
+          for (const target of res.targets) {
+            if (!target || target.id == null || typeof target.achieved !== 'boolean') {
+              add('TUNER_TARGET_STATIC', probe.label + ': target requires id and boolean achieved');
+              continue;
             }
+            if (!targetStates.has(target.id)) targetStates.set(target.id, new Set());
+            targetStates.get(target.id).add(target.achieved);
           }
         }
-        if (!(sawTrue && sawFalse)) {
-          add('TUNER_TARGET_STATIC', `mode ${m.key} targets never flipped between achieved:false and achieved:true`);
+        for (const [id, states] of targetStates) {
+          if (states.size !== 2) add('TUNER_TARGET_STATIC', 'mode ' + m.key + ': target ' + id + ' never changed');
         }
       }
 
@@ -373,6 +378,10 @@ function check(srcPath, opts = {}) {
             const changes = Array.isArray(res.changes) ? res.changes : [];
             const hasFrozen = changes.some((c) => c && c.frozen === true);
             const hasUpdated = changes.some((c) => c && c.frozen === false);
+            if (changes.some(c => !c || typeof c.frozen !== 'boolean' ||
+                (c.frozen ? c.before == null && c.after == null : c.before == null || c.after == null))) {
+              add('TRACE_NO_DIFF', probe.label + ': a frozen variable needs its value and an update needs before and after');
+            }
             if (!hasFrozen || !hasUpdated) {
               add('TRACE_NO_DIFF', `${probe.label}: changes must include both frozen:true and frozen:false items`);
             }

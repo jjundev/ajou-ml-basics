@@ -3,6 +3,7 @@
 // Usage: node scripts/steps.cjs <lab.js> [--out <trace.json>] [--authored-math <authored-math.md>]
 const fs = require('node:fs');
 const path = require('node:path');
+const { resolveWorkbench } = require('../assets/lab-runtime.js');
 const ml = require('../assets/ml-core.js');
 const { loadLabSpec, buildDefaultState, buildProbeStates } = require('./check.cjs');
 
@@ -17,7 +18,7 @@ function wrapTex(s) {
 function pushLine(lines, text) {
   if (typeof text !== 'string') return;
   const t = text.trim();
-  if (t) lines.push(t);
+  if (t) lines.add(t);
 }
 
 function collectSteps(srcPath) {
@@ -34,7 +35,7 @@ function collectSteps(srcPath) {
 }
 
 function extractAuthoredMath(spec) {
-  const lines = [];
+  const lines = new Set();
   if (!spec || typeof spec !== 'object') return '';
 
   pushLine(lines, spec.title ? `# ${spec.title}` : '');
@@ -70,16 +71,11 @@ function extractAuthoredMath(spec) {
     }
   }
 
-  // Workbenches (spec-level and mode-level, deduplicated by reference)
-  const seenWb = new Set();
-  const workbenches = [];
-  if (spec.workbench) workbenches.push(spec.workbench);
-  for (const m of modes) {
-    if (m && m.workbench) workbenches.push(m.workbench);
-  }
-  for (const wb of workbenches) {
-    if (!wb || seenWb.has(wb)) continue;
-    seenWb.add(wb);
+  for (const {state} of buildProbeStates(spec)) {
+    const mode = modes.find(m => m.key === state.mode);
+    if ((mode?.archetype || spec.archetype) !== 'workbench' || state.openConflict) continue;
+    const wb = resolveWorkbench(spec, mode, state, ml);
+    if (!wb) continue;
     pushLine(lines, wb.problemCue);
 
     if (wb.setupSlots) {
@@ -128,7 +124,7 @@ function extractAuthoredMath(spec) {
 
       if (Array.isArray(res.eqChain)) {
         for (const row of res.eqChain) {
-          if (!row || row.valid === false) continue;
+          if (!row || row.valid !== true) continue;
           const eq = [row.lhs, row.rel || '=', row.rhs].filter((x) => typeof x === 'string' && x.trim()).join(' ');
           pushLine(lines, wrapTex(eq));
         }
@@ -143,7 +139,7 @@ function extractAuthoredMath(spec) {
     }
   }
 
-  return lines.join('\n\n') + (lines.length ? '\n' : '');
+  return [...lines].join('\n\n') + (lines.size ? '\n' : '');
 }
 
 function stepsReport(srcPath) {
