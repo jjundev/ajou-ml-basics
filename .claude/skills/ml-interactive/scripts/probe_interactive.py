@@ -17,7 +17,18 @@ MEASURE = r"""async ({theme, drawer}) => {
   await document.fonts.ready;
   const defects = [];
   const add = (kind, detail) => defects.push({kind, detail});
-  const visible = el => el.checkVisibility({visibilityProperty: true, opacityProperty: true});
+  const appDrawer = document.querySelector('.lab-app')?.dataset.drawer;
+  const offscreen = new Set();
+  if (drawer !== null) {
+    for (const side of ['left', 'right']) {
+      const panel = document.querySelector('.panel-' + side);
+      if (!panel || appDrawer === side) continue;
+      const rect = panel.getBoundingClientRect();
+      if (rect.right <= 0 || rect.left >= innerWidth) offscreen.add(panel);
+    }
+  }
+  const visible = el => el.checkVisibility({visibilityProperty: true, opacityProperty: true}) &&
+                        !offscreen.has(el.closest('.panel-left,.panel-right'));
   const all = selector => Array.from(document.querySelectorAll(selector)).filter(visible);
   const name = el => (el.localName + '.' + Array.from(el.classList).join('.')).replace(/\.$/, '');
   if (document.documentElement.dataset.theme !== theme) add('theme', document.documentElement.dataset.theme || 'unset');
@@ -29,7 +40,32 @@ MEASURE = r"""async ({theme, drawer}) => {
   }
   const scroll = document.scrollingElement.scrollWidth - document.documentElement.clientWidth;
   if (scroll > 1) add('horizontal_scroll', scroll + 'px');
+  const scrollWrapper = '.matrix-scroll,.katex-display';
+  const clips = new Map();
+  const reported = new Set();
+  function checkBounds(element, rects) {
+    if (!rects.length || element.closest(scrollWrapper)) return;
+    for (let parent = element; parent; parent = parent.parentElement) {
+      if (!clips.has(parent)) {
+        const css = getComputedStyle(parent);
+        const bounded = parent.clientWidth && (css.overflowX !== 'visible' ||
+          parent.matches('html,.card,.tile,.stage,.panel-left,.panel-right'));
+        const box = bounded && parent.getBoundingClientRect();
+        const left = box && box.left + parent.clientLeft;
+        clips.set(parent, box && [left, left + parent.clientWidth]);
+      }
+      const bounds = clips.get(parent);
+      if (!bounds || reported.has(parent)) continue;
+      if (rects.some(r => r.width && (bounds[0] - r.left > 1 || r.right - bounds[1] > 1))) {
+        add('container_overflow', name(parent) + ' clips ' + name(element));
+        reported.add(parent);
+      }
+    }
+  }
   for (const el of all('body *')) {
+    if (el.matches('button,select,input,textarea,img,canvas,svg,.katex,.matrix-scroll,.katex-display') &&
+        el.parentElement && !el.parentElement.closest('.katex,' + scrollWrapper))
+      checkBounds(el.parentElement, [el.getBoundingClientRect()]);
     if (!(el instanceof HTMLElement) || el.closest('.matrix-scroll,.katex-display,.katex')) continue;
     if (el.clientWidth && el.scrollWidth - el.clientWidth > 1)
       add('container_overflow', name(el) + ' by ' + (el.scrollWidth - el.clientWidth) + 'px');
@@ -42,18 +78,30 @@ MEASURE = r"""async ({theme, drawer}) => {
 
   // Plain text can span inline elements. Skip hidden text and KaTeX's source/annotation.
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const rendered = new Map();
+  const runs = [];
+  const range = document.createRange();
   for (let node; node = walker.nextNode();) {
     const parent = node.parentElement;
-    if (!node.data.trim() || !parent || parent.closest('script,style,.katex,.katex-error') || !visible(parent)) continue;
+    if (!parent || parent.closest('script,style,.katex,.katex-error') || !node.data.trim()) continue;
+    // display:contents has no principal box, but its direct text can still paint.
+    let host = parent;
+    while (host.parentElement && getComputedStyle(host).display === 'contents') host = host.parentElement;
+    if (!visible(host) || getComputedStyle(parent).visibility !== 'visible') continue;
+    range.selectNodeContents(node);
+    const rects = Array.from(range.getClientRects()).filter(r => r.width && r.height);
+    if (!rects.length) continue;
+    checkBounds(parent, rects);
+
     let block = parent;
-    while (block.parentElement && ['inline','contents'].includes(getComputedStyle(block).display))
+    while (block.parentElement && /^(inline|contents$|ruby$)/.test(getComputedStyle(block).display))
       block = block.parentElement;
-    rendered.set(block, (rendered.get(block) || '') + node.data);
+    const last = runs.at(-1);
+    if (last && last.block === block) last.text += node.data;
+    else runs.push({block, text: node.data});
   }
-  for (const [block, text] of rendered) {
-    const raw = text.match(/(?<!\\)(\${1,2})([^$\n]+?)\1/);
-    if (raw) add('raw_math', name(block) + ' ' + raw[0].slice(0, 100));
+  for (const {block, text} of runs) {
+    for (const raw of text.matchAll(/(?<!\\)(\${1,2})([^$\n]+?)\1/g))
+      add('raw_math', name(block) + ' ' + raw[0].slice(0, 100));
   }
 
   for (const grid of all('.stage-visuals.has-both')) {

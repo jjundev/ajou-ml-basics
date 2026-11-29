@@ -162,3 +162,35 @@ def test_mobile_wraps_tactics_and_contains_wide_math_and_matrix(stage):
         browser.close()
     code, report = probe(html, "--widths", "375", "--themes", "light")
     assert (code, report["defects"]) == (0, [])
+
+
+@pytest.mark.parametrize(("markup", "want"), [
+    ("""<section class="card clipped" style="width:300px;overflow:hidden">
+        <p style="position:relative;left:-45px">The start of this sentence is clipped.</p></section>""",
+     {"container_overflow": ["clipped"]}),
+    ("""<section class="card"><span style="display:inline-block">$x</span><span
+        style="display:inline-block">+y$</span></section>
+        <section class="card"><span style="display:contents">$visible_tex$</span></section>""",
+     {"raw_math": ["$x+y$", "$visible_tex$"]}),
+])
+def test_visible_clipping_and_inline_math(stage, markup, want):
+    js = stage / "one.js"
+    js.write_text("""module.exports = {title:'한 상태', modes:[{key:'test',label:'확인'}],
+                       evaluate:() => ({summary:'화면을 확인해요.'})};""", encoding="utf-8")
+    html = stage / "layout.html"
+    build(js, html)
+    controls = """<div hidden><span style="display:contents">$hidden_text$</span></div>
+        <div style="visibility:hidden"><span style="display:contents">$invisible_text$</span></div>
+        <div class="matrix-scroll" style="width:40px"><button style="width:150px">긴 행렬 값</button></div>
+        <div class="katex-display" style="width:40px"><span style="display:inline-block;width:150px">수식</span></div>"""
+    html.write_text(html.read_text(encoding="utf-8").replace("</body>", markup + controls + "</body>"),
+                    encoding="utf-8")
+    code, report = probe(html, "--widths", "1440", "--themes", "light")
+    assert code == 1
+    assert {d["kind"] for d in report["defects"]} == set(want)
+    for kind, snippets in want.items():
+        details = [d["detail"] for d in report["defects"] if d["kind"] == kind]
+        for snippet in snippets:
+            assert any(snippet in detail for detail in details), details
+    assert all("hidden_text" not in d["detail"] and "invisible_text" not in d["detail"]
+               for d in report["defects"])
