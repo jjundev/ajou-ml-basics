@@ -66,6 +66,13 @@
     return [];
   }
 
+  function normalizeTraceIndex(spec, modeKey, value) {
+    var steps = getTraceSteps(spec, getModeObj(spec, modeKey));
+    var number = Number(value);
+    var index = Number.isFinite(number) ? Math.max(0, Math.floor(number)) : 0;
+    return steps.length ? Math.min(index, steps.length - 1) : index;
+  }
+
   function getPredictConfig(spec, modeObj) {
     if (modeObj && modeObj.predict) return modeObj.predict;
     if (spec.predict && (!spec.predict.mode || (modeObj && spec.predict.mode === modeObj.key))) {
@@ -165,7 +172,7 @@
           }
         }
       }
-      if (match && c.traceIndex !== undefined && state.traceIndex !== c.traceIndex) {
+      if (match && c.traceIndex !== undefined && state.traceIndex !== normalizeTraceIndex(spec, modeKey, c.traceIndex)) {
         match = false;
       }
       if (match) {
@@ -762,6 +769,7 @@
       }
       if (!found) return getState();
       applyPatchToState(state, found);
+      state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
       state.caseId = String(caseId);
       syncLegacyAliases(state);
       resetScenarioWorkbench(spec, state, ml);
@@ -800,11 +808,7 @@
     }
 
     function setTraceIndex(idx) {
-      var modeObj = getModeObj(spec, state.mode);
-      var steps = getTraceSteps(spec, modeObj);
-      var maxIdx = Math.max(0, steps.length - 1);
-      var next = Math.max(0, Math.min(maxIdx, Math.floor(Number(idx) || 0)));
-      state.traceIndex = next;
+      state.traceIndex = normalizeTraceIndex(spec, state.mode, idx);
       refreshCaseMatch();
       notify();
       return getState();
@@ -924,6 +928,7 @@
       var beforeState = cloneVal(state);
       if (pred.check && pred.check.before) {
         applyPatchToState(beforeState, pred.check.before);
+        beforeState.traceIndex = normalizeTraceIndex(spec, beforeState.mode, beforeState.traceIndex);
         beforeState.caseId = matchCaseId(spec, beforeState.mode, beforeState);
         resetScenarioWorkbench(spec, beforeState, ml);
       }
@@ -932,6 +937,7 @@
 
       if (pred.check && pred.check.after) {
         applyPatchToState(state, pred.check.after);
+        state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
         refreshCaseMatch();
         resetScenarioWorkbench(spec, state, ml);
       }
@@ -1087,9 +1093,12 @@
           }
         });
 
-        var count = (wb.decisionSteps || []).length;
-        for (var i = 0; i < count; i++) {
-          var step = resolveWorkbench(spec, mode, work.getState(), ml).decisionSteps[i];
+        var progress = work.getState();
+        while (!progress.workbenchCompleted) {
+          var i = progress.workbenchStep;
+          var current = resolveWorkbench(spec, mode, progress, ml);
+          var step = current && current.decisionSteps && current.decisionSteps[i];
+          if (!step) break;
           var choices = step.choices || [];
           choices.forEach(function (choice) {
             if (choice.valid === false) {
@@ -1098,7 +1107,8 @@
           });
           var good = choices.find(function (choice) { return choice.valid === true; });
           if (!good) break;
-          work.pickChoice(i, good.id);
+          progress = work.pickChoice(i, good.id);
+          if (progress.workbenchStep <= i) break;
         }
         if (work.getState().workbenchCompleted) add('workbench:complete', work.getState());
       });
@@ -1121,35 +1131,38 @@
       if (patch.toggles && typeof patch.toggles === 'object') {
         Object.assign(fresh.toggles, cloneVal(patch.toggles));
       }
+      if (patch.stepIndex !== undefined) fresh.stepIndex = patch.stepIndex;
+      if (patch.traceIndex !== undefined) {
+        fresh.traceIndex = normalizeTraceIndex(spec, fresh.mode, patch.traceIndex);
+      }
       if (patch.caseId !== undefined) fresh.caseId = patch.caseId;
       else if (patch.caseKey !== undefined) fresh.caseId = patch.caseKey;
       else fresh.caseId = matchCaseId(spec, fresh.mode, fresh);
-
-      if (patch.stepIndex !== undefined) fresh.stepIndex = patch.stepIndex;
-      if (patch.traceIndex !== undefined) {
-        var tr = getTraceSteps(spec, getModeObj(spec, fresh.mode));
-        fresh.traceIndex = Math.max(0, Math.min(Math.max(0, tr.length - 1), patch.traceIndex));
-      }
 
       var wb = resetScenarioWorkbench(spec, fresh, ml);
       var slotSrc = patch.slotChoices || patch.workbenchSlots;
       if (slotSrc && typeof slotSrc === 'object') {
         fresh.slotChoices = cloneVal(slotSrc);
       }
-      fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
-
-      var maxSteps = (wb && Array.isArray(wb.decisionSteps)) ? wb.decisionSteps.length : 0;
-      if (patch.workbenchStep !== undefined) {
-        fresh.workbenchStep = Math.max(0, Math.min(maxSteps, patch.workbenchStep));
-      }
       if (patch.workbenchChoices && typeof patch.workbenchChoices === 'object') {
         fresh.workbenchChoices = cloneVal(patch.workbenchChoices);
       }
+      fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
+      var requestedStep = Number.isInteger(patch.workbenchStep) ? Math.max(0, patch.workbenchStep) : 0;
+      var initialCount = (wb && wb.decisionSteps || []).length;
+      var acceptedCount = Object.keys(fresh.workbenchChoices).length;
+      fresh.workbenchStep = Math.min(requestedStep, Math.max(initialCount, acceptedCount));
       var conflictSrc = patch.openConflict !== undefined ? patch.openConflict : patch.workbenchConflict;
       fresh.openConflict = conflictSrc ? cloneVal(conflictSrc) : null;
-      fresh.workbenchCompleted = patch.workbenchCompleted !== undefined
-        ? Boolean(patch.workbenchCompleted)
-        : (maxSteps > 0 && fresh.workbenchStep >= maxSteps);
+      fresh.workbenchCompleted = Boolean(patch.workbenchCompleted);
+      syncLegacyAliases(fresh);
+      wb = resolveWorkbench(spec, getModeObj(spec, fresh.mode), fresh, ml);
+      fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
+      var maxSteps = (wb && Array.isArray(wb.decisionSteps)) ? wb.decisionSteps.length : 0;
+      fresh.workbenchStep = Math.min(requestedStep, maxSteps);
+      if (patch.workbenchCompleted === undefined) {
+        fresh.workbenchCompleted = maxSteps > 0 && fresh.workbenchStep >= maxSteps;
+      }
 
       if (patch.predict && typeof patch.predict === 'object') {
         fresh.predict = Object.assign({}, fresh.predict, cloneVal(patch.predict));

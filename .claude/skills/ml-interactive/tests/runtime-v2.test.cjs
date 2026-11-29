@@ -418,3 +418,82 @@ test('prediction before tiles use the initial slots of the before scenario', () 
   ctrl.answerPredict('up');
   assert.deepEqual(ctrl.verifyPredict().predict.comparison.map(row => [row.before, row.after]), [['okB', 'okA']]);
 });
+
+for (const [description, traceSteps, expectedCase, expectedStep] of [
+  ['without a trace list', [], 2, 4],
+  ['with a two-position trace list', [{id: 'zero'}, {id: 'one'}], 1, 1],
+]) {
+  test('case, authored step and prediction replay agree ' + description, () => {
+    const spec = {
+      archetype: 'tuner', traceSteps,
+      cases: [{key: 'a', traceIndex: 0}, {key: 'b', traceIndex: 2}],
+      steps: [{id: 'foo', traceIndex: 4}],
+      predict: {options: [{id:'ok'}], check: {after: {traceIndex: 4}}},
+    };
+    const ctrl = createLabController(spec);
+    const probes = ctrl.listProbeStates();
+    const selected = ctrl.selectCase('b');
+    assert.equal(selected.traceIndex, expectedCase);
+    const caseProbe = probes.find(p => p.label.endsWith(':case:b'));
+    assert.deepEqual(caseProbe.state, selected);
+    assert.deepEqual(ctrl.applyProbeState(caseProbe), selected);
+    const step = probes.find(p => p.label.endsWith(':step:foo'));
+    assert.equal(step.state.traceIndex, expectedStep);
+    assert.equal(step.state.caseKey, traceSteps.length ? 'b' : '__custom__');
+    assert.deepEqual(ctrl.applyProbeState(step), step.state);
+    const prediction = probes.find(p => p.label.endsWith(':predict:verified'));
+    assert.equal(prediction.state.traceIndex, expectedStep);
+    assert.deepEqual(ctrl.applyProbeState(prediction), prediction.state);
+  });
+}
+
+for (const [name, initialLength, readyLength, afterFirstLength] of [
+  ['grows', 2, 3, 4],
+  ['shrinks', 4, 3, 2],
+]) {
+  test('probe path ' + name + ' with the ready slot and the first accepted tactic', () => {
+    const spec = {
+      archetype: 'workbench',
+      workbench(state) {
+        const ready = state.slotsReady && state.slotChoices.s === 'right';
+        const length = ready ? (state.workbenchChoices.d0 ? afterFirstLength : readyLength) : initialLength;
+        return {
+          setupSlots: {slots: [{id: 's', def:'wrong', options: [{id:'right', valid:true}, {id:'wrong', valid:false}]}]},
+          decisionSteps: Array.from({length}, (_, i) => ({
+            id: 'd' + i, choices: [{id:'ok',valid:true}, {id:'bad',valid:false}],
+          })),
+        };
+      },
+    };
+    const ctrl = createLabController(spec);
+    const probes = ctrl.listProbeStates();
+    const live = createLabController(spec);
+    live.setSlot('s', 'right');
+    for (let i = 0; i < afterFirstLength; i++) {
+      const probe = probes.find(p => p.label.endsWith('step:d' + i + ':conflict:bad'));
+      assert.ok(probe, 'missing conflict at ' + i);
+      assert.deepEqual(ctrl.applyProbeState(probe), live.pickChoice(i, 'bad'));
+      live.pickChoice(i, 'ok');
+    }
+    const complete = probes.find(p => p.label.endsWith(':complete'));
+    assert.ok(complete);
+    assert.deepEqual(ctrl.applyProbeState(complete), live.getState());
+    assert.equal(complete.state.workbenchStep, afterFirstLength);
+  });
+}
+
+test('a progress-dependent workbench keeps its current index during replay', () => {
+  const spec = {
+    archetype: 'workbench',
+    workbench(state) {
+      const length = state.workbenchStep === 0 ? 2 : 4;
+      return {decisionSteps: Array.from({length}, (_, i) => ({
+        id: 'step' + i, choices: [{id: 'ok', valid: true}, {id: 'bad', valid: false}],
+      }))};
+    },
+  };
+  const ctrl = createLabController(spec);
+  const probes = ctrl.listProbeStates();
+  for (const p of probes) assert.deepEqual(ctrl.applyProbeState(p), p.state, p.label);
+  assert.equal(probes.find(p => p.label.endsWith(':complete')).state.workbenchStep, 4);
+});
