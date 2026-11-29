@@ -573,3 +573,25 @@ test('authored math includes each functional case and progress-dependent valid f
   }
   for (const trap of ['오답 B', 'B^{-1}', 'x = 0', '차원이 안 맞아요.']) assert.ok(!md.includes(trap), trap);
 });
+
+for (const [change, edit] of [
+  ['parameter', ctrl => ctrl.setParam('k', 3)],
+  ['condition', ctrl => ctrl.toggleCond('sym')],
+  ['trace', ctrl => ctrl.setTraceIndex(1)],
+  ['case', ctrl => ctrl.selectCase('b')],
+  ['custom case', ctrl => ctrl.selectCase('__custom__')],
+]) {
+  test('dismissed prediction stays closed after a same-mode ' + change + ' change', () => {
+    const ctrl = createLabController(makeFunctionalWorkbenchSpec());
+    ctrl.answerPredict('up');
+    ctrl.verifyPredict();
+    // Verification changes k to 4, which already selects the custom case.
+    if (change === 'custom case') ctrl.selectCase('a');
+    ctrl.dismissPredict();
+    const {predict} = edit(ctrl);
+    assert.equal(predict.dismissed, true);
+    assert.equal(predict.choice, null);
+    assert.equal(predict.verified, false);
+    assert.equal(predict.comparison, null);
+  });
+}

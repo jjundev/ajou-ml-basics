@@ -256,3 +256,10 @@ test('exact repeated eigenvalue remains real when off-diagonal magnitudes differ
   assert.equal(result.real, true);
   assert.deepEqual(result.values, [4, 4]);
 });
+
+test('scaled cancellation preserves the zero pair of an exactly nilpotent matrix', () => {
+  const result = MLCore.eig2x2([[49, 1], [-2401, -49]]);
+  assert.equal(result.real, true);
+  assert.deepEqual(result.values, [0, 0]);
+  for (const [x, y] of result.vectors) assert.ok(Math.abs(49 * x + y) < 1e-14);
+});

@@ -73,8 +73,8 @@
     return steps.length ? Math.min(index, steps.length - 1) : index;
   }
 
-  function initialPrediction() {
-    return { choice: null, submitted: false, verified: false, dismissed: false, comparison: null };
+  function initialPrediction(dismissed = false) {
+    return { choice: null, submitted: false, verified: false, dismissed: dismissed, comparison: null };
   }
 
   function getPredictConfig(spec, modeObj) {
@@ -750,7 +750,7 @@
 
     function selectCase(caseId) {
       if (caseId === CUSTOM_CASE_ID) {
-        if (state.caseId !== CUSTOM_CASE_ID) state.predict = initialPrediction();
+        if (state.caseId !== CUSTOM_CASE_ID) state.predict = initialPrediction(state.predict.dismissed);
         state.caseId = CUSTOM_CASE_ID;
         syncLegacyAliases(state);
         notify();
@@ -767,7 +767,7 @@
         }
       }
       if (!found) return getState();
-      state.predict = initialPrediction();
+      state.predict = initialPrediction(state.predict.dismissed);
       applyPatchToState(state, found);
       state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
       state.caseId = String(caseId);
@@ -788,7 +788,7 @@
           break;
         }
       }
-      if (state.params[key] !== num) state.predict = initialPrediction();
+      if (state.params[key] !== num) state.predict = initialPrediction(state.predict.dismissed);
       state.params[key] = num;
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
@@ -798,7 +798,7 @@
 
     function toggleCond(key, value) {
       var next = typeof value === 'boolean' ? value : !state.conds[key];
-      if (state.conds[key] !== next) state.predict = initialPrediction();
+      if (state.conds[key] !== next) state.predict = initialPrediction(state.predict.dismissed);
       state.conds[key] = next;
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
@@ -808,7 +808,7 @@
 
     function setTraceIndex(idx) {
       var next = normalizeTraceIndex(spec, state.mode, idx);
-      if (state.traceIndex !== next) state.predict = initialPrediction();
+      if (state.traceIndex !== next) state.predict = initialPrediction(state.predict.dismissed);
       state.traceIndex = next;
       refreshCaseMatch();
       notify();

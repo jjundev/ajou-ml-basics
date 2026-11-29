@@ -1353,7 +1353,12 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
     const smaller = Math.min(Math.abs(b), Math.abs(c));
     const scale = Math.max(Math.abs(halfDiff), larger);
     const signedSmaller = (b < 0) !== (c < 0) ? -smaller : smaller;
-    const disc = scale ? (halfDiff / scale) * halfDiff + (larger / scale) * signedSmaller : 0;
+    const diagonalTerm = scale ? (halfDiff / scale) * halfDiff : 0;
+    const crossTerm = scale ? (larger / scale) * signedSmaller : 0;
+    const sum = diagonalTerm + crossTerm;
+    // Opposing scaled products can round differently at an exact double root.
+    const roundoff = 4 * Number.EPSILON * Math.max(diagonalTerm, Math.abs(crossTerm));
+    const disc = crossTerm < 0 && Math.abs(sum) <= roundoff ? 0 : sum;
     const offset = Math.abs(disc) === scale ? scale : Math.sqrt(scale) * Math.sqrt(Math.abs(disc));
     if (disc < 0) return { real: false, values: [midpoint, offset] };
     const l1 = midpoint + offset;
@@ -1784,8 +1789,8 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
     return steps.length ? Math.min(index, steps.length - 1) : index;
   }
 
-  function initialPrediction() {
-    return { choice: null, submitted: false, verified: false, dismissed: false, comparison: null };
+  function initialPrediction(dismissed = false) {
+    return { choice: null, submitted: false, verified: false, dismissed: dismissed, comparison: null };
   }
 
   function getPredictConfig(spec, modeObj) {
@@ -2461,7 +2466,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
 
     function selectCase(caseId) {
       if (caseId === CUSTOM_CASE_ID) {
-        if (state.caseId !== CUSTOM_CASE_ID) state.predict = initialPrediction();
+        if (state.caseId !== CUSTOM_CASE_ID) state.predict = initialPrediction(state.predict.dismissed);
         state.caseId = CUSTOM_CASE_ID;
         syncLegacyAliases(state);
         notify();
@@ -2478,7 +2483,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
         }
       }
       if (!found) return getState();
-      state.predict = initialPrediction();
+      state.predict = initialPrediction(state.predict.dismissed);
       applyPatchToState(state, found);
       state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
       state.caseId = String(caseId);
@@ -2499,7 +2504,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
           break;
         }
       }
-      if (state.params[key] !== num) state.predict = initialPrediction();
+      if (state.params[key] !== num) state.predict = initialPrediction(state.predict.dismissed);
       state.params[key] = num;
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
@@ -2509,7 +2514,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
 
     function toggleCond(key, value) {
       var next = typeof value === 'boolean' ? value : !state.conds[key];
-      if (state.conds[key] !== next) state.predict = initialPrediction();
+      if (state.conds[key] !== next) state.predict = initialPrediction(state.predict.dismissed);
       state.conds[key] = next;
       refreshCaseMatch();
       resetScenarioWorkbench(spec, state, ml);
@@ -2519,7 +2524,7 @@ text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
 
     function setTraceIndex(idx) {
       var next = normalizeTraceIndex(spec, state.mode, idx);
-      if (state.traceIndex !== next) state.predict = initialPrediction();
+      if (state.traceIndex !== next) state.predict = initialPrediction(state.predict.dismissed);
       state.traceIndex = next;
       refreshCaseMatch();
       notify();

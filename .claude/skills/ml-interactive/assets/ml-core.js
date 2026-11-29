@@ -472,7 +472,12 @@
     const smaller = Math.min(Math.abs(b), Math.abs(c));
     const scale = Math.max(Math.abs(halfDiff), larger);
     const signedSmaller = (b < 0) !== (c < 0) ? -smaller : smaller;
-    const disc = scale ? (halfDiff / scale) * halfDiff + (larger / scale) * signedSmaller : 0;
+    const diagonalTerm = scale ? (halfDiff / scale) * halfDiff : 0;
+    const crossTerm = scale ? (larger / scale) * signedSmaller : 0;
+    const sum = diagonalTerm + crossTerm;
+    // Opposing scaled products can round differently at an exact double root.
+    const roundoff = 4 * Number.EPSILON * Math.max(diagonalTerm, Math.abs(crossTerm));
+    const disc = crossTerm < 0 && Math.abs(sum) <= roundoff ? 0 : sum;
     const offset = Math.abs(disc) === scale ? scale : Math.sqrt(scale) * Math.sqrt(Math.abs(disc));
     if (disc < 0) return { real: false, values: [midpoint, offset] };
     const l1 = midpoint + offset;
