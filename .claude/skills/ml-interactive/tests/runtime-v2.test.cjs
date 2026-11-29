@@ -497,3 +497,25 @@ test('a progress-dependent workbench keeps its current index during replay', () 
   for (const p of probes) assert.deepEqual(ctrl.applyProbeState(p), p.state, p.label);
   assert.equal(probes.find(p => p.label.endsWith(':complete')).state.workbenchStep, 4);
 });
+
+test('completed probe preserves its accepted path when the completion view has fewer steps', () => {
+  const spec = {
+    archetype: 'workbench',
+    workbench(state) {
+      const count = state.workbenchCompleted ? 2 : 3;
+      return {decisionSteps: Array.from({length: count}, (_, i) => ({
+        id: 'step' + i, choices: [{id: 'ok', valid: true}, {id: 'bad', valid: false}],
+      }))};
+    },
+  };
+  const ctrl = createLabController(spec);
+  for (let i = 0; i < 3; i++) ctrl.pickChoice(i, 'ok');
+  const finished = ctrl.getState();
+  assert.equal(finished.workbenchStep, 3);
+  assert.equal(finished.workbenchCompleted, true);
+  const complete = ctrl.listProbeStates().find(probe => probe.label.endsWith(':complete'));
+  assert.deepEqual(complete.state, finished);
+  ctrl.resetWorkbench();
+  assert.deepEqual(ctrl.applyProbeState(complete), finished);
+  assert.equal(ctrl.applyProbeState({workbenchCompleted: true, workbenchStep: 99}).workbenchStep, 2);
+});

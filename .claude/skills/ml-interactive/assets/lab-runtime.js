@@ -1159,7 +1159,9 @@
       wb = resolveWorkbench(spec, getModeObj(spec, fresh.mode), fresh, ml);
       fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
       var maxSteps = (wb && Array.isArray(wb.decisionSteps)) ? wb.decisionSteps.length : 0;
-      fresh.workbenchStep = Math.min(requestedStep, maxSteps);
+      // A completed view may hide decisions that the learner already accepted.
+      var replayLimit = fresh.workbenchCompleted ? Math.max(maxSteps, acceptedCount) : maxSteps;
+      fresh.workbenchStep = Math.min(requestedStep, replayLimit);
       if (patch.workbenchCompleted === undefined) {
         fresh.workbenchCompleted = maxSteps > 0 && fresh.workbenchStep >= maxSteps;
       }
