@@ -53,6 +53,7 @@ manifest는 이번 팩의 계약이다. 작성자, 검사기, 조립기가 모�
 - 확률 개념(Bayes, prior, MLE/MAP, 조건부확률)이 나오면 추가강의 eli5 링크를 건다:
   `../../강의노트/추가%20강의/eli5_lecture10_statistical_inference_part1.html`, `…lecture11_statistical_inference_part2.html`, `…lecture12_statistical_inference_part3.html`
 - 이전 복습팩과 이어지는 개념이면 `../<이전 range>/정리노트_<이전 range>_<slug>.html#<토픽>` 링크를 건다(팩마다 `복습노트/<range>/` 폴더라 한 단계 위로 올라간다). 토픽은 기본 `s<N>-links`, 특정 토픽에 거는 편이 분명하면 그 토픽 id.
+- `강의노트/*.pdf`(Lecture/TA PDF)와 `교과서/*.pdf`는 `links`에 넣지 않는다(`추가 강의/eli5_*.html`, 이전 정리노트 HTML, 같은 팩 `복습문제_*-문제.pdf`·`-답안.pdf`만 허용).
 
 ## PDF 연결
 PDF stage 빌드 후 links 토픽의 links에 같은 날짜 폴더의 `복습문제_<range>_<slug>-문제.pdf`와 `복습문제_<range>_<slug>-답안.pdf` href(`manifest.pdf_names`)를 추가한다. 작업용 review HTML link를 제거하고 문제지 PDF로 연결한다. PDF가 없던 첫 HTML 검사에는 아직 PDF 링크를 넣지 않는다.

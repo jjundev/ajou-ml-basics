@@ -52,31 +52,41 @@
 ```html
 <article class="topic" id="…"><h3>…</h3><div class="tags"><span class="tag date">MMDD 수업</span><span class="tag slide">L0X sN</span></div>
   <div class="layer eli5"><span class="layer-title">쉽게 말하면</span><p class="lead">한 문장 비유</p> …그림… </div>
-  <div class="layer formal"><span class="layer-title">정확히 말하면</span> …정의·수식·단계별 유도(식 줄 ol.deriv, 알고리즘 순서는 ol.steps)… </div>
-  <div class="layer prof"><span class="layer-title">교수님 말씀</span> …비유·일화, 원문은 blockquote… </div>
+  <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway"><p><b>핵심 결론 한 문장.</b> 필수 조건과 신규 기호 역할 한 줄.</p></div>
+    …정의·수식·단계별 유도(식 줄 ol.deriv, 알고리즘 순서는 ol.steps)…
+  </div>
+  <div class="layer prof"><span class="layer-title">교수님 말씀</span> …고유 비유·일화 원문 blockquote + 1문장 연결(본문 재해설 금지)… </div>
   <div class="layer warn"><span class="layer-title">꼭 기억해요</span> …강조 발언 원문 인용… </div>   ← 강조 발언이 있을 때만
   <div class="layer supp"><span class="badge supp">보충 · 수업에서 유도하진 않았어요</span> … </div>             ← manifest supp=true만
+  <p class="stage-bridge">다음 토픽이 이어받을 질문 한 문장</p>                                                ← 모든 레이어·인터랙티브 안내(.interactive-note) 뒤, 보이는 맨 마지막
   <div class="sum" hidden>…페이지 요약(아래)…</div>                                                    ← layers가 빈 목록이 아닌 토픽만, 맨 끝
 </article>
 ```
-- 숫자 계산은 `정확히 말하면` 안의 `<div class="calc-box"><p class="calc-label">계산 확인</p>…</div>`에 둔다. 슬라이드·교과서 위치는 `tags`에만, 칠판 예·언급만 한 내용은 `교수님 말씀` 레이어에 둔다([이야기 흐름으로 본문 쓰기](narrative-flow.md) 규칙 3·4).
-- 레이어 제목과 배지 글자는 위와 글자 그대로 쓴다. 이모지, 장식 기호(★, ↗, → 같은 화살표 아이콘), "아래를 보세요" 같은 안내 문장은 쓰지 않는다.
-- 템플릿이 토픽 하나를 한 화면에 보여 준다. 토픽은 그것만 읽어도 이해되게 쓰고, "위에서 본 것처럼"처럼 앞 토픽의 위치에 기대는 말 대신 `<a href="#토픽id">토픽 제목</a>`으로 잇는다.
-- 요약·예고 섹션: 치트시트는 표(`<div class="table-wrap"><table>`), 예고는 `<ul>`, 링크는 `<ul><li><a>`.
+- **레이어 단일 책임 (SSOT)**: 같은 개념·조건을 여러 레이어에서 말투만 바꿔 반복하지 않는다.
+  - `.eli5`: 전문용어·기호 없는 1~2문장 직관과 그림만 둔다. 순수 대수·유도 전용 토픽은 `manifest`에서 `eli5`를 생략한다.
+  - `.formal` 상단 `.topic-takeaway`: 첫 큰 그림(`s0-learning-map`)과 요약 섹션을 제외한 본론 토픽 첫머리에 둔다. 앞 토픽의 예시 숫자를 인용하지 않고 **질문·결론 1문장 + 성립 조건·신규 기호 1줄**로 자족 스캔되게 쓴다.
+  - `.prof` / `.warn`: 본문에서 이미 설명한 수학 내용을 교수님 화법으로 다시 요약 브리핑하지 않는다. 수업만의 고유 비유·강조 원문(`blockquote`, 15단어 안팎)과 1문장 연결만 허용하며, 고유 가치가 없으면 레이어를 생략한다.
+- **산문 = 전환(Why) 전용**: 표·위젯·수식이 이미 보여 준 셀 값이나 연산 순서를 한국어 줄글로 다시 읽어 주는 '수식/표 받아쓰기 문장'을 금지한다. 산문은 수식만으로 보이지 않는 목적·선택 제약·전환 이유만 짧게 말하고, 문단 첫머리에는 `<b>핵심 명제.</b>` 두괄식 볼드 앵커를 적극 쓴다.
+- **재구성·재표현 표시 배지화**: *"학습을 위한 재구성이에요"*, *"강의 공식을 연결하기 위한 재표현이에요"* 같은 메타 문장을 본문 평문에 반복하지 않고, 해당 소제목이나 문단 첫머리에 `<span class="badge">재구성</span>` 또는 `<span class="badge">동치 재표현</span>` 인라인 배지로 짧게 표기한다.
+- 숫자 계산은 `정확히 말하면` 안의 `<details class="check-num"><summary>[검산] …</summary>…</details>` 또는 짧은 `<div class="calc-box"><p class="calc-label">계산 확인</p>…</div>`에 둔다. 슬라이드·교과서 위치는 `tags`와 `footer`에만 두고, 강의노트 PDF(`강의노트/*.pdf`, `Lecture*.pdf`, `TA_Lecture*.pdf`)와 교과서 PDF(`교과서/*.pdf`)로의 `<a href>` 하이퍼링크는 본문·인용·요약·`s<N>-links` 어디에도 넣지 않는다(같은 팩의 `복습문제_*-문제.pdf`·`-답안.pdf`와 `강의노트/추가 강의/eli5_*.html`만 허용). 칠판 예·언급만 한 내용은 `교수님 말씀` 레이어에 둔다([이야기 흐름으로 본문 쓰기](narrative-flow.md) 규칙 3·4).
+- 레이어 제목과 배지 글자는 위와 글자 그대로 쓴다. 이모지, 장식 기호(`⚠`, `★`, `↗`, `→` 같은 아이콘), "아래를 보세요" 같은 안내 문장은 쓰지 않는다.
+- 템플릿이 토픽 하나를 한 화면에 보여 준다. 토픽은 그것만 읽어도 이해되게 쓰고, "위에서 본 것처럼"처럼 앞 토픽의 위치에 기대는 말 대신 **비인접** 앞뒤 토픽 참조나 앞 유도 결과 식 재사용에 `<a href="#토픽id">토픽 제목</a>`으로 잇는다. 반대로 바로 다음 페이지(인접 토픽·단계)로 넘어가는 전환 문단(`.stage-bridge` 등)에는 하이퍼링크와 이동 안내 문구(`~로 넘어가요`, `다음 질문:` 고정 라벨)를 넣지 않고 일반 본문 글꼴의 질문 1문장만 두며, `.layer.formal` 안쪽이 아니라 모든 레이어(`.layer.*`)와 인터랙티브 안내(`.interactive-note`) 뒤, `<div class="sum" hidden>` 바로 앞(`article.topic`의 직계 마지막 보이는 요소)에 배치한다.
+- 요약·예고 섹션: 치트시트는 표(`<div class="table-wrap"><table>`)로 개조식 조건·식을 압축하고, 예고는 `<ul>`, 링크는 `<ul><li><a>`.
 - 복습문제 링크는 `href="{{REVIEW_HREF}}"`로 쓴다(조립기가 실제 파일명으로 바꾼다. manifest의 파일명을 그대로 써도 된다). 다른 링크는 manifest `href`를 글자 그대로.
 
 ## 페이지 요약 (`.sum`)
 화면 오른쪽 "페이지 요약" 패널에 그 토픽의 핵심만 보여 준다. 템플릿이 토픽의 **직계 자식** `.sum`을 패널로 옮기므로 토픽 안 맨 끝에, 레이어 밖에 둔다. `hidden`은 꼭 붙인다(본문에 두 번 보이지 않게).
 ```html
 <div class="sum" hidden>
-  <p class="sum-lead">토픽 핵심 한 문장("~해요" 체)</p>
+  <p class="sum-lead">토픽 핵심 결론 한 문장("~해요" 체, 탐구 질문 복붙 금지)</p>
   <p class="panel-label">용어</p>
   <dl class="terms"><dt>용어(영어)</dt><dd>한 줄 뜻</dd></dl>
   <p class="panel-label">핵심 식</p>
   <ul class="eq-list"><li><span class="eq-name">식 이름</span>$$…$$</li></ul>
 </div>
 ```
-- 새 내용을 쓰지 않는다. 본문에 이미 나온 핵심 개념·식·용어를 **같은 TeX 표기로** 필요한 만큼 고르며 작동 원리·성립 조건·혼동 구분을 보존한다. 개수에 고정 상한을 두지 않는다. 요약에만 있는 식이나 설명은 두지 않는다.
+- 새 내용을 쓰지 않는다. `sum-lead`에는 본문 도입의 수수께끼·탐구 질문을 복붙하지 않고 **핵심 결론 명제 한 문장**을 쓴다. 본문에 이미 나온 핵심 개념·식·용어를 **같은 TeX 표기로** 필요한 만큼 고르며 작동 원리·성립 조건·혼동 구분을 보존한다. 개수에 고정 상한을 두지 않는다. 요약에만 있는 식이나 설명은 두지 않는다.
 - 요약 문장 뒤에 용어, 그 아래에 핵심 식을 둔다. 핵심 식 라벨과 목록은 `.sum`의 직계 자식으로 두고 `details`로 감싸지 않는다. 대응 MD에서도 같은 순서와 항상 표시되는 목록을 유지한다.
 - 식이 없는 토픽은 "핵심 식" 줄과 `eq-list`를 빼고, 용어가 없으면 "용어" 줄과 `dl`을 뺀다. `sum-lead`는 항상 쓴다.
 - 요약·예고 섹션처럼 `layers`가 `[]`인 토픽에는 두지 않는다.

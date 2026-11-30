@@ -246,6 +246,71 @@ class TestPack(unittest.TestCase):
         self.edit("sections/s1.html", 'class="widget-static"', 'class="widget-snap"')
         self.assertEqual(self.codes(), ["widget-static-missing"])
 
+    def test_source_pdf_links_block_note_publication(self):
+        # 강의노트·교과서 PDF 하이퍼링크는 정리노트에서 차단한다 (복습문제 PDF·추가강의 HTML은 허용)
+        note, review = assemble.assemble(self.run, self.tmp / "out")
+        base_out = note.parent
+        (base_out.parent / "강의노트").mkdir(parents=True, exist_ok=True)
+        (base_out.parent / "강의노트" / "Lecture07.pdf").write_bytes(b"%PDF")
+        (base_out.parent / "강의노트" / "TA_Lecture_1.pdf").write_bytes(b"%PDF")
+        (base_out.parent / "강의노트" / "추가 강의").mkdir(parents=True, exist_ok=True)
+        (base_out.parent / "강의노트" / "추가 강의" / "eli5_lecture10_statistical_inference_part1.html").write_text("<html lang='ko'></html>", encoding="utf-8")
+        (base_out.parent / "교과서").mkdir(parents=True, exist_ok=True)
+        (base_out.parent / "교과서" / "Mathematics_for_Machine_Learning.pdf").write_bytes(b"%PDF")
+        (base_out / "복습문제_0101-0102_Mini-문제.pdf").write_bytes(b"%PDF")
+
+        # 허용 링크: 복습문제 PDF와 추가 강의 HTML
+        allowed = (
+            '<a href="복습문제_0101-0102_Mini-문제.pdf">문제지</a> '
+            '<a href="../강의노트/추가%20강의/eli5_lecture10_statistical_inference_part1.html">추가강의</a>'
+        )
+        orig_text = note.read_text(encoding="utf-8")
+        note.write_text(orig_text.replace("평균부터 봐요.", "평균부터 봐요. " + allowed), encoding="utf-8")
+        self.assertEqual(check_html.check_pack(self.m, note, review), [])
+        self.assertEqual(check_html.check_file(note), [])
+
+        # 차단 링크: 강의노트 PDF (일반·URL 인코딩·#page 포함) 및 교과서 PDF
+        bad_hrefs = (
+            "../강의노트/Lecture07.pdf#page=13",
+            "../%EA%B0%95%EC%9D%98%EB%85%B8%ED%8A%B8/TA_Lecture_1.pdf",
+            "../교과서/Mathematics_for_Machine_Learning.pdf",
+        )
+        for href in bad_hrefs:
+            with self.subTest(href=href):
+                note.write_text(orig_text.replace("평균부터 봐요.", f'평균부터 봐요. <a href="{href}">자료</a>'), encoding="utf-8")
+                for problems in (check_html.check_pack(self.m, note, review), check_html.check_file(note)):
+                    self.assertIn("source-pdf-link", [p.code for p in problems])
+                    self.assertTrue(any(p.where.startswith(f"{note.name}:") for p in problems if p.code == "source-pdf-link"))
+
+    def test_stage_bridge_links_and_position_rules(self):
+        note, review = assemble.assemble(self.run, self.tmp / "out")
+        orig_text = note.read_text(encoding="utf-8")
+        marker = '<div class="sum" hidden>'
+        self.assertIn(marker, orig_text)
+
+        # 1) 모든 레이어·인터랙티브 안내 뒤, .sum 바로 앞의 평문 stage-bridge는 통과
+        valid = '<p class="interactive-note">실험 안내</p>\n<p class="stage-bridge">다음은 어떻게 유도할까요?</p>\n' + marker
+        note.write_text(orig_text.replace(marker, valid, 1), encoding="utf-8")
+        self.assertEqual(check_html.check_pack(self.m, note, review), [])
+        self.assertEqual(check_html.check_file(note), [])
+
+        # 2) 하이퍼링크가 든 stage-bridge는 bridge-link로 차단
+        linked = '<p class="stage-bridge">다음은 <a href="#s1">여기로</a></p>\n' + marker
+        note.write_text(orig_text.replace(marker, linked, 1), encoding="utf-8")
+        for problems in (check_html.check_pack(self.m, note, review), check_html.check_file(note)):
+            self.assertIn("bridge-link", [p.code for p in problems])
+
+        # 3) .layer.formal 안쪽에 중첩된 stage-bridge는 bridge-position으로 차단
+        note.write_text(orig_text.replace("평균부터 봐요.", '평균부터 봐요.</p><p class="stage-bridge">다음 질문?'), encoding="utf-8")
+        for problems in (check_html.check_pack(self.m, note, review), check_html.check_file(note)):
+            self.assertIn("bridge-position", [p.code for p in problems])
+
+        # 4) .interactive-note보다 앞에 놓인 stage-bridge는 bridge-position으로 차단
+        before_inote = '<p class="stage-bridge">다음 질문?</p>\n<p class="interactive-note">실험 안내</p>\n' + marker
+        note.write_text(orig_text.replace(marker, before_inote, 1), encoding="utf-8")
+        for problems in (check_html.check_pack(self.m, note, review), check_html.check_file(note)):
+            self.assertIn("bridge-position", [p.code for p in problems])
+
     def test_cli_exit_codes(self):
         note, review = assemble.assemble(self.run, self.tmp / "out")
         args = ["--manifest", str(self.run / "manifest.json"), "--note", str(note), "--review", str(review)]

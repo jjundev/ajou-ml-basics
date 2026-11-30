@@ -421,7 +421,82 @@ def check_file(path: Path | str) -> list[Problem]:
     out = check_common(doc, source, path)
     if normalize("NFC", path.name).startswith("정리노트_"):
         out += check_reader_prose(doc, path)
+        out += check_note_links(source, path)
     return out
+
+
+SOURCE_PDF_TOKENS = ("강의노트/", "교과서/", "Lecture", "TA_Lecture", "Mathematics_for_Machine_Learning")
+
+
+def _is_source_pdf_href(href: str) -> bool:
+    path_part = normalize("NFC", unquote(href.partition("#")[0].partition("?")[0])).replace("\\", "/")
+    if not path_part.lower().endswith(".pdf"):
+        return False
+    filename = path_part.rsplit("/", 1)[-1]
+    if filename.startswith("복습문제_"):
+        return False
+    return any(tok in path_part for tok in SOURCE_PDF_TOKENS)
+
+
+class _NoteLinkChecker(HTMLParser):
+    """정리노트 내 강의노트·교과서 PDF 링크, .stage-bridge 내부 링크와 배치 순서를 검사한다."""
+
+    def __init__(self, name: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.name = name
+        self.stack: list[tuple[str, bool, bool]] = []  # (tag, is_stage_bridge, is_topic)
+        self.topic_bridge: dict[int, int] = {}  # topic stack depth -> bridge line
+        self.skip = 0
+        self.problems: list[Problem] = []
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: (v or "") for k, v in attrs}
+        classes = set(a.get("class", "").split())
+        is_bridge = "stage-bridge" in classes
+        is_topic = tag == "article" and "topic" in classes
+        parent_is_topic = bool(self.stack and self.stack[-1][2])
+        in_bridge = any(b for _, b, _ in self.stack) or is_bridge
+        line = self.getpos()[0]
+        if not self.skip:
+            if is_bridge:
+                if not parent_is_topic:
+                    self.problems.append(Problem("bridge-position", f"{self.name}:{line}", ".stage-bridge는 article.topic 직계 마지막 보이는 요소여야 함"))
+                else:
+                    self.topic_bridge[len(self.stack)] = line
+            elif parent_is_topic and len(self.stack) in self.topic_bridge and "hidden" not in a:
+                self.problems.append(Problem("bridge-position", f"{self.name}:{self.topic_bridge[len(self.stack)]}", f".stage-bridge 뒤에 보이는 요소 <{tag}> 있음"))
+            if tag == "a" and "href" in a:
+                href = a["href"]
+                if in_bridge:
+                    self.problems.append(Problem("bridge-link", f"{self.name}:{line}", href))
+                if _is_source_pdf_href(href):
+                    self.problems.append(Problem("source-pdf-link", f"{self.name}:{line}", href))
+        if tag in ("script", "style"):
+            self.skip += 1
+        if tag not in VOID_TAGS:
+            self.stack.append((tag, is_bridge, is_topic))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID_TAGS:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self.skip:
+            self.skip -= 1
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                for depth in range(i + 1, len(self.stack) + 1):
+                    self.topic_bridge.pop(depth, None)
+                del self.stack[i:]
+                break
+
+
+def check_note_links(source: str, path: Path) -> list[Problem]:
+    p = _NoteLinkChecker(Path(path).name)
+    p.feed(source)
+    p.close()
+    return p.problems
 
 
 def check_reader_prose(doc: Doc, path: Path) -> list[Problem]:
@@ -451,6 +526,7 @@ def check_pack(m: dict, note_path: Path | str, review_path: Path | str) -> list[
         out += check_common(doc, source, Path(path)) + extra(doc, m)
         if extra is check_note:
             out += check_reader_prose(doc, Path(path))
+            out += check_note_links(source, Path(path))
     return out
 
 
