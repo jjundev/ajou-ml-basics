@@ -216,6 +216,15 @@ $$
 | 가중치 $p(z\mid x,\boldsymbol{\theta}^{(t)})$ | $\boldsymbol{\theta}^{(t)}$ | 사후분포 계산에만 쓰는 고정된 현재 추정값 | $\frac23$, $\frac13$ |
 | 로그 안 $\log p(x,z\mid\boldsymbol{\theta})$ | $\boldsymbol{\theta}$ | 최적화 대상인 자유 변수 | $\pi_1$, $\pi_2$ |
 
+여기서 자주 헷갈리는 점이 있어요. 앞에 $p(z_1=k\mid x_1,\boldsymbol{\theta}^{(t)})$를 썼는데, 왜 뒤의 로그 안에는 $z_1$을 조건으로 뺀 $p(x_1\mid z_1=k,\boldsymbol{\theta})$가 아니라 결합확률 $p(x_1,z_1=k\mid\boldsymbol{\theta})$가 들어갈까요? 이 식은 확률의 곱셈법칙($p(z)\,p(x\mid z)=p(x,z)$)이 아니라 **기댓값(가중평균)** 식이기 때문이에요. 앞의 $p(z_1=k\mid x_1,\boldsymbol{\theta}^{(t)})$는 곱셈법칙의 일부가 아니라 이미 숫자로 고정된 **가중치**이고, 뒤의 $\log p(x_1,z_1=k\mid\boldsymbol{\theta})$는 "$z_1=k$일 때 $(x_1,z_1)$이 함께 나올 완전 데이터 로그우도"라는 **평균 낼 값**이에요. 둘 사이에 $\log$가 끼어 있고, 앞은 고정된 $\boldsymbol{\theta}^{(t)}$, 뒤는 최적화할 미지수 $\boldsymbol{\theta}$로 역할도 달라요.
+
+실제로 로그 안의 결합확률을 곱셈법칙으로 풀어 보면 $p(x_1,z_1=k\mid\boldsymbol{\theta})=p(z_1=k\mid\boldsymbol{\theta})\,p(x_1\mid z_1=k,\boldsymbol{\theta})=\pi_k\phi_{1k}$예요. 만약 뒤에서 $z_1$을 조건으로 빼서 $\log p(x_1\mid z_1=k,\boldsymbol{\theta})=\log\phi_{1k}$만 넣으면, 앞의 가중치 $\frac23$, $\frac13$은 이미 고정된 상수라 움직이지 않으므로 로그 안에서 혼합비 $\pi_1$, $\pi_2$가 통째로 사라져요. 주 예시 $Q_1=\frac23\log\frac{\pi_1}{c}+\frac13\log\frac{\pi_2}{2c}$에서 $\pi_1$, $\pi_2$가 살아남아 M-step에서 갱신될 수 있는 이유가 바로 로그 안에 결합확률을 넣었기 때문이에요.
+
+| 식 | 의미 | $z$의 위치 |
+|---|---|---|
+| $\sum_k p(z=k\mid\boldsymbol{\theta})\,p(x\mid z=k,\boldsymbol{\theta})$ | 전체 확률 법칙 ($=p(x\mid\boldsymbol{\theta})$) | 앞의 $p(z)$와 뒤의 $p(x\mid z)$가 곱해져 결합확률을 만듦 |
+| $\sum_k p(z=k\mid x,\boldsymbol{\theta}^{(t)})\,\log p(x,z=k\mid\boldsymbol{\theta})$ | $Q$ 함수 (기댓값) | 앞은 고정 가중치, 뒤는 이미 완성된 결합확률의 로그 |
+
 이제 모든 관측을 $x$, 모든 잠재변수를 $z$로 묶어 써요. **Q 함수**는 완전 데이터 로그우도를, 관측 $x$와 현재 추정값 $\boldsymbol{\theta}^{(t)}$가 주어졌을 때의 $z$의 사후분포로 평균 낸 조건부 기댓값이에요. 그래서 기대 완전 데이터 로그우도(expected complete-data log-likelihood)라고도 불러요.
 
 $$
@@ -270,6 +279,7 @@ Q 함수는 완전 데이터 로그우도를 사후분포로 평균 낸 값이�
 - **$\boldsymbol{\theta}^{(t)}$** — 사후분포 계산에만 쓰는 고정된 현재 추정값이에요.
 - **$\boldsymbol{\theta}$** — 로그 안에 있는 자유 변수로, M-step에서 고르는 대상이에요.
 - **사전분포 대신 사후분포** — 이미 관측한 $x$의 정보를 가중치에 반영하기 위해서예요.
+- **조건부 대신 결합확률** — $Q$는 곱셈법칙이 아니라 완전 데이터 로그우도의 가중평균이에요. 로그 안에 $\log p(x,z\mid\boldsymbol{\theta})=\log(\pi_k\phi_{nk})$를 써야 혼합비 $\pi_k$까지 최적화할 수 있어요.
 
 *핵심 식*
 
