@@ -84,6 +84,21 @@
     .topic .calc-box > .calc-label { margin: 0 0 var(--s1); font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); }
     .topic .calc-box .katex-display { margin: var(--s2) 0; }
     .topic .calc-box table { font-size: var(--fs-sub); }
+    /* 자족 뼈대 · 주의 콜아웃 · 접이식 검산/예시 · 연결 질문 */
+    .topic-takeaway { margin: 0 0 var(--s5); padding: var(--s3) var(--s4); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); font-size: var(--fs-body); line-height: 1.65; }
+    .topic-takeaway p { margin: 0; }
+    .topic-takeaway p + p { margin-top: var(--s2); }
+    .topic .check-trap { margin: var(--s4) 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); font-size: var(--fs-sub); line-height: 1.65; }
+    .topic .check-trap b { color: var(--warn); }
+    .topic details.check-num, .topic details.example-ctx { margin: var(--s3) 0; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: var(--fs-sub); line-height: 1.65; }
+    .topic details.check-num > summary, .topic details.example-ctx > summary { cursor: pointer; font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); list-style: none; }
+    .topic details.check-num > summary::-webkit-details-marker, .topic details.example-ctx > summary::-webkit-details-marker { display: none; }
+    .topic details.check-num > summary::after, .topic details.example-ctx > summary::after { content: " ▾"; }
+    .topic details.check-num[open] > summary::after, .topic details.example-ctx[open] > summary::after { content: " ▴"; }
+    .topic details.check-num > :not(summary), .topic details.example-ctx > :not(summary) { margin-top: var(--s2); }
+    .topic .stage-bridge { margin: var(--s5) 0 0; font-size: var(--fs-body); color: var(--ink); line-height: 1.7; }
+    .topic .restore-tip { margin-top: var(--s4); font-size: var(--fs-sub); color: var(--ink-2); line-height: 1.65; }
+    .topic .restore-tip b { color: var(--ink); }
     .topic .note-stage-title { display: flex; align-items: baseline; gap: var(--s4); margin: 0 0 var(--s2); font-size: clamp(22px, 4vw, 24px); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; scroll-margin-top: 72px; }
     .note-stage-number { flex: none; white-space: nowrap; color: var(--accent-ink); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0; }
     .topic .note-stage-goal { margin: var(--s2) 0 var(--s5); font-size: var(--fs-body); font-weight: 400; line-height: 1.7; }
@@ -121,7 +136,7 @@
       .deriv > li { grid-template-columns: minmax(0, 1fr); align-items: start; }
       .deriv > li.deriv-gen { margin-inline: 0; padding-inline: var(--s3); }
     }
-    @media print { .deriv-why details { display: block; } }
+    @media print { .deriv-why details, .topic details.check-num, .topic details.example-ctx { display: block; } }
 
     /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
     .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
@@ -493,18 +508,17 @@
 <p>원래 점들은 원점을 사이에 두고 짝을 이루므로 어느 방향에 사영해도 좌표의 평균은 0이에요. 그래서 이 그림에서 퍼짐은 <b>네 사영 좌표를 각각 제곱해 평균 낸 값</b>으로 잴 수 있어요.</p>
 </div>
 <div class="layer formal"><span class="layer-title">먼저 큰 그림</span>
-<p data-map="goal">$D$차원 데이터를 $M$개 방향으로 줄일 때, 퍼짐을 가장 많이 남기는 방향을 찾아요. 퍼짐의 척도는 분산(variance)이에요.</p>
-<p data-map="bridge">1028에서 배운 사영 좌표 $\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n$에, 오늘은 “어떤 축 $\mathbf B$를 고를까?”라는 기준을 붙여요. 데이터 $\mathbf x_n$은 평균을 빼 중심화한 열벡터예요.</p>
-<ul><li>방향 하나의 좌표를 구해요.</li><li>그 좌표의 분산을 공분산 행렬 $\mathbf S$로 써요.</li><li>고윳값·고유벡터로 좋은 방향을 읽어요.</li></ul>
-<p>같은 네 점에서 30°의 분산은 3이고, 그와 수직인 120°에서는 1이에요.</p>
-<p data-map="formula">사영 좌표 $\mathbf b_1^T\mathbf x_n$을 제곱하면 $\mathbf b_1^T(\mathbf x_n\mathbf x_n^T)\mathbf b_1$이에요. 네 점의 제곱을 평균 낼 때 양끝의 방향벡터를 밖으로 꺼내면, 가운데의 평균이 공분산 행렬 $\mathbf S$가 돼요. 그래서 화면의 분산을 $V_1=\mathbf b_1^T\mathbf S\mathbf b_1$로도 계산할 수 있어요. $\|\mathbf b_1\|^2=1$로 크기를 고정하고 방향만 비교해요. 식을 만드는 과정은 <a href="#s4-v1">4.2 분산 유도</a>에서 한 번 전개해요.</p>
-<p data-map="result">첫 방향 $\mathbf b_1$은 $\mathbf S$의 가장 큰 고윳값 $\lambda_1$에 대응하는 단위 고유벡터 $\mathbf p_1$이에요. 이 결론은 수업에서 미리 들었고, 완결 증명은 다음 시간으로 미뤘어요(<a href="#s4-max-proof">4.3 결론과 선택 보충</a>).</p>
-<p data-map="pitfall">대각화의 축은 아무 벡터가 아니라 고유벡터여야 해요. 일반 행렬과 달리, PCA의 실수 대칭 공분산 행렬에서는 정규직교 고유기저를 선택할 수 있어요(<a href="#s2-evd">EVD</a>, <a href="#s3-spectral">스펙트럼 정리</a>).</p>
+<p data-map="goal"><b>오늘의 질문.</b> $D$차원 데이터를 $M$개 방향으로 줄일 때 퍼짐(분산, variance)을 가장 많이 남기는 축을 어떻게 고를까요?</p>
+<p data-map="bridge"><b>이전 수업과의 연결.</b> 1028의 사영 좌표 $\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n$(중심화한 열벡터 $\mathbf{x}_n$)에 오늘은 축 $\mathbf{B}$를 고르는 기준을 붙여요.</p>
+<ul><li>한 방향의 사영 좌표를 구해요.</li><li>좌표의 분산을 공분산 행렬 $\mathbf{S}$로 묶어요.</li><li>고윳값·고유벡터로 최대 분산 방향을 읽어요.</li></ul>
+<p data-map="formula"><b>수식의 역할.</b> 30° 분산 3, 120° 분산 1처럼 네 점의 제곱 평균을 묶으면 $V_1=\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$($\|\mathbf{b}_1\|^2=1$)이 돼요(<a href="#s4-v1">4.2 분산 유도</a>).</p>
+<p data-map="result"><b>결과의 종류.</b> 첫 방향 $\mathbf{b}_1$은 $\mathbf{S}$의 가장 큰 고윳값 $\lambda_1$의 단위 고유벡터 $\mathbf{p}_1$이며, 완결 증명은 다음 시간에 다뤄요(<a href="#s4-max-proof">4.3 결론과 선택 보충</a>).</p>
+<p data-map="pitfall"><b>주요 혼동.</b> 대각화의 축은 고유벡터여야 하며, 일반 행렬과 달리 실수 대칭 공분산 행렬에서만 정규직교 고유기저가 보장돼요(<a href="#s2-evd">EVD</a>, <a href="#s3-spectral">스펙트럼 정리</a>).</p>
 </div>
 <div class="sum" hidden>
-<p class="sum-lead">같은 점들을 여러 방향에 사영해 보세요. 한 방향만 남길 때는 사영한 좌표의 분산이 가장 큰 방향을 골라요.</p>
+<p class="sum-lead">차원을 줄일 때는 중심화한 데이터의 사영 분산 $\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$이 가장 큰 단위 고유벡터 방향을 골라요.</p>
 <p class="panel-label">무엇을 볼까요?</p>
-<p>선의 각도만 바꾸면서 아래 수직선에 표시된 네 사영 좌표의 퍼짐을 비교해요.</p>
+<p>선의 각도만 바꾸며 아래 수직선에 찍힌 네 사영 좌표의 퍼짐을 비교해요.</p>
 </div>
 </article>
     </section>
@@ -514,56 +528,41 @@
 <figure class="figure"><svg font-size="14" id="fig-spread-energy" viewBox="0 0 440 270" role="img" aria-label="가로축과 세로축 위에 가로로 길게 퍼진 색칠된 점들, 아래에 가로 퍼짐을 나타내는 긴 선, 오른쪽에 세로 퍼짐을 나타내는 짧은 선"><path class="fig-ink" d="M40 140L390 140"/><path class="fig-ink" d="M380 134L390 140L380 146"/><path class="fig-ink" d="M220 250L220 30"/><path class="fig-ink" d="M214 40L220 30L226 40"/><circle class="fig-dot" cx="88" cy="150" r="5"/><circle class="fig-dot" cx="118" cy="128" r="5"/><circle class="fig-dot" cx="140" cy="146" r="5"/><circle class="fig-dot" cx="152" cy="157" r="5"/><circle class="fig-dot" cx="176" cy="133" r="5"/><circle class="fig-dot" cx="196" cy="122" r="5"/><circle class="fig-dot" cx="202" cy="150" r="5"/><circle class="fig-dot" cx="236" cy="129" r="5"/><circle class="fig-dot" cx="252" cy="153" r="5"/><circle class="fig-dot" cx="268" cy="161" r="5"/><circle class="fig-dot" cx="282" cy="136" r="5"/><circle class="fig-dot" cx="306" cy="124" r="5"/><circle class="fig-dot" cx="330" cy="148" r="5"/><circle class="fig-dot" cx="352" cy="134" r="5"/><path class="fig-accent" d="M88 210L352 210"/><path class="fig-accent" d="M88 202L88 218"/><path class="fig-accent" d="M352 202L352 218"/><path class="fig-accent" d="M410 122L410 161"/><path class="fig-accent" d="M402 122L418 122"/><path class="fig-accent" d="M402 161L418 161"/><text class="fig-text" x="170" y="238">가로 퍼짐: 길어요</text><text class="fig-text" x="300" y="105">세로 퍼짐: 짧아요</text><text class="fig-muted" x="232" y="26">세로 막대</text><text class="fig-muted" x="330" y="175">가로 막대</text></svg><figcaption>점들이 가로로 길게 퍼져 있으니, 방향 하나만 남긴다면 가로 방향이 퍼짐을 더 많이 보존해요.</figcaption></figure>
 </div>
 <div class="layer formal"><span class="layer-title">정확히 말하면</span>
-<p>1028 수업에서는 데이터를 방향 몇 개에 사영해 짧은 좌표로 적는 방법까지 세웠어요. 이 토픽은 "어떤 방향이 좋은 방향인가"의 기준을 정해요. 기준은 사영한 뒤에도 남는 분산, 곧 variance예요.</p>
-<p>basis vector는 데이터를 적을 때 기준이 되는 방향이에요. 그 방향을 적게 고르면서도 원래의 퍼짐을 많이 남기는 것이 목표예요.</p>
-<p><a href="#widget-pca-projection">첫 실험의 네 점</a>에서는 가로 0°에서 분산이 2.5이고 30°에서 3이에요. 가로와 세로처럼 익숙한 축을 먼저 비교하고, 다른 각도의 사영 분산까지 계산할 도구가 필요해요.</p>
-<h4>칠판의 공분산 행렬</h4>
-<p>"분산을 남긴다"를 계산하려면 벡터의 분산이 무엇인지 알아야 해요. 수업에서는 확률벡터(random vector) $\mathbf{a}$의 공분산 행렬(covariance matrix)을 칠판에 바로 썼어요. $\mathbf{a}$는 성분이 $D$개인 세로(열)벡터예요.</p>
+<div class="topic-takeaway">
+<p><b>PCA는 사영한 뒤에도 분산(variance, 데이터의 에너지)을 가장 많이 남기는 정규직교 기저(basis vector)를 골라요.</b></p>
+<p>중심화($\mathbb{E}[\mathbf{a}]=\mathbf{0}$)하면 공분산 행렬이 $\boldsymbol{\Sigma}_{\mathbf{a}}=\mathbb{E}[\mathbf{a}\mathbf{a}^T]$로 줄어 좌표 제곱 평균으로 퍼짐을 바로 잴 수 있어요.</p>
+</div>
+<p><a href="#widget-pca-projection">첫 실험의 네 점</a>은 0°에서 분산 2.5, 30°에서 3이에요. 임의 각도의 퍼짐을 계산하려면 확률벡터 $\mathbf{a}\in\mathbb{R}^D$의 <b>공분산 행렬(covariance matrix)</b>이 필요해요(<a href="../1028/정리노트_1028_PCA.html#s3-cov-def">1028 공분산 행렬 정의</a>).</p>
 $$\boldsymbol{\Sigma}_{\mathbf{a}}=\mathbb{E}[\mathbf{a}\mathbf{a}^T]-\mathbb{E}[\mathbf{a}]\mathbb{E}[\mathbf{a}]^T$$
-<p>학습을 위한 재구성으로 스칼라 분산 ${\operatorname{Var}(a)=\mathbb{E}[a^2]-(\mathbb{E}[a])^2}$, 곧 "제곱의 평균 빼기 평균의 제곱"과 나란히 놓으면 읽기 쉬워요. 제곱 $a^2$ 자리에 세로벡터와 가로벡터의 곱 $\mathbf{a}\mathbf{a}^T$가 들어간 모양이에요.</p>
-<ul>
-<li>크기: ${(D\times 1)(1\times D)=D\times D}$라서 $\boldsymbol{\Sigma}_{\mathbf{a}}$는 정방행렬이에요. 대각선 칸은 각 성분의 분산이고, 비대각선 칸은 두 성분이 함께 변하는 정도인 공분산이에요.</li>
-<li>평균이 0이면 뒤 항은 영벡터끼리의 곱이라 영행렬이 되고, 제곱의 평균만 남아요. PCA가 데이터를 먼저 centering하는 이유예요. 뒤의 데이터 공분산 행렬도 이 모양으로 다시 나와요(<a href="#s4-v1">4.2 분산 V₁을 b₁ᵀSb₁로 바꾸기</a>).</li>
-</ul>
+<p><span class="badge">재구성</span> 스칼라 분산 ${\operatorname{Var}(a)=\mathbb{E}[a^2]-(\mathbb{E}[a])^2}$에서 $a^2$ 자리에 외적 $\mathbf{a}\mathbf{a}^T$($(D\times 1)(1\times D)=D\times D$)가 들어간 모양이에요. 대각은 성분별 분산, 비대각은 공분산이며, 평균이 $\mathbf{0}$이면 뒤 항이 사라져 <a href="#s4-v1">4.2 데이터 공분산 행렬</a>과 같은 꼴이 돼요.</p>
 $$\mathbb{E}[\mathbf{a}]=\mathbf{0}\ \Rightarrow\ \boldsymbol{\Sigma}_{\mathbf{a}}=\mathbb{E}[\mathbf{a}\mathbf{a}^T]$$
-<p>칸 하나하나의 의미, 대칭성, 교차 공분산과의 구별은 1028 정리노트에서 정의부터 세웠어요(<a href="../1028/정리노트_1028_PCA.html#s3-cov-def">1028 정리노트 3.1 공분산 행렬의 정의와 대칭성</a>).</p>
-<h4>분산으로 퍼짐을 비교해요</h4>
-<p>분산은 평균에서 얼마나 퍼져 있는지를 나타내요. 중심화한 데이터에서는 좌표 제곱의 평균이어서, 수업에서는 데이터의 에너지라고도 불렀어요. PCA는 사영한 좌표의 분산을 최대한 남기는 축을 골라요.</p>
-<h4>2차원 예: 축 하나만 남긴다면</h4>
-<p>칠판의 예는 centering만 되어 있고 standardization은 하지 않은 2차원 데이터예요. 두 축의 평균이 모두 0이에요.</p>
+<h5 class="note-subheading">2차원 예: 축 하나만 남긴다면</h5>
+<p>중심화(centering)만 하고 표준화(standardization)는 하지 않은 2차원 점 $(x_n,y_n)$($n=1,\dots,N$)을 생각해요.</p>
 <ol class="steps">
-<li><h4>사영해서 퍼짐 비교</h4>
-<p>점들을 x축에 사영하면 퍼짐이 크고, y축에 사영하면 퍼짐이 작아요. 1차원 하나만 쓸 수 있다면 x축을 골라야 에너지를 더 많이 남겨요.</p></li>
-<li><h4>점 하나에서 일어나는 일</h4>
-<p>점 $(x_1,y_1)$을 x축에 사영하면 $y_1$을 버리는 것이에요. 이 점의 에너지 $x_1^2+y_1^2$을 $x_1^2$으로 근사하는 셈이에요.</p>
+<li><b>점 하나의 에너지 근사.</b> $(x_1,y_1)$을 x축에 사영해 $y_1$을 버리면 에너지 $x_1^2+y_1^2$을 $x_1^2$으로 근사해요.
 $$x_1^2+y_1^2\approx x_1^2$$</li>
-<li><h4>분산은 에너지의 평균</h4>
-<p>점이 $N$개이고 $n$번째 점을 $(x_n,y_n)$이라 하면, 평균이 0이므로 분산은 제곱의 평균이에요. 점 하나의 $x_1^2+y_1^2$은 그 점의 에너지이고, 분산은 그 평균이에요.</p>
-$$\frac{1}{N}\sum_{n=1}^{N}(x_n^2+y_n^2)=\frac{1}{N}\sum_{n=1}^{N}x_n^2+\frac{1}{N}\sum_{n=1}^{N}y_n^2$$
-<p>오른쪽 두 항은 각각 x축과 y축 방향의 분산이에요. x축만 남기면 첫째 항만 남아요.</p></li>
-<li><h4>사영은 내적</h4>
-<p>x축 사영은 $[1,0]$과, y축 사영은 $[0,1]$과 내적하는 것이에요.</p>
-$$\begin{bmatrix}1 &amp; 0\end{bmatrix}\begin{bmatrix}x_1\\ y_1\end{bmatrix}=x_1,\qquad \begin{bmatrix}0 &amp; 1\end{bmatrix}\begin{bmatrix}x_1\\ y_1\end{bmatrix}=y_1$$
-<p>두 벡터의 내적은 ${[1,0]\,[0,1]^T=0}$이라 서로 직교해요. 정규직교하는 basis에서는 각 축의 좌표를 그 basis와의 내적 하나로 얻어요. 우리가 늘 직교좌표계를 써 온 이유도 이렇게 이해가 쉽기 때문이에요.</p></li>
+<li><b>분산 = 에너지의 평균.</b> 평균이 0이므로 전체 에너지 평균은 각 축 분산의 합이에요. 가로 퍼짐이 크므로 x축을 남겨요.
+$$\frac{1}{N}\sum_{n=1}^{N}(x_n^2+y_n^2)=\frac{1}{N}\sum_{n=1}^{N}x_n^2+\frac{1}{N}\sum_{n=1}^{N}y_n^2$$</li>
+<li><b>사영 = 내적.</b> 서로 직교하는 단위벡터($[1,0]\,[0,1]^T=0$)에 내적하면 각 축 좌표가 바로 나와요.
+$$\begin{bmatrix}1 &amp; 0\end{bmatrix}\begin{bmatrix}x_1\\ y_1\end{bmatrix}=x_1,\qquad \begin{bmatrix}0 &amp; 1\end{bmatrix}\begin{bmatrix}x_1\\ y_1\end{bmatrix}=y_1$$</li>
 </ol>
-<p>수업에서는 Gram–Schmidt orthonormalization도 언급했어요. 서로 독립인 벡터들이 표현하는 공간을 유지하면서 서로 수직인 벡터들로 바꾸고, 각각 길이 1로 맞추는 방법이에요. 수직으로 만드는 직교화와 길이를 1로 맞추는 정규화를 구별해요. 이번 수업에서 절차를 다루지는 않았어요.</p>
-<p>이제 x축, y축 대신 일반 방향 $\mathbf{b}$로 같은 사영을 하려면 좌표를 행렬로 적어야 해요. 그 표기는 <a href="#s1-matrix-again">1.2 행렬로 다시 쓰는 사영 좌표</a>에서 이어져요.</p>
+<p class="check-trap"><b>참고.</b> 독립인 기저를 수직(직교화)·길이 1(정규화)로 바꾸는 Gram–Schmidt orthonormalization도 언급됐지만 절차는 <a href="#s3-spectral-example">3.2 예제</a>에서 다뤄요.</p>
 </div>
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EC%82%AC%EC%98%81_%EB%B6%84%EC%82%B0%EA%B3%BC_%EC%B2%AB_%EC%A3%BC%EC%84%B1%EB%B6%84.html">축 하나만 남길 때 x축과 y축이 머금는 에너지를 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EC%82%AC%EC%98%81_%EB%B6%84%EC%82%B0%EA%B3%BC_%EC%B2%AB_%EC%A3%BC%EC%84%B1%EB%B6%84.html" rel="noopener noreferrer" target="_self">사영 분산과 첫 주성분 실험</a>의 첫 두 단계에서 비교해 보세요.</p>
 
 <div class="layer prof"><span class="layer-title">교수님 말씀</span>
 <blockquote>"어느 축으로 에너지가 더 퍼져 있는 거 같애?"</blockquote>
-<p>한 축만 남긴다면 사영 분산이 더 큰 방향을 골라요.</p>
+<p>분산을 데이터의 에너지로 보고, 사영 분산이 큰 축을 고르는 기준을 짚었어요.</p>
 </div>
+<p class="stage-bridge">x축·y축이 아닌 임의의 $M$개 방향과 $N$개 데이터의 사영 좌표는 행렬로 어떻게 묶어 적을까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">PCA는 사영한 뒤에도 variance(분산), 곧 데이터의 에너지를 가장 많이 남기는 방향을 기둥(basis)으로 골라요.</p>
+<p class="sum-lead">PCA는 사영한 뒤에도 분산(데이터의 에너지)을 가장 많이 남기는 정규직교 기저를 골라요.</p>
 <p class="panel-label">용어</p>
 <dl class="terms">
-<dt>variance(분산)</dt><dd>평균 대비 흩어진 정도(metric for degree of spread). 중심화한 데이터에서는 좌표 제곱의 평균이에요.</dd>
-<dt>maximum variance perspective</dt><dd>차원을 줄이되 분산을 최대한 머금은 basis vector를 고르는 관점이에요.</dd>
-<dt>사영 = 내적</dt><dd>x축 사영은 $[1,0]$과의 내적이에요. 정규직교하는 basis에서는 좌표가 내적 하나로 나와요.</dd>
+<dt>variance(분산)</dt><dd>평균 대비 흩어진 정도(중심화 데이터에서는 좌표 제곱의 평균)</dd>
+<dt>maximum variance perspective</dt><dd>차원을 줄이되 분산을 최대한 머금은 basis vector를 고르는 관점</dd>
+<dt>사영 = 내적</dt><dd>정규직교 기저에서는 각 축의 좌표를 해당 단위벡터와의 내적 하나로 얻음</dd>
 </dl>
-<p>$(D\times 1)(1\times D)=D\times D$라서 공분산 행렬은 정방행렬이고, 대각선은 각 성분의 분산이에요. 평균이 0이면 뒤 항이 사라져요. 점 하나의 $x_1^2+y_1^2$은 에너지이고, 분산은 그 평균이에요.</p>
 <p class="panel-label">핵심 식</p>
 <ul class="eq-list">
 <li><span class="eq-name">공분산 행렬</span>$$\boldsymbol{\Sigma}_{\mathbf{a}}=\mathbb{E}[\mathbf{a}\mathbf{a}^T]-\mathbb{E}[\mathbf{a}]\mathbb{E}[\mathbf{a}]^T$$</li>
@@ -577,7 +576,10 @@ $$\begin{bmatrix}1 &amp; 0\end{bmatrix}\begin{bmatrix}x_1\\ y_1\end{bmatrix}=x_1
 <figure class="figure"><svg font-size="14" id="fig-matrix-compress" viewBox="0 0 440 280" role="img" aria-label="테두리만 있는 칸 여덟 개가 세로로 쌓인 왼쪽 줄, 가운데 오른쪽을 향한 화살표 선, 테두리만 있는 칸 세 개가 쌓인 오른쪽 줄"><rect class="fig-ink" x="70" y="30" width="44" height="26"/><rect class="fig-ink" x="70" y="56" width="44" height="26"/><rect class="fig-ink" x="70" y="82" width="44" height="26"/><rect class="fig-ink" x="70" y="108" width="44" height="26"/><rect class="fig-ink" x="70" y="134" width="44" height="26"/><rect class="fig-ink" x="70" y="160" width="44" height="26"/><rect class="fig-ink" x="70" y="186" width="44" height="26"/><rect class="fig-ink" x="70" y="212" width="44" height="26"/><path class="fig-accent" d="M150 134L280 134"/><path class="fig-accent" d="M268 126L280 134L268 142"/><rect class="fig-ink" x="320" y="95" width="44" height="26"/><rect class="fig-ink" x="320" y="121" width="44" height="26"/><rect class="fig-ink" x="320" y="147" width="44" height="26"/><text class="fig-text" x="52" y="262">숫자 여덟 개</text><text class="fig-text" x="302" y="196">숫자 세 개</text><text class="fig-muted" x="150" y="118">막대 세 개에 대어 보기</text></svg><figcaption>숫자 여덟 개짜리 줄이 세 개짜리 줄로 줄어드는 것을 압축이라고 불러요.</figcaption></figure>
 </div>
 <div class="layer formal"><span class="layer-title">정확히 말하면</span>
-<p>2차원 예에서는 x축 하나에 사영했어요. 이제 방향을 $M$개, 데이터를 $N$개로 늘려서 같은 사영을 행렬로 적어요. 그래야 "어떤 방향이 분산을 가장 많이 남기는가"를 식으로 계산할 수 있어요. 좌표 $\mathbf{z}_n$은 1028 수업에서 code라는 이름으로 이미 나왔어요(<a href="../1028/정리노트_1028_PCA.html#s4-code">1028 정리노트 4.2 code: 정규직교 기저의 좌표</a>). 여기서는 수업의 표기와 차원을 다시 정리해요.</p>
+<div class="topic-takeaway">
+<p><b>정규직교 방향 $\mathbf{b}_1,\dots,\mathbf{b}_M\in\mathbb{R}^D$을 열로 모은 $\mathbf{B}\in\mathbb{R}^{D\times M}$을 전치해 곱하면 데이터 $\mathbf{x}_n$이 $M$차원 좌표 $\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n$으로 압축돼요.</b></p>
+<p>$M\ll D$일 때 $D$개 숫자가 $M$개 내적으로 줄어들며, 각 성분 $z_{in}=\mathbf{b}_i^T\mathbf{x}_n$은 스칼라예요(<a href="../1028/정리노트_1028_PCA.html#s4-code">1028 code 표기</a>).</p>
+</div>
 <div class="table-wrap"><table>
 <thead><tr><th>기호</th><th>뜻</th><th>크기</th></tr></thead>
 <tbody>
@@ -596,67 +598,49 @@ $$\begin{bmatrix}1 &amp; 0\end{bmatrix}\begin{bmatrix}x_1\\ y_1\end{bmatrix}=x_1
 </nav>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s1-matrix-prepare"><span class="note-stage-number">1 / 3</span><span>방향과 데이터를 행렬로 모으기</span></h4>
-<p class="note-stage-goal">방향과 데이터를 각각 열벡터로 모으고, 내적에 쓸 전치의 모양을 확인해요.</p>
-<h5 class="note-subheading">방향을 가로로 나란히 붙여요</h5>
+<p class="note-stage-goal">열벡터 $\mathbf{b}_i\in\mathbb{R}^{D}$를 가로로 붙여 $\mathbf{B}$를 만들고 전치해 내적용 행으로 눕혀요.</p>
 <div class="deriv-body">
-<p class="deriv-lead">각 $\mathbf{b}_i\in\mathbb{R}^{D}$는 세로(열)벡터이고, 길이는 데이터의 차원 $D$와 같아요. 이 열벡터를 모으고 전치해서 행으로 눕혀요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{B}=\begin{bmatrix}\mathbf{b}_1 &amp; \mathbf{b}_2 &amp; \cdots &amp; \mathbf{b}_M\end{bmatrix},\qquad \mathbf{B}\in\mathbb{R}^{D\times M}$$</div>
 <div class="deriv-why"><p>열벡터 $M$개를 가로로 붙여요</p>
-<details><summary>자세히</summary><p>행이 $D$개, 열이 $M$개인 행렬이 돼요.</p></details></div></li>
+<details><summary>[표기] $\mathbf{B}$의 행·열 크기</summary><p>성분이 $D$개인 열벡터를 $M$개 붙이므로 $D\times M$ 행렬이에요.</p></details></div></li>
 <li><div class="deriv-eq">$$\begin{bmatrix}1 &amp; 1\\ 0 &amp; 1\\ 3 &amp; 2\end{bmatrix}^T=\begin{bmatrix}1 &amp; 0 &amp; 3\\ 1 &amp; 1 &amp; 2\end{bmatrix}$$</div>
-<div class="deriv-why"><p>전치는 열을 행으로: 칠판의 예</p>
-<details><summary>자세히</summary><p>첫째 열이 첫째 행, 둘째 열이 둘째 행이 돼요.</p></details></div></li>
+<div class="deriv-why"><p>전치는 열을 행으로: 칠판의 예</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\mathbf{B}^T=\begin{bmatrix}\mathbf{b}_1^T\\ \vdots\\ \mathbf{b}_M^T\end{bmatrix}\in\mathbb{R}^{M\times D}$$</div>
 <div class="deriv-why"><p>$i$번째 행은 $\mathbf{b}_i$를 눕힌 $\mathbf{b}_i^T\in\mathbb{R}^{1\times D}$</p></div></li>
 </ol>
-<h5 class="note-subheading">데이터도 열로 모아요</h5>
-<p>데이터 $\mathbf{x}_n\in\mathbb{R}^{D}$ $N$개를 열로 나란히 붙이면 데이터 행렬이 돼요. 행은 $D$개, 열은 $N$개예요.</p>
-$$\mathbf{X}=\begin{bmatrix}\mathbf{x}_1 &amp; \cdots &amp; \mathbf{x}_N\end{bmatrix}\in\mathbb{R}^{D\times N}$$
-<p class="note-stage-result"><b>여기서 얻은 결과.</b> 방향 행렬의 각 행과 데이터를 내적할 준비가 됐어요.</p>
+<p><b>데이터 행렬.</b> 데이터 $\mathbf{x}_n\in\mathbb{R}^{D}$ $N$개도 열로 붙여 ${\mathbf{X}=\begin{bmatrix}\mathbf{x}_1 &amp; \cdots &amp; \mathbf{x}_N\end{bmatrix}\in\mathbb{R}^{D\times N}}$로 적어요.</p>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s1-matrix-coordinate"><span class="note-stage-number">2 / 3</span><span>내적 하나로 사영 좌표 구하기</span></h4>
-<p class="note-stage-goal">데이터 하나를 방향 하나에 사영한 값의 뜻과 크기를 확인해요.</p>
-<h5 class="note-subheading">좌표 하나는 내적 하나</h5>
-<p>$n$번째 데이터를 $i$번째 방향에 사영한 좌표예요. 2차원 예에서 $[1,0]$을 곱한 것을 일반 방향 $\mathbf{b}_i$로 바꾼 것이에요.</p>
+<p class="note-stage-goal">$n$번째 데이터를 $i$번째 정규직교 방향 $\mathbf{b}_i$에 사영한 좌표를 내적으로 써요.</p>
 $$z_{in}=\mathbf{b}_i^T\mathbf{x}_n$$
-<p>크기는 ${(1\times D)(D\times 1)=1\times 1}$이라 스칼라예요. 이 값이 사영 좌표와 같으려면 $\mathbf{b}_i$의 길이가 1이어야 하고, PCA는 서로 직교하는 단위벡터(orthonormal)를 방향으로 써요.</p>
-<p><a href="#widget-pca-projection">첫 실험</a>의 A점은 원점에서 30° 방향으로 $\sqrt6$만큼 떨어져 있어요. 그 방향의 단위벡터를 $\mathbf b_1$이라 하면 $\mathbf x_A=\sqrt6\,\mathbf b_1$의 사영 좌표는 $\mathbf b_1^T\mathbf x_A=\sqrt6\,\mathbf b_1^T\mathbf b_1=\sqrt6$이에요. 실험에서 읽은 좌표를 내적으로 구했어요.</p>
-<p class="note-stage-result"><b>여기서 얻은 결과.</b> 방향 하나에 대응하는 좌표는 숫자 하나예요.</p>
+<p><b>크기와 조건.</b> $(1\times D)(D\times 1)=1\times 1$ 스칼라이며, 이 값이 실제 사영 좌표가 되려면 $\|\mathbf{b}_i\|=1$이어야 해요(PCA는 서로 직교하는 단위벡터를 사용).</p>
+<details class="check-num"><summary>[검산] 첫 실험 A점의 30° 사영 좌표</summary><p><a href="#widget-pca-projection">첫 실험</a>의 A점은 30° 단위벡터 $\mathbf{b}_1$ 방향으로 $\sqrt{6}$만큼 떨어져 있어 $\mathbf{x}_A=\sqrt{6}\,\mathbf{b}_1$이고, $\mathbf{b}_1^T\mathbf{x}_A=\sqrt{6}\,\mathbf{b}_1^T\mathbf{b}_1=\sqrt{6}$이에요.</p></details>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s1-matrix-compress"><span class="note-stage-number">3 / 3</span><span>사영 좌표를 모아 압축하기</span></h4>
-<p class="note-stage-goal">각 방향의 내적을 한 번에 계산하는 행렬 식으로 묶어요.</p>
-<h5 class="note-subheading">좌표 $M$개를 세로로 모아요</h5>
-<p>$z_{1n}$부터 $z_{Mn}$까지 쌓은 벡터가 $\mathbf{z}_n$이에요. 각 칸은 $\mathbf{B}^T$의 행 하나와 $\mathbf{x}_n$의 내적이므로 행렬 곱 하나로 묶여요.</p>
-$$\mathbf{z}_n=\begin{bmatrix}z_{1n}\\ \vdots\\ z_{Mn}\end{bmatrix}=\begin{bmatrix}\mathbf{b}_1^T\mathbf{x}_n\\ \vdots\\ \mathbf{b}_M^T\mathbf{x}_n\end{bmatrix}$$
-$$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
-<p>크기는 ${(M\times D)(D\times 1)=M\times 1}$이에요.</p><h5 class="note-subheading">$M\ll D$이면 압축</h5>
-<p>숫자 $D$개짜리 $\mathbf{x}_n$이 숫자 $M$개짜리 $\mathbf{z}_n$으로 줄어요. 이것이 압축이에요.</p>
-<p>이제 목표를 기호로 말할 수 있어요. 원래 $\mathbf{x}$의 에너지(variance)를 가장 잘 보존(preserve)하면서 차원을 줄이는 $\mathbf{b}_1,\dots,\mathbf{b}_M$을 찾아요. 첫 좌표 ${z_{1n}=\mathbf{b}_1^T\mathbf{x}_n}$의 분산을 계산하는 것이 그 첫 단계이고, <a href="#s4-v1">4.2 분산 V₁을 b₁ᵀSb₁로 바꾸기</a>에서 이 식을 그대로 넣어요.</p>
-<p><strong>다시 만드는 법:</strong> 열벡터 $\mathbf{b}_i$를 가로로 붙여 $\mathbf{B}\in\mathbb{R}^{D\times M}$를 만들어요. 전치하면 행이 $\mathbf{b}_i^T$가 돼요. 행마다 $\mathbf{x}_n$과 내적하면 $z_{in}=\mathbf{b}_i^T\mathbf{x}_n$이고, 모으면 $\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n$이에요.</p>
+<p class="note-stage-goal">$M$개 방향의 내적을 세로로 쌓아 행렬 곱 하나로 묶어요.</p>
+$$\mathbf{z}_n=\begin{bmatrix}z_{1n}\\ \vdots\\ z_{Mn}\end{bmatrix}=\begin{bmatrix}\mathbf{b}_1^T\mathbf{x}_n\\ \vdots\\ \mathbf{b}_M^T\mathbf{x}_n\end{bmatrix}=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
+<p><b>압축($M\ll D$).</b> $(M\times D)(D\times 1)=M\times 1$로 줄어든 좌표에서 분산(variance)을 가장 잘 보존(preserve)하는 $\mathbf{b}_1,\dots,\mathbf{b}_M$을 찾는 것이 목표예요. 첫 좌표 $z_{1n}=\mathbf{b}_1^T\mathbf{x}_n$은 <a href="#s4-v1">4.2 분산 유도</a>에 그대로 들어가요.</p>
+<p class="restore-tip"><b>복원 순서.</b> 열벡터 $\mathbf{b}_i$를 붙여 $\mathbf{B}\in\mathbb{R}^{D\times M}$ → 전치 $\mathbf{B}^T$의 각 행과 $\mathbf{x}_n$을 내적 → $\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n$.</p>
 </div>
 </div>
 <p class="interactive-note" data-ml-interactive="../1104/%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EB%82%B4%EC%A0%81%EC%97%90%EC%84%9C_%ED%96%89%EB%A0%AC_%EC%82%AC%EC%98%81%EC%9C%BC%EB%A1%9C.html">단위벡터 하나의 내적이 열벡터를 나란히 세운 행렬 곱 z = Bᵀx와 평면 사영으로 이어지는 모습을 <a href="../1104/%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EB%82%B4%EC%A0%81%EC%97%90%EC%84%9C_%ED%96%89%EB%A0%AC_%EC%82%AC%EC%98%81%EC%9C%BC%EB%A1%9C.html" rel="noopener noreferrer" target="_self">내적에서 행렬 사영으로 실험</a>에서 확인해 보세요.</p>
 
 <div class="layer prof"><span class="layer-title">교수님 말씀</span>
-<p>"여기까지가 이제 아이디어고, 지금부터 수학으로 넘어가 봅시다"라며 행렬 표기로 들어갔어요.</p>
-<blockquote>"행의 길이가 D이고 열의 개수가 M인 D × M짜리 매트릭스"</blockquote>
-<blockquote>"행을 열로, 열은 행으로 뒤집는 거잖아요"</blockquote>
-<p>$\mathbf{x}_n$은 $D\times 1$, $\mathbf{b}_i^T$는 $1\times D$라 내적하면 스칼라가 되고, 그 스칼라가 $M$개 모인다고 세었어요.</p>
-<blockquote>"지금부터 우리가 압축을 할 건데"</blockquote>
 <blockquote>"variance를 가장 잘 보존하면서, preserve 하면서 차원을 줄일 수"</blockquote>
+<p>아이디어에서 행렬 표기로 넘어가며, $D\times M$ 행렬의 전치 곱으로 $M$차원 압축을 세웠어요.</p>
 </div>
+<p class="stage-bridge">분산을 최대로 남기는 방향 $\mathbf{b}_i$를 찾으려면 공분산 행렬에서 어떤 특별한 방향을 읽어야 할까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">방향 $\mathbf{b}_i$들을 열로 붙인 $\mathbf{B}$의 전치를 곱하면, 데이터 하나가 내적 $M$개로 이루어진 짧은 좌표로 압축돼요.</p>
+<p class="sum-lead">방향 $\mathbf{b}_i$들을 열로 붙인 $\mathbf{B}$의 전치를 곱하면 데이터 하나가 내적 $M$개로 이루어진 짧은 좌표 $\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n$로 압축돼요.</p>
 <p class="panel-label">용어</p>
 <dl class="terms">
-<dt>압축</dt><dd>$M\ll D$일 때 숫자 $D$개짜리 $\mathbf{x}_n$을 $M$개짜리 $\mathbf{z}_n$으로 줄이는 것이에요.</dd>
-<dt>basis vector</dt><dd>좌표를 재는 방향 $\mathbf{b}_i$예요. PCA는 서로 직교하는 단위벡터를 써요.</dd>
+<dt>압축</dt><dd>$M\ll D$일 때 $D$차원 $\mathbf{x}_n$을 $M$차원 $\mathbf{z}_n$으로 줄이는 것</dd>
+<dt>basis vector</dt><dd>좌표를 재는 방향 $\mathbf{b}_i$(PCA는 서로 직교하는 단위벡터)</dd>
 </dl>
-<p>$z_{in}$은 $(1\times D)(D\times 1)$이라 스칼라이고, $\mathbf{z}_n$은 $(M\times D)(D\times 1)=M\times 1$이에요. 목표는 variance를 가장 잘 보존하는 $\mathbf{b}_1,\dots,\mathbf{b}_M$을 찾는 것이에요.</p>
 <p class="panel-label">핵심 식</p>
 <ul class="eq-list">
 <li><span class="eq-name">방향 행렬</span>$$\mathbf{B}=\begin{bmatrix}\mathbf{b}_1 &amp; \mathbf{b}_2 &amp; \cdots &amp; \mathbf{b}_M\end{bmatrix},\qquad \mathbf{B}\in\mathbb{R}^{D\times M}$$</li>
@@ -694,82 +678,60 @@ $$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
     </svg><figcaption>보통 화살표는 기계를 지나면 방향이 돌아가지만, 특별한 화살표는 같은 방향으로 길이만 늘어나요.</figcaption></figure>
   </div>
   <div class="layer formal"><span class="layer-title">정확히 말하면</span>
-    <p>PCA에서 분산을 가장 많이 남기는 방향은 데이터 공분산 행렬의 고유벡터로 나와요(<a href="#s4-goal">4.1 목표와 결론 미리 보기</a>). 그래서 그 답을 읽는 도구인 고윳값과 고유벡터부터 복습해요.</p>
-    <p>같은 행렬을 다른 방향에 곱하면 언제 입력한 벡터의 배수만 남을까요? 설명용 예제에서 $\mathbf A=\begin{bmatrix}1&amp;1\\0&amp;2\end{bmatrix}$를 고정해요.</p>
-    <div class="calc-box">
-      <p class="calc-label">계산 확인</p>
-      <div class="table-wrap"><table>
-        <thead><tr><th scope="col">입력 벡터</th><th scope="col">곱한 결과</th><th scope="col">배율</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">$(1,0)^T$</th><td>$(1,0)^T$</td><td>1</td></tr>
-          <tr><th scope="row">$(1,1)^T$</th><td>$(2,2)^T$</td><td>2</td></tr>
-          <tr><th scope="row">$(0,1)^T$</th><td>$(1,2)^T$</td><td>배수로 쓸 수 없어요</td></tr>
-        </tbody>
-      </table></div>
-      <p>예를 들어 $(1,1)^T$를 곱할 때 첫 성분은 $1\cdot1+1\cdot1=2$, 둘째 성분은 $0\cdot1+2\cdot1=2$예요.</p>
+    <div class="topic-takeaway">
+      <p><b>정방행렬 $\mathbf{A}\in\mathbb{R}^{n\times n}$에서 $\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$($\mathbf{x}\neq\mathbf{0}$)를 만족하는 배율 $\lambda$가 고윳값(eigenvalue), 방향 $\mathbf{x}$가 고유벡터(eigenvector)예요.</b></p>
+      <p>고윳값은 특성방정식 $\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$으로 먼저 구하고, 각 $\lambda$를 $(\mathbf{A}-\lambda\mathbf{I}_n)\mathbf{x}=\mathbf{0}$에 넣어 고유벡터를 찾아요.</p>
     </div>
-    <p>표의 둘째 줄에서 $\mathbf A(1,1)^T=2(1,1)^T$예요. 입력 벡터를 $\mathbf x$, 배율을 $\lambda$라고 하면 여기서는 $\mathbf x=(1,1)^T$이고 $\lambda=2$예요. 이 예의 두 고유벡터 $(1,0)^T$와 $(1,1)^T$는 <a href="#s2-evd">고윳값 분해</a>에서 다시 사용할 거예요.</p>
-    <p><strong>정의.</strong> 정방행렬 $\mathbf{A}\in\mathbb{R}^{n\times n}$에 대해, 스칼라 $\lambda\in\mathbb{R}$와 영벡터가 아닌 벡터 $\mathbf{x}\in\mathbb{R}^{n}$가</p>
+    <p><span class="badge">재구성</span> PCA의 최적 축은 공분산 행렬의 고유벡터예요(<a href="#s4-goal">4.1 목표와 결론</a>). $\mathbf{A}=\begin{bmatrix}1&amp;1\\0&amp;2\end{bmatrix}$에 세 벡터를 곱해 배수만 남는 방향을 비교해요.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">입력 벡터</th><th scope="col">곱한 결과</th><th scope="col">배율</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">$(1,0)^T$</th><td>$(1,0)^T$</td><td>1</td></tr>
+        <tr><th scope="row">$(1,1)^T$</th><td>$(2,2)^T$</td><td>2</td></tr>
+        <tr><th scope="row">$(0,1)^T$</th><td>$(1,2)^T$</td><td>배수로 쓸 수 없음</td></tr>
+      </tbody>
+    </table></div>
+    <details class="check-num"><summary>[검산] $\mathbf{A}(1,1)^T=2(1,1)^T$ 성분 확인</summary><p>첫 성분 $1\cdot 1+1\cdot 1=2$, 둘째 성분 $0\cdot 1+2\cdot 1=2$라서 $\mathbf{x}=(1,1)^T$는 $\lambda=2$의 고유벡터예요. 두 고유벡터 $(1,0)^T$, $(1,1)^T$는 <a href="#s2-evd">고윳값 분해</a>에서 다시 써요.</p></details>
+    <p><b>정의(고윳값 방정식, eigenvalue equation).</b> 정방행렬 $\mathbf{A}\in\mathbb{R}^{n\times n}$(PCA에서는 $D\times D$ 공분산 행렬 $\mathbf{S}$), 스칼라 $\lambda\in\mathbb{R}$, 영벡터가 아닌 열벡터 $\mathbf{x}\in\mathbb{R}^{n}$가 다음을 만족해요.</p>
     $$\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$$
-    <p>를 만족하면 $\lambda$를 고윳값(eigenvalue), $\mathbf{x}$를 그에 대응하는 고유벡터(eigenvector)라고 해요. 이 식을 고윳값 방정식(eigenvalue equation)이라고 불러요.</p>
-    <ul>
-      <li>$\mathbf{A}$: $n\times n$ 정방행렬이에요. 벡터를 받아 다른 벡터로 보내는 선형변환 역할을 해요. PCA에서는 이 자리에 $D\times D$ 공분산 행렬 $\mathbf{S}$가 들어가요(이때 $n=D$).</li>
-      <li>$\mathbf{x}$: $n\times 1$ 열벡터예요. $\mathbf{A}$를 곱한 결과가 자기 자신의 배수가 되는, 0이 아닌 벡터예요.</li>
-      <li>$\lambda$: 스칼라예요. 양수이면 같은 방향으로 크기가 바뀌고, 음수이면 반대 방향으로 향해요. 0이면 영벡터가 돼요.</li>
-      <li>$\mathbf{x}\neq\mathbf{0}$ 조건이 필요한 이유: $\mathbf{x}=\mathbf{0}$이면 어떤 $\lambda$로도 식이 성립해서 의미가 없어요.</li>
-    </ul>
-    <p>고유벡터는 길이가 정해져 있지 않아요. $\mathbf{x}$가 고유벡터이면 0이 아닌 상수 $c$에 대해 $c\mathbf{x}$도 같은 $\lambda$의 고유벡터예요(MML 105쪽). 그래서 뒤에서 고유벡터를 길이 1로 정규화해서 쓸 수 있어요.</p>
+    <p class="check-trap"><b>주의.</b> $\mathbf{x}=\mathbf{0}$이면 모든 $\lambda$에서 식이 성립해 의미가 없으므로 $\mathbf{x}\neq\mathbf{0}$이 필수예요. 또 $c\neq 0$이면 $c\mathbf{x}$도 같은 $\lambda$의 고유벡터라서 길이를 1로 정규화해 쓸 수 있어요($\lambda\gt 0$ 방향 유지, $\lambda\lt 0$ 반전, $\lambda=0$ 영벡터).</p>
     <nav class="note-stage-nav" aria-label="계산 단계">
 <a href="#s2-eigen-equation" aria-current="step">1. 식 정리</a>
 <a href="#s2-eigen-characteristic">2. 행렬식 조건</a>
 </nav>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s2-eigen-equation"><span class="note-stage-number">1 / 2</span><span>영벡터가 아닌 해를 찾는 식으로 바꾸기</span></h4>
-<p class="note-stage-goal">고유벡터를 미지수로 두고, 같은 크기의 행렬끼리 묶어요.</p>
-<h5 class="note-subheading">고윳값을 찾는 식 만들기 (칠판 전개)</h5>
-<p>목표는 $\mathbf{x}$를 모르는 상태에서 $\lambda$만으로 된 조건을 얻는 거예요.</p>
+<p class="note-stage-goal">$\mathbf{x}$를 모르는 상태에서 $\lambda$만의 조건을 얻으려고 동차 연립방정식으로 묶어요.</p>
     <ol class="steps">
-<li>오른쪽 항을 왼쪽으로 옮겨요.
-      $$\mathbf{A}\mathbf{x}-\lambda\mathbf{x}=\mathbf{0}$$</li>
-<li>$\lambda\mathbf{x}$를 $\lambda\mathbf{I}_n\mathbf{x}$로 바꿔 $\mathbf{x}$로 묶어요. $\mathbf{I}_n$은 $n\times n$ 단위행렬이에요. 행렬 $\mathbf{A}$에서 스칼라 $\lambda$를 바로 뺄 수는 없어서 $\lambda\mathbf{I}_n$으로 바꿔 크기를 맞춰요.
+<li>오른쪽 항을 이항해요: $\mathbf{A}\mathbf{x}-\lambda\mathbf{x}=\mathbf{0}$.</li>
+<li>행렬 $\mathbf{A}$에서 스칼라 $\lambda$를 바로 뺄 수 없어 $n\times n$ 단위행렬 $\mathbf{I}_n$을 붙여 $\lambda\mathbf{I}_n\mathbf{x}$로 바꾼 뒤 $\mathbf{x}$로 묶어요.
       $$(\mathbf{A}-\lambda\mathbf{I}_n)\mathbf{x}=\mathbf{0}$$</li>
 </ol>
-<p class="note-stage-result"><b>여기서 얻은 결과.</b> 고유벡터를 찾는 문제가 동차 연립방정식으로 바뀌었어요.</p>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s2-eigen-characteristic"><span class="note-stage-number">2 / 2</span><span>고윳값을 구한 뒤 방향 찾기</span></h4>
-<p class="note-stage-goal">영벡터가 아닌 해가 존재할 조건으로 고윳값을 구하고, 그 값을 연립방정식에 다시 넣어요.</p>
-<ol class="steps">
-<li>이 연립방정식이 $\mathbf{x}\neq\mathbf{0}$인 해(non-trivial solution)를 가지려면 $n\times n$ 행렬 $\mathbf{A}-\lambda\mathbf{I}_n$이 full-rank가 아니라 rank-deficient여야 해요.
-      $$\operatorname{rk}(\mathbf{A}-\lambda\mathbf{I}_n)\lt n$$</li>
-<li>rank-deficient인 정방행렬은 역행렬이 없어요. 역행렬이 있었다면 양변 왼쪽에 곱해 $\mathbf{x}=\mathbf{0}$만 남았을 거예요. 역행렬이 없다는 것은 행렬식이 0이라는 것과 같아요.
-      $$\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$$</li>
-</ol>
-
-    <h5 class="note-subheading">고윳값을 판별하는 동치 조건</h5>
-<p>다음은 모두 같은 말이에요.</p>
+<p class="note-stage-goal">$\mathbf{x}\neq\mathbf{0}$ 해(non-trivial solution)가 존재할 동치 조건으로 고윳값을 구해요.</p>
+<p><b>동치 조건.</b> $\mathbf{A}-\lambda\mathbf{I}_n$에 역행렬이 있으면 양변 왼쪽에 곱해 $\mathbf{x}=\mathbf{0}$만 남아요. 따라서 다음 넷은 모두 같은 말이에요.</p>
     <ul>
       <li>$\lambda$가 $\mathbf{A}$의 고윳값이에요.</li>
-      <li>다음 연립방정식이 $\mathbf{x}\neq\mathbf{0}$인 해를 가져요.
-      $$(\mathbf{A}-\lambda\mathbf{I}_n)\mathbf{x}=\mathbf{0}$$</li>
-      <li>$\mathbf{A}-\lambda\mathbf{I}_n$의 rank가 $n$보다 작아요(rank-deficient).</li>
-      <li>$\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$이에요.</li>
+      <li>$(\mathbf{A}-\lambda\mathbf{I}_n)\mathbf{x}=\mathbf{0}$이 $\mathbf{x}\neq\mathbf{0}$인 해를 가져요.</li>
+      <li>$\mathbf{A}-\lambda\mathbf{I}_n$이 rank-deficient예요($\operatorname{rk}(\mathbf{A}-\lambda\mathbf{I}_n)\lt n$, 역행렬 없음).</li>
+      <li><b>특성방정식(characteristic equation)</b> $\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$을 만족해요.</li>
     </ul>
-    <p>$\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$을 특성방정식(characteristic equation)이라고 해요. 왼쪽 $\det(\mathbf{A}-\lambda\mathbf{I}_n)$을 전개하면 $\lambda$에 대한 $n$차 다항식이 되는데, 이것이 특성다항식(characteristic polynomial) $p_{\mathbf{A}}(\lambda)$예요. 고윳값은 이 다항식의 근이에요.</p>
-    <p>먼저 characteristic equation을 풀어 고윳값 $\lambda$를 얻고, 각 $\lambda$를 앞에서 정리한 연립방정식에 다시 넣어 고유벡터 $\mathbf{x}$를 구해요. 이 전체를 eigenvalue–eigenvector problem이라고 불러요. 실제 계산 예는 <a href="#s3-spectral-example">3.2 예제: 3×3 대칭행렬</a>에 있어요.</p>
-    <p><strong>복원 요령</strong>: $\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$에서 이항하고 $\mathbf{I}_n$으로 묶어요. 0이 아닌 해가 있으려면 rank-deficient, 즉 행렬식이 0이어야 해요.</p>
+    <p>좌변을 전개한 $n$차 다항식이 특성다항식(characteristic polynomial) $p_{\mathbf{A}}(\lambda)$이며, 근 $\lambda$를 연립방정식에 다시 넣어 고유벡터 $\mathbf{x}$를 구해요(eigenvalue–eigenvector problem; 실제 계산은 <a href="#s3-spectral-example">3.2 예제</a>).</p>
+    <p class="restore-tip"><b>복원 순서.</b> $\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$ → 이항 후 $\mathbf{I}_n$으로 묶기 → $\mathbf{x}\neq\mathbf{0}$ 조건 = rank-deficient = $\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$.</p>
 </div>
 </div>
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_02_%EA%B3%A0%EC%9C%A0%EB%B2%A1%ED%84%B0%EC%99%80_%EB%8C%80%EC%B9%AD%ED%96%89%EB%A0%AC.html">단위벡터 x를 돌리며 Ax가 x와 같은 직선에 놓이는 방향을 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_02_%EA%B3%A0%EC%9C%A0%EB%B2%A1%ED%84%B0%EC%99%80_%EB%8C%80%EC%B9%AD%ED%96%89%EB%A0%AC.html" rel="noopener noreferrer" target="_self">고유벡터와 대칭행렬 실험</a>의 방향 모드에서 찾아 보세요.</p>
-
+<p class="stage-bridge">고유벡터들을 새 좌표축으로 잡으면 원래 행렬의 복잡한 곱셈은 어떤 단순한 모양으로 바뀔까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">예제 행렬을 세 방향에 곱해 어느 결과가 입력 벡터의 배수가 되는지 비교해요. 양수는 방향 유지, 음수는 반전, 0은 영벡터로 보내는 경우예요. 고윳값은 행렬식이 0이 되는 조건으로 찾아요.</p>
+    <p class="sum-lead">고윳값 $\lambda$는 $\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$으로 구하고, 각 $\lambda$를 $(\mathbf{A}-\lambda\mathbf{I}_n)\mathbf{x}=\mathbf{0}$에 넣어 영벡터가 아닌 고유벡터 $\mathbf{x}$를 찾아요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
       <dt>고윳값(eigenvalue) $\lambda$</dt><dd>고유벡터 방향으로 늘어나는 배수, 스칼라</dd>
       <dt>고유벡터(eigenvector) $\mathbf{x}$</dt><dd>$\mathbf{x}\neq\mathbf{0}$인 $n\times 1$ 벡터, 상수배도 고유벡터</dd>
       <dt>rank-deficient</dt><dd>$\mathbf{A}-\lambda\mathbf{I}_n$의 rank가 $n$보다 작아 역행렬이 없고 0이 아닌 해가 생기는 상태</dd>
-      <dt>characteristic equation</dt><dd>$\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$, 풀면 고윳값이 나와요</dd>
+      <dt>characteristic equation</dt><dd>$\det(\mathbf{A}-\lambda\mathbf{I}_n)=0$, 풀면 고윳값이 나옴</dd>
     </dl>
     <p class="panel-label">핵심 식</p>
     <ul class="eq-list">
@@ -802,65 +764,32 @@ $$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
     </svg><figcaption>색칠된 대각선 칸에만 숫자가 들어갈 수 있고, 테두리만 있는 나머지 칸은 모두 0이에요. 복잡한 표도 바라보는 방향을 잘 고르면 이런 표로 바꿀 수 있을 때가 있어요.</figcaption></figure>
   </div>
   <div class="layer formal"><span class="layer-title">정확히 말하면</span>
-    <p>고윳값 분해와 스펙트럼 정리는 결국 행렬을 대각행렬로 바꾸는 이야기예요. 그래서 대각행렬이 왜 다루기 쉬운지부터 봐요.</p>
-    <p><strong>대각행렬(diagonal matrix, L05 s17)</strong>: 비대각 성분(off-diagonal element)이 모두 0인 정방행렬 $\mathbf{D}\in\mathbb{R}^{n\times n}$이에요. 조건은 비대각 성분이 0이라는 것뿐이고, 대각 성분 $d_1,\dots,d_n$은 0이어도 돼요.</p>
-    $$\mathbf{D}=\begin{bmatrix}d_1&amp;\cdots&amp;0\\\vdots&amp;\ddots&amp;\vdots\\0&amp;\cdots&amp;d_n\end{bmatrix}=\operatorname{diag}(d_1,\dots,d_n)$$
-    <p>대각 성분끼리만 따로 계산하면 돼서 다음 성질이 바로 나와요.</p>
-    <ul>
-      <li>거듭제곱: 각 대각 성분만 $k$제곱해요.
-      $$\mathbf{D}^k=\operatorname{diag}(d_1^k,\dots,d_n^k)$$</li>
-      <li>역행렬: 모든 $d_i\neq 0$일 때 각 성분의 역수예요.
-      $$\mathbf{D}^{-1}=\operatorname{diag}(1/d_1,\dots,1/d_n)$$</li>
-      <li>행렬식: 대각 성분의 곱이에요.
-      $$\det(\mathbf{D})=d_1d_2\cdots d_n$$
-      $2\times 2$ 행렬식 공식으로 확인해요.
-      $$\det\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}=ad-bc$$
-      대각행렬은 $b=c=0$이라 $ad$만 남아요. 이것을 $n\times n$으로 넓히면 대각 성분의 곱이 돼요.</li>
-    </ul>
-    <p><strong>왜 새 축을 고유벡터로 고를까요?</strong> <a href="#s2-eigen">2.1의 행렬 비교</a>에서 y축을 넣으면 x성분이 1 생겼고, $(1,1)^T$를 넣으면 자기 축에서 두 배가 됐어요. 대각화의 목표는 새 좌표에서 각 축에 정해진 배율만 곱해도 같은 변환 결과를 얻는 거예요. 그러려면 새 축 $\mathbf{p}_i$가 $\mathbf{A}\mathbf{p}_i=\lambda_i\mathbf{p}_i$를 만족해야 해요. 그래서 대각화에 쓰는 $\mathbf{P}$는 공간 전체를 표현할 만큼 독립인 고유벡터들을 열로 모아요. 이 방향들이 서로 수직이라는 보장은 일반적으로 없어요.</p>
-    <p><strong>대각화 가능(diagonalizable)</strong>: $\mathbf{A}\in\mathbb{R}^{n\times n}$가 대각행렬과 닮음(similar)이면, 즉 가역행렬 $\mathbf{P}\in\mathbb{R}^{n\times n}$가 있어서</p>
+    <div class="topic-takeaway">
+      <p><b>대각화 가능(diagonalizable)은 가역 $\mathbf{P}$로 $\mathbf{D}=\mathbf{P}^{-1}\mathbf{A}\mathbf{P}$를 만드는 것, 직교 대각화 가능(orthogonally diagonalizable)은 직교행렬 $\mathbf{P}$($\mathbf{P}^{-1}=\mathbf{P}^T$)로 $\mathbf{D}=\mathbf{P}^T\mathbf{A}\mathbf{P}$를 만드는 것이에요.</b></p>
+      <p>대각행렬은 축별 배율만 곱하므로 거듭제곱·역행렬·행렬식이 대각 성분만으로 끝나며, PCA의 대칭 공분산 행렬은 항상 직교 대각화가 가능해요.</p>
+    </div>
+    <p><b>대각행렬(diagonal matrix).</b> 비대각 성분(off-diagonal element)이 모두 0인 정방행렬 $\mathbf{D}=\operatorname{diag}(d_1,\dots,d_n)\in\mathbb{R}^{n\times n}$예요(대각 성분 $d_i$는 0이어도 됨).</p>
+    $$\mathbf{D}=\begin{bmatrix}d_1&amp;\cdots&amp;0\\\vdots&amp;\ddots&amp;\vdots\\0&amp;\cdots&amp;d_n\end{bmatrix},\qquad \mathbf{D}^k=\operatorname{diag}(d_1^k,\dots,d_n^k),\qquad \det(\mathbf{D})=d_1d_2\cdots d_n$$
+    <p>모든 $d_i\neq 0$이면 역행렬도 $\mathbf{D}^{-1}=\operatorname{diag}(1/d_1,\dots,1/d_n)$이에요($2\times 2$에서 $b=c=0$이면 $\det=ad-bc=ad$인 것의 확장).</p>
+    <p><b>대각화 가능(diagonalizable).</b> 같은 선형변환을 독립인 고유벡터 $n$개($\mathbf{A}\mathbf{p}_i=\lambda_i\mathbf{p}_i$)로 만든 가역행렬 $\mathbf{P}$의 기저에서 보면 대각행렬 $\mathbf{D}$와 닮음(similar)이에요.</p>
     $$\mathbf{D}=\mathbf{P}^{-1}\mathbf{A}\mathbf{P}$$
-    <p>로 쓸 수 있으면 $\mathbf{A}$는 diagonalizable이에요.</p>
-    <ul>
-      <li>$\mathbf{P}$: 독립인 고유벡터 $n$개를 열로 모은 $n\times n$ 가역행렬이에요. 새 좌표를 이 열벡터들의 가중합으로 바꾸어요. 대각화의 조건에서 열마다 고유벡터 방정식이 나오는 과정은 <a href="#s2-evd">2.3 고윳값 분해(EVD)</a>에서 확인해요.</li>
-      <li>$\mathbf{D}$: $n\times n$ 대각행렬이에요. 바꾼 좌표에서 본 $\mathbf{A}$예요.</li>
-      <li>슬라이드의 Remark: 행렬을 대각화하는 것은 같은 선형변환을 다른 basis에서 표현하는 방법이에요(MML 116쪽).</li>
-    </ul>
-    <p><strong>직교 대각화 가능(orthogonally diagonalizable)</strong>: 위의 $\mathbf{P}$를 직교행렬(orthogonal matrix)로 고를 수 있는 경우예요. 직교행렬은 열들이 서로 수직이고 길이가 1인 정방행렬이라 $\mathbf{P}^T\mathbf{P}=\mathbf{I}_n$, 즉 $\mathbf{P}^{-1}=\mathbf{P}^T$예요. 그래서 역행렬 자리에 전치를 쓸 수 있어요.</p>
-    <h5 class="note-subheading">왜 전치가 역행렬일까요?</h5>
-    <p>강의 공식을 내적으로 풀어 읽는 재표현이에요. 여기서 $\mathbf{P}$는 실수 정방행렬이고, $\mathbf{p}_i$는 그 열벡터예요. <strong>$\mathbf{P}^{-1}=\mathbf{P}^T$라는 식은 열벡터들이 서로 수직이고 각 길이가 1이라는 조건과 동치예요.</strong> 두 열을 가진 경우로 각 칸의 뜻을 확인해요.</p>
-    $$\mathbf{P}=[\mathbf{p}_1\ \mathbf{p}_2],\qquad
-    \mathbf{P}^T=\begin{bmatrix}\mathbf{p}_1^T\\\mathbf{p}_2^T\end{bmatrix}$$
-    <p>전치한 행과 원래 열을 곱하므로, $\mathbf{P}^T\mathbf{P}$의 $(i,j)$번째 칸은 열벡터끼리의 내적 $\mathbf{p}_i^T\mathbf{p}_j$예요.</p>
-    $$\mathbf{P}^T\mathbf{P}=\begin{bmatrix}
-    \mathbf{p}_1^T\mathbf{p}_1 &amp; \mathbf{p}_1^T\mathbf{p}_2\\
-    \mathbf{p}_2^T\mathbf{p}_1 &amp; \mathbf{p}_2^T\mathbf{p}_2
-    \end{bmatrix}$$
-    <ul>
-      <li><strong>대각선이 1:</strong> 자기 자신과의 내적은 길이의 제곱이에요. $\mathbf{p}_i^T\mathbf{p}_i=\|\mathbf{p}_i\|^2=1$이면 각 열벡터의 길이가 1이에요.</li>
-      <li><strong>나머지 칸이 0:</strong> 서로 다른 두 열벡터의 내적 $\mathbf{p}_i^T\mathbf{p}_j=0$이면 두 벡터가 수직이에요. 길이가 1이므로 영벡터인 경우도 없어요.</li>
-    </ul>
-    <p>두 조건을 모으면 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$예요. 정방행렬에서 곱해서 단위행렬을 만드는 $\mathbf{P}^T$가 바로 역행렬이므로 $\mathbf{P}^{-1}=\mathbf{P}^T$예요. 반대로 이 등식에서 출발해도 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$이므로 각 칸을 읽으면 같은 두 조건을 얻어요. 열이 $n$개여도 $(i,j)$번째 칸의 내적으로 똑같이 확인해요.</p>
-    <p class="note"><strong>다시 읽는 법:</strong> 실수 정방행렬에서 $\mathbf{P}^{-1}=\mathbf{P}^T$ ⇔ $\mathbf{P}^T\mathbf{P}=\mathbf{I}$ ⇔ 열벡터들이 서로 수직이고 각 길이가 1이에요. 수직이라는 조건만으로는 부족하고 길이 1도 필요해요.</p>
-    <p>대각화의 정의식에서 $\mathbf{P}^{-1}$ 자리에 $\mathbf{P}^T$를 넣어요.</p>
-    $$\mathbf{D}=\mathbf{P}^{-1}\mathbf{A}\mathbf{P}$$
+    <p>일반 행렬의 고유벡터들은 서로 수직이라는 보장이 없어요. 이 $\mathbf{P}$를 <b>직교행렬(orthogonal matrix)</b>로 고를 수 있으면 <b>직교 대각화 가능(orthogonally diagonalizable)</b>이며 $\mathbf{P}^{-1}=\mathbf{P}^T$를 대입해요.</p>
     $$\mathbf{D}=\mathbf{P}^T\mathbf{A}\mathbf{P}$$
-    <ul>
-      <li>orthogonally diagonalizable이면 당연히 diagonalizable이에요. 반대는 성립하지 않아요.</li>
-      <li>모든 정방행렬이 (직교)대각화되는 것은 아니에요. 대각화되는 조건은 <a href="#s2-evd">2.3 고윳값 분해(EVD)</a>에서 봐요.</li>
-      <li>PCA에서 다루는 공분산 행렬은 대칭행렬이라 항상 orthogonally diagonalizable이에요. 그 근거가 <a href="#s3-spectral">3.1 대칭행렬은 직교 고유벡터로 쪼개져요</a>의 스펙트럼 정리예요.</li>
-      <li>오른쪽 $\mathbf{A}\mathbf{P}$부터 묶어 내적으로 읽으면 왜 대각선에 고윳값만 남는지는 <a href="#s2-evd">2.3 고윳값 분해(EVD)</a>의 고유벡터 행렬을 배운 뒤 <a href="#s3-spectral">3.1 대칭행렬은 직교 고유벡터로 쪼개져요</a>에서 바로 확인해요.</li>
-    </ul>
+    <h5 class="note-subheading"><span class="badge">동치 재표현</span> 왜 전치가 역행렬일까요?</h5>
+    <p>실수 정방행렬 $\mathbf{P}=[\mathbf{p}_1\ \mathbf{p}_2]$에서 $\mathbf{P}^T\mathbf{P}$의 $(i,j)$ 성분은 열벡터끼리의 내적 $\mathbf{p}_i^T\mathbf{p}_j$예요.</p>
+    $$\mathbf{P}^T\mathbf{P}=\begin{bmatrix}\mathbf{p}_1^T\\\mathbf{p}_2^T\end{bmatrix}[\mathbf{p}_1\ \mathbf{p}_2]=\begin{bmatrix}\mathbf{p}_1^T\mathbf{p}_1 &amp; \mathbf{p}_1^T\mathbf{p}_2\\\mathbf{p}_2^T\mathbf{p}_1 &amp; \mathbf{p}_2^T\mathbf{p}_2\end{bmatrix}$$
+    <p>대각 $\mathbf{p}_i^T\mathbf{p}_i=\|\mathbf{p}_i\|^2=1$(길이 1)과 비대각 $\mathbf{p}_i^T\mathbf{p}_j=0$(서로 수직)이 합쳐져 $\mathbf{P}^T\mathbf{P}=\mathbf{I}_n$, 곧 $\mathbf{P}^{-1}=\mathbf{P}^T$와 동치예요($n$열도 동일).</p>
+    <p class="check-trap"><b>주의.</b> $\mathbf{P}^{-1}=\mathbf{P}^T$가 되려면 수직만으로는 부족하고 <b>길이 1</b>까지 필요해요. 또 직교 대각화 가능 $\Rightarrow$ 대각화 가능이지만 역은 성립하지 않으며, 모든 정방행렬이 대각화되는 것도 아니에요(조건은 <a href="#s2-evd">2.3 EVD</a>, 대칭행렬 보장은 <a href="#s3-spectral">3.1 스펙트럼 정리</a>).</p>
   </div>
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_04_%EB%8C%80%EA%B0%81%ED%99%94%EC%99%80_%EA%B8%B0%EC%A0%80%EB%B3%80%ED%99%98.html">고유기저 좌표 c = (c₁, c₂)가 P → A → P⁻¹ 세 단계를 거쳐 Dc = (λ₁c₁, λ₂c₂)가 되는 기하적 의미를 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_04_%EB%8C%80%EA%B0%81%ED%99%94%EC%99%80_%EA%B8%B0%EC%A0%80%EB%B3%80%ED%99%98.html" rel="noopener noreferrer" target="_self">대각화와 기저변환 실험</a>에서 직접 조작하고 재생해 보세요.</p>
 
   <div class="layer prof"><span class="layer-title">교수님 말씀</span>
-    <p>정의를 짚기 전에 "수학은 뭘로 시작한다고?"라고 물었고, 한 학생이 "정의로부터 시작한다"고 답했어요.</p>
-    <p>모든 정방행렬이 대각화되지는 않고, 독특한 클래스의 행렬들만 된다고 했어요. 그래도 걱정할 필요는 없다고 덧붙였어요.</p>
     <blockquote>"PCA에서 배울 매트릭스는 항상 orthogonally diagonalizable 해. 그러니까 이거 가르쳤겠지"</blockquote>
+    <p>모든 정방행렬이 대각화되지는 않지만 PCA의 공분산 행렬은 예외 없이 직교 대각화가 가능하다고 안심시켰어요.</p>
   </div>
+<p class="stage-bridge">고유벡터들을 열로 모은 $\mathbf{P}$와 고윳값 대각행렬 $\mathbf{D}$를 어떻게 묶으면 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^{-1}$이 유도될까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">대각행렬은 축마다 배율을 따로 곱하는 계산을 나타내요. 대각화하려면 새 축으로 독립인 고유벡터들을 골라 $\mathbf{P}$를 만들어요. 이 고유벡터들을 정규직교하게 고를 수 있으면 직교 대각화 가능이에요.</p>
+    <p class="sum-lead">가역 고유벡터 행렬 $\mathbf{P}$로 $\mathbf{D}=\mathbf{P}^{-1}\mathbf{A}\mathbf{P}$를 만들면 대각화 가능이고, $\mathbf{P}$의 열이 정규직교해 $\mathbf{P}^{-1}=\mathbf{P}^T$이면 직교 대각화 가능이에요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
       <dt>대각행렬(diagonal matrix)</dt><dd>비대각 성분이 모두 0, 대각 성분은 0이어도 됨</dd>
@@ -904,8 +833,10 @@ $$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
     </svg><figcaption>하나로 뭉친 것을 부품별로 나눠 두면 나중에 다루기 쉬워져요.</figcaption></figure>
   </div>
   <div class="layer formal"><span class="layer-title">정확히 말하면</span>
-    <p>PCA에서는 공분산 행렬을 고유벡터와 고윳값으로 쪼갠 뒤 그 조각에서 방향을 골라요. 그 일반형이 고윳값 분해(eigenvalue decomposition, EVD)이고, 대칭행렬에 쓰는 특수형이 <a href="#s3-spectral">3.1 대칭행렬은 직교 고유벡터로 쪼개져요</a>예요.</p>
-    <p>decomposition은 인수분해, 즉 분해예요(compose는 합성, decompose는 분해). 행렬을 잘 분해해 두면 그 특성을 나중에 계산에 이용할 수 있어요.</p>
+    <div class="topic-takeaway">
+      <p><b>정방행렬 $\mathbf{A}\in\mathbb{R}^{n\times n}$의 고유벡터가 $\mathbb{R}^n$의 기저(basis)를 이룰 때만 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^{-1}$(고윳값 분해, EVD)이 성립해요.</b></p>
+      <p>열별 관계 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$에서 나오며, 거듭제곱($\mathbf{A}^k=\mathbf{P}\mathbf{D}^k\mathbf{P}^{-1}$)·행렬식($\prod\lambda_i$)·역행렬을 대각행렬 계산으로 바꿔요.</p>
+    </div>
     <nav class="note-stage-nav" aria-label="계산 단계">
 <a href="#s2-evd-basis" aria-current="step">1. 방향·배율</a>
 <a href="#s2-evd-columns">2. 열별 유도</a>
@@ -914,68 +845,46 @@ $$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
 </nav>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s2-evd-basis"><span class="note-stage-number">1 / 4</span><span>방향과 배율을 같은 순서로 모으기</span></h4>
-<p class="note-stage-goal">분해에 쓸 두 행렬을 구성하고, 방향 선택을 제한하는 조건을 확인해요.</p>
-<h5 class="note-subheading">$\mathbf{P}$는 무엇을 모은 행렬일까요?</h5>
-<p><a href="#s2-eigen">2.1 고윳값과 고유벡터</a>의 방향·배율 쌍을 공간 전체를 표현할 만큼 골라 모아요. 고유벡터 $\mathbf{p}_i$들을 열에 놓은 것이 $\mathbf{P}$이고, 대응하는 배율 $\lambda_i$를 같은 순서로 대각에 놓은 것이 $\mathbf{D}$예요. ‘고유벡터’라는 조건에는 길이 1이나 서로 수직이라는 조건이 들어 있지 않아요.</p>
-    <h5 class="note-subheading">직교하는 축으로 바꾸면 안 될까요?</h5>
-<p>2.1의 예제에서 $\mathbf{p}_1=(1,0)^T$, $\mathbf{p}_2=(1,1)^T$는 독립이지만 내적이 1이라 수직이 아니에요. $\mathbf{p}_2$를 길이 $\sqrt2$로 나눠도 $\mathbf{p}_1$과의 내적은 $1/\sqrt2$이므로 수직이 되지 않아요. 대신 $\hat{\mathbf{y}}=(0,1)^T$를 골라 직각 축을 만들 수는 있지만, 아래 계산처럼 그 방향은 이 $\mathbf{A}$의 고유벡터가 아니에요. 그러면 $\mathbf{A}$를 축별 배율만으로 표현하려는 목표를 잃어요. 다음 계산도 같은 설명용 예제를 이어 쓴 것이에요.</p>
-    $$\mathbf{A}\hat{\mathbf{y}}=\begin{bmatrix}1&amp;1\\0&amp;2\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}$$
-    <p>직각 축을 선택할 수 있는가와, 고유벡터들로 직각 축을 만들 수 있는가는 다른 질문이에요. PCA의 실수 대칭 공분산 행렬에서는 두 조건을 동시에 만족시킬 수 있다는 것이 <a href="#s3-spectral">3.1 스펙트럼 정리</a>의 보장이에요.</p>
+<p class="note-stage-goal">고유벡터 $\mathbf{p}_1,\dots,\mathbf{p}_n\in\mathbb{R}^n$을 열로 모은 $\mathbf{P}$와 대응 고윳값 대각행렬 $\mathbf{D}=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$을 구성해요.</p>
+<p><b>비직교 고유벡터의 제약.</b> <a href="#s2-eigen">2.1 예제</a>의 $\mathbf{p}_1=(1,0)^T$, $\mathbf{p}_2=(1,1)^T$는 독립이지만 내적이 1이라 수직이 아니며, $\mathbf{p}_2$를 정규화해도 각도는 바뀌지 않아요. 대신 수직인 $\hat{\mathbf{y}}=(0,1)^T$를 고르면 $\mathbf{A}\hat{\mathbf{y}}=(1,2)^T$로 고유벡터가 아니므로 축별 배율 표현을 잃어요.</p>
+<p class="check-trap"><b>구별.</b> 일반 행렬의 EVD에서는 $\mathbf{P}$가 직교할 필요가 없어요. 실수 대칭행렬에서 정규직교 고유기저가 보장되는 것은 <a href="#s3-spectral">3.1 스펙트럼 정리</a>예요.</p>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s2-evd-columns"><span class="note-stage-number">2 / 4</span><span>벡터 하나의 관계를 행렬 식으로 묶기</span></h4>
-<p class="note-stage-goal">각 고유벡터의 관계를 열별로 모아 대각화 식을 만들어요.</p>
-<p><a href="#s2-diagonal">대각화</a>의 $\mathbf D=\mathbf P^{-1}\mathbf A\mathbf P$는 양변 왼쪽에 $\mathbf P$를 곱하면 $\mathbf A\mathbf P=\mathbf P\mathbf D$가 돼요. 이제 이 식을 고유벡터들로 직접 만들어요.</p>
-    <h5 class="note-subheading">기호</h5>
-<p>$\mathbf{A}\in\mathbb{R}^{n\times n}$의 고유벡터 $\mathbf{p}_1,\dots,\mathbf{p}_n$과 대응 고윳값 $\lambda_1,\dots,\lambda_n$이 있다고 해요. 즉 $\mathbf{p}_i$에 $\mathbf{A}$를 곱하면 $\lambda_i\mathbf{p}_i$가 돼요.</p>
-    <ul>
-      <li>$\mathbf{p}_i$: $n\times 1$ 열벡터, $i$번째 고유벡터예요.</li>
-      <li>$\mathbf{P}$: $[\mathbf{p}_1,\dots,\mathbf{p}_n]$처럼 고유벡터를 열로 나란히 붙인 $n\times n$ 행렬이에요.</li>
-      <li>$\mathbf{D}$: 같은 순서의 고윳값을 대각에 놓은 $n\times n$ 대각행렬이에요. 대각 성분은 차례로 $\lambda_1,\dots,\lambda_n$이에요.</li>
-    </ul>
-    <h5 class="note-subheading">칠판 유도 (L05 s18)</h5>
+<p class="note-stage-goal">고유벡터 관계 $\mathbf{A}\mathbf{p}_i=\lambda_i\mathbf{p}_i$ $n$개를 열 단위로 모아 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^{-1}$을 유도해요.</p>
 <div class="deriv-body">
 <p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
-<p class="deriv-lead">$\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$를 만족하는 방향·배율 쌍 $n$개를 행렬 식 하나로 묶어요. 새 조건을 더하는 것이 아니라, 양변을 열 단위로 계산해 같음을 보여요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{A}\mathbf{P}=\mathbf{A}[\mathbf{p}_1,\dots,\mathbf{p}_n]=[\mathbf{A}\mathbf{p}_1,\dots,\mathbf{A}\mathbf{p}_n]$$</div>
 <div class="deriv-why"><p>$\mathbf{A}$를 열마다 나눠 곱해요(분배)</p>
-<details><summary>자세히</summary><p>각 $\mathbf{A}\mathbf{p}_i$는 $n\times 1$이에요.</p></details></div></li>
+<details><summary>[표기] 각 열의 크기</summary><p>각 $\mathbf{A}\mathbf{p}_i$는 $n\times 1$ 열벡터예요.</p></details></div></li>
 <li><div class="deriv-eq">$$\hphantom{\mathbf{A}\mathbf{P}}=[\textcolor{#3182f6}{\lambda_1\mathbf{p}_1},\dots,\textcolor{#3182f6}{\lambda_n\mathbf{p}_n}]$$</div>
 <div class="deriv-why"><p>고유벡터라 $\mathbf{A}\mathbf{p}_i=\lambda_i\mathbf{p}_i$ 대입</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{P}\mathbf{D}=[\mathbf{p}_1,\dots,\mathbf{p}_n]\begin{bmatrix}\lambda_1&amp;\cdots&amp;0\\\vdots&amp;\ddots&amp;\vdots\\0&amp;\cdots&amp;\lambda_n\end{bmatrix}=[\lambda_1\mathbf{p}_1,\dots,\lambda_n\mathbf{p}_n]$$</div>
 <div class="deriv-why"><p>대각행렬을 오른쪽에: 열마다 배율</p>
-<details><summary>자세히</summary><p>$\mathbf{P}\mathbf{D}$의 $i$번째 열은 $\mathbf{P}$에 $\mathbf{D}$의 $i$번째 열 $\lambda_i\mathbf{e}_i$를 곱한 것이라 $\lambda_i\mathbf{p}_i$예요.</p></details></div></li>
+<details><summary>[왜?] 오른쪽 곱이 열 스케일링인 이유</summary><p>$\mathbf{P}\mathbf{D}$의 $i$번째 열은 $\mathbf{P}$에 $\mathbf{D}$의 $i$번째 열 $\lambda_i\mathbf{e}_i$를 곱한 것이라 $\lambda_i\mathbf{p}_i$예요.</p></details></div></li>
 <li><div class="deriv-eq">$$\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$$</div>
 <div class="deriv-why"><p>양쪽 열을 계산한 결과가 같아요</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^{-1},\qquad \mathbf{D}=\mathbf{P}^{-1}\mathbf{A}\mathbf{P}$$</div>
 <div class="deriv-why"><p>$\mathbf{P}$가 가역이면 오른쪽·왼쪽에 $\mathbf{P}^{-1}$</p>
-<details><summary>자세히</summary><p>양변 오른쪽에 $\mathbf{P}^{-1}$을 곱하면 분해식이에요. 왼쪽에 곱하면 <a href="#s2-diagonal">2.2 대각행렬과 대각화</a>의 정의식으로 돌아가요.</p></details></div></li>
+<details><summary>[왜?] 오른쪽·왼쪽 곱의 차이</summary><p>오른쪽에 $\mathbf{P}^{-1}$을 곱하면 분해식, 왼쪽에 곱하면 <a href="#s2-diagonal">2.2 대각화</a> 정의식이에요.</p></details></div></li>
 </ol>
-<p class="deriv-check">열별 곱셈에서 $\mathbf{D}$는 오른쪽에 곱해야 열마다 배율이 곱해져요. 일반 행렬과는 곱 순서를 바꿀 수 없어요. <a href="#s3-spectral">대칭행렬의 고유벡터 분해</a>에서도 같은 순서를 유지해요.</p>
+<p class="check-trap"><b>주의.</b> 열마다 배율을 곱하려면 $\mathbf{D}$를 반드시 오른쪽에 곱해야 해요($\mathbf{P}\mathbf{D}\neq\mathbf{D}\mathbf{P}$).</p>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s2-evd-condition"><span class="note-stage-number">3 / 4</span><span>분해 가능한 조건 확인하기</span></h4>
-<p class="note-stage-goal">역행렬을 쓰려면 고유벡터들이 어떤 조건을 만족해야 하는지 확인해요.</p>
-<h5 class="note-subheading">정리 (EVD, L05 s18, MML 정리 4.20)</h5>
-<p>$\mathbf{A}\in\mathbb{R}^{n\times n}$가 다음처럼 분해되는 것과, $\mathbf{A}$의 고유벡터들이 $\mathbb{R}^n$의 basis를 이루는 것은 동치(if and only if)예요.</p>
-    $$\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^{-1}$$
+<p class="note-stage-goal">$\mathbf{P}^{-1}$이 존재할 필요충분조건과 대각화가 실패하는 경우를 확인해요.</p>
+<p><b>정리(EVD).</b> $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^{-1}$로 분해됨 $\iff$ $\mathbf{A}$의 고유벡터 $n$개가 $\mathbb{R}^n$의 기저(일차독립)를 이뤄요.</p>
     <ul>
-      <li>이유: 분해식으로 정리할 때 $\mathbf{P}^{-1}$이 있어야 해요. $\mathbf{P}$가 가역이려면 열 $\mathbf{p}_1,\dots,\mathbf{p}_n$이 일차독립이어야 하고, $n$개의 일차독립 벡터는 $\mathbb{R}^n$의 basis예요(MML 116쪽).</li>
-      <li>EVD에서는 독립인 고유벡터들을 모아 가역 $\mathbf{P}$를 만들면 돼요. 직교행렬일 필요는 없어요. 실수 대칭행렬에서는 고유벡터들을 정규직교하게 선택할 수 있어서 $\mathbf{P}^{-1}=\mathbf{P}^T$예요(<a href="#s3-spectral">3.1 대칭행렬은 직교 고유벡터로 쪼개져요</a>).</li>
-      <li>$\mathbf{D}$의 고윳값 순서는 EVD가 요구하지 않아요. $\mathbf{P}$의 열 순서만 같이 맞추면 돼요. 고윳값을 큰 것부터 작은 것 순으로 놓는 것은 PCA에서 쓰는 관례예요(MML 105쪽도 소프트웨어 관례로 소개).</li>
+      <li><b>고윳값 순서:</b> EVD는 순서를 요구하지 않고 $\mathbf{P}$의 열 순서만 맞추면 돼요. 큰 값부터 정렬하는 것은 PCA의 관례예요.</li>
+      <li><b>defective 행렬:</b> 고윳값이 중근일 때 일차독립 고유벡터가 $n$개 미만이면 $\mathbf{P}^{-1}$이 없어 대각화할 수 없어요. 반대로 중근이어도 독립 고유벡터가 $n$개면 대각화돼요(<a href="#s3-spectral-example">3.2 예제</a>).</li>
     </ul>
-    <h5 class="note-subheading">모든 정방행렬이 대각화되지는 않아요</h5>
-<p>고윳값이 중근일 때 일차독립인 고유벡터가 $n$개보다 적을 수 있어요. 그러면 고유벡터가 $\mathbb{R}^n$의 basis를 이루지 못해 가역 $\mathbf{P}$를 만들 수 없고, 대각화되지 않아요. 이런 행렬을 defective라고 해요(MML 정의 4.13, 111쪽; 교과서 예 4.6, 108쪽에 $2\times 2$ 예가 있어요).</p>
-    <p>반대로 고윳값이 중근이어도 고유벡터가 basis를 이루면 대각화돼요. <a href="#s3-spectral-example">3.2 예제: 3×3 대칭행렬</a>은 $\lambda=1$이 중근인데도 고유벡터 3개로 $\mathbf{P}$를 만들어요.</p>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s2-evd-use"><span class="note-stage-number">4 / 4</span><span>복잡한 계산을 대각행렬 계산으로 바꾸기</span></h4>
-<p class="note-stage-goal">분해한 식을 거듭제곱·행렬식·역행렬 계산에 사용해요.</p>
-<h5 class="note-subheading">EVD의 장점 (L05 s18)</h5>
+<p class="note-stage-goal">분해식에서 가운데 $\mathbf{P}^{-1}\mathbf{P}=\mathbf{I}_n$이 상쇄되는 성질로 거듭제곱·행렬식·역행렬을 계산해요.</p>
 <div class="deriv-body">
-<p class="deriv-lead">어려운 계산을 대각행렬 계산으로 바꿔요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{A}^2=\mathbf{P}\mathbf{D}\mathbf{P}^{-1}\mathbf{P}\mathbf{D}\mathbf{P}^{-1}$$</div>
 <div class="deriv-why"><p>제곱: 분해식을 두 번 곱해요</p></div></li>
@@ -993,30 +902,30 @@ $$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
 <li><div class="deriv-eq">$$\det(\mathbf{A})=\det(\mathbf{P})\det(\mathbf{D})\det(\mathbf{P}^{-1})$$</div>
 <div class="deriv-why"><p>곱의 행렬식은 행렬식의 곱</p></div></li>
 <li><div class="deriv-eq">$$\det(\mathbf{A})=\det(\mathbf{D})=\prod_i d_{ii}=\prod_i\lambda_i$$</div>
-<div class="deriv-why"><p>$\det(\mathbf P)\det(\mathbf P^{-1})=1$이라 $\det(\mathbf{D})$만 남아요</p>
-<details><summary>자세히</summary><p>$\det(\mathbf{P})\det(\mathbf{P}^{-1})$는 $\det(\mathbf{P}\mathbf{P}^{-1})$과 같고 $\det(\mathbf{I}_n)=1$이에요. 직교행렬의 행렬식은 $\det(\mathbf P)=\pm1$이에요.</p></details></div></li>
+<div class="deriv-why"><p>$\det(\mathbf{P})\det(\mathbf{P}^{-1})=1$이라 $\det(\mathbf{D})$만 남아요</p>
+<details><summary>[왜?] 양끝 행렬식의 곱이 1인 이유</summary><p>$\det(\mathbf{P})\det(\mathbf{P}^{-1})=\det(\mathbf{P}\mathbf{P}^{-1})=\det(\mathbf{I}_n)=1$이에요(직교행렬이면 $\det(\mathbf{P})=\pm 1$).</p></details></div></li>
 <li><div class="deriv-eq">$$\mathbf{A}^{-1}=\mathbf{P}\mathbf{D}^{-1}\mathbf{P}^{-1}$$</div>
-<div class="deriv-why"><p>모든 $\lambda_i\neq 0$일 때의 역행렬</p>
-<details><summary>자세히</summary><p>수업에서는 역행렬 계산도 쉬워진다고만 했어요. 이 식은 강의 내용을 식으로 옮긴 재표현이에요. $\mathbf{A}$에 곱하면 가운데가 차례로 상쇄되어 $\mathbf{I}_n$이 돼요.</p></details></div></li>
+<div class="deriv-why"><p><span class="badge">동치 재표현</span> 모든 $\lambda_i\neq 0$일 때의 역행렬</p>
+<details><summary>[검산] $\mathbf{A}\mathbf{A}^{-1}=\mathbf{I}_n$ 확인</summary><p>$(\mathbf{P}\mathbf{D}\mathbf{P}^{-1})(\mathbf{P}\mathbf{D}^{-1}\mathbf{P}^{-1})$에서 가운데가 차례로 상쇄되어 $\mathbf{I}_n$이 돼요.</p></details></div></li>
 </ol>
-    <p>MML은 이 분해를 세 단계 변환으로 읽어요(MML 117쪽 그림 4.7). $\mathbf{P}^{-1}$이 좌표를 고유벡터 basis로 바꾸고, $\mathbf{D}$가 각 축을 $\lambda_i$배 늘이고, $\mathbf{P}$가 원래 좌표로 되돌려요.</p>
-    <p><strong>복원 요령</strong>: 고유벡터를 열로 모은 $\mathbf{P}$와 고윳값을 대각에 둔 $\mathbf{D}$를 만들어요. 열마다 $\mathbf{A}\mathbf{p}_i$가 $\lambda_i\mathbf{p}_i$이므로 $\mathbf{A}\mathbf{P}$와 $\mathbf{P}\mathbf{D}$가 같고, $\mathbf{P}^{-1}$을 오른쪽에 곱하면 분해, 왼쪽에 곱하면 대각화예요.</p>
+<p><b>기하 해석.</b> $\mathbf{P}^{-1}$이 고유기저 좌표로 바꾸고, $\mathbf{D}$가 축마다 $\lambda_i$배 늘인 뒤, $\mathbf{P}$가 원래 좌표로 되돌려요.</p>
+<p class="restore-tip"><b>복원 순서.</b> 고유벡터 행렬 $\mathbf{P}$와 대각행렬 $\mathbf{D}$ → 열별 곱 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$ → 가역일 때 $\mathbf{P}^{-1}$을 오른쪽에 곱하면 분해, 왼쪽에 곱하면 대각화.</p>
 </div>
 </div>
 </div>
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_02_%EA%B3%A0%EC%9C%A0%EB%B2%A1%ED%84%B0%EC%99%80_%EB%8C%80%EC%B9%AD%ED%96%89%EB%A0%AC.html">A = PDP⁻¹을 P⁻¹ → D → P 세 단계 변환으로 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_02_%EA%B3%A0%EC%9C%A0%EB%B2%A1%ED%84%B0%EC%99%80_%EB%8C%80%EC%B9%AD%ED%96%89%EB%A0%AC.html" rel="noopener noreferrer" target="_self">고유벡터와 대칭행렬 실험</a>의 분해 모드에서 재생해 보세요.</p>
 
   <div class="layer prof"><span class="layer-title">교수님 말씀</span>
-    <p><strong>변신 로봇 비유</strong>: 합체한 변신 로봇 장난감을 분해하면 팔, 다리, 어깨, 뿔이 다 구별돼요. 행렬도 잘 분해해 두면 각 부분의 특성을 나중에 이용할 수 있다고 했어요.</p>
-    <p>행렬을 어떻게 분해할지는 선형대수에서 오래된 핵심 문제라고 강조했어요.</p>
     <blockquote>"이 매트릭스를 어떻게 분해할 것인가가 … 수학자들한테는 몇백 년간 매우 중요한 이슈였어요."</blockquote>
+    <p>변신 로봇을 부품별로 나누듯 행렬을 분해(decompose)해 두면 각 부분의 특성을 계산에 활용할 수 있다고 비유했어요.</p>
   </div>
+<p class="stage-bridge">일반 행렬에서는 보장되지 않는 직교 고유기저가, 대칭인 공분산 행렬에서는 왜 항상 가능할까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">고유벡터를 열로 모은 $\mathbf{P}$와 고윳값을 대각에 둔 $\mathbf{D}$로 열마다의 고윳값 방정식을 묶으면 $\mathbf{A}\mathbf{P}$와 $\mathbf{P}\mathbf{D}$가 같고, 고유벡터가 basis를 이룰 때만 $\mathbf{P}^{-1}$을 곱해 분해할 수 있어요. 새 축은 대각화를 위해 고유벡터로 제한되며, 일반적으로 서로 직교한다는 보장은 없어요. 길이만 1로 맞춰도 각도는 바뀌지 않아요.</p>
+    <p class="sum-lead">고유벡터가 $\mathbb{R}^n$의 기저를 이룰 때만 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$에서 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^{-1}$로 분해하며, 일반 행렬의 $\mathbf{P}$는 직교가 보장되지 않아요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
       <dt>고윳값 분해(EVD)</dt><dd>고유벡터 행렬 $\mathbf{P}$와 고윳값 대각행렬 $\mathbf{D}$로 쪼개기, 고유벡터가 $\mathbb{R}^n$의 basis일 때만 가능</dd>
-      <dt>$\mathbf{P}$</dt><dd>독립인 고유벡터들을 열로 모은 가역행렬이에요. 일반적으로 직교 보장은 없고, 실수 대칭행렬에서는 정규직교하게 선택할 수 있어요.</dd>
+      <dt>$\mathbf{P}$</dt><dd>독립인 고유벡터들을 열로 모은 가역행렬(일반적으로 직교 보장 없음, 실수 대칭행렬은 정규직교 선택 가능)</dd>
       <dt>고윳값 순서</dt><dd>EVD의 요구가 아니라 PCA의 관례(큰 것부터)</dd>
       <dt>defective</dt><dd>일차독립 고유벡터가 $n$개보다 적어 대각화되지 않는 행렬</dd>
       <dt>변신 로봇</dt><dd>합체 로봇을 부품별로 나누듯 행렬을 분해해 특성을 이용한다는 교수님 비유</dd>
@@ -1055,8 +964,11 @@ $$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
 </svg><figcaption>대각선으로 접으면 겹치는 표 하나가 무게가 다른 조각 세 개를 더한 것과 같아요.</figcaption></figure>
 </div>
 <div class="layer formal"><span class="layer-title">정확히 말하면</span>
-<p><a href="#widget-pca-projection">첫 실험의 네 점</a>에서 만든 공분산 행렬 $\mathbf S$를 어떤 축으로 읽으면 축끼리 섞이지 않을까요? 같은 $\mathbf S$로 0° 단위벡터를 변환하면 y성분이 약 0.87 생겨요. 30° 단위벡터를 변환하면 그 축으로 세 배가 되고, 120° 축 성분은 0이에요. <a href="#widget-quadform">각도를 돌리며 행렬 곱 읽기</a>에서 두 변환의 결과를 확인해요.</p>
-<p>30°와 120° 단위벡터를 각각 $\mathbf p_1,\mathbf p_2$로 두면, 방금 본 0은 $\mathbf p_2^T\mathbf S\mathbf p_1=0$이에요. $\mathbf S\mathbf p_1$을 새 축 $\mathbf p_2$에 사영한 좌표예요. 이런 좌표를 모두 모으면 $\mathbf P^T\mathbf S\mathbf P$가 돼요. $\mathbf P$는 새 축을 열로 모은 행렬이고, $\mathbf P^T$가 변환 결과의 새 좌표를 읽어요.</p>
+<div class="topic-takeaway">
+<p><b>실수 대칭행렬 $\mathbf{S}\in\mathbb{R}^{n\times n}$($\mathbf{S}^T=\mathbf{S}$)은 모든 고윳값이 실수이고 정규직교 고유기저 $\mathbf{P}$($\mathbf{P}^{-1}=\mathbf{P}^T$)를 선택할 수 있어 $\mathbf{S}=\mathbf{P}\mathbf{D}\mathbf{P}^T=\sum_{i=1}^n\lambda_i\mathbf{p}_i\mathbf{p}_i^T$로 분해돼요.</b></p>
+<p>데이터 공분산 행렬 $\mathbf{S}=\frac{1}{N}\sum_{n=1}^N\mathbf{x}_n\mathbf{x}_n^T$는 대칭이므로 스펙트럼 정리가 항상 적용돼요(PCA에서는 $n=D$).</p>
+</div>
+<p><a href="#widget-pca-projection">첫 실험의 네 점</a> 공분산 $\mathbf{S}$에 0° 단위벡터를 넣으면 y성분이 약 0.87 섞이지만, 30°($\mathbf{p}_1$)를 넣으면 3배만 되고 120°($\mathbf{p}_2$) 성분은 $\mathbf{p}_2^T\mathbf{S}\mathbf{p}_1=0$이에요(<a href="#widget-quadform">위젯 확인</a>). 이 좌표를 모은 것이 $\mathbf{P}^T\mathbf{S}\mathbf{P}$예요.</p>
 <nav class="note-stage-nav" aria-label="계산 단계">
 <a href="#s3-spectral-symmetry" aria-current="step">1. 대칭성·정리</a>
 <a href="#s3-spectral-coordinates">2. 좌표변환</a>
@@ -1065,14 +977,11 @@ $$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
 </nav>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-spectral-symmetry"><span class="note-stage-number">1 / 4</span><span>공분산 행렬에 스펙트럼 정리 적용하기</span></h4>
-<p class="note-stage-goal">공분산 행렬이 대칭임을 확인하고, 정규직교 고유기저를 고를 수 있는 이유를 연결해요.</p>
+<p class="note-stage-goal">중심화된 데이터 $\mathbf{x}_n$으로 만든 공분산 행렬 $\mathbf{S}$가 대칭임을 확인하고 스펙트럼 정리를 적용해요.</p>
 <div class="deriv-body">
-<p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
-<p class="deriv-lead">앞 페이지의 고윳값 분해를 PCA의 데이터 공분산 행렬 $\mathbf{S}$에 적용해 볼게요. $\mathbf{x}_n$은 평균을 뺀 $n$번째 데이터예요. 먼저 $\mathbf{S}$가 대칭인지 확인해요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$(\mathbf{x}_n\mathbf{x}_n^T)^T=(\mathbf{x}_n^T)^T\mathbf{x}_n^T=\mathbf{x}_n\mathbf{x}_n^T$$</div>
-<div class="deriv-why"><p>곱의 전치는 순서가 뒤집히고, 두 번 전치하면 원래대로</p>
-<details><summary>자세히</summary><p>그래서 각 외적은 전치해도 그대로예요.</p></details></div></li>
+<div class="deriv-why"><p>곱의 전치는 순서가 뒤집히고, 두 번 전치하면 원래대로</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{S}^T=\left(\frac{1}{N}\sum_{n=1}^{N}\mathbf{x}_n\mathbf{x}_n^T\right)^T$$</div>
 <div class="deriv-why"><p>$\mathbf{S}$의 정의를 전치해요</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{\mathbf{S}^T}=\frac{1}{N}\sum_{n=1}^{N}\textcolor{#3182f6}{(\mathbf{x}_n\mathbf{x}_n^T)^T}$$</div>
@@ -1080,95 +989,70 @@ $$\mathbf{z}_n=\mathbf{B}^T\mathbf{x}_n\in\mathbb{R}^{M}$$
 <li><div class="deriv-eq">$$\hphantom{\mathbf{S}^T}=\frac{1}{N}\sum_{n=1}^{N}\textcolor{#3182f6}{\mathbf{x}_n\mathbf{x}_n^T}=\mathbf{S}$$</div>
 <div class="deriv-why"><p>첫 줄대로 외적은 전치해도 그대로</p></div></li>
 </ol>
-<p>$\mathbf{S}$가 대칭이므로 스펙트럼 정리를 적용할 수 있어요.</p>
-<h5 class="note-subheading">기호</h5>
-<p>이 토픽의 기호는 다음과 같아요. 슬라이드는 차원을 $n$으로 쓰고, PCA에서는 이 $n$이 데이터 차원 $D$예요.</p>
-<ul>
-<li>$\mathbf{S}\in\mathbb{R}^{n\times n}$: 대칭행렬(symmetric matrix)이에요. $\mathbf{S}^T=\mathbf{S}$, 즉 대각선을 기준으로 위아래 성분이 같아요. 전치해도 크기가 그대로여야 하므로 반드시 정방행렬이에요.</li>
-<li>$\lambda_1,\dots,\lambda_n$: $\mathbf{S}$의 고윳값(eigenvalue)이에요. 각각 스칼라예요.</li>
-<li>$\mathbf{p}_i\in\mathbb{R}^{n}$: $\lambda_i$에 대응하는 고유벡터(eigenvector)예요. 길이 1인 열벡터로 골라요.</li>
-<li>${\mathbf{P}=[\mathbf{p}_1,\dots,\mathbf{p}_n]\in\mathbb{R}^{n\times n}}$: 고유벡터를 열로 나란히 붙인 행렬이에요.</li>
-<li>${\mathbf{D}=\operatorname{diag}(\lambda_1,\dots,\lambda_n)\in\mathbb{R}^{n\times n}}$: 고윳값을 대각에 놓은 대각행렬이에요.</li>
-</ul>
-<h5 class="note-subheading">정리(spectral theorem, 스펙트럼 정리)</h5>
-<p>대칭행렬 $\mathbf{S}\in\mathbb{R}^{n\times n}$는 다음처럼 분해돼요(L05 s19, MML Theorem 4.15·4.21).</p>
+<h5 class="note-subheading">정리(스펙트럼 정리, spectral theorem)</h5>
+<p>대칭행렬 $\mathbf{S}\in\mathbb{R}^{n\times n}$의 고윳값 $\lambda_1,\dots,\lambda_n$과 단위 고유벡터 $\mathbf{p}_1,\dots,\mathbf{p}_n\in\mathbb{R}^n$을 모아 ${\mathbf{P}=[\mathbf{p}_1,\dots,\mathbf{p}_n]}$, ${\mathbf{D}=\operatorname{diag}(\lambda_1,\dots,\lambda_n)}$로 두면 다음이 성립해요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{S}=\mathbf{P}\mathbf{D}\mathbf{P}^{-1}$$</div>
 <div class="deriv-why"><p>대칭행렬의 고윳값 분해</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{P}^{-1}=\mathbf{P}^T$$</div>
-<div class="deriv-why"><p>열이 정규직교라 역행렬이 전치(아래 성질 3)</p></div></li>
+<div class="deriv-why"><p>열이 정규직교라 역행렬이 전치($\mathbf{P}^T\mathbf{P}=\mathbf{I}$)</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\mathbf{S}=\mathbf{P}\mathbf{D}\mathbf{P}^T$$</div>
 <div class="deriv-why"><p>두 식을 합쳐 써요</p></div></li>
 </ol>
-<p>이때 성립하는 성질은 세 가지예요.</p>
 <ol class="steps">
-<li>$\mathbf{D}$의 대각 성분, 곧 고윳값은 모두 <b>실수</b>예요. 일반 실행렬은 고윳값이 복소수일 수 있지만 대칭행렬은 그렇지 않아요.</li>
-<li>실수 대칭행렬의 $\mathbf{P}$는 열들이 정규직교(orthonormal)가 되도록 선택해요. 이 경우 서로 다른 고윳값의 고유벡터는 항상 직교해요. 같은 고윳값(중근)에 속하는 독립인 고유벡터들은 서로 직교하지 않을 수 있어요. 그런 경우 그 고유공간 안에서 직교화하고 길이를 1로 맞춰요. 처음부터 서로 직교하면 직교화는 생략하고 정규화만 해요. 그 과정은 <a href="#s3-spectral-example">3.2 예제: 3×3 대칭행렬</a>에서 다뤄요.</li>
-<li>열이 정규직교이면 $\mathbf{p}_i^T\mathbf{p}_j$가 $i=j$일 때 1, 아니면 0이에요. 앞의 <a href="#s2-diagonal">2.2 내적 행렬 전개</a>처럼 대각선의 1은 길이 1, 나머지 칸의 0은 서로 수직임을 뜻해요. 이를 한꺼번에 쓰면 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$이고, 이런 $\mathbf{P}$를 직교행렬(orthogonal matrix)이라고 해요. 그래서 역행렬을 구하지 않고 전치만 하면 돼요.</li>
+<li><b>실수 고윳값.</b> 대칭행렬의 고윳값은 복소수가 아니라 모두 실수예요.</li>
+<li><b>정규직교 고유기저.</b> 서로 다른 고윳값의 고유벡터는 항상 직교해요. 중근 고유공간 안의 독립 벡터는 직교하지 않을 수 있어 직교화·정규화해요(<a href="#s3-spectral-example">3.2 예제</a>). 비대칭 행렬(<a href="#s2-eigen">2.1 예제</a>)은 고윳값이 달라도 직교가 보장되지 않아요.</li>
+<li><b>직교행렬 $\mathbf{P}$.</b> $\mathbf{p}_i^T\mathbf{p}_j$가 $i=j$이면 1, 아니면 0이라 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$이고 역행렬 대신 전치를 써요(<a href="#s2-diagonal">2.2 내적 전개</a>).</li>
 </ol>
-<p><a href="#s2-evd">2.3 고윳값 분해(EVD)</a>의 일반 분해와 달리, 실수 대칭행렬이면 $\mathbf{P}$를 직교로 고를 수 있어요. 특히 고윳값이 모두 단일근이면 서로 다른 고윳값의 고유벡터들이므로 서로 직교하고, 길이만 1로 맞추면 돼요. 일반 행렬에서는 고윳값이 서로 달라도 일차독립만 보장되고 직교는 보장되지 않아요. 2.1의 비대칭 예제 $\mathbf{A}=\begin{bmatrix}1&amp;1\\0&amp;2\end{bmatrix}$는 고윳값이 1과 2로 서로 다르지만, 대응 벡터 $(1,0)^T$와 $(1,1)^T$의 내적이 1이에요.</p>
-<p class="note">실대칭행렬의 고유벡터는 정규직교하도록 고를 수 있어요. 이 고유벡터를 열로 모은 $\mathbf P$는 $\mathbf P^{-1}=\mathbf P^T$를 만족해요. 대칭행렬 자체의 역행렬이 항상 자기 전치라는 뜻은 아니에요.</p>
+<p class="check-trap"><b>주의.</b> $\mathbf{P}^{-1}=\mathbf{P}^T$는 정규직교 고유벡터 행렬 $\mathbf{P}$의 성질이지, 대칭행렬 $\mathbf{S}$ 자체가 직교행렬이라는 뜻이 아니에요.</p>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-spectral-coordinates"><span class="note-stage-number">2 / 4</span><span>내적으로 새 좌표 읽기</span></h4>
-<p class="note-stage-goal">정규직교 기저에서는 전치가 역변환을 대신하는 이유를 확인해요.</p>
-<h5 class="note-subheading">$\mathbf{P}^{-1}=\mathbf{P}^T$를 좌표로 읽어요</h5>
+<p class="note-stage-goal"><span class="badge">동치 재표현</span> $n\times n$ 직교행렬 $\mathbf{P}$에서 전치 $\mathbf{P}^T$가 역변환 $\mathbf{P}^{-1}$을 대신하는 이유를 좌표로 확인해요.</p>
 <div class="deriv-body">
-<p class="deriv-lead">다음은 강의 공식을 좌표변환으로 연결한 재표현이에요. 여기의 $\mathbf{P}$는 모든 축을 모은 $n\times n$ 정방행렬이고, 원래 좌표 $\mathbf{x}\in\mathbb{R}^n$를 새 좌표 $\mathbf{z}\in\mathbb{R}^n$로 나타낸다고 해요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{x}=\mathbf{P}\mathbf{z}=\sum_{j=1}^{n}z_j\mathbf{p}_j,\qquad \mathbf{z}=\mathbf{P}^{-1}\mathbf{x}$$</div>
-<div class="deriv-why"><p>$\mathbf{P}$는 가중합으로 옮기고, $\mathbf{P}^{-1}$은 가중치를 구해요</p>
-<details><summary>자세히</summary><p>$\mathbf{P}$는 새 좌표를 가중합으로 원래 좌표에 옮기고, $\mathbf{P}^{-1}$은 원래 좌표에서 그 가중치들을 구해요.</p></details></div></li>
+<div class="deriv-why"><p>$\mathbf{P}$는 가중합으로 복원, $\mathbf{P}^{-1}$은 가중치(좌표) 추출</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{p}_i^T\mathbf{x}=\sum_{j=1}^{n}z_j(\mathbf{p}_i^T\mathbf{p}_j)=z_i$$</div>
 <div class="deriv-why"><p>축과 내적: 자기 축 1, 다른 축 0</p>
-<details><summary>자세히</summary><p>열들이 정규직교이면 각 축과 내적하는 것만으로 가중치를 읽을 수 있어요. 합에서 해당 가중치만 남아요.</p></details></div></li>
+<details><summary>[왜?] 합에서 $z_i$ 하나만 남는 이유</summary><p>열들이 정규직교하므로 $j=i$항만 $\mathbf{p}_i^T\mathbf{p}_i=1$이고 나머지는 $0$이에요.</p></details></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\mathbf{z}=\mathbf{P}^T\mathbf{x}=\mathbf{P}^{-1}\mathbf{x}$$</div>
 <div class="deriv-why"><p>모든 $i$를 모으면 행이 $\mathbf{p}_i^T$인 $\mathbf{P}^T$</p></div></li>
 </ol>
-<p class="note-stage-result"><b>즉 $\mathbf{P}^T$가 역변환의 역할을 해요.</b> 기하적으로는 원점을 고정한 회전·반사 또는 그 조합으로 축이 바뀌며 길이와 각도를 보존해요. 일부 축만 남기는 차원 축소는 그다음의 별도 단계예요.</p>
-<p class="deriv-check">일반적인 비직교 고유기저에서는 다른 축의 성분이 내적에 섞이므로 $\mathbf{P}^T$로 이 역변환을 대신할 수 없어요.</p>
+<p class="note-stage-result"><b>기하적 의미.</b> $\mathbf{P}^T$는 길이·각도를 보존하는 회전·반사이며, 일부 축만 남기는 차원 축소는 그다음 단계예요.</p>
+<p class="check-trap"><b>주의.</b> 비직교 고유기저에서는 다른 축의 성분이 내적에 섞이므로 $\mathbf{P}^T$로 역변환을 대신할 수 없어요.</p>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-spectral-diagonal"><span class="note-stage-number">3 / 4</span><span>내적으로 대각 성분만 남기기</span></h4>
-<p class="note-stage-goal">행과 열의 내적에서 어떤 성분이 남고 사라지는지 계산해요.</p>
-<h5 class="note-subheading">직교 대각화 $\mathbf{D}=\mathbf{P}^T\mathbf{S}\mathbf{P}$를 오른쪽부터 내적으로 읽기</h5>
+<p class="note-stage-goal"><span class="badge">동치 재표현</span> 직교 대각화 $\mathbf{D}=\mathbf{P}^T\mathbf{S}\mathbf{P}$에서 오른쪽 $\mathbf{S}\mathbf{P}$부터 묶어 비대각이 0이 되는 이유를 확인해요.</p>
 <div class="deriv-body">
-<p class="deriv-lead">아래는 <a href="#s2-diagonal">2.2 대각행렬과 대각화</a>의 직교 대각화 식($\mathbf{D}=\mathbf{P}^T\mathbf{A}\mathbf{P}$에서 $\mathbf{A}=\mathbf{S}$)과 강의 공식을 연결하기 위한 재표현이에요. 오른쪽 두 행렬 $\mathbf{S}\mathbf{P}$부터 묶어 읽으면 왜 비대각 성분이 사라지고 대각선에 고윳값만 남는지 바로 보여요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{S}\mathbf{P}=[\mathbf{S}\mathbf{p}_1\ \cdots\ \mathbf{S}\mathbf{p}_n]=[\lambda_1\mathbf{p}_1\ \cdots\ \lambda_n\mathbf{p}_n]$$</div>
-<div class="deriv-why"><p>오른쪽 $\mathbf{S}\mathbf{P}$ 먼저: 세로줄마다 $\lambda_j$배</p>
-<details><summary>자세히</summary><p>$\mathbf{P}=[\mathbf{p}_1,\dots,\mathbf{p}_n]$의 각 세로줄은 고유벡터라서 $\mathbf{S}$를 곱하면 자기 고윳값 $\lambda_j$배가 돼요(<a href="#s2-evd">2.3 고윳값 분해(EVD)</a> 칠판 유도의 열별 곱셈).</p></details></div></li>
+<div class="deriv-why"><p>오른쪽 $\mathbf{S}\mathbf{P}$ 먼저: 열마다 $\lambda_j$배(<a href="#s2-evd-columns">EVD 열별 곱</a>)</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{P}^T(\mathbf{S}\mathbf{P})=\begin{bmatrix}\mathbf{p}_1^T\\\vdots\\\mathbf{p}_n^T\end{bmatrix}[\lambda_1\mathbf{p}_1\ \cdots\ \lambda_n\mathbf{p}_n],\qquad D_{ij}=\mathbf{p}_i^T(\mathbf{S}\mathbf{p}_j)=\lambda_j(\mathbf{p}_i^T\mathbf{p}_j)$$</div>
-<div class="deriv-why"><p>왼쪽에 $\mathbf{P}^T$: 가로줄 $\mathbf{p}_i^T$와 세로줄 $\lambda_j\mathbf{p}_j$의 내적</p>
-<details><summary>자세히</summary><p>$\mathbf{P}^T$는 고유벡터들이 가로줄(행)로 누운 행렬이에요. 그래서 $(i,j)$ 칸 성분 $D_{ij}$는 $\mathbf{P}^T$의 $i$번째 가로줄 $\mathbf{p}_i^T$와 $\mathbf{S}\mathbf{P}$의 $j$번째 세로줄 $\lambda_j\mathbf{p}_j$의 내적이에요.</p></details></div></li>
+<div class="deriv-why"><p>왼쪽에 $\mathbf{P}^T$: 행 $\mathbf{p}_i^T$와 열 $\lambda_j\mathbf{p}_j$의 내적</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\mathbf{P}^T\mathbf{S}\mathbf{P}=\begin{bmatrix}\lambda_1(\mathbf{p}_1^T\mathbf{p}_1) &amp; \cdots &amp; \lambda_n(\mathbf{p}_1^T\mathbf{p}_n)\\ \vdots &amp; \ddots &amp; \vdots\\ \lambda_1(\mathbf{p}_n^T\mathbf{p}_1) &amp; \cdots &amp; \lambda_n(\mathbf{p}_n^T\mathbf{p}_n)\end{bmatrix}=\begin{bmatrix}\lambda_1 &amp; \cdots &amp; 0\\ \vdots &amp; \ddots &amp; \vdots\\ 0 &amp; \cdots &amp; \lambda_n\end{bmatrix}=\mathbf{D}$$</div>
-<div class="deriv-why"><p>정규직교성: 같은 축끼리 1, 다른 축끼리 0</p>
-<details><summary>자세히</summary><p>대각선 칸($i=j$)은 같은 단위 고유벡터끼리의 내적이라 $\mathbf{p}_i^T\mathbf{p}_i=1$이 되어 $\lambda_i$만 남아요. 비대각선 칸($i\neq j$)은 서로 수직인 고유벡터끼리의 내적이라 $\mathbf{p}_i^T\mathbf{p}_j=0$이 되어 모두 $0$으로 지워져요.</p></details></div></li>
+<div class="deriv-why"><p>정규직교성: $i=j$는 1($\lambda_i$), $i\neq j$는 0</p></div></li>
 </ol>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-spectral-pieces"><span class="note-stage-number">4 / 4</span><span>방향별 행렬 조각을 더하고 검산하기</span></h4>
-<p class="note-stage-goal">분해식을 외적의 합으로 쓰고, 고유벡터에 다시 곱해 확인해요.</p>
-<h5 class="note-subheading">유도: 행렬을 방향별 조각의 합으로</h5>
+<p class="note-stage-goal">$\mathbf{S}=\mathbf{P}\mathbf{D}\mathbf{P}^T$를 방향 $\mathbf{p}_i$와 무게 $\lambda_i$로 된 $n\times n$ 외적 조각 $\lambda_i\mathbf{p}_i\mathbf{p}_i^T$의 합으로 전개해요($n=3$ 칠판 예).</p>
 <div class="deriv-body">
-<p class="deriv-lead">목적은 $\mathbf{S}$ 하나를 "방향 $\mathbf{p}_i$ 하나와 무게 $\lambda_i$ 하나"짜리 조각 $n$개의 합으로 다시 쓰는 거예요. 수업 칠판처럼 $n=3$으로 전개해요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{S}=[\mathbf{p}_1\ \mathbf{p}_2\ \mathbf{p}_3]\begin{bmatrix}\lambda_1 &amp; 0 &amp; 0\\ 0 &amp; \lambda_2 &amp; 0\\ 0 &amp; 0 &amp; \lambda_3\end{bmatrix}\begin{bmatrix}\mathbf{p}_1^T\\ \mathbf{p}_2^T\\ \mathbf{p}_3^T\end{bmatrix}$$</div>
-<div class="deriv-why"><p>분해식을 성분 모양으로 써요</p></div></li>
+<div class="deriv-why"><p>분해식을 열·행 블록으로 써요</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{P}\mathbf{D}=[\lambda_1\mathbf{p}_1\ \lambda_2\mathbf{p}_2\ \lambda_3\mathbf{p}_3]$$</div>
-<div class="deriv-why"><p>대각행렬을 <b>오른쪽</b>에: 열마다 고윳값배</p>
-<details><summary>자세히</summary><p>앞의 두 행렬을 먼저 곱한 열 스케일링이에요. 이 전개에 필요한 것은 이 열 스케일링뿐이에요.</p></details></div></li>
+<div class="deriv-why"><p>대각행렬을 오른쪽에: 열마다 고윳값배</p></div></li>
 <li><div class="deriv-eq">$$[\lambda_1\mathbf{p}_1\ \lambda_2\mathbf{p}_2\ \lambda_3\mathbf{p}_3]\begin{bmatrix}\mathbf{p}_1^T\\ \mathbf{p}_2^T\\ \mathbf{p}_3^T\end{bmatrix}=\lambda_1\mathbf{p}_1\mathbf{p}_1^T+\lambda_2\mathbf{p}_2\mathbf{p}_2^T+\lambda_3\mathbf{p}_3\mathbf{p}_3^T$$</div>
-<div class="deriv-why"><p>열×행 전개: $k$번째 열과 $k$번째 행끼리만</p>
-<details><summary>자세히</summary><p>남은 곱은 "열들을 가로로 붙인 행렬" 곱하기 "행들을 세로로 쌓은 행렬"이에요. 행렬 곱의 열×행 전개(외적 합)에 따라 $k$번째 열과 $k$번째 행끼리만 곱해서 더해요.</p></details></div></li>
+<div class="deriv-why"><p>열×행 전개: $k$번째 열과 $k$번째 행끼리 곱해 합산</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\mathbf{S}=\sum_{i=1}^{n}\lambda_i\mathbf{p}_i\mathbf{p}_i^T$$</div>
-<div class="deriv-why"><p>일반 $n$으로 써요</p></div></li>
+<div class="deriv-why"><p>일반 $n$으로 쓰면 $n\times n$ 외적 조각의 합</p></div></li>
 </ol>
-<p class="note-stage-result"><b>$i\neq j$인 교차항 $\mathbf{p}_i\mathbf{p}_j^T$는 곱의 정의상 처음부터 생기지 않아요. 직교성과는 상관없어요.</b> 각 조각 $\mathbf{p}_i\mathbf{p}_i^T$는 $(n\times1)(1\times n)$이라 $n\times n$ 행렬이에요. 고유벡터 하나를 세로와 가로로 곱해 만든 행렬에 $\lambda_i$를 곱하고, 이것을 $n$개 모두 더하면 원래 $\mathbf{S}$예요.</p>
-<p>직교성이 실제로 쓰이는 곳은 이 합 $\sum_{i=1}^{n}\lambda_i\mathbf{p}_i\mathbf{p}_i^T$를 다시 고유벡터에 곱할 때예요. 아래는 강의 공식을 확인하기 위한 재구성이에요. $\mathbf{p}_i^T\mathbf{p}_j$가 $i=j$일 때만 1이므로 조각 하나만 남아요.</p>
+<p class="check-trap"><b>주의.</b> $i\neq j$ 교차항 $\mathbf{p}_i\mathbf{p}_j^T$가 없는 것은 직교성 때문이 아니라 열×행 곱의 정의상 처음부터 생기지 않기 때문이에요. 직교성이 쓰이는 곳은 <span class="badge">재구성</span> 아래처럼 고유벡터 $\mathbf{p}_j$를 다시 곱해 $\mathbf{p}_i^T\mathbf{p}_j=\delta_{ij}$로 한 조각만 남길 때예요.</p>
 $$\mathbf{S}\mathbf{p}_j=\sum_{i=1}^{n}\lambda_i\mathbf{p}_i(\mathbf{p}_i^T\mathbf{p}_j)=\lambda_j\mathbf{p}_j$$
 </div>
 </div>
@@ -1176,21 +1060,18 @@ $$\mathbf{S}\mathbf{p}_j=\sum_{i=1}^{n}\lambda_i\mathbf{p}_i(\mathbf{p}_i^T\math
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_02_%EA%B3%A0%EC%9C%A0%EB%B2%A1%ED%84%B0%EC%99%80_%EB%8C%80%EC%B9%AD%ED%96%89%EB%A0%AC.html">행렬 성분을 바꾸며 대칭일 때만 두 고유 방향이 수직인지 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_02_%EA%B3%A0%EC%9C%A0%EB%B2%A1%ED%84%B0%EC%99%80_%EB%8C%80%EC%B9%AD%ED%96%89%EB%A0%AC.html" rel="noopener noreferrer" target="_self">고유벡터와 대칭행렬 실험</a>에서 비교해 보세요.</p>
 
 <div class="layer prof"><span class="layer-title">교수님 말씀</span>
-<p>푸리에 변환에서 신호를 성분별로 보듯, 스펙트럼 정리는 행렬의 작용을 고유방향별 성분으로 나누어 봐요.</p>
-<blockquote>“내가 수학은 언어고 수학을 잘해야 된다, 그런 얘기를 참 많이 하는데”</blockquote>
-<p>공학 문제 대부분이 이런 기초 수학으로 표현된다는 맥락이에요. 앞으로 다룰 행렬은 항상 대칭이고, 선형대수를 배우지 않은 학생도 있을 수 있어 복습한다고 밝혔어요.</p>
 <blockquote>“diagonal matrix는 뒤에다 곱하나 앞에다 곱하나 교환법칙이 성립하거든요”</blockquote>
-<p class="note">일반적으로 $\mathbf P\mathbf D\ne\mathbf D\mathbf P$예요. 이 전개에서는 오른쪽 곱으로 각 열의 배율을 바꿔요.</p>
-<p>열×행 곱의 구조 때문에 이 계산에서는 교차항(cross-correlation term)이 처음부터 생기지 않아요.</p>
+<p>푸리에 변환처럼 행렬을 고유방향 성분으로 나눈다고 소개했어요(참고: 일반적으로 $\mathbf{P}\mathbf{D}\neq\mathbf{D}\mathbf{P}$이며, 위 전개는 오른쪽 열 스케일링을 써요).</p>
 </div>
+<p class="stage-bridge">고윳값이 중근일 때도 대칭행렬의 고유벡터들을 서로 직교하는 단위기저로 직접 만들어 복원할 수 있을까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">실수 대칭행렬은 정규직교 고유기저를 선택할 수 있어요. 이때 서로 다른 고윳값의 고유벡터는 직교하고, 같은 고윳값에서 고른 기저는 필요할 때 직교화해요. 그 열들을 모은 $\mathbf{P}$에서는 내적으로 좌표를 읽는 $\mathbf{P}^T$가 역변환이라 $\mathbf{P}^{-1}=\mathbf{P}^T$예요. 이 선택으로 방향별 조각의 합을 쓸 수 있어요.</p>
+<p class="sum-lead">실수 대칭행렬 $\mathbf{S}$는 실수 고윳값과 정규직교 고유기저 $\mathbf{P}$($\mathbf{P}^{-1}=\mathbf{P}^T$)를 가지며, $\mathbf{S}=\mathbf{P}\mathbf{D}\mathbf{P}^T=\sum_{i=1}^n\lambda_i\mathbf{p}_i\mathbf{p}_i^T$로 분해돼요.</p>
 <p class="panel-label">용어</p>
 <dl class="terms">
-<dt>스펙트럼 정리(spectral theorem)</dt><dd>대칭행렬은 ${\mathbf{S}=\mathbf{P}\mathbf{D}\mathbf{P}^T}$로 분해되고 고윳값은 모두 실수예요.</dd>
-<dt>대칭행렬(symmetric matrix)</dt><dd>$\mathbf{S}^T=\mathbf{S}$인 정방행렬이에요. 데이터 공분산 행렬이 여기에 속해요.</dd>
-<dt>직교행렬(orthogonal matrix)</dt><dd>열이 정규직교인 정방행렬이에요. $\mathbf{P}^T\mathbf{P}=\mathbf{I}$라서 $\mathbf{P}^{-1}=\mathbf{P}^T$이고, 길이와 각도를 보존해요.</dd>
-<dt>교차항</dt><dd>열×행 곱의 정의상 처음부터 생기지 않아요. 직교성 때문이 아니에요.</dd>
+<dt>스펙트럼 정리(spectral theorem)</dt><dd>대칭행렬은 ${\mathbf{S}=\mathbf{P}\mathbf{D}\mathbf{P}^T}$로 분해되고 고윳값은 모두 실수</dd>
+<dt>대칭행렬(symmetric matrix)</dt><dd>$\mathbf{S}^T=\mathbf{S}$인 정방행렬(데이터 공분산 행렬이 해당)</dd>
+<dt>직교행렬(orthogonal matrix)</dt><dd>열이 정규직교인 정방행렬($\mathbf{P}^T\mathbf{P}=\mathbf{I}$, $\mathbf{P}^{-1}=\mathbf{P}^T$, 길이·각도 보존)</dd>
+<dt>교차항</dt><dd>열×행 곱의 정의상 처음부터 생기지 않음(직교성 때문이 아님)</dd>
 </dl>
 <p class="panel-label">핵심 식</p>
 <ul class="eq-list">
@@ -1223,6 +1104,10 @@ $$\mathbf{S}\mathbf{p}_j=\sum_{i=1}^{n}\lambda_i\mathbf{p}_i(\mathbf{p}_i^T\math
 </svg><figcaption>첫 선은 그대로 두고, 둘째 선만 직각이 되게 돌렸어요.</figcaption></figure>
 </div>
 <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway">
+<p><b>대칭행렬 ${\mathbf{A}=\begin{bmatrix}3 &amp; 2 &amp; 2\\ 2 &amp; 3 &amp; 2\\ 2 &amp; 2 &amp; 3\end{bmatrix}}$은 중근 $\lambda=1$의 2차원 고유공간을 Gram–Schmidt로 직교화하고 모두 정규화하면 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$와 $\mathbf{A}=\sum_{i=1}^3\lambda_i\mathbf{p}_i\mathbf{p}_i^T$를 만족해요.</b></p>
+<p>서로 다른 고윳값($1$과 $7$)의 고유벡터는 자동으로 직교하지만, 같은 고윳값($\lambda=1$) 안의 두 기저는 직접 수직으로 맞춰야 해요.</p>
+</div>
 <nav class="note-stage-nav" aria-label="계산 단계">
 <a href="#s3-example-eigenvalues" aria-current="step">1. 고윳값</a>
 <a href="#s3-example-eigenspaces">2. 고유공간</a>
@@ -1230,127 +1115,93 @@ $$\mathbf{S}\mathbf{p}_j=\sum_{i=1}^{n}\lambda_i\mathbf{p}_i(\mathbf{p}_i^T\math
 <a href="#s3-example-normalize">4. 정규화</a>
 <a href="#s3-example-verify">5. 검산</a>
 </nav>
-<p>목적은 <a href="#s3-spectral">3.1 대칭행렬은 직교 고유벡터로 쪼개져요</a>의 ${\mathbf{S}=\mathbf{P}\mathbf{D}\mathbf{P}^T}$를 숫자로 확인하는 거예요. 네 점 예제의 $\mathbf S$는 고윳값이 3과 1이라 각 고유공간에 방향이 하나씩 있었어요. 같은 고윳값에 독립인 방향이 둘 있을 때도 직각인 축을 고를 수 있는지 보려고, 수업의 $3\times3$ 대칭행렬을 써요.</p>
-<p>${\mathbf{A}=\begin{bmatrix}3 &amp; 2 &amp; 2\\ 2 &amp; 3 &amp; 2\\ 2 &amp; 2 &amp; 3\end{bmatrix}}$는 대각 성분이 3, 나머지가 2라서 $\mathbf{A}^T=\mathbf{A}$예요.</p>
+<p>네 점 예제의 $\mathbf{S}$는 단일근($3,1$)뿐이어서, 중근에서도 정규직교 기저를 만드는 과정을 확인하려고 이 $3\times 3$ 대칭행렬($\mathbf{A}^T=\mathbf{A}$)을 써요.</p>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-example-eigenvalues"><span class="note-stage-number">1 / 5</span><span>가능한 배율 찾기</span></h4>
-<p class="note-stage-goal">영벡터가 아닌 해가 존재할 조건으로 고윳값을 구해요.</p>
-<h5 class="note-subheading">고윳값을 구하는 목적</h5>
+<p class="note-stage-goal">$\mathbf{x}=(x_1,x_2,x_3)^T\neq\mathbf{0}$ 해가 존재할 조건 $\det(\mathbf{A}-\lambda\mathbf{I})=0$으로 고윳값을 구해요.</p>
 <div class="deriv-body">
-<p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
-<p class="deriv-lead">고유벡터 $\mathbf{x}$는 행렬을 곱한 결과가 자기 자신의 $\lambda$배가 되는, $\mathbf{0}$이 아닌 벡터예요. $\mathbf{x}=(x_1,x_2,x_3)^T$는 아직 모르는 세 성분을 가진 열벡터이고, $\lambda$는 그 배율이에요. 먼저 가능한 배율을 찾고, 그다음 그 배율을 갖는 벡터를 찾아요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{A}\mathbf{x}=\lambda\mathbf{x}=\lambda\mathbf{I}\mathbf{x}$$</div>
-<div class="deriv-why"><p>$\mathbf{I}$는 $\mathbf{I}\mathbf{x}=\mathbf{x}$인 $3\times3$ 단위행렬</p></div></li>
+<div class="deriv-why"><p>$\mathbf{I}$는 $3\times 3$ 단위행렬</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{A}\mathbf{x}-\lambda\mathbf{I}\mathbf{x}=\mathbf{0}$$</div>
 <div class="deriv-why"><p>양변에서 $\lambda\mathbf{I}\mathbf{x}$를 빼요</p></div></li>
 <li><div class="deriv-eq">$$(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$$</div>
-<div class="deriv-why"><p>공통인 $\mathbf{x}$를 묶어요</p></div></li>
+<div class="deriv-why"><p>$\mathbf{x}$로 묶기 → 역행렬 없음 $\iff\det(\mathbf{A}-\lambda\mathbf{I})=0$</p></div></li>
 </ol>
-<p>$\mathbf{A}-\lambda\mathbf{I}$에 역행렬이 있다면 양변에 곱해서 $\mathbf{x}=\mathbf{0}$이 돼요. 원하는 것은 영벡터가 아닌 해이므로 역행렬이 없어야 해요. 정사각행렬에서는 역행렬이 없다는 조건과 행렬식이 $0$이라는 조건이 같아요. 그래서 가능한 배율을 찾는 특성방정식은 $\det(\mathbf{A}-\lambda\mathbf{I})=0$이에요.</p>
-<h5 class="note-subheading">행렬식을 일반적인 절차로 계산해요</h5>
-<p class="deriv-lead">수업과 슬라이드의 결과를 따라갈 수 있도록 계산을 재구성했어요. 첫째 행을 기준으로 여인수 전개해요. 각 칸의 행과 열을 지운 $2\times2$ 행렬식을 그 칸의 값에 곱하고, 부호를 차례로 $+,-,+$로 붙여 더하는 방법이에요.</p>
+<h5 class="note-subheading"><span class="badge">재구성</span> 첫째 행 여인수 전개로 특성다항식 풀기</h5>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{A}-\lambda\mathbf{I}=\begin{bmatrix}3-\lambda&amp;2&amp;2\\2&amp;3-\lambda&amp;2\\2&amp;2&amp;3-\lambda\end{bmatrix}=\begin{bmatrix}a&amp;2&amp;2\\2&amp;a&amp;2\\2&amp;2&amp;a\end{bmatrix}$$</div>
-<div class="deriv-why"><p>대각의 $3$에서만 $\lambda$를 빼고, 임시 이름 $a=3-\lambda$</p>
-<details><summary>자세히</summary><p>단위행렬은 대각만 $1$이에요. $a$는 계산 중에만 쓰는 이름이에요.</p></details></div></li>
+<div class="deriv-why"><p>대각 $3$에서만 $\lambda$를 빼고 임시 이름 $a=3-\lambda$</p></div></li>
 <li><div class="deriv-eq">$$\det\begin{bmatrix}b&amp;c\\d&amp;e\end{bmatrix}=be-cd$$</div>
-<div class="deriv-why"><p>도구: $2\times2$ 행렬식의 규칙</p></div></li>
+<div class="deriv-why"><p>도구: $2\times 2$ 행렬식 규칙</p></div></li>
 <li><div class="deriv-eq">$$p_A(\lambda)=a\det\begin{bmatrix}a&amp;2\\2&amp;a\end{bmatrix}-2\det\begin{bmatrix}2&amp;2\\2&amp;a\end{bmatrix}+2\det\begin{bmatrix}2&amp;a\\2&amp;2\end{bmatrix}$$</div>
-<div class="deriv-why"><p>첫째 행으로 여인수 전개, 부호 $+,-,+$</p>
-<details><summary>자세히</summary><p>첫째 칸 $a$의 행과 열을 지우면 대각이 $a,a$인 행렬이 남아요. 둘째 칸 $2$에서는 첫째 행과 둘째 열을, 셋째 칸 $2$에서는 첫째 행과 셋째 열을 지워요.</p></details></div></li>
+<div class="deriv-why"><p>첫째 행 여인수 전개(부호 $+,-,+$)</p>
+<details><summary>[왜?] $2\times 2$ 소행렬 만드는 법</summary><p>첫째 행의 각 칸이 속한 행과 열을 지우고 남은 $2\times 2$ 행렬식을 그 칸 값에 곱해요.</p></details></div></li>
 <li><div class="deriv-eq">$$p_A(\lambda)=a(a^2-4)-2(2a-4)+2(4-2a)$$</div>
-<div class="deriv-why"><p>$2\times2$ 규칙으로 계산해요</p></div></li>
+<div class="deriv-why"><p>$2\times 2$ 규칙 적용</p></div></li>
 <li><div class="deriv-eq">$$a^2-4=(a-2)(a+2),\qquad 2a-4=2(a-2),\qquad 4-2a=-2(a-2)$$</div>
-<div class="deriv-why"><p>세 괄호를 각각 인수분해: 공통인수 $a-2$</p></div></li>
+<div class="deriv-why"><p>공통인수 $a-2$ 드러내기</p></div></li>
 <li><div class="deriv-eq">$$p_A(\lambda)=a(a-2)(a+2)-4(a-2)-4(a-2)$$</div>
-<div class="deriv-why"><p>인수분해한 괄호를 넣어요</p></div></li>
+<div class="deriv-why"><p>인수분해한 괄호 대입</p></div></li>
 <li><div class="deriv-eq">$$p_A(\lambda)=(a-2)\bigl[a(a+2)-4-4\bigr]$$</div>
-<div class="deriv-why"><p>공통인수 $a-2$를 밖으로</p></div></li>
+<div class="deriv-why"><p>공통인수 $a-2$ 묶기</p></div></li>
 <li><div class="deriv-eq">$$p_A(\lambda)=(a-2)\textcolor{#3182f6}{(a^2+2a-8)}$$</div>
-<div class="deriv-why"><p>대괄호 안을 정리해요</p></div></li>
+<div class="deriv-why"><p>대괄호 안 정리</p></div></li>
 <li><div class="deriv-eq">$$a^2+2a-8=(a+4)(a-2)$$</div>
-<div class="deriv-why"><p>곱해서 $-8$, 더해서 $2$인 수는 $4$와 $-2$</p></div></li>
+<div class="deriv-why"><p>이차식 인수분해</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$p_A(\lambda)=(a-2)^2(a+4)=(1-\lambda)^2(7-\lambda)$$</div>
-<div class="deriv-why"><p>$a=3-\lambda$를 되돌려 넣어요</p></div></li>
+<div class="deriv-why"><p>$a=3-\lambda$ 되돌려 넣기 → 근은 $\lambda=1$(중근), $7$</p></div></li>
 </ol>
-<p>곱이 $0$이 되려면 $1-\lambda=0$이거나 $7-\lambda=0$이어야 하므로 고윳값은 $\lambda=1,7$이에요. $\lambda=1$은 같은 인수가 두 번 곱해진 중근이에요. 부호를 바꾸어 쓰면 노트와 같은 $p_A(\lambda)=-(\lambda-1)^2(\lambda-7)$이에요. 슬라이드는 서로 다른 고윳값을 $\lambda_1=1$, $\lambda_2=7$로 번호 붙였어요.</p>
-<h5 class="note-subheading">행을 더하는 요령은 언제 쓸까요?</h5>
-<p>이 예제는 각 열에 $a$ 하나와 $2$ 두 개가 있어 열의 합이 모두 $a+4$예요. 첫째 행에 둘째·셋째 행을 더하면 첫째 행이 $(a+4,a+4,a+4)$가 되므로 공통인수 $a+4$를 꺼낼 수 있어요. 다른 행을 더해도 행렬식의 값은 같고, 한 행 전체의 공통인수는 행렬식 밖으로 꺼낼 수 있기 때문이에요. 모든 열의 합이 같을 때 활용할 수 있는 계산 단축이에요. 처음 보는 행렬에서도 위의 여인수 전개는 적용할 수 있어요.</p>
-<p class="note-stage-result"><b>여기서 얻은 결과.</b> 고윳값은 1과 7이고, 1은 중근이에요. 다음에는 각 값을 연립방정식에 대입해요.</p>
+<details class="check-num"><summary>[조건] 행을 더해 공통인수 $(a+4)$를 꺼내는 단축 요령</summary><p>모든 열의 합이 $a+4$로 같을 때만 첫째 행에 둘째·셋째 행을 더해 $(a+4)$를 꺼낼 수 있어요(행 덧셈은 행렬식 보존). 일반 행렬에는 위의 여인수 전개를 써요.</p></details>
+<p class="note-stage-result"><b>결과.</b> $p_A(\lambda)=-(\lambda-1)^2(\lambda-7)=0$이므로 고윳값은 $\lambda=1$(중근)과 $\lambda=7$이에요.</p>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-example-eigenspaces"><span class="note-stage-number">2 / 5</span><span>각 배율에 맞는 방향 찾기</span></h4>
-<p class="note-stage-goal">앞에서 구한 고윳값을 대입해 각 고유공간의 기저를 구해요.</p>
-<h5 class="note-subheading">배율에 맞는 벡터를 찾아요</h5>
-<p>행렬식 계산으로 배율 $\lambda$를 찾았지만 벡터 $\mathbf{x}$는 아직 몰라요. 찾은 배율을 원래 조건 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$에 대입해 세 성분을 구해요. 행렬식 $\det(\mathbf{A}-\lambda\mathbf{I})$은 숫자 하나이고, $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}$는 세 성분을 가진 벡터예요.</p>
-<h5 class="note-subheading">먼저 $\lambda=1$을 넣어요</h5>
+<p class="note-stage-goal">구한 $\lambda$를 벡터 방정식 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$에 넣어 각 고유공간의 기저를 구해요.</p>
+<h5 class="note-subheading">$\lambda=1$ 대입: $(\mathbf{A}-\mathbf{I})\mathbf{x}=\mathbf{0}$</h5>
 <div class="deriv-body">
-<p class="deriv-lead">조건 $\mathbf{A}\mathbf{x}=\mathbf{x}$는 양변에서 $\mathbf{x}=\mathbf{I}\mathbf{x}$를 빼면 $(\mathbf{A}-\mathbf{I})\mathbf{x}=\mathbf{0}$이 돼요. 이 조건을 성분별로 읽어요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\begin{bmatrix}2&amp;2&amp;2\\2&amp;2&amp;2\\2&amp;2&amp;2\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix}$$</div>
-<div class="deriv-why"><p>$(\mathbf{A}-\mathbf{I})\mathbf{x}=\mathbf{0}$을 그대로 써요</p></div></li>
+<div class="deriv-why"><p>$\mathbf{A}-\mathbf{I}$ 대입</p></div></li>
 <li><div class="deriv-eq">$$\begin{bmatrix}2x_1+2x_2+2x_3\\2x_1+2x_2+2x_3\\2x_1+2x_2+2x_3\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix}$$</div>
-<div class="deriv-why"><p>행마다 행 성분과 $x$ 성분을 곱해 더해요</p>
-<details><summary>자세히</summary><p>행렬과 열벡터의 곱에서는 행렬의 한 행과 열벡터의 같은 위치 성분을 곱해 더한 값이 결과 벡터의 한 성분이 돼요. 첫째 행 $(2,2,2)$로 계산한 첫째 성분은 $2\cdot x_1+2\cdot x_2+2\cdot x_3$예요. 오른쪽 첫째 성분이 $0$이므로 이 합도 $0$이어야 해요.</p></details></div></li>
+<div class="deriv-why"><p>행×열 성분 곱 합산</p>
+<details><summary>[표기] 첫째 성분 계산</summary><p>첫째 행 $(2,2,2)$와 $(x_1,x_2,x_3)^T$를 곱해 더한 $2x_1+2x_2+2x_3=0$이에요.</p></details></div></li>
 <li><div class="deriv-eq">$$x_1+x_2+x_3=0,\qquad x_1=-x_2-x_3$$</div>
 <div class="deriv-why"><p>세 식이 같아 조건은 하나: $2$로 나누고 $x_1$ 정리</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}-s-t\\s\\t\end{bmatrix}=s\begin{bmatrix}-1\\1\\0\end{bmatrix}+t\begin{bmatrix}-1\\0\\1\end{bmatrix}$$</div>
-<div class="deriv-why"><p>자유변수 $x_2=s$, $x_3=t$로 모든 해를 적어요</p>
-<details><summary>자세히</summary><p>$x_2,x_3$는 자유롭게 고를 수 있고, 그 값을 고르면 $x_1$이 정해져요. 이런 변수를 자유변수라고 해요.</p></details></div></li>
+<div class="deriv-why"><p>자유변수 $x_2=s$, $x_3=t$로 일반해 표시</p></div></li>
 <li><div class="deriv-eq">$$E_1=\operatorname{span}\left[\begin{bmatrix}-1\\1\\0\end{bmatrix},\begin{bmatrix}-1\\0\\1\end{bmatrix}\right]$$</div>
-<div class="deriv-why"><p>$(s,t)=(1,0)$과 $(0,1)$의 두 벡터가 기저</p>
-<details><summary>자세히</summary><p>서로 상수배가 아닌 두 벡터의 조합으로 모든 해를 만들 수 있어요. 해 전체를 고유공간 $E_1$, 그 공간을 만드는 독립적인 두 벡터를 기저라고 해요. $\operatorname{span}$은 이처럼 상수배하고 더해서 만드는 벡터 전체를 뜻해요.</p></details></div></li>
+<div class="deriv-why"><p>$(s,t)=(1,0),(0,1)$ 두 벡터가 $E_1$의 기저</p>
+<details><summary>[용어] 고유공간과 $\operatorname{span}$</summary><p>해 전체를 고유공간 $E_1$, 두 독립 벡터의 모든 선형결합 집합을 $\operatorname{span}$이라 해요.</p></details></div></li>
 </ol>
-<p class="deriv-check">고유공간에는 영벡터도 포함하지만, 고유벡터를 고를 때는 영벡터를 제외해요. 여기서는 자유변수가 둘임을 직접 확인했으므로 $E_1$이 2차원이에요. 일반 행렬에서 중근이라는 사실만으로 독립적인 고유벡터가 두 개 있다고 결론 내릴 수는 없어요.</p>
-<h5 class="note-subheading">이어서 $\lambda=7$을 넣어요</h5>
-<p class="deriv-lead">같은 곱셈 규칙으로 $(\mathbf{A}-7\mathbf{I})\mathbf{x}=\mathbf{0}$을 성분별로 풀어 써요.</p>
+<p class="check-trap"><b>주의.</b> 고유공간에는 영벡터도 포함되지만 고유벡터에서는 제외해요. 일반 행렬에서는 중근만으로 2차원 고유공간을 단정할 수 없고, 자유변수 개수로 직접 확인해야 해요.</p>
+<h5 class="note-subheading">$\lambda=7$ 대입: $(\mathbf{A}-7\mathbf{I})\mathbf{x}=\mathbf{0}$</h5>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\begin{bmatrix}-4&amp;2&amp;2\\2&amp;-4&amp;2\\2&amp;2&amp;-4\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix}$$</div>
-<div class="deriv-why"><p>$(\mathbf{A}-7\mathbf{I})\mathbf{x}=\mathbf{0}$</p></div></li>
+<div class="deriv-why"><p>$\mathbf{A}-7\mathbf{I}$ 대입</p></div></li>
 <li><div class="deriv-eq">$$\begin{aligned}-4x_1+2x_2+2x_3&amp;=0\\2x_1-4x_2+2x_3&amp;=0\\2x_1+2x_2-4x_3&amp;=0\end{aligned}$$</div>
 <div class="deriv-why"><p>행마다 곱해 세 식으로</p></div></li>
 <li><div class="deriv-eq">$$\begin{aligned}-2x_1+x_2+x_3&amp;=0\\x_1-2x_2+x_3&amp;=0\\x_1+x_2-2x_3&amp;=0\end{aligned}$$</div>
-<div class="deriv-why"><p>각 식을 $2$로 나눠요</p></div></li>
+<div class="deriv-why"><p>각 식을 $2$로 나눔</p></div></li>
 <li><div class="deriv-eq">$$(-2x_1+x_2+x_3)-(x_1-2x_2+x_3)=-3x_1+3x_2=0$$</div>
-<div class="deriv-why"><p>첫째 − 둘째: $x_3$가 없어져 $x_1=x_2$</p></div></li>
+<div class="deriv-why"><p>첫째 − 둘째: $x_3$ 소거 → $x_1=x_2$</p></div></li>
 <li><div class="deriv-eq">$$(x_1-2x_2+x_3)-(x_1+x_2-2x_3)=-3x_2+3x_3=0$$</div>
-<div class="deriv-why"><p>둘째 − 셋째: $x_1$이 없어져 $x_2=x_3$</p></div></li>
+<div class="deriv-why"><p>둘째 − 셋째: $x_1$ 소거 → $x_2=x_3$</p></div></li>
 <li><div class="deriv-eq">$$E_7=\operatorname{span}\left[\begin{bmatrix}1\\1\\1\end{bmatrix}\right]$$</div>
-<div class="deriv-why"><p>셋 다 $t$: 해는 $t(1,1,1)^T$, 1차원</p>
-<details><summary>자세히</summary><p>셋 다 $t$로 놓으면 원래 세 식도 모두 $0$이 되므로 모든 해는 $t(1,1,1)^T$예요. 자유변수 하나라서 고유공간은 1차원이에요.</p></details></div></li>
+<div class="deriv-why"><p>$x_1=x_2=x_3=t$: 자유변수 1개(1차원)</p></div></li>
 </ol>
-<p>이 예제에서는 고윳값 $1$에서 독립적인 방향 두 개, 고윳값 $7$에서 방향 하나를 얻었어요. 고유벡터는 각 방향의 상수배까지 포함해 무한히 많아요. 이제 $\mathbf{P}$의 열로 쓸 대표 벡터 세 개를 $\mathbf{x}_1=(-1,1,0)^T$, $\mathbf{x}_2=(-1,0,1)^T$, $\mathbf{x}_3=(1,1,1)^T$라고 부를게요. 앞에서 $x_1,x_2,x_3$는 한 벡터의 성분이었고, 여기의 굵은 $\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3$는 각각 벡터 전체예요.</p>
-<p class="note-stage-result"><b>여기서 얻은 결과.</b> 고윳값 1에서는 독립인 방향 두 개, 고윳값 7에서는 방향 한 개를 얻었어요.</p>
+<p class="note-stage-result"><b>대표 벡터 이름.</b> 성분 $x_1,x_2,x_3$과 구별해 굵은 글씨로 $\mathbf{x}_1=(-1,1,0)^T$, $\mathbf{x}_2=(-1,0,1)^T$($\lambda=1$), $\mathbf{x}_3=(1,1,1)^T$($\lambda=7$)라 불러요.</p>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-example-orthogonalize"><span class="note-stage-number">3 / 5</span><span>같은 공간 안에서 수직으로 만들기</span></h4>
-<p class="note-stage-goal">먼저 내적을 확인하고, 서로 수직이 아닌 두 기저 벡터에 Gram–Schmidt를 적용해요.</p>
-<h5 class="note-subheading">직교성 점검</h5>
-<p>이 $\mathbf{A}$는 실수 대칭행렬이므로 서로 다른 고윳값의 고유벡터는 직교해요. 실제로 $\mathbf{x}_3^T\mathbf{x}_1=0$, $\mathbf{x}_3^T\mathbf{x}_2=0$이에요. 같은 고윳값의 두 벡터는 $\mathbf{x}_1^T\mathbf{x}_2=1\neq0$이라 직교하지 않아요.</p>
-<h5 class="note-subheading">Gram-Schmidt 직교화</h5>
-<p>직교화는 서로 독립인 벡터들이 표현하는 공간은 유지하면서, 벡터들을 서로 수직이 되도록 바꾸는 과정이에요. 여기서는 $\mathbf{x}_1,\mathbf{x}_2$가 만드는 평면을 그대로 표현하는 직교 기저가 필요해요. 그 기저를 만드는 방법이 Gram–Schmidt(그람–슈미트)예요. 수업에서는 직접 해 보라고 맡겼고 슬라이드에는 결과만 있어요. 다음 작은 예와 연결 설명은 이해를 위한 재구성이에요.</p>
-<h5 class="note-subheading">먼저 평면의 두 벡터로 생각해요</h5>
-<p>$\mathbf{u}=(1,0)^T$, $\mathbf{v}=(1,1)^T$는 서로 수직이 아니지만 평면 전체를 표현할 수 있어요. $\mathbf{v}$에는 $\mathbf{u}$와 나란한 성분 $(1,0)^T$와 수직인 성분 $(0,1)^T$가 함께 있어요.</p>
-$$\mathbf{v}=\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}1\\0\end{bmatrix}+\begin{bmatrix}0\\1\end{bmatrix}$$
-<p>첫 벡터 $\mathbf{u}$는 그대로 두고, 둘째 벡터에서 첫 벡터 방향의 성분을 빼면 수직인 부분만 남아요.</p>
-$$\mathbf{w}=\mathbf{v}-\mathbf{u}=\begin{bmatrix}0\\1\end{bmatrix},\qquad \mathbf{u}^T\mathbf{w}=0$$
-<p>새 벡터 $\mathbf{u},\mathbf{w}$로도 평면 전체를 표현할 수 있어요. $\mathbf{w}=\mathbf{v}-\mathbf{u}$이고 반대로 $\mathbf{v}=\mathbf{w}+\mathbf{u}$이므로 원래 두 벡터와 새 두 벡터가 만드는 공간은 같아요. 데이터를 한 축으로 줄이는 사영과 달리, 두 기준 방향을 모두 유지한 채 기저를 바꾸는 거예요.</p>
-<h5 class="note-subheading">방향이 비스듬해도 같은 원리예요</h5>
-<p>$\mathbf{v}$를 $\mathbf{u}$ 위로 수직으로 내려 얻는 그림자 벡터가 사영(projection)이에요. 이 사영은 $\mathbf{u}$와 나란하므로 $c\mathbf{u}$로 쓸 수 있어요. $\mathbf{w}=\mathbf{v}-c\mathbf{u}$가 $\mathbf{u}$와 수직이 되도록 내적을 0으로 놓으면 $c=(\mathbf{u}^T\mathbf{v})/(\mathbf{u}^T\mathbf{u})$를 얻어요. $\mathbf{u}$의 길이가 1이라는 가정 없이 쓰는 식이에요. 아래 실제 계산에서는 $\mathbf{u}$ 자리에 $\mathbf{x}_1$, $\mathbf{v}$ 자리에 $\mathbf{x}_2$를 넣어요.</p>
-<h5 class="note-subheading">1028의 사영 공식을 다시 써요</h5>
-<p><a href="../1028/정리노트_1028_PCA.html#s4-projection-recall">1028의 직교사영 복습</a>에서는 벡터 $\mathbf{x}$를 방향 $\mathbf{b}$에 사영해 $\lambda\mathbf{b}$를 구했어요. 여기서는 $\mathbf{x}$ 대신 $\mathbf{x}_2$, $\mathbf{b}$ 대신 $\mathbf{x}_1$, 계수 $\lambda$ 대신 $c$를 넣어요. 이 $\lambda$는 당시 사영 계수의 이름이고, 지금 예제의 고윳값 1·7과는 구별해요.</p>
-$$c=\frac{\mathbf{x}_1^T\mathbf{x}_2}{\mathbf{x}_1^T\mathbf{x}_1},\qquad
-\underbrace{c\mathbf{x}_1}_{\text{사영한 성분}},\qquad
-\underbrace{\mathbf{x}_2-c\mathbf{x}_1}_{\text{빼고 남은 벡터}}$$
-<p>사영에서는 첫 방향의 그림자를 구했고, 이번 직교화에서는 그 그림자를 빼서 첫 방향에 수직인 벡터를 얻어요. $\mathbf{x}_1$은 길이가 $\sqrt2$이므로 분모 $\mathbf{x}_1^T\mathbf{x}_1=2$가 필요해요. 단위벡터일 때만 분모가 1로 단순해져요.</p>
-<h5 class="note-subheading">바꾼 벡터도 고유벡터일까요?</h5>
-<p>여기서 $\mathbf{x}_1,\mathbf{x}_2$는 같은 고윳값 1에 속하므로, 선형결합한 결과가 영벡터가 아니면 여전히 고윳값 1의 고유벡터예요. 서로 독립인 두 벡터에서 한 벡터의 배수를 빼므로 아래 결과도 영벡터가 아니에요. 서로 다른 고윳값의 고유벡터들을 임의로 섞으면 고유벡터라는 성질을 잃을 수 있어요. 같은 고윳값에 속할 때 허용되는 이유는 임의의 스칼라 $\alpha,\beta$에 대해 다음 식으로 확인해요.</p>
+<p class="note-stage-goal">서로 다른 고윳값끼리는 $\mathbf{x}_3^T\mathbf{x}_1=\mathbf{x}_3^T\mathbf{x}_2=0$으로 이미 직교하지만, 같은 고윳값의 두 벡터는 $\mathbf{x}_1^T\mathbf{x}_2=1\neq 0$이라 Gram–Schmidt로 직교화해요.</p>
+<p><span class="badge">재구성</span> <b>원리(1028 사영 재사용).</b> 평면에서 $\mathbf{u}=(1,0)^T$, $\mathbf{v}=(1,1)^T$를 직교화하려면 $\mathbf{v}$에서 $\mathbf{u}$ 방향 그림자 $c\mathbf{u}$를 빼요(<a href="../1028/정리노트_1028_PCA.html#s4-projection-recall">1028 직교사영</a>에서 $\mathbf{x}\to\mathbf{x}_2$, $\mathbf{b}\to\mathbf{x}_1$, $\lambda\to c$). $\mathbf{x}_1$은 길이 $\sqrt{2}$이므로 분모 $\mathbf{x}_1^T\mathbf{x}_1=2$가 필요해요.</p>
+$$c=\frac{\mathbf{x}_1^T\mathbf{x}_2}{\mathbf{x}_1^T\mathbf{x}_1},\qquad \underbrace{c\mathbf{x}_1}_{\text{사영한 성분}},\qquad \underbrace{\mathbf{x}_2-c\mathbf{x}_1}_{\text{빼고 남은 벡터}}$$
+<p><b>고유벡터 성질 보존.</b> $\mathbf{x}_1,\mathbf{x}_2$가 같은 고윳값 1에 속하므로 영이 아닌 선형결합 $\alpha\mathbf{x}_1+\beta\mathbf{x}_2$도 여전히 $\lambda=1$의 고유벡터예요(서로 다른 고윳값 벡터를 섞으면 성질 상실).</p>
 $$\mathbf{A}(\alpha\mathbf{x}_1+\beta\mathbf{x}_2)=\alpha\mathbf{A}\mathbf{x}_1+\beta\mathbf{A}\mathbf{x}_2=1\cdot(\alpha\mathbf{x}_1+\beta\mathbf{x}_2)$$
-<h5 class="note-subheading">벡터를 바꿔도 세 번째 벡터에 수직일까요?</h5>
-<p><strong>$\mathbf{x}_3$ 방향을 새 z축으로 잡아 보세요.</strong> 이 $\mathbf{A}$는 실수 대칭행렬이고 $\mathbf{x}_3$의 고윳값 7은 $\mathbf{x}_1,\mathbf{x}_2$의 고윳값 1과 달라요. 그래서 두 벡터는 처음부터 $\mathbf{x}_3$에 수직이에요. 이들이 만드는 고유공간 $E_1$을 새 xy평면으로 보면 돼요. 원래 좌표의 xy평면과는 달라요. 원래 좌표에서 $E_1$은 성분의 합이 0인 평면이에요.</p>
+<p><b>$\mathbf{x}_3$과의 수직성 보존.</b> $\mathbf{x}_3$을 새 z축으로 보면 $E_1$은 새 xy평면($x_1+x_2+x_3=0$)이에요. 평면 안의 조합 $\mathbf{x}_2-c\mathbf{x}_1$은 어떤 $c$에서도 $\mathbf{x}_3$에 수직이에요.</p>
 <figure class="figure"><svg id="fig-orthogonal-plane-preservation" viewBox="0 0 500 350" role="img" aria-label="세 번째 고유벡터 x3을 새 z축으로 잡은 개념도. x1, x2와 사영 성분을 빼 만든 x2 프라임은 모두 새 xy평면 E1에 있고, x3은 그 평면에 수직이다.">
 <polygon points="35,210 185,90 455,150 305,300" fill="currentColor" fill-opacity="0.045" stroke="currentColor" stroke-opacity="0.3"/>
 <line x1="210" y1="210" x2="210" y2="32" class="fig-ink"/><polyline points="204,43 210,32 216,43" class="fig-ink"/>
@@ -1367,79 +1218,61 @@ $$\mathbf{A}(\alpha\mathbf{x}_1+\beta\mathbf{x}_2)=\alpha\mathbf{A}\mathbf{x}_1+
 <text x="100" y="281" fill="currentColor" font-size="18">E₁ · 새 xy평면</text>
 <text x="250" y="329" text-anchor="middle" fill="currentColor" font-size="16">평면 안에서 빼도 평면 밖 성분은 생기지 않아요</text>
 </svg><figcaption>새 축으로 바라본 공간을 기울여 그린 개념도예요. 점선은 $c=1/2$일 때 $\mathbf{x}_2$ 끝에서 $\frac12\mathbf{x}_1$을 빼는 이동이에요. 화면에 그린 각도 자체가 실제 공간의 직각을 나타내지는 않아요.</figcaption></figure>
-<p>평면 위의 두 벡터를 상수배하고 더하거나 빼도 같은 평면에 머물러요. 따라서 <strong>어떤 실수 $c$에서도 $\mathbf{x}_2-c\mathbf{x}_1$은 $\mathbf{x}_3$에 수직</strong>이에요. 벡터의 방향과 길이는 달라지지만, $\mathbf{x}_3$ 방향의 성분이 새로 생기지는 않아요. 두 벡터가 독립이어서 이 조합은 영벡터도 되지 않아요.</p>
-<p>이를 내적으로 확인하면, 두 항이 각각 0이라 $c$에 관계없이 결과가 0이에요.</p>
-$$\begin{aligned}
-\mathbf{x}_3^T(\mathbf{x}_2-c\mathbf{x}_1)
-&amp;=\mathbf{x}_3^T\mathbf{x}_2-c\,\mathbf{x}_3^T\mathbf{x}_1\\
-&amp;=0-c\cdot0=0.
-\end{aligned}$$
-<h5 class="note-subheading">$c$를 구해 $\mathbf{x}_2'$ 만들기</h5>
+<p>내적으로 확인하면 $\mathbf{x}_3^T(\mathbf{x}_2-c\mathbf{x}_1)=\mathbf{x}_3^T\mathbf{x}_2-c\,\mathbf{x}_3^T\mathbf{x}_1=0-c\cdot 0=0$이에요. 이제 <b>$\mathbf{x}_1$과도 수직</b>이 되도록 $c=1/2$를 골라 $\mathbf{x}_2'$를 만들어요.</p>
 <div class="deriv-body">
-<p class="deriv-lead"><strong>$c$를 고르는 목적은 $\mathbf{x}_1$과도 수직으로 만드는 것</strong>이에요. $\mathbf{x}_3$과의 수직성은 이미 유지되고, 추가 조건 $\mathbf{x}_1^T(\mathbf{x}_2-c\mathbf{x}_1)=0$을 만족하는 값이 $c=1/2$예요. 그러면 세 방향이 모두 서로 수직이 돼요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{x}_1'=\mathbf{x}_1=(-1,1,0)^T$$</div>
 <div class="deriv-why"><p>첫 벡터는 그대로 둬요</p></div></li>
 <li><div class="deriv-eq">$$0=\mathbf{x}_1^T(\mathbf{x}_2-c\mathbf{x}_1)$$</div>
 <div class="deriv-why"><p>$c\mathbf{x}_1$을 뺀 결과가 $\mathbf{x}_1$과 수직</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{0}=\mathbf{x}_1^T\mathbf{x}_2-c\,\mathbf{x}_1^T\mathbf{x}_1$$</div>
-<div class="deriv-why"><p>내적을 분배해요</p></div></li>
+<div class="deriv-why"><p>내적 분배</p></div></li>
 <li><div class="deriv-eq">$$c=\frac{\mathbf{x}_1^T\mathbf{x}_2}{\mathbf{x}_1^T\mathbf{x}_1}=\frac{1}{2}$$</div>
-<div class="deriv-why"><p>$c$에 대해 풀어요</p></div></li>
+<div class="deriv-why"><p>$c$에 대해 풀기</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\mathbf{x}_2'=\mathbf{x}_2-\frac{\mathbf{x}_1^T\mathbf{x}_2}{\mathbf{x}_1^T\mathbf{x}_1}\mathbf{x}_1=\begin{bmatrix}-1\\ 0\\ 1\end{bmatrix}-\frac{1}{2}\begin{bmatrix}-1\\ 1\\ 0\end{bmatrix}=\begin{bmatrix}-1/2\\ -1/2\\ 1\end{bmatrix}$$</div>
 <div class="deriv-why"><p>둘째 벡터에서 $c\mathbf{x}_1$을 빼요</p></div></li>
 </ol>
-<p class="deriv-check">확인: ${\mathbf{x}_1^T\mathbf{x}_2'=\frac12-\frac12+0=0}$이고 ${\mathbf{x}_3^T\mathbf{x}_2'=-\frac12-\frac12+1=0}$이에요. 또 $\mathbf{A}\mathbf{x}_2'=\mathbf{x}_2'$라서 여전히 $\lambda=1$의 고유벡터예요.</p>
-<p>이렇게 $(-1,1,0)^T$, $(-1/2,-1/2,1)^T$(고윳값 1)와 $(1,1,1)^T$(고윳값 7)가 $\mathbb{R}^3$의 직교 기저가 돼요. $E_1$ 안의 직교 기저는 이 한 쌍만 있는 것이 아니라서 $\mathbf{P}$도 하나로 정해지지 않아요.</p>
-<p class="note-stage-result"><b>여기서 얻은 결과.</b> 세 방향이 서로 수직이 됐어요. 이제 각 벡터의 길이를 1로 맞춰요.</p>
+<details class="check-num"><summary>[검산] $\mathbf{x}_2'$의 직교성과 고유벡터 확인</summary><p>${ \mathbf{x}_1^T\mathbf{x}_2'=\frac{1}{2}-\frac{1}{2}+0=0}$, ${ \mathbf{x}_3^T\mathbf{x}_2'=-\frac{1}{2}-\frac{1}{2}+1=0}$, $\mathbf{A}\mathbf{x}_2'=\mathbf{x}_2'$예요. $E_1$ 안의 직교 기저는 유일하지 않아 $\mathbf{P}$도 하나로 정해지지 않아요.</p></details>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-example-normalize"><span class="note-stage-number">4 / 5</span><span>길이 1인 기저로 P 만들기</span></h4>
-<p class="note-stage-goal">각 벡터를 자기 길이로 나누고, 열 순서에 맞춰 고윳값을 대각에 놓아요.</p>
-<h5 class="note-subheading">정규화</h5>
-<p>앞에서는 서로 수직으로 만들었고, 아직 길이를 1로 맞추지는 않았어요. 이제 각 벡터를 자기 길이로 나눠 방향과 직교성은 유지하면서 길이를 1로 맞춰요. 길이는 차례로 $\sqrt2$, $\sqrt{3/2}$, $\sqrt3$이에요.</p>
+<p class="note-stage-goal">세 직교 벡터를 자기 길이($\sqrt{2}$, $\sqrt{3/2}$, $\sqrt{3}$)로 나누어 정규직교 기저 $\mathbf{P}$와 $\mathbf{D}$를 만들어요.</p>
 $${\mathbf{p}_1=\frac{1}{\sqrt2}\begin{bmatrix}-1\\ 1\\ 0\end{bmatrix}},\quad{\mathbf{p}_2=\frac{1}{\sqrt6}\begin{bmatrix}-1\\ -1\\ 2\end{bmatrix}},\quad{\mathbf{p}_3=\frac{1}{\sqrt3}\begin{bmatrix}1\\ 1\\ 1\end{bmatrix}}$$
-<p>$\mathbf{p}_2$는 $(-1/2,-1/2,1)^T$를 $\sqrt{3/2}$로 나눈 것과 같아요. 고윳값 순서는 열 순서를 따라 $\lambda_1=\lambda_2=1$, $\lambda_3=7$이에요. 여기서 아래첨자는 $\mathbf{P}$의 열 번호라서 슬라이드의 $\lambda_2=7$과 번호가 달라요.</p>
 $${\mathbf{P}=\begin{bmatrix}-1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 0 &amp; 2/\sqrt6 &amp; 1/\sqrt3\end{bmatrix}},\quad{\mathbf{D}=\begin{bmatrix}1 &amp; 0 &amp; 0\\ 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 7\end{bmatrix}}$$
-<p class="note-stage-result"><b>여기서 얻은 결과.</b> 고유벡터 행렬의 열은 정규직교 기저이고, 대응하는 고윳값은 차례로 1, 1, 7이에요.</p>
+<p class="note-stage-result"><b>열 순서.</b> 고윳값은 $\mathbf{P}$의 열 순서를 따라 $\lambda_1=\lambda_2=1$, $\lambda_3=7$이에요.</p>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-example-verify"><span class="note-stage-number">5 / 5</span><span>처음 행렬로 돌아오는지 확인하기</span></h4>
-<p class="note-stage-goal">기저의 직교성과 길이를 확인하고, 조각의 합으로 원래 행렬을 복원해요.</p>
-<h5 class="note-subheading">$\mathbf{P}^T\mathbf{P}=\mathbf{I}$ 확인</h5>
-<p>$\mathbf{P}^T\mathbf{P}$의 $(i,j)$ 성분은 $\mathbf{p}_i^T\mathbf{p}_j$예요. 대각은 길이의 제곱이라 정규화 뒤 모두 1이고, 비대각은 앞에서 직교성을 점검하고 직교화한 대로 0이에요. 그래서 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$예요.</p>
-<p class="note">정규직교하는 열벡터를 모으면 $\mathbf P^T\mathbf P=\mathbf I$예요. 정방 직교행렬이면 $\mathbf P\mathbf P^T=\mathbf I$도 성립해요.</p>
-<h5 class="note-subheading">조각의 합으로 $\mathbf{A}$ 복원</h5>
+<p class="note-stage-goal">정규직교성($\mathbf{P}^T\mathbf{P}=\mathbf{I}$, 정방이라 $\mathbf{P}\mathbf{P}^T=\mathbf{I}$)과 외적 조각의 합으로 $\mathbf{A}$ 복원을 검산해요.</p>
 <div class="deriv-body">
 <ol class="deriv">
 <li><div class="deriv-eq">$${\mathbf{p}_1\mathbf{p}_1^T=\frac{1}{2}\begin{bmatrix}1 &amp; -1 &amp; 0\\ -1 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 0\end{bmatrix}},\quad{\mathbf{p}_2\mathbf{p}_2^T=\frac{1}{6}\begin{bmatrix}1 &amp; 1 &amp; -2\\ 1 &amp; 1 &amp; -2\\ -2 &amp; -2 &amp; 4\end{bmatrix}},\quad{\mathbf{p}_3\mathbf{p}_3^T=\frac{1}{3}\begin{bmatrix}1 &amp; 1 &amp; 1\\ 1 &amp; 1 &amp; 1\\ 1 &amp; 1 &amp; 1\end{bmatrix}}$$</div>
-<div class="deriv-why"><p>각 조각 $\mathbf{p}_i\mathbf{p}_i^T$를 계산해요</p></div></li>
+<div class="deriv-why"><p>각 조각 $\mathbf{p}_i\mathbf{p}_i^T$ 계산</p></div></li>
 <li><div class="deriv-eq">$${1\cdot(\mathbf{p}_1\mathbf{p}_1^T+\mathbf{p}_2\mathbf{p}_2^T)=\frac{1}{3}\begin{bmatrix}2 &amp; -1 &amp; -1\\ -1 &amp; 2 &amp; -1\\ -1 &amp; -1 &amp; 2\end{bmatrix}},\quad{7\,\mathbf{p}_3\mathbf{p}_3^T=\frac{7}{3}\begin{bmatrix}1 &amp; 1 &amp; 1\\ 1 &amp; 1 &amp; 1\\ 1 &amp; 1 &amp; 1\end{bmatrix}}$$</div>
-<div class="deriv-why"><p>고윳값 1인 두 조각은 더하고, 고윳값 7인 조각은 7배</p></div></li>
+<div class="deriv-why"><p>고윳값 1 조각 합산, 고윳값 7 조각 7배</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\sum_{i=1}^{3}\lambda_i\mathbf{p}_i\mathbf{p}_i^T=\begin{bmatrix}3 &amp; 2 &amp; 2\\ 2 &amp; 3 &amp; 2\\ 2 &amp; 2 &amp; 3\end{bmatrix}=\mathbf{A}$$</div>
-<div class="deriv-why"><p>더하면 대각 $\frac{2}{3}+\frac{7}{3}=3$, 비대각 $-\frac{1}{3}+\frac{7}{3}=2$</p></div></li>
+<div class="deriv-why"><p>대각 $\frac{2}{3}+\frac{7}{3}=3$, 비대각 $-\frac{1}{3}+\frac{7}{3}=2$ ($\mathbf{P}\mathbf{D}\mathbf{P}^T=\mathbf{A}$)</p></div></li>
 </ol>
-<p class="deriv-check">같은 확인을 ${\mathbf{P}\mathbf{D}\mathbf{P}^T=\mathbf{A}}$로 해도 돼요. 위 계산은 Python(fractions, sympy)으로 검산했어요.</p>
-<p><b>복원 순서.</b> 특성다항식으로 고윳값을 구하고, 고유공간을 풀고, 이 실수 대칭행렬에서 중근 고유공간의 기저가 서로 직교하지 않으면 Gram–Schmidt로 직교화하고, 모든 기저 벡터를 정규화해요. 마지막으로 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$와 조각의 합으로 검산해요.</p>
+<p class="restore-tip"><b>복원 순서.</b> 특성다항식 → 고유공간 → 중근 기저가 비직교면 Gram–Schmidt → 모든 벡터 정규화 → $\mathbf{P}^T\mathbf{P}=\mathbf{I}$와 조각 합 검산.</p>
 </div>
 </div>
 </div>
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EC%A4%91%EA%B7%BC_%EA%B3%A0%EC%9C%A0%EA%B3%B5%EA%B0%84%EA%B3%BC_%EA%B7%B8%EB%9E%8C-%EC%8A%88%EB%AF%B8%ED%8A%B8.html">중근 λ = 1 평면에서 두 고유벡터를 골라 그람-슈미트 전후의 PDPᵀ 오차를 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EC%A4%91%EA%B7%BC_%EA%B3%A0%EC%9C%A0%EA%B3%B5%EA%B0%84%EA%B3%BC_%EA%B7%B8%EB%9E%8C-%EC%8A%88%EB%AF%B8%ED%8A%B8.html" rel="noopener noreferrer" target="_self">중근 고유공간과 그람-슈미트 실험</a>에서 비교해 보세요.</p>
 
 <div class="layer prof"><span class="layer-title">교수님 말씀</span>
-<p>교수님은 $\lambda=1$이 중근이라 고유벡터가 2개 나올 수 있고, 그 2개가 고유공간을 span한다고 짚었어요. 그래서 고유벡터 3개로 $\mathbf{P}$를 만들 수 있다고 했어요. $(-1,1,0)^T$를 자기 노름 $\sqrt2$로 나누듯 정규화하면 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$와 ${\sum\lambda_i\mathbf{p}_i\mathbf{p}_i^T=\mathbf{A}}$를 직접 확인할 수 있다고 했어요.</p>
 <blockquote>“이거는 여러분이 그냥 복습 간단하게 한번 해보세요”</blockquote>
-<p>$\lambda=1$ 고유공간 안의 직교화 단계는 말로 설명하지 않고 복습으로 맡겼어요.</p>
+<p>중근 $\lambda=1$의 고유공간 직교화와 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$, $\sum\lambda_i\mathbf{p}_i\mathbf{p}_i^T=\mathbf{A}$ 확인은 직접 복습해 보라고 맡겼어요.</p>
 </div>
+<p class="stage-bridge">스펙트럼 정리를 손에 넣었으니, 이제 PCA에서 분산을 최대로 남기는 기저 $\mathbf{b}_1,\dots,\mathbf{b}_M$을 어떤 전략으로 찾을까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">이 실수 대칭행렬에서 서로 다른 고윳값의 고유벡터는 직교하지만, 같은 고윳값 1에서 고른 두 벡터는 서로 수직이 아니에요. Gram–Schmidt로 앞 벡터 방향의 성분을 빼면 같은 평면과 고유벡터 성질을 유지하며 수직으로 만들 수 있어요. 처음부터 직교하면 이 과정은 생략해요. 이어 길이를 1로 정규화하면 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$예요. $\mathbf{x}_3$ 방향을 새 z축으로 보면 $\mathbf{x}_1,\mathbf{x}_2$는 새 xy평면 안에 있어요. 어떤 $c$에서도 $\mathbf{x}_2-c\mathbf{x}_1$은 그 평면에 머물러 $\mathbf{x}_3$에 수직이고, $c=1/2$은 $\mathbf{x}_1$과도 수직이 되도록 골라요.</p>
+<p class="sum-lead">실수 대칭행렬에서 중근 고유공간의 비직교 기저는 Gram–Schmidt로 직교화하고 모두 정규화하면 고유벡터 성질을 유지한 채 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$와 $\mathbf{A}=\sum\lambda_i\mathbf{p}_i\mathbf{p}_i^T$를 얻어요.</p>
 <p class="panel-label">용어</p>
 <dl class="terms">
-<dt>중근(repeated eigenvalue)</dt><dd>$\lambda=1$은 특성다항식의 두 번 겹친 근이에요. 이 예제의 고유공간이 2차원임은 연립방정식으로 확인해요. 그 안의 고유벡터는 자동으로 직교하지 않아요.</dd>
-<dt>Gram-Schmidt</dt><dd>독립인 벡터들이 표현하는 공간을 유지하며 앞 벡터 방향 성분을 빼 수직인 기저를 만들어요. 여기서는 같은 고윳값의 고유공간 안에서 적용하므로 고유벡터 성질도 유지해요.</dd>
-<dt>정규화(normalization)</dt><dd>각 벡터를 자기 길이로 나눠 길이 1로 만들어요.</dd>
-<dt>$\mathbf{P}^T\mathbf{P}=\mathbf{I}$</dt><dd>성분 $\mathbf{p}_i^T\mathbf{p}_j$가 대각 1, 비대각 0이라는 뜻이에요.</dd>
+<dt>중근(repeated eigenvalue)</dt><dd>특성다항식의 겹친 근($\lambda=1$), 그 고유공간 안 벡터는 자동 직교하지 않음</dd>
+<dt>Gram-Schmidt</dt><dd>앞 벡터 방향 사영 성분을 빼 같은 고유공간과 고유벡터 성질을 유지하며 직교 기저 생성</dd>
+<dt>정규화(normalization)</dt><dd>각 벡터를 자기 길이로 나눠 길이 1로 맞추기</dd>
+<dt>$\mathbf{P}^T\mathbf{P}=\mathbf{I}$</dt><dd>성분 $\mathbf{p}_i^T\mathbf{p}_j$가 대각 1, 비대각 0</dd>
 </dl>
 <p class="panel-label">핵심 식</p>
 <ul class="eq-list">
@@ -1467,44 +1300,32 @@ $${\mathbf{P}=\begin{bmatrix}-1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 1/\sqrt2
 </svg><figcaption>숫자들이 얼마나 함께 퍼지는지 표로 만들고, 넓게 퍼진 방향부터 줄 세워 앞의 몇 개만 남겨요.</figcaption></figure>
 </div>
 <div class="layer formal"><span class="layer-title">정확히 말하면</span>
-<p>이 섹션은 오늘의 질문("퍼짐을 가장 많이 남기는 방향은?")을 실제로 풀 수 있는 문제로 바꿔요. 슬라이드 s20은 그 계획을 네 줄로 정리해요. 이 관점을 maximum variance perspective라고 불러요.</p>
+<div class="topic-takeaway">
+<p><b>최대 분산 관점(maximum variance perspective)의 목표는 분산을 최대로 남기는 정규직교 기저 ${\mathbf{B}=[\mathbf{b}_1\cdots\mathbf{b}_M]\in\mathbb{R}^{D\times M}}$을 찾는 것이며, 답은 공분산 행렬 $\mathbf{S}$의 가장 큰 $M$개 고윳값에 대응하는 고유벡터 $\mathbf{p}_1,\dots,\mathbf{p}_M$이에요.</b></p>
+<p>증명은 귀납법(induction)으로 $\mathbf{b}_1$부터 구한 뒤, 앞 축들과 수직인 단위벡터 중 분산 최대 방향 $\mathbf{b}_k$를 차례로 찾아요.</p>
+</div>
 <ul>
-<li><b>Goal</b>: 분산을 최대로 남기는 정규직교 기저 ${\mathbf{B} = [\mathbf{b}_1 \cdots \mathbf{b}_M] \in \mathbb{R}^{D \times M}}$를 찾아요. 각 $\mathbf{b}_i \in \mathbb{R}^D$는 크기 1이고 서로 수직이에요.</li>
-<li><b>Result</b>: data covariance matrix $\mathbf{S}$의 고윳값 중 가장 큰 $M$개 $\lambda_1 \ge \dots \ge \lambda_M$에 대응하는 고유벡터 $\mathbf{p}_1, \dots, \mathbf{p}_M$이 곧 $\mathbf{b}_1, \dots, \mathbf{b}_M$이에요. 수업에서는 이 결론을 먼저 알려 주고 증명은 뒤로 미뤘어요.</li>
-<li><b>Question</b>: 왜 data matrix $\mathbf{X}$가 아니라 data covariance matrix $\mathbf{S}$일까요? 왜 고유벡터를 고윳값 크기 순서로 고를까요?</li>
-<li><b>Strategy</b>: 귀납법(induction)이에요. Step 1에서 데이터를 1차원 직선에 사영한다고 보고 분산을 최대로 하는 $\mathbf{b}_1$ 하나를 찾아요. Step k에서는 $\mathbf{b}_1, \dots, \mathbf{b}_{k-1}$을 찾았다고 가정하고, 그것들과 직교하면서 분산을 최대로 하는 $\mathbf{b}_k$를 찾아요.</li>
+<li><b>Goal:</b> 분산을 최대로 남기는 정규직교 기저 ${\mathbf{B}=[\mathbf{b}_1\cdots\mathbf{b}_M]\in\mathbb{R}^{D\times M}}$ 찾기($\|\mathbf{b}_i\|=1$, 서로 수직).</li>
+<li><b>Result:</b> data covariance matrix $\mathbf{S}$의 큰 고윳값 $\lambda_1\ge\cdots\ge\lambda_M$에 대응하는 고유벡터 $\mathbf{p}_1,\dots,\mathbf{p}_M$이 곧 $\mathbf{b}_1,\dots,\mathbf{b}_M$이에요(결론 선행, 완결 증명은 다음 시간).</li>
+<li><b>Question(왜 $\mathbf{X}$가 아니라 $\mathbf{S}$인가?):</b> ① $\mathbf{X}\in\mathbb{R}^{D\times N}$은 대칭(심지어 정방)도 아니어서 스펙트럼 정리의 정규직교 분해가 안 되지만 대칭인 $\mathbf{S}$는 가능해요(<a href="#s3-spectral">3.1 스펙트럼 정리</a>). ② 사영 분산을 전개하면 식 안에 $\mathbf{S}$가 저절로 나타나요(<a href="#s4-v1">4.2 분산 유도</a>).</li>
+<li><b>Strategy(귀납법):</b> Step 1에서 1차원 최대 분산 방향 $\mathbf{b}_1$을 찾고(<a href="#s4-max-proof">4.3 고유기저 전개</a>), Step $k$에서 $\mathbf{b}_1,\dots,\mathbf{b}_{k-1}$과 직교하면서 분산을 최대화하는 $\mathbf{b}_k$를 찾아요.</li>
 </ul>
-<p><b>Question에 대한 교수님의 답 두 가지.</b></p>
-<ol>
-<li>data matrix는 대칭행렬이 아니라서 EVD를 하면 "찝찝한 특성"이 남아요. 대칭인 $\mathbf{S}$는 스펙트럼 정리 덕분에 정규직교 고유벡터로 깔끔하게 분해돼요(<a href="#s3-spectral">3.1 대칭행렬은 직교 고유벡터로 쪼개져요</a>). 덧붙이면 $\mathbf{X} \in \mathbb{R}^{D \times N}$은 보통 정사각행렬도 아니라서 EVD 자체가 정의되지 않아요(수업 밖 덧붙임).</li>
-<li>분산이라는 개념 자체가 공분산을 써야 만들어져요. 첫 좌표의 분산을 계산하면 식 안에 $\mathbf{S}$가 저절로 나타나요. 그 계산이 <a href="#s4-v1">4.2 분산 V₁을 b₁ᵀSb₁로 바꾸기</a>예요.</li>
-</ol>
-<p>두 번째 물음(왜 고윳값 순서인가)은 Step 1의 결론과 이어져요. 가장 큰 고윳값의 고유벡터가 분산을 가장 많이 담는다는 결론이고, 그 이유는 <a href="#s4-max-proof">4.3 왜 가장 큰 고윳값의 고유벡터일까</a>에서 다뤄요. 교수님은 슬라이드의 풀이는 건너뛰고, 고유기저 전개로 증명하겠다고 했어요. 그 증명은 수업 중에 끝나지 않아 다음 시간에 마무리하기로 했어요.</p>
-<p><b>Step k는 말로만 짚었어요.</b> 수업에서는 첫 $k-1$개 방향을 고른 뒤, 그 방향들과 수직인 단위벡터 중 분산을 최대로 하는 방향을 고른다고 했어요.</p>
-<p><b>보충.</b> $\mathbf{S}$의 정규직교 고유기저에서 후보 $\mathbf{b}_k$의 $i$번째 계수는 $c_i=\mathbf{p}_i^T\mathbf{b}_k$예요. 앞서 고른 $\mathbf{p}_1,\dots,\mathbf{p}_{k-1}$에 수직이면 이 방향들의 계수는 모두 0이에요. <a href="#s4-max-proof">4.3의 가중평균 계산</a>을 남은 항에 적용하면, 남은 고윳값 중 가장 큰 $\lambda_k$가 상한이에요. $\mathbf{b}_k=\mathbf{p}_k$로 두면 $c_k=1$이라 그 값에 도달해요.</p>
-<p><b>MNIST로 다시 보기(s12 재언급).</b> MNIST 손글씨 이미지는 $28 \times 28 = 784$픽셀이라 $D = 784$예요. $M = 50$으로 두면 $784 \times 1$ 벡터를 $50 \times 1$ 벡터로 압축해요. 그 벡터로 분류하고 원래 차원으로 복원해도 분류 정확도가 거의 변하지 않는다고 했어요. 전체 절차는 다음과 같아요.</p>
-<p>data matrix $\mathbf{X}$ → data covariance matrix $\mathbf{S}$ → EVD → 고윳값이 큰 순서로 고유벡터 50개 → 그 50개 방향으로 사영</p>
-
+<details class="check-num"><summary>[왜?] Step $k$에서 $\mathbf{b}_k=\mathbf{p}_k$가 되는 이유(보충)</summary><p>후보 $\mathbf{b}_k$의 고유기저 계수 $c_i=\mathbf{p}_i^T\mathbf{b}_k$는 앞의 $\mathbf{p}_1,\dots,\mathbf{p}_{k-1}$과 수직이므로 $c_1=\cdots=c_{k-1}=0$이에요. 남은 항에 <a href="#s4-max-proof">4.3 가중평균 상한</a>을 적용하면 최대치는 $\lambda_k$이고 $\mathbf{b}_k=\mathbf{p}_k$($c_k=1$)에서 도달해요.</p></details>
+<p><b>MNIST 적용 예.</b> $28\times 28=784$차원($D=784$)을 $M=50$차원으로 압축해도 분류 정확도가 거의 유지돼요: $\mathbf{X}\to\mathbf{S}\to\text{EVD}\to$ 상위 50개 고유벡터로 사영.</p>
 </div>
 <div class="layer prof"><span class="layer-title">교수님 말씀</span>
-<p>복습을 마치고 s20으로 넘어가며 "이제 진짜 본게임"이라고 했어요.</p>
-<blockquote>"이제 진짜로 우리가 해보려고 하는 이제 본게임으로 돌아왔는데"</blockquote>
-<p>data matrix를 쓰지 않는 이유를 대칭성으로 설명했어요.</p>
-<blockquote>"뭔가 찝찝한 특성들이 남아 있어"</blockquote>
-<p>슬라이드 풀이 대신 직접 증명하겠다고 했어요.</p>
-<blockquote>"다른 방법으로 증명해 줄게."</blockquote>
-<blockquote>"학생들 입장에서 조금 어려울 수도 있는데 내가 차근차근 증명해 줄게요."</blockquote>
-<p>귀납 전략을 말로 정리하며 이 흐름이 PCA 전체라고 강조했어요.</p>
-<blockquote>"이게 PCA의 처음부터 끝까지를 증명하는 거죠."</blockquote>
+<blockquote>"이제 진짜로 우리가 해보려고 하는 이제 본게임으로 돌아왔는데 … 이게 PCA의 처음부터 끝까지를 증명하는 거죠."</blockquote>
+<p>대칭성 때문에 $\mathbf{X}$ 대신 $\mathbf{S}$를 쓰며, 슬라이드 풀이 대신 고유기저 전개로 차근차근 증명하겠다고 예고했어요.</p>
 </div>
+<p class="stage-bridge">첫 번째 사영 좌표 $z_{1n}=\mathbf{b}_1^T\mathbf{x}_n$의 분산 $V_1$을 전개하면 공분산 행렬 $\mathbf{S}$가 실제로 어떻게 나타날까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">분산을 최대로 남기는 정규직교 기저 $\mathbf{B}$를 찾는 것이 목표이고, 답은 $\mathbf{S}$의 고윳값이 큰 $M$개 고유벡터라는 결론을 먼저 들었어요. 증명은 귀납법으로, Step 1에서 $\mathbf{b}_1$부터 찾아요.</p>
+<p class="sum-lead">최대 분산 관점의 정규직교 기저 $\mathbf{B}$는 대칭 공분산 행렬 $\mathbf{S}$의 가장 큰 $M$개 고윳값에 대응하는 고유벡터이며, 귀납법으로 $\mathbf{b}_1$부터 찾아요.</p>
 <p class="panel-label">용어</p>
 <dl class="terms">
-<dt>maximum variance perspective</dt><dd>사영한 좌표의 분산을 최대로 하는 방향을 기저로 고르는 관점이에요.</dd>
-<dt>data covariance matrix</dt><dd>$\mathbf{S}$. 대칭이라 정규직교 고유벡터로 분해되고, 분산 식에 저절로 나타나요. data matrix $\mathbf{X}$ 대신 쓰는 두 이유예요.</dd>
-<dt>귀납법(induction)</dt><dd>Step 1에서 $\mathbf{b}_1$을, Step k에서 앞 방향들과 직교하는 $\mathbf{b}_k$를 찾아요. Step k는 수업에서 말로만 짚었어요.</dd>
-<dt>MNIST</dt><dd>$28 \times 28$ 손글씨 이미지. 784차원을 50차원으로 줄여도 분류 정확도가 거의 같아요.</dd>
+<dt>maximum variance perspective</dt><dd>사영한 좌표의 분산을 최대로 하는 방향을 기저로 고르는 관점</dd>
+<dt>data covariance matrix</dt><dd>$\mathbf{S}$. 대칭이라 정규직교 분해가 가능하고 분산 식에 저절로 나타남</dd>
+<dt>귀납법(induction)</dt><dd>Step 1에서 $\mathbf{b}_1$을, Step $k$에서 앞 방향들과 직교하는 $\mathbf{b}_k$를 찾음</dd>
+<dt>MNIST</dt><dd>$28\times 28=784$차원을 $M=50$차원으로 줄여도 분류 정확도가 거의 유지되는 예</dd>
 </dl>
 <p class="panel-label">핵심 식</p>
 <ul class="eq-list">
@@ -1517,8 +1338,7 @@ $${\mathbf{P}=\begin{bmatrix}-1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 1/\sqrt2
 
 <article class="topic" id="s4-v1"><h3>4.2 분산 V₁을 b₁ᵀSb₁로 바꾸기</h3><div class="tags"><span class="tag date">1102 수업</span><span class="tag slide">L05 s21</span></div>
 <div class="layer eli5"><span class="layer-title">쉽게 말하면</span>
-<p class="lead"><a href="#widget-pca-projection">처음에 사영한 네 점</a>으로 돌아가요. 30°에서 A와 B는 각각 $\sqrt{6}$과 $-\sqrt{6}$, C와 D는 모두 0에 놓였어요.</p>
-<p>좌표 평균이 0이므로 분산은 제곱의 평균 $(6+6+0+0)/4=3$이에요. 네 점에서 나온 이 값을 공분산 행렬로 다시 계산해 볼게요.</p>
+<p class="lead">처음 사영한 네 점을 30도 방향에 내리면 두 점은 멀리, 두 점은 가운데에 놓여 제곱 평균이 3이 돼요.</p>
 <figure class="figure"><svg id="fig-v1-factor" viewBox="0 0 560 190" role="img" aria-label="왼쪽에 방향, 점, 점, 방향이 적힌 테두리 상자 세 줄이 있고, 화살표 오른쪽에는 양 끝의 방향 두 개 사이에 점들을 모은 표 하나가 놓인 그림">
 <rect class="fig-ink" x="10" y="15" width="200" height="40" rx="6"/><text class="fig-text" x="110" y="40" text-anchor="middle">방향 · 점1 · 점1 · 방향</text>
 <rect class="fig-ink" x="10" y="70" width="200" height="40" rx="6"/><text class="fig-text" x="110" y="95" text-anchor="middle">방향 · 점2 · 점2 · 방향</text>
@@ -1530,7 +1350,10 @@ $${\mathbf{P}=\begin{bmatrix}-1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 1/\sqrt2
 </svg><figcaption>모든 줄에 똑같은 방향이 붙어 있으니, 방향은 양 끝으로 꺼내고 가운데에 점들만 모아요.</figcaption></figure>
 </div>
 <div class="layer formal"><span class="layer-title">정확히 말하면</span>
-<p>이 유도의 목적은 "방향 $\mathbf{b}_1$을 잘 고른다"는 말을 $\mathbf{b}_1$에 대한 식 하나로 바꾸는 거예요. 그 식 안에 1028에서 정의한 $\mathbf{S}$가 나타나요. $\mathbf{b}_1$은 차원을 딱 하나만 쓸 수 있을 때 고를 방향이고, 교수님은 이것이 앞의 x축 예시(1차원만 쓴다면 x축)와 같은 문제라고 그 학생 대화를 다시 꺼냈어요(<a href="#s1-variance-energy">1.1 분산은 데이터의 에너지</a>).</p>
+<div class="topic-takeaway">
+<p><b>중심화한 데이터 $\mathbf{x}_n\in\mathbb{R}^D$를 단위방향 $\mathbf{b}_1\in\mathbb{R}^D$에 사영한 좌표 $z_{1n}=\mathbf{b}_1^T\mathbf{x}_n$의 분산은 $V_1=\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$($\mathbf{S}=\frac{1}{N}\sum_{n=1}^N\mathbf{x}_n\mathbf{x}_n^T$)이에요.</b></p>
+<p>길이를 키우면 분산이 제곱으로 커지므로 $\|\mathbf{b}_1\|^2=1$ 제약 아래 $\max_{\mathbf{b}_1}\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$을 풀어요.</p>
+</div>
 <nav class="note-stage-nav" aria-label="계산 단계">
 <a href="#s4-v1-scalar" aria-current="step">1. 사영 분산</a>
 <a href="#s4-v1-two-dimensions">2. 2차원 확인</a>
@@ -1539,22 +1362,18 @@ $${\mathbf{P}=\begin{bmatrix}-1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 1/\sqrt2
 </nav>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s4-v1-scalar"><span class="note-stage-number">1 / 4</span><span>사영 좌표의 평균과 분산 구하기</span></h4>
-<p class="note-stage-goal">중심화된 데이터를 같은 방향에 사영하면 평균 항이 어떻게 정리되는지 확인해요.</p>
-<h5 class="note-subheading">사영 좌표는 가중합이에요</h5>
+<p class="note-stage-goal">중심화한 데이터 $\mathbf{x}_n$을 단위벡터 $\mathbf{b}_1$에 사영하면 사영 평균 $\bar{z}_1=0$이 되어 분산이 제곱 평균으로 줄어요.</p>
 <div class="deriv-body">
-<p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
-<p class="deriv-lead">$\mathbf{b}_1 \in \mathbb{R}^D$는 크기 1인 방향(열벡터, $D \times 1$), $\mathbf{x}_n \in \mathbb{R}^D$는 centering된 $n$번째 데이터예요. $x_{dn}$을 $\mathbf{x}_n$의 $d$번째 성분, $b_{1d}$를 $\mathbf{b}_1$의 $d$번째 성분이라고 해요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$z_{1n} = \mathbf{b}_1^T\mathbf{x}_n = \sum_{d=1}^{D} b_{1d}x_{dn}$$</div>
-<div class="deriv-why"><p>성분 $x_{dn}$에 무게 $b_{1d}$를 곱해 더한 가중합</p>
-<details><summary>자세히</summary><p>$(1 \times D)(D \times 1) = 1 \times 1$이라 $z_{1n}$은 스칼라예요.</p></details></div></li>
+<div class="deriv-why"><p>성분 $x_{dn}$에 무게 $b_{1d}$를 곱한 가중합(스칼라)</p>
+<details><summary>[표기] $z_{1n}$의 차원</summary><p>$(1\times D)(D\times 1)=1\times 1$ 스칼라예요.</p></details></div></li>
 <li><div class="deriv-eq">$$\bar z_1 = \frac{1}{N}\sum_{n=1}^{N} z_{1n}$$</div>
 <div class="deriv-why"><p>사영 좌표의 평균</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{\bar z_1}= \frac{1}{N}\sum_{n=1}^{N}\textcolor{#3182f6}{\mathbf{b}_1^T\mathbf{x}_n}$$</div>
 <div class="deriv-why"><p>$z_{1n}=\mathbf{b}_1^T\mathbf{x}_n$ 대입</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{\bar z_1}= \textcolor{#3182f6}{\mathbf{b}_1^T}\left(\frac{1}{N}\sum_{n=1}^{N}\mathbf{x}_n\right)=0$$</div>
-<div class="deriv-why"><p>같은 $\mathbf{b}_1^T$는 합 밖으로, 괄호는 영벡터</p>
-<details><summary>자세히</summary><p>모든 데이터에 같은 $\mathbf{b}_1^T$를 곱하므로 평균을 낼 때 합 밖으로 꺼낼 수 있어요. 괄호 안은 중심화된 데이터의 평균이라 영벡터예요.</p></details></div></li>
+<div class="deriv-why"><p>공통 $\mathbf{b}_1^T$를 합 밖으로, 괄호는 중심화 평균 $\mathbf{0}$</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$V_1=\frac{1}{N}\sum_{n=1}^{N}z_{1n}^2-\bar z_1^2=\frac{1}{N}\sum_{n=1}^{N}z_{1n}^2$$</div>
 <div class="deriv-why"><p>평균의 제곱 $\bar z_1^2$이 사라져요</p></div></li>
 </ol>
@@ -1562,86 +1381,61 @@ $${\mathbf{P}=\begin{bmatrix}-1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 1/\sqrt2
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s4-v1-two-dimensions"><span class="note-stage-number">2 / 4</span><span>두 성분의 제곱을 먼저 전개하기</span></h4>
-<p class="note-stage-goal">익숙한 제곱 전개로 교차항을 확인하고 행렬 식과 비교해요.</p>
-<p>가로 방향과 세로 방향의 분산만 알면 30°의 분산 3도 계산할 수 있을까요? 같은 네 점에서 가로 분산은 2.5, 세로 분산은 1.5예요. 30°는 가로와 세로 좌표를 함께 읽어요. 두 제곱항만 쓰면 2.25가 나와요. 빠진 0.75는 두 좌표의 곱에서 나와요.</p>
-<p>$D=2$에서 $z_{1n}=b_{11}x_{1n}+b_{12}x_{2n}$을 제곱해 평균하면, $x_{1n}x_{2n}$의 평균인 공분산 $S_{12}$가 가운데 항에 들어가요. $S_{ii}$는 각 기존 축의 분산이에요.</p>
+<p class="note-stage-goal">축별 분산($S_{11},S_{22}$)만으로는 기울어진 방향의 분산이 안 맞고, 교차항 $S_{12}$가 필요함을 $D=2$로 확인해요.</p>
+<p>$z_{1n}=b_{11}x_{1n}+b_{12}x_{2n}$을 제곱해 평균하면 가로·세로 분산 외에 공분산 $S_{12}=\frac{1}{N}\sum x_{1n}x_{2n}$ 항이 생겨요.</p>
 $$V_1=b_{11}^2 S_{11}+2b_{11}b_{12}S_{12}+b_{12}^2 S_{22}$$
-<p>30°에 대입하면 두 제곱항의 합 2.25에 교차항 0.75를 더해 $3$이 돼요.</p>
-<div class="calc-box">
-  <p class="calc-label">계산 확인</p>
-  <p>30° 단위벡터의 성분은 $(\sqrt3/2,\ 1/2)$예요. 네 점에서 $x_{1n}x_{2n}$을 평균하면 $S_{12}=\sqrt3/2$예요.</p>
-  $$b_{11}^2 S_{11}+b_{12}^2 S_{22}=\tfrac34\cdot2.5+\tfrac14\cdot1.5=2.25$$
-  $$2b_{11}b_{12}S_{12}=2\cdot\tfrac{\sqrt3}{2}\cdot\tfrac12\cdot\tfrac{\sqrt3}{2}=0.75$$
-</div>
-<p>차원이 늘어나도 같은 종류의 항을 한 식에 담도록, 사영 좌표의 제곱을 행렬 곱으로 바꿔요.</p>
+<details class="check-num"><summary>[검산] 첫 실험 네 점의 30° 분산($2.25+0.75=3$)</summary><p>네 점에서 $S_{11}=2.5$, $S_{22}=1.5$, $S_{12}=\sqrt{3}/2$, 30° 단위벡터 $(\sqrt{3}/2,1/2)$을 넣으면 $b_{11}^2S_{11}+b_{12}^2S_{22}=\frac{3}{4}\cdot 2.5+\frac{1}{4}\cdot 1.5=2.25$, 교차항 $2\cdot\frac{\sqrt{3}}{2}\cdot\frac{1}{2}\cdot\frac{\sqrt{3}}{2}=0.75$라서 합이 $3$이에요.</p></details>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s4-v1-covariance"><span class="note-stage-number">3 / 4</span><span>전치와 분배법칙으로 공분산 드러내기</span></h4>
-<p class="note-stage-goal">방향을 합의 양끝으로 꺼내고, 가운데 남은 평균을 공분산 행렬로 읽어요.</p>
-<h5 class="note-subheading">한 항씩 전치로 정리해요</h5>
+<p class="note-stage-goal">임의 차원 $D$에서 스칼라 전치와 곱의 전치 규칙으로 $\mathbf{b}_1$을 합의 양끝으로 꺼내 $\mathbf{S}$를 드러내요.</p>
 <div class="deriv-body">
-<p class="deriv-lead">곱의 전치 규칙을 써요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$(\mathbf{A}\mathbf{B})^T=\mathbf{B}^T\mathbf{A}^T$$</div>
 <div class="deriv-why"><p>도구: 곱의 전치는 순서가 뒤집혀요</p></div></li>
 <li><div class="deriv-eq">$$z_{1n}^2 = (\mathbf{b}_1^T\mathbf{x}_n)(\mathbf{b}_1^T\mathbf{x}_n)$$</div>
 <div class="deriv-why"><p>제곱을 곱으로 써요</p></div></li>
 <li><div class="deriv-eq">$$z_{1n}^2 = (\mathbf{b}_1^T\mathbf{x}_n)\textcolor{#3182f6}{(\mathbf{b}_1^T\mathbf{x}_n)^T}$$</div>
-<div class="deriv-why"><p>뒤쪽 인수는 스칼라라 전치해도 그대로($3^T = 3$)</p></div></li>
+<div class="deriv-why"><p>뒤 인수는 스칼라라 전치해도 그대로($3^T = 3$)</p></div></li>
 <li><div class="deriv-eq">$$(\mathbf{b}_1^T\mathbf{x}_n)^T = \mathbf{x}_n^T(\mathbf{b}_1^T)^T = \mathbf{x}_n^T\mathbf{b}_1$$</div>
 <div class="deriv-why"><p>곱의 전치에 $\mathbf{A} = \mathbf{b}_1^T$, $\mathbf{B} = \mathbf{x}_n$</p></div></li>
 <li><div class="deriv-eq">$$z_{1n}^2 = \mathbf{b}_1^T\mathbf{x}_n\textcolor{#3182f6}{\mathbf{x}_n^T\mathbf{b}_1}$$</div>
-<div class="deriv-why"><p>합치면 가운데에 $D \times D$ 행렬 $\mathbf{x}_n\mathbf{x}_n^T$</p>
-<details><summary>자세히</summary><p>차원은 $(1 \times D)(D \times 1)(1 \times D)(D \times 1)$이고, 가운데 $\mathbf{x}_n\mathbf{x}_n^T$는 $D \times D$ 행렬이에요.</p></details></div></li>
+<div class="deriv-why"><p>가운데에 $D \times D$ 외적 $\mathbf{x}_n\mathbf{x}_n^T$</p>
+<details><summary>[표기] 차원 확인</summary><p>$(1\times D)(D\times 1)(1\times D)(D\times 1)$에서 가운데 $\mathbf{x}_n\mathbf{x}_n^T$는 $D\times D$ 행렬이에요.</p></details></div></li>
 <li><div class="deriv-eq">$$\mathbf{b}_1^T\mathbf{x}_1\mathbf{x}_1^T\mathbf{b}_1 + \mathbf{b}_1^T\mathbf{x}_2\mathbf{x}_2^T\mathbf{b}_1 = \mathbf{b}_1^T(\mathbf{x}_1\mathbf{x}_1^T + \mathbf{x}_2\mathbf{x}_2^T)\mathbf{b}_1$$</div>
-<div class="deriv-why"><p>두 항만 더하면: $\mathbf{b}_1^T$는 왼쪽, $\mathbf{b}_1$은 오른쪽으로</p>
-<details><summary>자세히</summary><p>행렬 곱의 분배법칙으로 묶어요.</p></details></div></li>
+<div class="deriv-why"><p>분배법칙: $\mathbf{b}_1^T$ 왼쪽, $\mathbf{b}_1$ 오른쪽 묶기</p></div></li>
 <li><div class="deriv-eq">$$V_1 = \frac{1}{N}\sum_{n=1}^{N}\mathbf{b}_1^T\mathbf{x}_n\mathbf{x}_n^T\mathbf{b}_1$$</div>
 <div class="deriv-why"><p>$N$개로 늘려 평균해요</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{V_1}= \mathbf{b}_1^T\textcolor{#3182f6}{\left(\frac{1}{N}\sum_{n=1}^{N}\mathbf{x}_n\mathbf{x}_n^T\right)}\mathbf{b}_1$$</div>
-<div class="deriv-why"><p>$\mathbf{b}_1$은 $n$과 무관해서 합 밖으로, $\frac{1}{N}$은 괄호 안으로</p></div></li>
+<div class="deriv-why"><p>$\mathbf{b}_1$은 $n$과 무관해 합 밖으로, $\frac{1}{N}$은 안으로</p></div></li>
 <li><div class="deriv-eq">$$\mathbf{S}=\frac{1}{N}\sum_{n=1}^{N}\mathbf{x}_n\mathbf{x}_n^T$$</div>
-<div class="deriv-why"><p>괄호 안은 1028에서 정의한 데이터 공분산 행렬</p></div></li>
+<div class="deriv-why"><p>괄호 안이 1028의 데이터 공분산 행렬(${\frac{1}{N}\mathbf{X}\mathbf{X}^T}$)</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$V_1=\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$$</div>
-<div class="deriv-why"><p>괄호를 $\mathbf{S}$로 바꿔 써요</p></div></li>
+<div class="deriv-why"><p>괄호를 $\mathbf{S}$로 치환 ($(1\times D)(D\times D)(D\times 1)=1\times 1$)</p></div></li>
 </ol>
-<p class="deriv-check">같은 네 점으로 $\mathbf S$를 만들었으니 사영선을 돌려도 $\mathbf S$는 그대로예요. 바뀌는 것은 양쪽의 단위벡터 $\mathbf b_1$이에요.</p>
-<h5 class="note-subheading">계수 위치와 차원</h5>
-<p>$\mathbf{S} \in \mathbb{R}^{D \times D}$이고, 이 강의의 표기 ${\mathbf{X} = [\mathbf{x}_1 \cdots \mathbf{x}_N] \in \mathbb{R}^{D \times N}}$으로는 ${\mathbf{S} = \frac{1}{N}\mathbf{X}\mathbf{X}^T}$예요. 왼쪽에는 행벡터 $\mathbf{b}_1^T$($1 \times D$), 오른쪽에는 열벡터 $\mathbf{b}_1$($D \times 1$)이 붙어 ${(1 \times D)(D \times D)(D \times 1) = 1 \times 1}$ 스칼라가 돼요. 분산은 숫자 하나여야 하니 맞는 크기예요. 이 순서를 바꾸면 곱 자체가 정의되지 않아요.</p>
-<p>일반 규칙 $\operatorname{Cov}(\mathbf A\mathbf x)=\mathbf A\boldsymbol\Sigma\mathbf A^T$로도 읽을 수 있어요. 여기서는 $\mathbf A=\mathbf b_1^T$, 공분산 자리는 데이터로 구한 $\mathbf S$이므로 같은 $\mathbf b_1^T\mathbf S\mathbf b_1$이 돼요. 별도 암기식이 아니라 위 합 전개의 요약이에요.</p>
+<p class="check-trap"><b>주의.</b> 사영선을 돌려도 데이터로 만든 $\mathbf{S}$는 고정이고 양끝의 $\mathbf{b}_1$만 바뀌어요. 일반 규칙 $\operatorname{Cov}(\mathbf{A}\mathbf{x})=\mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^T$에 $\mathbf{A}=\mathbf{b}_1^T$, $\boldsymbol{\Sigma}=\mathbf{S}$를 넣은 요약이며, 곱 순서를 바꾸면 차원이 맞지 않아요.</p>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s4-v1-optimization"><span class="note-stage-number">4 / 4</span><span>크기를 고정하고 방향만 고르기</span></h4>
-<p class="note-stage-goal">분산의 행렬 식을 목적함수로 쓰고 단위벡터 제약이 필요한 이유를 확인해요.</p>
-<h5 class="note-subheading">최적화 문제</h5>
-<p>30°에서 방향벡터의 길이만 두 배로 바꾸면 사영선은 같지만 내적값은 두 배로 커져요. 같은 네 점에서 그렇게 얻은 숫자의 분산은 3에서 12로 올라가요. 이 길이 비교는 단위벡터 조건을 설명하기 위한 재구성이에요.</p>
-$$(2\mathbf b_1)^T\mathbf S(2\mathbf b_1)=4\mathbf b_1^T\mathbf S\mathbf b_1=4\cdot3=12$$
-<p>일반적으로 $c$배 하면 분산은 $c^2$배예요. 분산이 양수인 방향에서 길이 제한이 없으면 얼마든지 값을 키울 수 있어요. 방향끼리 비교하려면 길이를 1로 고정해요.</p>
+<p class="note-stage-goal"><span class="badge">재구성</span> 방향벡터를 $c$배 키우면 $(c\mathbf{b}_1)^T\mathbf{S}(c\mathbf{b}_1)=c^2\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$로 분산이 $c^2$배 커지므로(예: 2배면 $3\to 12$), 크기를 1로 고정해요.</p>
 $$\max_{\mathbf{b}_1} \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1 \quad \text{subject to} \quad \|\mathbf{b}_1\|^2 = 1$$
-<p><b>복원용 요약.</b> 스칼라 $z_{1n}$을 자기 전치와 곱한다 → 곱의 전치로 $\mathbf{x}_n^T\mathbf{b}_1$을 만든다 → $\mathbf{b}_1^T$는 왼쪽, $\mathbf{b}_1$은 오른쪽으로 꺼낸다 → 가운데 평균이 $\mathbf{S}$.</p>
-<p>길이를 고정했으니, 이제 사영 분산 $\mathbf b_1^T\mathbf S\mathbf b_1$이 가장 커지는 방향을 <a href="#s4-max-proof">4.3의 고유기저</a>에서 찾아요.</p>
+<p class="restore-tip"><b>복원 순서.</b> 스칼라 $z_{1n}$을 자기 전치와 곱하기 → $(\mathbf{b}_1^T\mathbf{x}_n)^T=\mathbf{x}_n^T\mathbf{b}_1$ → $\mathbf{b}_1^T,\mathbf{b}_1$을 합 밖으로 꺼내기 → 가운데 평균이 $\mathbf{S}$.</p>
 </div>
 </div>
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EC%82%AC%EC%98%81_%EB%B6%84%EC%82%B0%EA%B3%BC_%EC%B2%AB_%EC%A3%BC%EC%84%B1%EB%B6%84.html">점마다 사영해 평균한 V₁이 b₁ᵀSb₁과 늘 같은지 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EC%82%AC%EC%98%81_%EB%B6%84%EC%82%B0%EA%B3%BC_%EC%B2%AB_%EC%A3%BC%EC%84%B1%EB%B6%84.html" rel="noopener noreferrer" target="_self">사영 분산과 첫 주성분 실험</a>에서 방향 θ를 돌리며 확인해 보세요.</p>
 
 <div class="layer prof"><span class="layer-title">교수님 말씀</span>
-<p>표본평균을 설명하며 지난 수업에서 학생에게 학점을 물었던 일을 다시 꺼냈어요. 지금까지 받은 학점을 모두 더해 개수로 나눈 것이 표본평균이에요.</p>
-<p>"수학을 잘하려면 뭘 잘해야 돼?"라는 물음에 한 학생이 교수님의 단골 표현으로 답했어요. 스칼라 뒤쪽 인수에 전치를 취하는 단계가 바로 그 하나 마나 한 짓이에요.</p>
-<blockquote>"하나 마나 한 짓을 잘해야 된다"</blockquote>
-<p>"트랜스포즈 취해도 돼 안 돼?"에 학생이 "돼"라고 답했고, 이유는 "3의 트랜스포즈는 3"이었어요.</p>
-<blockquote>"만약에 여러분 리니어 알지브라에서 안 배웠다면 지금 배운 거야."</blockquote>
-<p>$\mathbf{b}_1$이 합과 무관한 상수로 빠져나오는 순간을 "아트"라고 불렀어요.</p>
-<blockquote>"이게 왜 아트냐면 여기서 우리에게 소름 끼치는 일이 하나 발생했는데"</blockquote>
-<blockquote>"왼쪽에 있는 걸 오른쪽으로 갈 수 있어야 크리에이티브한 거예요"</blockquote>
-<p>합 $\sum \mathbf{b}_1^T\mathbf{x}_n\mathbf{x}_n^T\mathbf{b}_1$을 $\mathbf{b}_1^T(\sum \mathbf{x}_n\mathbf{x}_n^T)\mathbf{b}_1$로 묶는 방향을 가리킨 말이에요. 괄호 안 $\mathbf{S}$를 칠판에 노란색으로 표시하고, 이것이 "왜 covariance matrix인가"의 수식적 답이라고 했어요.</p>
+<blockquote>"하나 마나 한 짓을 잘해야 된다 … 왼쪽에 있는 걸 오른쪽으로 갈 수 있어야 크리에이티브한 거예요"</blockquote>
+<p>스칼라 뒤 인수에 전치를 취하고($3^T=3$), 합에서 $\mathbf{b}_1$을 양끝으로 묶어 $\mathbf{S}$를 드러내는 순간을 "아트"라 강조했어요.</p>
 </div>
+<p class="stage-bridge">단위벡터 제약 $\|\mathbf{b}_1\|^2=1$ 아래에서 $\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$은 왜 가장 큰 고윳값 $\lambda_1$의 고유벡터 $\mathbf{p}_1$에서 최대가 될까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">사영 좌표의 제곱을 전치 규칙으로 정리하면, 방향벡터가 합의 양끝으로 나오고 가운데에 공분산 행렬이 남아요.</p>
+<p class="sum-lead">중심화한 데이터의 사영 좌표 제곱 평균에 스칼라 전치와 분배법칙을 쓰면 $V_1=\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$이 되며, $\|\mathbf{b}_1\|^2=1$ 아래에서 최대화해요.</p>
 <p class="panel-label">핵심 식</p><ul class="eq-list">
 <li><span class="eq-name">중심화한 데이터의 공분산</span>$$\mathbf{S}=\frac{1}{N}\sum_{n=1}^{N}\mathbf{x}_n\mathbf{x}_n^T$$</li>
-<li><span class="eq-name">방향별 분산</span>$$V_1 = \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$$</li></ul>
-<p>중심화 덕분에 좌표 평균이 0이라 분산이 제곱의 평균이에요. $\|\mathbf b_1\|^2=1$로 크기를 고정하고 방향을 골라요. 공분산 일반 규칙에서는 계수 자리에 $\mathbf b_1^T$가 들어간 경우예요.</p>
+<li><span class="eq-name">방향별 분산</span>$$V_1 = \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$$</li>
+<li><span class="eq-name">최적화 문제</span>$$\max_{\mathbf{b}_1}\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1\quad\text{subject to}\quad\|\mathbf{b}_1\|^2=1$$</li></ul>
 </div>
 </article>
 
@@ -1659,6 +1453,10 @@ $$\max_{\mathbf{b}_1} \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1 \quad \text{subject t
 </svg><figcaption>가장 긴 방향이 첫 번째 답이고, 그와 수직인 방향에서 퍼짐이 가장 작아요.</figcaption></figure>
 </div>
 <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway">
+<p><b>단위벡터 $\mathbf{b}_1$을 $\mathbf{S}$의 정규직교 고유기저로 전개하면 $V_1=\sum_{i=1}^D\lambda_i c_i^2$($\sum_i c_i^2=1$)이므로, 분산은 고윳값의 가중평균이 되어 $\mathbf{b}_1=\pm\mathbf{p}_1$일 때 최댓값 $\lambda_1$에 닿아요.</b></p>
+<p>수업에서는 고유기저 전개 대입과 결론($\mathbf{b}_1=\mathbf{p}_1$, $V_1=\lambda_1$)까지 다루었고, 완결 증명은 아래 선택 보충에 두었어요.</p>
+</div>
 <div class="widget" id="widget-quadform"><h4>직접 해 보기: 방향을 돌리며 bᵀSb 재기</h4>
 <p class="widget-help">처음의 네 점에서 구한 공분산을 이번에는 행렬로 읽어요. 각도를 돌리면 단위원 위의 b와 Sb 화살표, 그리고 오른쪽 곡선의 bᵀSb 값이 함께 바뀌어요.</p>
 <p class="widget-help">같은 $\mathbf S$를 두고 0°, 30°, 75°, 120°에서 화살표가 벌어지는지와 사영 분산을 함께 비교해 보세요.</p>
@@ -1683,38 +1481,24 @@ $$\max_{\mathbf{b}_1} \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1 \quad \text{subject t
 </div>
 </div>
 
-<p id="s4-proof-check">75°에서는 $\mathbf b$와 $\mathbf S\mathbf b$가 약 26.6° 벌어지고, 사영 분산은 2예요. 30°와 120°에서는 두 화살표가 나란하지만 분산은 각각 3과 1이에요. 방향이 유지되는 두 경우 중 어느 쪽을 고를지는 배율을 비교해서 정해요.</p>
-<p>네 점의 바깥곱을 평균한 행렬은 $\mathbf S=\begin{bmatrix}2.5 &amp; \sqrt3/2\\ \sqrt3/2 &amp; 1.5\end{bmatrix}$예요. 30°와 120° 단위벡터를 각각 $\mathbf p_1,\mathbf p_2$라 부르면, 위젯에서 본 두 배율은 $\mathbf S\mathbf p_1=3\mathbf p_1$과 $\mathbf S\mathbf p_2=\mathbf p_2$에 들어가요. 30°를 <a href="#s4-v1">4.2의 분산 식</a>에 넣으면 $\mathbf p_1^T\mathbf S\mathbf p_1=3\mathbf p_1^T\mathbf p_1=3$이 돼요.</p>
-<p>75°처럼 두 화살표 사이 각도가 0이 아닌 후보도 비교하려면, 후보 방향을 두 축으로 나눠요. $\mathbf b=c_1\mathbf p_1+c_2\mathbf p_2$이고 $c_i=\mathbf p_i^T\mathbf b$예요. <a href="#s3-spectral-diagonal">직교 대각화</a>에서 구한 것처럼 다른 축끼리의 내적은 0이라 분산에 같은 축의 항만 남아요. 이 예제에서는 $\mathbf b^T\mathbf S\mathbf b=3c_1^2+c_2^2$예요.</p>
-<p>75°는 두 고유축과 각각 45°를 이루므로 $c_1^2=c_2^2=1/2$이에요. 위젯에서 본 2가 식에서는 이렇게 나와요.</p>
-$$3c_1^2+c_2^2=3\cdot\tfrac12+1\cdot\tfrac12=2$$
-<p>단위벡터라서 $c_1^2+c_2^2=1$이에요. 3과 1의 가중평균은 3을 넘을 수 없어요. 30°에서는 $c_1^2=1$, $c_2^2=0$이 되어 실제로 3에 닿으므로 이 직선이 첫 번째 주성분 축이에요.</p>
-<p>이 예는 학습을 위한 재구성이에요. 일반적으로도 실수 대칭 공분산 행렬 $\mathbf S\in\mathbb R^{D\times D}$의 정규직교 고유기저 $\mathbf p_1,\ldots,\mathbf p_D\in\mathbb R^D$를 써요.<sup>1</sup> 분산은 각 고윳값 $\lambda_i$에 제곱한 좌표 $c_i^2$를 무게로 준 평균이에요. 고윳값을 $\lambda_1\ge\cdots\ge\lambda_D$로 정렬하면 가장 큰 값 $\lambda_1$에 무게를 모두 주는 $\mathbf p_1$을 첫 축으로 고를 수 있어요.</p>
-<p>출발식은 $V_1=\mathbf b_1^T\mathbf S\mathbf b_1$이고 조건은 $\|\mathbf b_1\|^2=1$이에요. <a href="#s3-spectral">스펙트럼 정리</a>에서 $\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$였어요.</p>
-<p><b>수업에서 한 부분.</b></p>
+<h5 class="note-subheading" id="s4-proof-check">위젯 관찰과 가중평균 구조</h5>
+<p><span class="badge">재구성</span> 위젯에서 $\mathbf{S}=\begin{bmatrix}2.5 &amp; \sqrt3/2\\ \sqrt3/2 &amp; 1.5\end{bmatrix}$의 고유축 30°($\mathbf{p}_1$, $\lambda_1=3$)와 120°($\mathbf{p}_2$, $\lambda_2=1$)에서만 $\mathbf{b}$와 $\mathbf{S}\mathbf{b}$가 나란해요. 임의 단위벡터 $\mathbf{b}=c_1\mathbf{p}_1+c_2\mathbf{p}_2$($c_1^2+c_2^2=1$)를 넣으면 교차항이 0이 되어 $\mathbf{b}^T\mathbf{S}\mathbf{b}=3c_1^2+c_2^2\le 3$이에요.</p>
+<details class="check-num"><summary>[검산] 75°에서 $3c_1^2+c_2^2=2$ 확인</summary><p>75°는 두 고유축과 각각 45°를 이뤄 $c_1^2=c_2^2=1/2$이므로 $3\cdot\frac{1}{2}+1\cdot\frac{1}{2}=2$예요. 30°에서는 $c_1^2=1, c_2^2=0$이라 최댓값 $3$에 도달해요.</p></details>
+<p><b>수업에서 한 부분(일반 $D$차원).</b> 실수 대칭 $\mathbf{S}\in\mathbb{R}^{D\times D}$(${\frac{1}{N}\mathbf{X}\mathbf{X}^T}$, 반면 $\mathbf{X}^T\mathbf{X}$는 $N\times N$)의 정규직교 고유기저 $\mathbf{p}_1,\dots,\mathbf{p}_D$($\lambda_1\ge\cdots\ge\lambda_D$)로 $\mathbf{b}_1$을 전개해 $V_1=\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$($\|\mathbf{b}_1\|^2=1$)에 넣었어요.</p>
 <ol class="steps">
-<li><b>전개 아이디어</b>: $\mathbf{p}_1, \dots, \mathbf{p}_D$는 정규직교이고 $\mathbb{R}^D$ 전체를 덮는 기저예요. 3차원이면 $3 \times 1$ 벡터 3개의 가중합으로 모든 점을 나타낼 수 있는 것과 같아요. 그래서 어떤 $\mathbf{b}_1$이든 고유벡터의 가중합으로 써요. 여기서 $c_i$는 스칼라 가중치예요. $$\mathbf{b}_1=\sum_{i=1}^{D}c_i\mathbf{p}_i$$</li>
-<li><b>대입 시작</b>: 출발식에 그대로 넣어요. 수업은 이 줄에서 멈췄어요. $$\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1 = \left(\sum_{i=1}^{D}c_i\mathbf{p}_i\right)^T\mathbf{S}\left(\sum_{i=1}^{D}c_i\mathbf{p}_i\right)$$</li>
-<li><b>결론(말로만)</b>: "산수로 부등호 몇 개"면 끝나고, $\mathbf{b}_1 = \mathbf{p}_1$일 때 최대예요. 즉 첫 방향은 가장 큰 고윳값 $\lambda_1$의 고유벡터예요. 그때의 분산 $V_1 = \lambda_1$은 가중평균에서 얻는 결과예요.</li>
+<li><b>고유기저 전개:</b> $\mathbf{b}_1=\sum_{i=1}^{D}c_i\mathbf{p}_i$ ($c_i$는 스칼라 가중치).</li>
+<li><b>대입(수업 종료 지점):</b> $$\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1 = \left(\sum_{i=1}^{D}c_i\mathbf{p}_i\right)^T\mathbf{S}\left(\sum_{i=1}^{D}c_i\mathbf{p}_i\right)$$</li>
+<li><b>결론:</b> $\mathbf{b}_1=\mathbf{p}_1$일 때 최댓값 $V_1=\lambda_1$이에요. 다음 축 $\mathbf{b}_k$는 앞 축들과 수직인 방향에서 찾아요(<a href="#s4-goal">4.1 Step $k$ 보충</a>).</li>
 </ol>
-<p>다음 축은 앞서 고른 축과 수직인 방향에서 찾아요. 첫 축의 계수를 어떻게 0으로 만드는지는 <a href="#s4-goal">4.1의 다음 축 선택</a>과 이어져요.</p>
-<p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EC%82%AC%EC%98%81_%EB%B6%84%EC%82%B0%EA%B3%BC_%EC%B2%AB_%EC%A3%BC%EC%84%B1%EB%B6%84.html">다른 점 40개에서 사영 분산과 버린 성분의 분산이 어떻게 달라지는지 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EC%82%AC%EC%98%81_%EB%B6%84%EC%82%B0%EA%B3%BC_%EC%B2%AB_%EC%A3%BC%EC%84%B1%EB%B6%84.html" rel="noopener noreferrer" target="_self">사영 분산과 첫 주성분 실험</a>에서 다시 확인해 보세요.</p>
-
-<p class="footnote"><sup>1</sup> $\mathbf b_1,\mathbf p_i\in\mathbb R^D$이고 $\mathbf S\in\mathbb R^{D\times D}$예요. 이 강의의 표기 $\mathbf X\in\mathbb R^{D\times N}$에서는 $\mathbf S=\frac1N\mathbf X\mathbf X^T$예요. 반면 $\mathbf X^T\mathbf X$는 $N\times N$ 행렬이에요.</p>
 </div>
+<p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EC%82%AC%EC%98%81_%EB%B6%84%EC%82%B0%EA%B3%BC_%EC%B2%AB_%EC%A3%BC%EC%84%B1%EB%B6%84.html">다른 점 40개에서 사영 분산과 버린 성분의 분산이 어떻게 달라지는지 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_%EC%82%AC%EC%98%81_%EB%B6%84%EC%82%B0%EA%B3%BC_%EC%B2%AB_%EC%A3%BC%EC%84%B1%EB%B6%84.html" rel="noopener noreferrer" target="_self">사영 분산과 첫 주성분 실험</a>에서 다시 확인해 보세요.</p>
 <div class="layer prof"><span class="layer-title">교수님 말씀</span>
-<p>최적화 문제를 세운 뒤 바로 증명을 시작했어요.</p>
-<blockquote>"이 문제를 지금부터 제가 5분 안에 풀어볼게요."</blockquote>
-<blockquote>"임의의 b라는 벡터는 항상 이렇게 S라는 매트릭스의 아이겐벡터들의 웨이티드 썸으로 표현할 수 있다."</blockquote>
-<p>대입까지 쓰고 시간이 모자라 멈췄어요. 직접 해 보라고 하고, 다음 시간에 다시 하겠다고 했어요.</p>
-<blockquote>"오늘 시간이 없어서 이거 증명까지 다 못해줄 것 같은데"</blockquote>
-<blockquote>"여러분 손으로 한번 해보세요, 나중에"</blockquote>
-<p>결론 $\mathbf{b}_1 = \mathbf{p}_1$만 먼저 알려 주며 이렇게 덧붙였어요.</p>
-<blockquote>"저를 믿으세요."</blockquote>
+<blockquote>"임의의 b라는 벡터는 항상 이렇게 S라는 매트릭스의 아이겐벡터들의 웨이티드 썸으로 표현할 수 있다 … 저를 믿으세요."</blockquote>
+<p>고유기저 전개 대입까지 쓴 뒤 시간이 모자라 결론 $\mathbf{b}_1=\mathbf{p}_1$만 먼저 알려 주고 완결 증명은 다음 시간으로 넘겼어요.</p>
 </div>
 <div class="layer supp"><span class="badge supp">보충 · 수업에서 유도하진 않았어요</span>
-<p><a href="#s4-proof-check">위젯에서 본 값</a>을 임의의 차원에서 확인하는 전개예요. 가장 큰 고윳값이 중근인 경우의 등호 조건도 확인해요.</p>
-<details><summary>선택 보충: 가중평균과 상한의 완결 증명</summary>
+<p><a href="#s4-proof-check">위젯에서 본 가중평균 구조</a>를 임의 차원 $D$에서 완결 증명하고, 중근일 때의 등호 조건을 확인해요.</p>
+<details><summary>[왜?] 가중평균과 상한의 완결 증명(선택 보충)</summary>
 <nav class="note-stage-nav" aria-label="보충 증명 단계">
 <a href="#s4-proof-expansion" aria-current="step">1. 고유기저 전개</a>
 <a href="#s4-proof-weights">2. 가중치 조건</a>
@@ -1722,70 +1506,61 @@ $$3c_1^2+c_2^2=3\cdot\tfrac12+1\cdot\tfrac12=2$$
 </nav>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s4-proof-expansion"><span class="note-stage-number">1 / 3</span><span>고유기저에서 분산 전개하기</span></h4>
-<p class="note-stage-goal">수업에서 대입한 식을 이어 계산하고, 정규직교성으로 교차항을 정리해요.</p>
+<p class="note-stage-goal">오른쪽 $\mathbf{S}\mathbf{b}_1$부터 계산하고 정규직교성으로 교차항을 소거해요.</p>
 <div class="deriv-body">
-<p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
-<p class="deriv-lead">수업에서 대입한 식의 오른쪽 $\mathbf{S}\mathbf{b}_1$부터 계산해요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{S}\mathbf{b}_1=\mathbf{S}\left(\sum_{j=1}^{D}c_j\mathbf{p}_j\right)$$</div>
-<div class="deriv-why"><p>$\mathbf{b}_1$의 고유기저 전개를 넣어요</p></div></li>
+<div class="deriv-why"><p>$\mathbf{b}_1$의 고유기저 전개 대입</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{\mathbf{S}\mathbf{b}_1}=\sum_{j=1}^{D}c_j\textcolor{#3182f6}{\mathbf{S}\mathbf{p}_j}$$</div>
-<div class="deriv-why"><p>$\mathbf{S}$를 합의 각 항에 곱해요</p></div></li>
+<div class="deriv-why"><p>$\mathbf{S}$를 각 항에 분배</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{\mathbf{S}\mathbf{b}_1}=\sum_{j=1}^{D}c_j\textcolor{#3182f6}{\lambda_j\mathbf{p}_j}$$</div>
 <div class="deriv-why"><p>고윳값 방정식 $\mathbf{S}\mathbf{p}_j=\lambda_j\mathbf{p}_j$</p></div></li>
 <li><div class="deriv-eq">$$V_1=\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1=\left(\sum_{i=1}^{D}c_i\mathbf{p}_i^T\right)\left(\sum_{j=1}^{D}c_j\lambda_j\mathbf{p}_j\right)$$</div>
-<div class="deriv-why"><p>왼쪽 $\mathbf{b}_1^T$는 전치해서 $\sum_i c_i\mathbf{p}_i^T$</p></div></li>
+<div class="deriv-why"><p>왼쪽 $\mathbf{b}_1^T=\sum_i c_i\mathbf{p}_i^T$ 곱하기</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{V_1}=\sum_{i=1}^{D}\sum_{j=1}^{D}c_ic_j\lambda_j\textcolor{#3182f6}{\mathbf{p}_i^T\mathbf{p}_j}$$</div>
-<div class="deriv-why"><p>두 합을 곱하면 모든 $(i,j)$ 짝의 내적</p></div></li>
+<div class="deriv-why"><p>이중합 전개: 모든 $(i,j)$ 쌍의 내적</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$V_1=\sum_{i=1}^{D}\lambda_i c_i^2$$</div>
-<div class="deriv-why"><p>$i\ne j$면 $\mathbf{p}_i^T\mathbf{p}_j=0$, $i=j$면 1</p>
-<details><summary>자세히</summary><p>교차항이 사라지고, $i=j$인 항에서 $c_i^2\lambda_i$만 남아요.</p></details></div></li>
+<div class="deriv-why"><p>정규직교성: $i\neq j$는 0, $i=j$는 1</p></div></li>
 </ol>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s4-proof-weights"><span class="note-stage-number">2 / 3</span><span>단위벡터 조건을 가중치로 바꾸기</span></h4>
-<p class="note-stage-goal">방향의 길이가 1이라는 조건을 전개해 가중치 제곱의 합을 확인해요.</p>
+<p class="note-stage-goal">$\|\mathbf{b}_1\|^2=1$을 같은 방식으로 전개해 $\sum_i c_i^2=1$을 얻어요.</p>
 <div class="deriv-body">
-<p class="deriv-lead">단위벡터 조건도 같은 방식으로 전개해요. 이번에는 가운데 $\mathbf{S}$가 없어서 $\lambda_j$가 붙지 않아요.</p>
 <ol class="deriv">
 <li><div class="deriv-eq">$$1=\|\mathbf{b}_1\|^2=\left(\sum_{i=1}^{D}c_i\mathbf{p}_i^T\right)\left(\sum_{j=1}^{D}c_j\mathbf{p}_j\right)$$</div>
-<div class="deriv-why"><p>길이의 제곱은 자기 자신과의 내적</p></div></li>
+<div class="deriv-why"><p>길이 제곱 = 자기 내적</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{1}=\sum_{i=1}^{D}\sum_{j=1}^{D}c_ic_j\mathbf{p}_i^T\mathbf{p}_j$$</div>
-<div class="deriv-why"><p>두 합을 곱해요</p></div></li>
+<div class="deriv-why"><p>이중합 전개</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$1=\sum_{i=1}^{D}c_i^2$$</div>
-<div class="deriv-why"><p>정규직교성: 다시 $i=j$인 항만 남아요</p></div></li>
+<div class="deriv-why"><p>정규직교성: $i=j$항만 남음</p></div></li>
 </ol>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s4-proof-bound"><span class="note-stage-number">3 / 3</span><span>최댓값과 그 값에 닿는 방향 찾기</span></h4>
-<p class="note-stage-goal">가중평균의 상한을 구하고, 단일근과 중근에서 등호 조건을 구별해요.</p>
+<p class="note-stage-goal">고윳값 가중평균의 상한 $\lambda_1$과 단일근·중근에서의 등호 조건을 확인해요.</p>
 <div class="deriv-body">
 <ol class="deriv">
 <li><div class="deriv-eq">$$\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1=\sum_i\lambda_i c_i^2$$</div>
 <div class="deriv-why"><p>고유기저로 전개한 분산</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1}\le\textcolor{#3182f6}{\lambda_1}\sum_i c_i^2$$</div>
-<div class="deriv-why"><p>모든 $\lambda_i \le \lambda_1$, $c_i^2 \ge 0$</p>
-<details><summary>자세히</summary><p>$c_i^2 \ge 0$이고 모든 $i$에서 $\lambda_i \le \lambda_1$이므로 각 항을 $\lambda_1 c_i^2$로 키워요.</p></details></div></li>
+<div class="deriv-why"><p>모든 $\lambda_i \le \lambda_1$, $c_i^2 \ge 0$이므로 각 항을 $\lambda_1 c_i^2$로 키움</p></div></li>
 <li><div class="deriv-eq">$$\hphantom{\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1}=\lambda_1$$</div>
-<div class="deriv-why"><p>가중치 제곱의 합은 1</p></div></li>
+<div class="deriv-why"><p>가중치 제곱의 합 $\sum_i c_i^2=1$</p></div></li>
 <li class="deriv-gen"><div class="deriv-eq">$$\mathbf{b}_1 = \mathbf{p}_1\ \Rightarrow\ V_1 = \lambda_1$$</div>
-<div class="deriv-why"><p>$c_1 = 1$, 나머지 $c_i = 0$이면 값이 정확히 $\lambda_1$</p></div></li>
+<div class="deriv-why"><p>$c_1 = 1$, 나머지 $c_i = 0$이면 상한 $\lambda_1$에 도달</p></div></li>
 </ol>
-<p class="note-stage-result"><b>상한에 실제로 닿으니 최댓값은 $\lambda_1$이고 $V_1 = \lambda_1$이에요.</b></p>
-<h5 class="note-subheading">등호 조건</h5>
-<p>앞에서 얻은 부등식의 양변 차이는 $\sum_i(\lambda_1 - \lambda_i)c_i^2$이에요. 이것이 0이려면 $\lambda_i \lt \lambda_1$인 모든 $i$에서 $c_i = 0$이어야 해요. $\lambda_1$이 다른 고윳값보다 엄격히 크면 최대점은 $\mathbf{b}_1 = \pm\mathbf{p}_1$뿐이에요(부호는 같은 방향의 선). $\lambda_1$이 중근이면 그 고유공간 안의 어떤 단위벡터든 최대예요.</p>
-<h5 class="note-subheading">직관</h5>
-<p>$c_i^2 \ge 0$이고 합이 1이므로 $\sum_i\lambda_i c_i^2$는 고윳값들의 가중평균이에요. 가중평균은 가장 큰 값을 넘을 수 없고, 무게를 전부 $\lambda_1$에 실을 때 최대예요. 같은 이유로 최솟값은 $\lambda_D$이고 $\mathbf{b}_1 = \mathbf{p}_D$일 때예요.</p>
+<p class="check-trap"><b>등호 조건.</b> 양변 차 $\sum_i(\lambda_1-\lambda_i)c_i^2=0$이 되려면 $\lambda_i\lt\lambda_1$인 모든 $c_i=0$이어야 해요. $\lambda_1$이 단일근이면 $\mathbf{b}_1=\pm\mathbf{p}_1$뿐이고, 중근이면 그 고유공간의 임의 단위벡터가 모두 최대예요(최솟값은 $\mathbf{b}_1=\mathbf{p}_D$에서 $\lambda_D$).</p>
 </div>
 </div>
 </details>
 </div>
+<p class="stage-bridge">오늘 다룬 분산·고윳값·스펙트럼 정리·첫 주성분 공식을 한 장으로 정리하고 다음 시간에 배울 내용을 확인해 볼까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">같은 공분산 행렬에서 방향을 돌려 화살표의 각도와 사영 분산이 어떻게 바뀌는지 비교해요.</p>
+<p class="sum-lead">단위벡터 $\mathbf{b}_1$의 사영 분산 $\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$은 고윳값의 가중평균 $\sum_i\lambda_i c_i^2$이므로 가장 큰 고윳값 $\lambda_1$의 단위 고유벡터 $\pm\mathbf{p}_1$에서 최대예요.</p>
 <p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">출발식</span>$$V_1 = \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1, \qquad \|\mathbf{b}_1\|^2 = 1$$</li><li><span class="eq-name">결론</span>$$\mathbf{b}_1 = \mathbf{p}_1,\qquad V_1=\lambda_1$$</li></ul>
-<p>가장 큰 고윳값이 하나이면 부호만 다른 두 단위벡터가 같은 최적 축이에요. 중근이면 그 고유공간의 어떤 단위벡터도 최적이에요(등호 조건은 선택 보충).</p>
 </div>
 </article>
     </section>
@@ -1794,16 +1569,16 @@ $$3c_1^2+c_2^2=3\cdot\tfrac12+1\cdot\tfrac12=2$$
 <div class="table-wrap"><table>
 <thead><tr><th>항목</th><th>식</th><th>기억할 점</th></tr></thead>
 <tbody>
-<tr><td><a href="#s1-variance-energy">분산 = 에너지</a></td><td>${\boldsymbol{\Sigma}_{\mathbf{a}} = \mathbb{E}[\mathbf{a}\mathbf{a}^T] - \mathbb{E}[\mathbf{a}]\,\mathbb{E}[\mathbf{a}]^T}$</td><td>variance는 데이터가 평균에서 얼마나 퍼졌는지 재는 척도이고, 교수님은 이를 에너지·하중(무게)으로 비유했어요. 평균이 $\mathbf{0}$이면(centering) 뒤 항이 사라져 $\mathbb{E}[\mathbf{a}\mathbf{a}^T]$만 남아요. 목표는 적은 수의 basis로 이 에너지를 가장 많이 보존하는 것(maximum variance perspective)이에요.</td></tr>
-<tr><td><a href="#s1-matrix-again">사영 좌표</a></td><td>${\mathbf{B} = [\mathbf{b}_1\ \cdots\ \mathbf{b}_M] \in \mathbb{R}^{D \times M}}$<br>${\mathbf{z}_n = \mathbf{B}^T\mathbf{x}_n}$, ${z_{in} = \mathbf{b}_i^T\mathbf{x}_n}$</td><td>$\mathbf{b}_i \in \mathbb{R}^D$는 열벡터이고 가로로 나란히 붙여 $\mathbf{B}$를 만들어요. $\mathbf{z}_n \in \mathbb{R}^M$의 각 성분은 내적 하나(스칼라)예요. $M \ll D$이면 압축이에요.</td></tr>
-<tr><td><a href="#s2-eigen">고윳값·고유벡터</a></td><td>${\mathbf{A}\mathbf{x} = \lambda\mathbf{x}}$ ($\mathbf{x} \neq \mathbf{0}$)<br>${\det(\mathbf{A} - \lambda\mathbf{I}_n) = 0}$</td><td>${(\mathbf{A} - \lambda\mathbf{I}_n)\mathbf{x} = \mathbf{0}}$에 0이 아닌 해가 있으려면 이 행렬이 rank-deficient, 즉 역행렬이 없어야 해요. 이 식(characteristic equation)을 풀면 고윳값이 나와요.</td></tr>
-<tr><td><a href="#s2-diagonal">대각화</a></td><td>${\mathbf{D} = \mathbf{P}^{-1}\mathbf{A}\mathbf{P}}$</td><td>가역 $\mathbf{P}$로 이렇게 만들 수 있으면 diagonalizable이에요. 대각행렬은 거듭제곱·역행렬·행렬식을 대각 성분만으로 계산해요. 모든 정방행렬이 대각화되지는 않아요.</td></tr>
-<tr><td><a href="#s2-diagonal">직교대각화</a></td><td>${\mathbf{D} = \mathbf{P}^T\mathbf{A}\mathbf{P}}$</td><td>$\mathbf{P}^{-1}$ 자리에 $\mathbf{P}^T$를 쓸 수 있으면 orthogonally diagonalizable이에요. PCA에서 다루는 행렬은 항상 여기에 해당해요.</td></tr>
-<tr><td><a href="#s2-evd">EVD</a></td><td>${\mathbf{A}\mathbf{P} = \mathbf{P}\mathbf{D}}$<br>${\mathbf{A} = \mathbf{P}\mathbf{D}\mathbf{P}^{-1}}$<br>${\mathbf{A}^k = \mathbf{P}\mathbf{D}^k\mathbf{P}^{-1}}$<br>${\det\mathbf{A} = \prod_i \lambda_i}$</td><td>$\mathbf{P}$의 열은 고유벡터, $\mathbf{D}$의 대각은 대응 고윳값이에요. ${\mathbf{A}\mathbf{p}_i = \lambda_i\mathbf{p}_i}$를 열마다 모으면 ${\mathbf{A}\mathbf{P} = \mathbf{P}\mathbf{D}}$가 돼요. 일반 EVD의 $\mathbf{P}$는 직교일 필요가 없고, $\det\mathbf{A} = \det\mathbf{D}$인 이유는 $\det\mathbf{P}\,\det\mathbf{P}^{-1} = 1$이기 때문이에요.</td></tr>
-<tr><td><a href="#s3-spectral">스펙트럼 정리</a></td><td>${\mathbf{S} = \mathbf{P}\mathbf{D}\mathbf{P}^T}$<br>${\mathbf{S} = \sum_{i=1}^{n}\lambda_i\mathbf{p}_i\mathbf{p}_i^T}$</td><td>대칭행렬 $\mathbf{S}^T = \mathbf{S}$는 $\mathbf{P}^T\mathbf{P} = \mathbf{I}$인 고유벡터 행렬로 분해되고 고윳값은 모두 실수예요. 합 꼴은 열×행 곱의 정의에서 바로 나와요. 대각행렬이 일반 행렬과 교환되는 것은 아니에요.</td></tr>
-<tr><td><a href="#s4-v1">분산 $V_1$</a></td><td>${V_1 = \frac{1}{N}\sum_{n=1}^{N}z_{1n}^2}$<br>${V_1 = \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1}$</td><td>centering 덕분에 평균 제곱이 곧 분산이에요. ${z_{1n}^2 = \mathbf{b}_1^T\mathbf{x}_n\mathbf{x}_n^T\mathbf{b}_1}$(스칼라 전치, ${(\mathbf{A}\mathbf{B})^T = \mathbf{B}^T\mathbf{A}^T}$)로 바꾸면 $\mathbf{b}_1$이 합 밖으로 나오고 괄호 안이 ${\mathbf{S} = \frac{1}{N}\sum_{n=1}^{N}\mathbf{x}_n\mathbf{x}_n^T}$예요. covariance matrix를 쓰는 이유가 여기서 나와요.</td></tr>
-<tr><td><a href="#s4-v1">최적화 문제</a></td><td>${\max_{\mathbf{b}_1}\ \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1}$<br>${\|\mathbf{b}_1\|^2 = 1}$</td><td>$\mathbf{b}_1$은 normalized 벡터여야 해요. 사영 분산이 양수인 방향에서 길이 제한이 없으면 $\mathbf{b}_1$을 키워 값을 얼마든지 크게 만들 수 있어요.</td></tr>
-<tr><td><a href="#s4-max-proof">결론</a></td><td>${\mathbf{b}_1 = \mathbf{p}_1}$, $V_1 = \lambda_1$</td><td>$\mathbf{b}_1$은 $\mathbf{S}$의 가장 큰 고윳값 $\lambda_1$의 고유벡터예요. 교수님은 ${\mathbf{b}_1 = \sum_{i=1}^{D}c_i\mathbf{p}_i}$로 전개해 대입하는 데까지 했고, 증명은 다음 시간에 마무리해요. $M$개가 필요하면 고윳값 큰 순서로 고유벡터 $M$개를 고른다는 결론만 들었어요.</td></tr>
+<tr><td><a href="#s1-variance-energy">분산 = 에너지</a></td><td>${\boldsymbol{\Sigma}_{\mathbf{a}} = \mathbb{E}[\mathbf{a}\mathbf{a}^T] - \mathbb{E}[\mathbf{a}]\,\mathbb{E}[\mathbf{a}]^T}$</td><td>중심화($\mathbb{E}[\mathbf{a}]=\mathbf{0}$) 시 $\mathbb{E}[\mathbf{a}\mathbf{a}^T]$만 남음; 최대 분산 관점(maximum variance perspective)</td></tr>
+<tr><td><a href="#s1-matrix-again">사영 좌표</a></td><td>${\mathbf{B} = [\mathbf{b}_1\ \cdots\ \mathbf{b}_M] \in \mathbb{R}^{D \times M}}$<br>${\mathbf{z}_n = \mathbf{B}^T\mathbf{x}_n}$, ${z_{in} = \mathbf{b}_i^T\mathbf{x}_n}$</td><td>열벡터 $\mathbf{b}_i$를 붙여 $\mathbf{B}$ 구성; $M \ll D$이면 $D\to M$ 압축</td></tr>
+<tr><td><a href="#s2-eigen">고윳값·고유벡터</a></td><td>${\mathbf{A}\mathbf{x} = \lambda\mathbf{x}}$ ($\mathbf{x} \neq \mathbf{0}$)<br>${\det(\mathbf{A} - \lambda\mathbf{I}_n) = 0}$</td><td>$(\mathbf{A}-\lambda\mathbf{I}_n)\mathbf{x}=\mathbf{0}$의 비자명 해 $\iff$ rank-deficient $\iff$ 특성방정식 $=0$</td></tr>
+<tr><td><a href="#s2-diagonal">대각화</a></td><td>${\mathbf{D} = \mathbf{P}^{-1}\mathbf{A}\mathbf{P}}$</td><td>가역 $\mathbf{P}$ 존재 시 diagonalizable; 거듭제곱·역행렬·행렬식이 대각 성분으로 단순화</td></tr>
+<tr><td><a href="#s2-diagonal">직교대각화</a></td><td>${\mathbf{D} = \mathbf{P}^T\mathbf{A}\mathbf{P}}$</td><td>$\mathbf{P}^{-1}=\mathbf{P}^T$(열이 정규직교); PCA 공분산 행렬은 항상 해당</td></tr>
+<tr><td><a href="#s2-evd">EVD</a></td><td>${\mathbf{A}\mathbf{P} = \mathbf{P}\mathbf{D}}$, ${\mathbf{A} = \mathbf{P}\mathbf{D}\mathbf{P}^{-1}}$<br>${\mathbf{A}^k = \mathbf{P}\mathbf{D}^k\mathbf{P}^{-1}}$, ${\det\mathbf{A} = \prod_i \lambda_i}$</td><td>고유벡터가 $\mathbb{R}^n$의 기저일 때만 가능; 일반 EVD의 $\mathbf{P}$는 직교 불필요</td></tr>
+<tr><td><a href="#s3-spectral">스펙트럼 정리</a></td><td>${\mathbf{S} = \mathbf{P}\mathbf{D}\mathbf{P}^T}$<br>${\mathbf{S} = \sum_{i=1}^{n}\lambda_i\mathbf{p}_i\mathbf{p}_i^T}$</td><td>실대칭 $\mathbf{S}^T=\mathbf{S}$는 실수 고윳값·정규직교 $\mathbf{P}$($\mathbf{P}^T\mathbf{P}=\mathbf{I}$) 보장; 외적 합은 열×행 곱 정의</td></tr>
+<tr><td><a href="#s4-v1">분산 $V_1$</a></td><td>${V_1 = \frac{1}{N}\sum_{n=1}^{N}z_{1n}^2 = \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1}$</td><td>스칼라 전치·분배법칙으로 $\mathbf{b}_1$을 양끝으로 묶으면 가운데 $\mathbf{S}=\frac{1}{N}\sum\mathbf{x}_n\mathbf{x}_n^T$ 등장</td></tr>
+<tr><td><a href="#s4-v1">최적화 문제</a></td><td>${\max_{\mathbf{b}_1}\ \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1}$<br>${\|\mathbf{b}_1\|^2 = 1}$</td><td>길이 제한 없으면 $c\mathbf{b}_1$로 $c^2$배 발산하므로 단위벡터 제약 필수</td></tr>
+<tr><td><a href="#s4-max-proof">결론</a></td><td>${\mathbf{b}_1 = \mathbf{p}_1}$, $V_1 = \lambda_1$</td><td>고유기저 전개 $\sum_i\lambda_i c_i^2$의 상한은 최대 고윳값 $\lambda_1$; $M$개 축은 큰 고윳값 순 선택</td></tr>
 </tbody>
 </table></div>
 </article>
