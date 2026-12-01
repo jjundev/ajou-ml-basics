@@ -1,0 +1,72 @@
+{
+  "q1": {
+    "answer": "A",
+    "hash": "693a9d64e8f58c69c918c4e6433f9e88fc865e1986762283e741d37421816e20",
+    "objection": "",
+    "rationale": "`s0-learning-map` 비교표에 따라 로지스틱 회귀는 두 클래스 확률 비의 로그(LLR)를 활용하고, Hard-Margin SVM은 확률 분포 가정 없이 가장 가까운 훈련 점까지의 최단 거리(마진)를 최대화한다(세 방법 모두 목적 함수를 세워 최적화하며, 회귀는 연속 실수 타깃의 우도·사후밀도를 최대화하므로 B·C·D는 거짓).",
+    "round": 2
+  },
+  "q10": {
+    "answer": "C",
+    "hash": "00530b784f42c2f007c9c3a18f18325bd295898af4c553c1c415fc81f989bb80",
+    "objection": "",
+    "rationale": "`s3-formulation-1`에 따라 같은 결정 경계라도 $(\\mathbf{w},b)$에 양수 상수를 곱하면 경계는 변하지 않은 채 부호 점수 하한 $r$만 무한정 키울 수 있으므로, $\\Vert \\mathbf{w}\\Vert =1$로 스케일 자유도를 막아야 정분류 점의 부호 점수 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)$가 실제 유클리드 거리 $\\frac{y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)}{\\Vert \\mathbf{w}\\Vert }$와 일치한다(`s3-formulation-2`에서 $\\Vert \\mathbf{w}\\Vert =1$은 속이 빈 구면이라 비볼록 제약이므로 D도 거짓).",
+    "round": 2
+  },
+  "q2": {
+    "answer": "C",
+    "hash": "87f4921f06553602dc7bb7d1c47d0a0c0230797f868939cefedb543214fef6d1",
+    "objection": "",
+    "rationale": "초평면 하나로 오류 $0$ 양분이 가능한 선형 분리 가능(linearly separable) 데이터면 Hard SVM을, 불가능한 비선형 분리 데이터면 약간의 오류를 허용하는 Soft SVM을 사용한다 (`s1-why-margin`).",
+    "round": 1
+  },
+  "q3": {
+    "answer": "B",
+    "hash": "d0c45b1093dbce069889f2917a626146fcfcb35c58f681d6a187b8f70d80b0a6",
+    "objection": "",
+    "rationale": "`s1-why-margin`에서 미탐지 피해가 거짓 경보 비용보다 훨씬 큰 비대칭 리스크 문제에서는 Neyman–Pearson · CFAR 원리에 따라 거짓 경보 확률을 허용 상수로 고정하고 탐지 확률을 최대화하도록 결정 경계를 의도적으로 한쪽으로 옮긴다(중앙 경계는 대칭 비용일 때 기본 해법이므로 A는 거짓, 표적 쪽으로 붙이면 미탐지가 늘어나므로 C는 거짓, 초평면 평행이동으로 경계를 치우치게 둘 수 있으므로 D는 거짓).",
+    "round": 2
+  },
+  "q4": {
+    "answer": "5",
+    "hash": "1cae638d0fbcf3b719c369ee490f9206b81e26e343a8b76293357e6e9c520861",
+    "objection": "",
+    "rationale": "원점수 $g(\\mathbf{x}_1)=(2,-1)(1,4)^\\top+(-3)=2-4-3=-5$이고, 부호 점수는 $t_1=y_1 g(\\mathbf{x}_1)=(-1)(-5)=5$이다 (`s1-score-signed`).",
+    "round": 1
+  },
+  "q5": {
+    "answer": "D",
+    "hash": "bc3594d466c1da29d7822f75a4a036526de2cafb306ec90153634c3b113311f6",
+    "objection": "",
+    "rationale": "$\\mathbf{w}=\\mathbf{0}$이면 모든 입력 $\\mathbf{x}$에 대해 $g(\\mathbf{x})=\\mathbf{0}^\\top\\mathbf{x}+b=b$인 상수가 되어 입력 특징의 영향과 공간을 가르는 결정 경계가 사라진다. 또한 $g(\\mathbf{x}_a)=-4\\lt 0$이므로 예측값은 $-1$이고, 정답 라벨이 $y_a=-1$이므로 부호 점수는 $t_a=y_a g(\\mathbf{x}_a)=(-1)(-4)=+4\\gt 0$이 되어 정분류이다.",
+    "round": 3
+  },
+  "q6": {
+    "answer": "A",
+    "hash": "38dc886de2949c0eb7e6de56ba4824e2c010c5bdd1d60af007ef6570f6a17915",
+    "objection": "",
+    "rationale": "`s2-hyperplane-normal`에서 초평면 위 임의의 점 $\\mathbf{x}$와 기준점 $\\mathbf{x}_0$의 차벡터가 $\\mathbf{a}^\\top(\\mathbf{x}-\\mathbf{x}_0)=0$을 만족하므로 계수 벡터 $\\mathbf{a}$는 초평면 위 모든 차벡터에 수직인 법선 벡터이고, $\\mathbf{a}$를 고정한 채 상수항 $b$만 바꾸면 수직 방향은 유지되고 기준점만 옮겨져 초평면이 평행이동한다.",
+    "round": 2
+  },
+  "q7": {
+    "answer": "D",
+    "hash": "66e361711461b68755f70509f88a5b689ecdada6bd5b68f1af1c3a03fa7bafff",
+    "objection": "",
+    "rationale": "정분류이면 $+1$ 클래스에서 $\\ge 0$, $-1$ 클래스에서 $(-1)(\\text{음수})\\gt 0$이라 항상 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)\\ge 0$이지만, 경계($0$) 위의 $y_n=-1$ 점은 $+1$ 동점 규칙상 오분류인데도 곱이 $0\\ge 0$이 되어 단방향 함의만 성립하며 Hard SVM은 우변을 $r\\gt 0$으로 띄워 이를 배제한다 (`s2-hyperplane-normal`).",
+    "round": 1
+  },
+  "q8": {
+    "answer": "12/5",
+    "hash": "36c254b6ca3b20ac826384c3c2c51036aa43bc9281609fdea4785c3e0a0c038a",
+    "objection": "",
+    "rationale": "`s2-parallel-distance`의 평행 초평면 거리 공식 $\\operatorname{dist}(H_b,H_{b+r})=\\frac{r}{\\Vert \\mathbf{w}\\Vert }$을 쓰기 위해 둘째 직선 $6x_1-8x_2-18=0$의 양변을 $2$로 나누어 법선 벡터 $\\mathbf{w}=(3,-4)^\\top$를 맞추면 두 직선은 $3x_1-4x_2=-3$과 $3x_1-4x_2=9$가 된다. 상수항 차이는 $r=9-(-3)=12$이고 $\\Vert \\mathbf{w}\\Vert =\\sqrt{3^2+(-4)^2}=5$이므로 최단 유클리드 거리는 $\\frac{12}{5}(=2.4)$이다.",
+    "round": 2
+  },
+  "q9": {
+    "answer": "B",
+    "hash": "1821ac3ffadab2ca68942a64eced0e771ec4e8758724d8b0584c8b17bfea9a5a",
+    "objection": "",
+    "rationale": "어떤 $\\mathbf{x}_1\\in H_{b+r}$에서도 $\\mathbf{w}^\\top(\\mathbf{x}_1-\\mathbf{x}_0)=(b+r)-b=r$이므로 단위 법선 내적은 $\\mathbf{u}^\\top(\\mathbf{x}_1-\\mathbf{x}_0)=\\frac{r}{\\Vert\\mathbf{w}\\Vert}$로 일정하고, $\\mathbf{x}_1-\\mathbf{x}_0$가 $\\mathbf{w}$와 평행하지 않으므로($0\\lt\\cos\\theta\\lt 1$) 선분 길이는 $\\Vert\\mathbf{x}_1-\\mathbf{x}_0\\Vert\\gt \\frac{r}{\\Vert\\mathbf{w}\\Vert}$이다 (`s2-parallel-distance`).",
+    "round": 1
+  }
+}

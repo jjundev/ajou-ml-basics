@@ -1,0 +1,354 @@
+{
+  "items": [
+    {
+      "id": "q1",
+      "objective": "o1",
+      "title": "분류와 회귀 모델의 학습 기준 비교",
+      "format": "mcq",
+      "stem_html": "<p>선형 분리 가능한 이진 분류 데이터 $\\{(\\mathbf{x}_n,y_n)\\}_{n=1}^N$ ($y_n\\in\\{+1,-1\\}$)에서 회귀, 로지스틱 회귀, Hard-Margin SVM이 모델 파라미터를 학습하는 방식을 비교한 설명으로 옳은 것을 고르세요.</p>",
+      "hint": "확률 분포나 우도 비율을 쓰는지와 점-초평면 거리를 직접 키우는지를 구별해 봐요.",
+      "answer": "A",
+      "options": [
+        {
+          "id": "A",
+          "text": "로지스틱 회귀는 두 클래스 확률 비의 로그를 활용하고, Hard-Margin SVM은 확률 분포 가정 없이 가장 가까운 훈련 점까지의 마진을 최대화한다",
+          "why": "로지스틱 회귀는 로그 우도비(LLR) 관점에서 분류 오류를 줄이고, Hard-Margin SVM은 확률 분포를 가정하지 않고 분리 초평면까지의 최단 거리(마진)를 최대화해요."
+        },
+        {
+          "id": "B",
+          "text": "회귀와 Hard-Margin SVM은 모두 각 클래스의 가우시안 확률 밀도를 먼저 추정한 뒤 사후확률이 같아지는 지점을 경계로 삼는다",
+          "misconception": "기하학적 마진 최적화를 생성 확률 밀도 추정으로 혼동함",
+          "why": "Hard-Margin SVM은 클래스별 확률 밀도를 추정하지 않고 내적과 수직 투영 거리만으로 분리 초평면을 직접 찾아요.",
+          "source": "note:s0-learning-map"
+        },
+        {
+          "id": "C",
+          "text": "Hard-Margin SVM은 연속 실수 타깃과의 우도를 최대화하고, 로지스틱 회귀는 초평면까지의 유클리드 최단 거리를 최대화한다",
+          "misconception": "로지스틱 회귀와 Hard-Margin SVM의 최적화 기준을 서로 바꿔 기억함",
+          "why": "초평면까지의 유클리드 최단 거리를 최대화하는 쪽이 Hard-Margin SVM이고, 확률 비율에 기반해 학습하는 쪽이 로지스틱 회귀예요.",
+          "source": "note:s0-learning-map"
+        },
+        {
+          "id": "D",
+          "text": "세 방법 가운데 최적화로 파라미터를 튜닝하는 것은 회귀뿐이며, 로지스틱 회귀와 Hard-Margin SVM은 최적화 문제를 세우지 않는다",
+          "misconception": "분류 문제를 최적화 프레임워크 밖의 별개 규칙으로 봄",
+          "why": "회귀뿐 아니라 로지스틱 회귀와 Hard-Margin SVM 모두 목적 함수와 제약을 세워 최적화로 모델 파라미터를 튜닝하는 동일한 틀이에요.",
+          "source": "stt:1130#Part 01, 최적화 이론으로 이어진 회귀와 분류"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "objective": "o2",
+      "title": "Hard SVM과 Soft SVM을 가르는 기준",
+      "format": "mcq",
+      "stem_html": "<p>이진 분류 문제에서 Hard SVM을 적용할지 Soft SVM을 적용할지를 결정하는 기준을 고르세요.</p>",
+      "hint": "오류 0인 초평면이 애초에 존재할 수 있는지를 무엇이 결정하는지 떠올려 봐요.",
+      "answer": "C",
+      "options": [
+        {
+          "id": "A",
+          "text": "입력 특징 벡터의 차원 $D$가 $3$ 이하이면 Hard SVM을 쓰고 $4$ 이상이면 Soft SVM을 쓴다",
+          "misconception": "시각화 가능한 저차원에서만 초평면 분리가 가능하다고 봄",
+          "why": "초평면 $\\mathbf{w}^\\top\\mathbf{x}+b=0$은 임의의 $D$차원 공간에서 똑같이 정의되며, 차원 크기가 Hard와 Soft를 가르지 않아요.",
+          "source": "stt:1130#Part 02, 고차원 초평면과 선형 분리 가능성"
+        },
+        {
+          "id": "B",
+          "text": "훈련 데이터의 개수 $N$이 작으면 오류를 허용하는 Soft SVM을 쓰고 $N$이 크면 Hard SVM을 쓴다",
+          "misconception": "표본 크기만으로 선형 분리 가능 여부가 정해진다고 봄",
+          "why": "표본 수와 무관하게 두 클래스 점들이 초평면 하나로 완벽히 양분되는지 여부가 적용 가능성을 결정해요.",
+          "source": "note:s1-why-margin"
+        },
+        {
+          "id": "C",
+          "text": "주어진 데이터가 초평면 하나로 오류 $0$ 양분이 가능한 선형 분리 가능 데이터면 Hard SVM을, 불가능하면 Soft SVM을 쓴다",
+          "why": "Hard SVM은 선형 분리 가능(linearly separable) 데이터에서 오류 $0$인 경계를 찾고, 어떤 초평면으로도 오류 없이 나눌 수 없을 때 약간의 오류를 허용하는 Soft SVM을 써요."
+        },
+        {
+          "id": "D",
+          "text": "각 클래스의 확률 밀도가 가우시안 분포를 따르면 Hard SVM을 쓰고 분포를 모르면 Soft SVM을 쓴다",
+          "misconception": "SVM을 생성 확률 모델의 분포 가정 문제로 혼동함",
+          "why": "SVM은 클래스별 확률 분포를 추정하는 대신 데이터의 기하학적 배치와 분리 가능성을 기준으로 경계를 찾아요.",
+          "source": "note:s0-learning-map"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "objective": "o2",
+      "title": "오분류 비용이 비대칭인 문제의 경계 설계",
+      "format": "mcq",
+      "stem_html": "<p>적기 침투를 감시하는 군용 레이더처럼 거짓 경보(false alarm) 비용보다 실제 표적을 놓치는 미탐지(miss detection) 피해가 훨씬 큰 이진 분류기를 설계하려 해요. 수업에서 다룬 리스크 설계(Neyman–Pearson · CFAR) 원리에 맞는 설명을 고르세요.</p>",
+      "hint": "두 종류의 오판 피해 크기가 크게 다를 때 거짓 경보 확률과 탐지 확률을 어떻게 설정하는지 떠올려 봐요.",
+      "answer": "B",
+      "options": [
+        {
+          "id": "A",
+          "text": "미탐지 피해 크기와 무관하게 두 클래스 한가운데에서 양쪽 거리를 똑같이 최대화하는 중앙 경계가 언제나 최적이다",
+          "misconception": "대칭 비용 가정의 기본 해법을 비대칭 리스크 문제에도 무조건 최적이라고 일반화함",
+          "why": "양쪽 거리를 똑같이 넓히는 중앙 경계는 두 방향의 오분류 비용이 대칭일 때의 기본 해법이며 비대칭 리스크에서는 최적이 아닐 수 있어요.",
+          "source": "note:s1-why-margin"
+        },
+        {
+          "id": "B",
+          "text": "거짓 경보 확률을 허용 가능한 상수로 고정한 조건 아래 탐지 확률을 높이도록 결정 경계를 의도적으로 한쪽으로 옮긴다",
+          "why": "미탐지 피해가 막대한 레이더 설계(Neyman–Pearson · CFAR)에서는 거짓 경보 확률을 상수로 두고 탐지 확률을 최대화하도록 경계를 치우치게 잡아요."
+        },
+        {
+          "id": "C",
+          "text": "거짓 경보가 한 번도 울리지 않도록 판정 기준을 최대한 보수적으로 조여 경계를 표적 클래스 쪽으로 바짝 붙인다",
+          "misconception": "거짓 경보 억제와 미탐지 방지의 경계 이동 방향을 반대로 적용함",
+          "why": "거짓 경보를 안 울리려고 보수적으로 조이면 실제 적기를 놓치는 미탐지가 커지므로 군용 레이더에서는 오히려 거짓 경보 기준을 여유롭게 둬요.",
+          "source": "stt:1130#Part 03, 레이더 CFAR와 비대칭 리스크"
+        },
+        {
+          "id": "D",
+          "text": "두 종류의 오분류 비용이 서로 다를 때는 일차식 초평면 경계 자체를 정의할 수 없어 비선형 곡선 경계만 써야 한다",
+          "misconception": "리스크 가중 변경을 선형 경계 사용 불가 조건으로 오해함",
+          "why": "선형 초평면 안에서도 리스크 기준에 따라 직선 번호(1번·2번·3번)의 위치를 다르게 고를 수 있어요.",
+          "source": "stt:1130#Part 03, 공학 조건에 따른 최적 직선 선택"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "objective": "o3",
+      "title": "점수 함수로 부호 점수 계산하기",
+      "format": "short",
+      "stem_html": "<p>2차원 점수 함수가 $g(\\mathbf{x})=\\mathbf{w}^\\top\\mathbf{x}+b$이고 $\\mathbf{w}=(2,-1)^\\top$, $b=-3$이에요.</p><p>정답 라벨이 $y_1=-1$인 훈련 점 $\\mathbf{x}_1=(1,4)^\\top$의 부호 점수 $t_1=y_1 g(\\mathbf{x}_1)$을 정수로 입력하세요.</p>",
+      "hint": "먼저 내적에 편향을 더해 원점수 g(x_1)을 구한 뒤 라벨 y_1을 곱해요.",
+      "answer": {
+        "canonical": "5",
+        "accepted": [
+          "+5",
+          "5.0"
+        ]
+      },
+      "compute": {
+        "op": "product",
+        "values": [
+          "-1",
+          "-5"
+        ]
+      },
+      "solution": [
+        "원점수는 g(x_1) = 2(1) + (-1)(4) - 3 = 2 - 4 - 3 = -5예요.",
+        "부호 점수는 t_1 = y_1 g(x_1) = (-1) × (-5) = 5예요.",
+        "t_1 > 0이므로 음수 영역(g < 0)에 놓인 -1 클래스 점이 올바르게 정분류되었음을 뜻해요."
+      ]
+    },
+    {
+      "id": "q5",
+      "objective": "o3",
+      "title": "점수 함수의 가중치 조건과 예측 판정",
+      "format": "mcq",
+      "stem_html": "<p>점수 함수 $g(\\mathbf{x})=\\mathbf{w}^\\top\\mathbf{x}+b$와 부호 점수 $t_n=y_n g(\\mathbf{x}_n)$에서, 경계 밖 점은 $g(\\mathbf{x})\\gt 0$이면 $+1$, $g(\\mathbf{x})\\lt 0$이면 $-1$로 예측해요.</p><p>$\\mathbf{w}\\neq\\mathbf{0}$ 가정이 필요한 이유와, 정답 라벨이 $y_a=-1$이고 $g(\\mathbf{x}_a)=-4$인 점 $\\mathbf{x}_a$의 판정을 바르게 짝지은 것을 고르세요.</p>",
+      "hint": "가중치 w에 영벡터를 넣었을 때 식 g(x)에 남는 항과, g(x_a) < 0일 때의 예측 라벨 및 곱 y_a g(x_a)를 차례로 확인해 봐요.",
+      "answer": "D",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\mathbf{w}=\\mathbf{0}$이면 $b$ 값에 관계없이 모든 점수가 $0$이 되어 동점만 생기며, $\\mathbf{x}_a$는 $-1$로 예측되어 $t_a=-4$ 오분류이다",
+          "misconception": "영벡터 내적 후 남는 편향 b를 누락하고 음수 점수를 무조건 오분류로 여김",
+          "why": "$\\mathbf{w}=\\mathbf{0}$이면 $0$이 아니라 상수 $b$가 남고, $g(\\mathbf{x}_a)=-4\\lt 0$이면 $-1$로 예측되어 정답 $y_a=-1$과 일치하는 정분류예요.",
+          "source": "note:s1-score-signed"
+        },
+        {
+          "id": "B",
+          "text": "$\\mathbf{w}=\\mathbf{0}$이면 입력 벡터와의 내적 자체가 정의되지 않으며, $\\mathbf{x}_a$는 $+1$로 예측되어 $t_a=-4$ 오분류이다",
+          "misconception": "영벡터 내적 정의 가능 여부와 음수 원점수의 예측 부호를 잘못 연결함",
+          "why": "$\\mathbf{0}^\\top\\mathbf{x}=0$ 내적 자체는 정의되지만 입력 영향이 사라져서 배제하는 것이며, $g(\\mathbf{x}_a)=-4\\lt 0$은 $-1$로 예측돼요.",
+          "source": "note:s1-score-signed"
+        },
+        {
+          "id": "C",
+          "text": "$\\mathbf{w}=\\mathbf{0}$이면 결정 경계가 원점에 고정되어 평행이동할 수 없으며, $\\mathbf{x}_a$는 $+1$로 예측되어 $t_a=+4$ 정분류이다",
+          "misconception": "가중치 영벡터 배제 조건을 편향 b=0 원점 고정과 혼동하고 부호 점수 양수를 +1 예측으로 읽음",
+          "why": "원점 고정은 $b=0$일 때의 현상이고, $t_a=(-1)(-4)=+4\\gt 0$은 정분류를 뜻하지만 예측 라벨 자체는 $g(\\mathbf{x}_a)\\lt 0$에 따라 $-1$이에요.",
+          "source": "note:s1-score-signed"
+        },
+        {
+          "id": "D",
+          "text": "$\\mathbf{w}=\\mathbf{0}$이면 $g(\\mathbf{x})=b$ 상수가 되어 입력 특징 영향과 경계가 사라지며, $\\mathbf{x}_a$는 $-1$로 예측되어 $t_a=+4$ 정분류이다",
+          "why": "$\\mathbf{w}=\\mathbf{0}$이면 모든 입력에서 상수 $b$만 나와 공간을 가를 수 없어요. $g(\\mathbf{x}_a)=-4\\lt 0$이면 $-1$로 예측되어 $y_a=-1$과 같고 $t_a=(-1)(-4)=+4\\gt 0$ 정분류예요."
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "objective": "o4",
+      "title": "초평면 방정식에서 계수 벡터와 상수항의 기하학적 의미",
+      "format": "mcq",
+      "stem_html": "<p>초평면 $\\{\\mathbf{x}\\in\\mathbb{R}^D\\mid \\mathbf{a}^\\top\\mathbf{x}=b\\}$ ($\\mathbf{a}\\neq\\mathbf{0}$) 위의 고정된 기준점 $\\mathbf{x}_0$ ($\\mathbf{a}^\\top\\mathbf{x}_0=b$)를 대입해 식을 $\\mathbf{a}^\\top(\\mathbf{x}-\\mathbf{x}_0)=0$으로 정리했어요.</p><p>계수 벡터 $\\mathbf{a}$의 방향과 상수항 $b$ 변화의 효과를 고르세요.</p>",
+      "hint": "내적이 0일 때 두 벡터가 이루는 각도와, a를 고정하고 b만 바꿀 때 변하는 것과 유지되는 것을 비교해 봐요.",
+      "answer": "A",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\mathbf{a}$는 초평면 위 모든 차벡터 $\\mathbf{x}-\\mathbf{x}_0$에 수직이고, $\\mathbf{a}$를 고정한 채 $b$만 바꾸면 초평면이 평행이동한다",
+          "why": "$\\mathbf{a}^\\top(\\mathbf{x}-\\mathbf{x}_0)=0$이므로 평면 위 임의의 차벡터와 $\\mathbf{a}$는 직교하고, $\\mathbf{a}$를 고정하고 $b$만 바꾸면 수직 방향은 유지된 채 기준점만 옮겨져 평행이동해요."
+        },
+        {
+          "id": "B",
+          "text": "$\\mathbf{a}$는 초평면 위 모든 차벡터 $\\mathbf{x}-\\mathbf{x}_0$에 수직이고, $\\mathbf{a}$를 고정한 채 $b$만 바꾸면 초평면이 원점을 축으로 회전한다",
+          "misconception": "상수항 b 변화를 기울기 회전으로 오해함",
+          "why": "회전은 계수 벡터 $\\mathbf{a}$의 방향이 바뀔 때 일어나며, $\\mathbf{a}$를 고정하고 $b$만 바꾸면 방향이 유지되어 평행이동해요.",
+          "source": "note:s2-hyperplane-normal"
+        },
+        {
+          "id": "C",
+          "text": "$\\mathbf{a}$는 초평면과 나란히 놓인 평면 위 방향 벡터이고, $\\mathbf{a}$를 고정한 채 $b$만 바꾸면 초평면이 평행이동한다",
+          "misconception": "내적 0 조건의 계수 벡터를 평면과 나란한 방향 벡터로 혼동함",
+          "why": "초평면과 나란히 놓인 것은 차벡터 $\\mathbf{x}-\\mathbf{x}_0$이고, 그와 내적이 $0$인 $\\mathbf{a}$는 초평면에 수직으로 서 있는 법선 벡터예요.",
+          "source": "note:s2-hyperplane-normal"
+        },
+        {
+          "id": "D",
+          "text": "$\\mathbf{a}$는 기준점 위치 벡터 $\\mathbf{x}_0$에 언제나 수직이고, $b\\neq 0$이어도 초평면은 항상 원점 $\\mathbf{0}$을 포함한다",
+          "misconception": "차벡터 x-x_0 대신 위치 벡터 x_0가 직교한다고 보고 편향 유무와 원점 통과를 혼동함",
+          "why": "$\\mathbf{a}^\\top\\mathbf{x}_0=b$이므로 $b\\neq 0$이면 $\\mathbf{x}_0$는 $\\mathbf{a}$와 수직이 아니고 원점 $\\mathbf{0}$도 초평면에 속하지 않아요.",
+          "source": "note:s2-hyperplane-normal"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "objective": "o4",
+      "title": "동점 규칙 아래 반공간 정분류 조건의 관계",
+      "format": "mcq",
+      "stem_html": "<p>결정 경계 $\\mathbf{w}^\\top\\mathbf{x}+b=0$ 위의 점을 $+1$로 분류하는 동점 규칙에서, 정분류 조건은 $y_n=+1$일 때 $\\mathbf{w}^\\top\\mathbf{x}_n+b\\ge 0$, $y_n=-1$일 때 $\\mathbf{w}^\\top\\mathbf{x}_n+b\\lt 0$이에요.</p><p>이 조건과 부등식 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)\\ge 0$ 사이의 논리적 관계를 고르세요.</p>",
+      "hint": "정답이 y_n = -1인 점이 정확히 결정 경계 위에 놓일 때 두 조건이 어떻게 되는지 대입해 봐요.",
+      "answer": "D",
+      "options": [
+        {
+          "id": "A",
+          "text": "모든 점에서 양방향 필요충분조건이므로 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)\\ge 0$만 만족하면 경계 위 점도 예외 없이 정분류된다",
+          "misconception": "등호가 포함된 곱 부등식을 동점 규칙과 완전 동치로 여김",
+          "why": "$\\mathbf{w}^\\top\\mathbf{x}_n+b=0$이고 $y_n=-1$인 점은 $+1$로 예측되어 오분류인데도 $(-1)\\cdot 0=0\\ge 0$을 만족하므로 역방향은 성립하지 않아요.",
+          "source": "note:s2-hyperplane-normal"
+        },
+        {
+          "id": "B",
+          "text": "$y_n=-1$인 식에 $-1$을 곱해도 부등호 방향이 유지되므로 정분류된 $-1$ 클래스 점은 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)\\lt 0$을 만족한다",
+          "misconception": "음수를 곱할 때 부등호 방향 반전을 놓침",
+          "why": "$\\mathbf{w}^\\top\\mathbf{x}_n+b\\lt 0$의 양변에 음수 $y_n=-1$을 곱하면 부등호가 뒤집혀 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)\\gt 0$이 돼요.",
+          "source": "note:s2-hyperplane-normal"
+        },
+        {
+          "id": "C",
+          "text": "경계 밖($\\mathbf{w}^\\top\\mathbf{x}_n+b\\neq 0$)의 $+1$ 클래스 정분류 점에서는 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)=0$이 성립한다",
+          "misconception": "경계 밖 점의 점수와 경계 위 점의 점수(0)를 혼동함",
+          "why": "경계 밖에서 정분류된 점은 $+1$과 $-1$ 클래스 모두 엄격한 양수 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)\\gt 0$을 가져요.",
+          "source": "note:s1-score-signed"
+        },
+        {
+          "id": "D",
+          "text": "정분류이면 항상 $y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)\\ge 0$이지만 경계 위의 $y_n=-1$ 점 때문에 단방향 함의이며, Hard SVM은 우변을 $r\\gt 0$으로 띄워 이를 배제한다",
+          "why": "$y_n=-1$에서 $\\gt 0$은 $\\ge 0$에 포함되므로 단방향 함의($\\implies$)가 성립하고, 경계 위 $y_n=-1$ 예외는 Hard SVM 제약 $\\ge r\\gt 0$에서 자연스럽게 사라져요."
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "objective": "o5",
+      "title": "두 평행 직선 사이의 최단 거리 구하기",
+      "format": "short",
+      "stem_html": "<p>평면 $\\mathbb{R}^2$에서 두 평행 직선 $3x_1-4x_2+3=0$과 $6x_1-8x_2-18=0$이 주어졌어요.</p><p>두 직선 사이의 최단 유클리드 거리를 기약분수(예: a/b) 또는 소수로 입력하세요.</p>",
+      "hint": "먼저 두 직선 식의 계수 벡터 (w_1, w_2)를 같은 크기로 맞춘 뒤 상수항 차이와 법선 노름을 구해요.",
+      "answer": {
+        "canonical": "12/5",
+        "accepted": [
+          "2.4",
+          "24/10"
+        ]
+      },
+      "compute": {
+        "op": "ratio",
+        "values": [
+          "12",
+          "5"
+        ]
+      },
+      "solution": [
+        "둘째 식 6x_1 - 8x_2 - 18 = 0의 양변을 2로 나누면 3x_1 - 4x_2 = 9이고, 첫째 식을 이항하면 3x_1 - 4x_2 = -3이에요.",
+        "공통 법선 벡터 w = (3, -4)^T에서 두 평행 직선의 상수항 차이는 r = 9 - (-3) = 12이고, 노름은 ||w|| = sqrt(3^2 + (-4)^2) = 5예요.",
+        "따라서 최단 유클리드 거리는 r / ||w|| = 12/5 (= 2.4)예요."
+      ]
+    },
+    {
+      "id": "q9",
+      "objective": "o5",
+      "title": "비스듬한 연결 벡터와 단위 법선 내적",
+      "format": "mcq",
+      "stem_html": "<p>법선 벡터가 $\\mathbf{w}\\neq\\mathbf{0}$인 두 평행 초평면 $H_b=\\{\\mathbf{x}:\\mathbf{w}^\\top\\mathbf{x}=b\\}$와 $H_{b+r}=\\{\\mathbf{x}:\\mathbf{w}^\\top\\mathbf{x}=b+r\\}$ ($r\\gt 0$)에서, 고정점 $\\mathbf{x}_0\\in H_b$와 $H_{b+r}$ 위의 비스듬한 점 $\\mathbf{x}_1$을 이었어요($\\mathbf{x}_1-\\mathbf{x}_0$가 $\\mathbf{w}$와 평행하지 않음).</p><p>단위 법선 $\\mathbf{u}=\\mathbf{w}/\\|\\mathbf{w}\\|$에 대한 내적 $\\mathbf{u}^\\top(\\mathbf{x}_1-\\mathbf{x}_0)$과 선분 길이 $\\|\\mathbf{x}_1-\\mathbf{x}_0\\|$의 관계를 고르세요.</p>",
+      "hint": "차벡터에 단위 법선 u를 내적한 수직 투영 값과 직각삼각형 빗변 길이를 비교해 봐요.",
+      "answer": "B",
+      "options": [
+        {
+          "id": "A",
+          "text": "내적 값은 선택한 점 $\\mathbf{x}_1$에 따라 커지며 항상 $\\mathbf{u}^\\top(\\mathbf{x}_1-\\mathbf{x}_0)=\\|\\mathbf{x}_1-\\mathbf{x}_0\\|$이다",
+          "misconception": "단위벡터와의 내적이 언제나 원래 벡터의 노름과 같다고 착각함",
+          "why": "$\\mathbf{u}^\\top(\\mathbf{x}_1-\\mathbf{x}_0)=\\|\\mathbf{x}_1-\\mathbf{x}_0\\|\\cos\\theta$이므로 비스듬한 방향($\\cos\\theta\\lt 1$)에서는 내적 값보다 선분 길이가 더 길어요.",
+          "source": "note:s2-parallel-distance"
+        },
+        {
+          "id": "B",
+          "text": "내적 값은 어떤 $\\mathbf{x}_1\\in H_{b+r}$을 골라도 $r/\\|\\mathbf{w}\\|$로 일정하고, 비스듬한 선분 길이는 $\\|\\mathbf{x}_1-\\mathbf{x}_0\\|\\gt r/\\|\\mathbf{w}\\|$이다",
+          "why": "$\\mathbf{w}^\\top(\\mathbf{x}_1-\\mathbf{x}_0)=(b+r)-b=r$이므로 단위 법선 내적은 항상 $r/\\|\\mathbf{w}\\|$이고, 평행하지 않은 점에서는 $0\\lt\\cos\\theta\\lt 1$이라 빗변 길이 $\\|\\mathbf{x}_1-\\mathbf{x}_0\\|$가 $r/\\|\\mathbf{w}\\|$보다 커요."
+        },
+        {
+          "id": "C",
+          "text": "내적 값은 상수항 차이 $r$로 일정하고, 최단 거리는 $\\mathbf{w}$의 크기와 무관하게 항상 $r$이다",
+          "misconception": "법선 노름 ||w||로 정규화하는 나눗셈 단계를 빠뜨림",
+          "why": "$r$은 정규화 전 $\\mathbf{w}^\\top(\\mathbf{x}_1-\\mathbf{x}_0)$의 값이고, 단위 법선 $\\mathbf{u}=\\mathbf{w}/\\|\\mathbf{w}\\|$와의 내적 및 최단 거리는 $r/\\|\\mathbf{w}\\|$예요.",
+          "source": "note:s2-parallel-distance"
+        },
+        {
+          "id": "D",
+          "text": "비스듬한 선분 길이가 수직으로 이은 길이보다 짧아져 $\\|\\mathbf{x}_1-\\mathbf{x}_0\\|\\lt r/\\|\\mathbf{w}\\|$이 된다",
+          "misconception": "수선의 발과 빗변의 대소 관계를 반대로 적용함",
+          "why": "피타고라스 정리와 코시-슈바르츠 부등식에 의해 어떤 점 쌍도 수직 거리 하한 $r/\\|\\mathbf{w}\\|$보다 짧아질 수 없어요.",
+          "source": "stt:1130#Part 06, 피타고라스 정리와 점-평면 최단 거리"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "objective": "o6",
+      "title": "Hard SVM Formulation 1의 제약 조건 해석",
+      "format": "mcq",
+      "stem_html": "<p>Hard-Margin SVM의 Formulation 1은 $$\\max_{\\mathbf{w},b,r}\\; r \\quad\\text{subject to}\\quad y_n(\\mathbf{w}^\\top\\mathbf{x}_n+b)\\ge r\\;(\\forall n),\\quad \\|\\mathbf{w}\\|=1,\\quad r\\gt 0$$으로 세워요.</p><p>여기서 등식 제약 $\\|\\mathbf{w}\\|=1$을 함께 두는 핵심 이유를 고르세요.</p>",
+      "hint": "단위 길이 제약을 뺀 채 최적화 변수를 키우면 목적함수 r과 실제 기하학적 거리가 각각 어떻게 되는지 비교해 봐요.",
+      "answer": "C",
+      "options": [
+        {
+          "id": "A",
+          "text": "편향 $b$가 자동으로 $0$이 되도록 묶어 결정 경계가 언제나 원점을 지나게 고정하기 위해서이다",
+          "misconception": "법선 벡터의 단위 노름 조건이 편향 b까지 0으로 묶는다고 오해함",
+          "why": "$\\|\\mathbf{w}\\|=1$은 법선 벡터의 길이만 $1$로 고정할 뿐 편향 $b\\in\\mathbb{R}$는 자유롭게 평행이동할 수 있어요.",
+          "source": "note:s3-formulation-1"
+        },
+        {
+          "id": "B",
+          "text": "선형 분리가 불가능한 데이터에서도 모든 훈련 점의 부호 점수가 양수가 되게 바꾸기 위해서이다",
+          "misconception": "벡터 정규화로 비선형 분리 데이터를 선형 분리 가능하게 만들 수 있다고 봄",
+          "why": "$\\mathbf{w}$의 길이를 $1$로 맞춰도 경계의 종류는 여전히 초평면이므로 선형 분리 불가능 데이터가 분리 가능해지지는 않아요.",
+          "source": "note:s1-why-margin"
+        },
+        {
+          "id": "C",
+          "text": "상수배로 $r$만 무한정 키우는 스케일 자유도를 막고 정분류 부호 점수를 실제 거리로 맞추기 위해서이다",
+          "why": "$\\|\\mathbf{w}\\|=1$이 없으면 경계 변화 없이 $(\\mathbf{w},b,r)$만 상수배 키워 $r$을 한없이 불릴 수 있고, $\\|\\mathbf{w}\\|=1$로 고정해야 $t_n\\ge r\\gt 0$의 하한 $r$이 실제 유클리드 마진이 돼요."
+        },
+        {
+          "id": "D",
+          "text": "등식 제약을 추가해 실행가능 영역을 속이 찬 볼록 집합으로 만들어 닫힌 해 공식을 얻기 위해서이다",
+          "misconception": "단위 구면 등식 제약 ||w||=1을 볼록 집합 제약으로 착각함",
+          "why": "단위 구 표면 $\\|\\mathbf{w}\\|=1$은 속이 빈 구면이라 오히려 비볼록 제약이며, 이를 없애려고 다음 단계에서 우변을 $1$로 재스케일링해요.",
+          "source": "note:s3-formulation-1"
+        }
+      ]
+    }
+  ]
+}
