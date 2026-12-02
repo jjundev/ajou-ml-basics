@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>머신러닝기초 정리노트 1202</title>
+  <meta name="description" content="정방철 교수님 머신러닝기초 · 1202 수업 (Lecture09, MML 12장)">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 긴 계산: 기존 패널 안에서 단계별로 읽는다 */
+    .note-stage-nav { position: sticky; top: 0; z-index: 2; display: flex; gap: var(--s1); overflow-x: auto; background: var(--bg); border-bottom: 1px solid var(--line); margin: var(--s5) 0; }
+    .note-stage-nav a { display: flex; align-items: center; flex: 0 0 auto; min-height: 44px; padding: 0 var(--s2); color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; }
+    .note-stage-nav a[aria-current="step"] { color: var(--accent-ink); border-bottom-color: var(--accent-ink); }
+    .note-stage { margin-top: var(--s7); padding-top: var(--s6); border-top: 1px solid var(--line); }
+    .topic .note-stage-title { display: flex; align-items: baseline; gap: var(--s4); margin: 0 0 var(--s2); font-size: clamp(22px, 4vw, 24px); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; scroll-margin-top: 72px; }
+    .note-stage-number { flex: none; white-space: nowrap; color: var(--accent-ink); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0; }
+    .topic .note-stage-goal { margin: var(--s2) 0 var(--s5); font-size: var(--fs-body); font-weight: 400; line-height: 1.7; }
+    .topic .note-subheading { margin: var(--s6) 0 var(--s3); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .topic .note-stage-result { margin-top: var(--s5); font-size: var(--fs-body); font-weight: 400; line-height: 1.7; }
+    @media print { .note-stage-nav { display: none; } .note-stage { break-inside: auto; } }
+
+    /* 식 줄 + 주석: 유도는 식이 본문, 연산·이유는 옆 한 줄 주석 (staged-body.md) */
+    /* 간격 규칙: 덩어리 사이 24px · 짝을 이루는 줄 사이 8px · 식 줄 안쪽 12px */
+    .deriv-body { container-type: inline-size; --d-block: var(--s5); --d-pair: var(--s2); --d-row: var(--s3); }
+    .topic .deriv-body > * { margin: 0; }
+    .topic .deriv-body > * + * { margin-top: var(--d-block); }
+    .topic .deriv-body > .deriv-legend + .deriv,
+    .topic .deriv-body > .note-stage-result + .deriv-check { margin-top: var(--d-pair); }
+    .topic .deriv-body > .note-subheading { margin-top: var(--s6); }
+    .topic .deriv-body > .note-subheading + * { margin-top: var(--s3); }
+    .topic .deriv-legend { font-size: var(--fs-small); color: var(--ink-2); }
+    .topic .deriv-check { font-size: var(--fs-small); line-height: 1.7; color: var(--ink-2); }
+    /* 계산 상자: 건너뛰어도 흐름이 이어지는 숫자 계산 (references/narrative-flow.md 규칙 3) */
+    .topic .calc-box { margin: var(--s4) 0; padding: var(--s3) var(--s4); border-radius: var(--radius); background: var(--surface); font-size: var(--fs-sub); line-height: 1.7; }
+    .topic .calc-box > .calc-label { margin: 0 0 var(--s1); font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); }
+    .topic .calc-box .katex-display { margin: var(--s2) 0; }
+    .topic .calc-box table { font-size: var(--fs-sub); }
+    /* 자족 뼈대 · 주의 콜아웃 · 접이식 검산/예시 · 연결 질문 */
+    .topic-takeaway { margin: 0 0 var(--s5); padding: var(--s3) var(--s4); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); font-size: var(--fs-body); line-height: 1.65; }
+    .topic-takeaway p { margin: 0; }
+    .topic-takeaway p + p { margin-top: var(--s2); }
+    .topic .check-trap { margin: var(--s4) 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); font-size: var(--fs-sub); line-height: 1.65; }
+    .topic .check-trap b { color: var(--warn); }
+    .topic details.check-num, .topic details.example-ctx { margin: var(--s3) 0; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: var(--fs-sub); line-height: 1.65; }
+    .topic details.check-num > summary, .topic details.example-ctx > summary { cursor: pointer; font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); list-style: none; }
+    .topic details.check-num > summary::-webkit-details-marker, .topic details.example-ctx > summary::-webkit-details-marker { display: none; }
+    .topic details.check-num > summary::after, .topic details.example-ctx > summary::after { content: " ▾"; }
+    .topic details.check-num[open] > summary::after, .topic details.example-ctx[open] > summary::after { content: " ▴"; }
+    .topic details.check-num > :not(summary), .topic details.example-ctx > :not(summary) { margin-top: var(--s2); }
+    .topic .stage-bridge { margin: var(--s5) 0 0; font-size: var(--fs-body); color: var(--ink); line-height: 1.7; }
+    .topic .restore-tip { margin-top: var(--s4); font-size: var(--fs-sub); color: var(--ink-2); line-height: 1.65; }
+    .topic .restore-tip b { color: var(--ink); }
+    .deriv { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+    .deriv > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13.5em); gap: var(--d-pair) var(--s5); align-items: center; padding: var(--d-row) 0; border-bottom: 1px solid var(--line); }
+    .deriv > li.deriv-gen { margin: var(--s4) calc(-1 * var(--s4)) 0; padding: var(--s4); border-bottom: 0; border-radius: var(--radius); background: var(--surface); }
+    .deriv > li.is-wide { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .deriv-eq { min-width: 0; }
+    .deriv .katex-display { margin: 0; padding: 2px 0; text-align: left; }
+    .deriv .katex-display > .katex { text-align: left; }
+    .deriv .katex [style*="color:#"] { color: var(--accent-ink) !important; }
+    .deriv-why { font-size: var(--fs-small); line-height: 1.6; color: var(--ink-2); }
+    .topic .deriv-why p { margin: 0; }
+    .deriv-why details { margin-top: var(--s1); }
+    .deriv-why summary { display: inline-block; padding: 2px 0; cursor: pointer; color: var(--accent-ink); font-size: var(--fs-label); list-style: none; }
+    .deriv-why summary::-webkit-details-marker { display: none; }
+    .deriv-why summary::after { content: " ▾"; }
+    .deriv-why details[open] summary::after { content: " ▴"; }
+    .topic .deriv-why details p { margin-top: var(--s2); color: var(--ink); line-height: 1.7; }
+    @container (max-width: 620px) {
+      .deriv > li { grid-template-columns: minmax(0, 1fr); align-items: start; }
+      .deriv > li.deriv-gen { margin-inline: 0; padding-inline: var(--s3); }
+    }
+    @media print { .deriv-why details, .topic details.check-num, .topic details.example-ctx { display: block; } }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    /* 정확히 말하면: 본문 크기 그대로, 굵은 첫머리만 진하게 */
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    /* 교수님 말씀 · 주의: 보조 정보는 한 단계 작게 */
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-lead { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-size: var(--fs-panel); font-weight: 700; margin-top: var(--s4); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; font-size: var(--fs-sub); line-height: 1.6; color: var(--ink-2); }
+    .flow { margin: 0; padding-left: 1.4em; font-size: var(--fs-sub); }
+    .flow li { margin: var(--s2) 0; }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="1202">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">정리노트</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-meta">읽은 토픽 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <nav class="toc" aria-label="목차"><a href="#s0">시작</a><a href="#s1">1 초평면·점수</a><a href="#s2">2 최단 거리</a><a href="#s3">3 Hard SVM</a><a href="#s4">4 요약</a></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>초평면 거리와 Hard-Margin SVM 정식화 — 5살도 이해하는 정리노트</h1>
+      <p>정방철 교수님 머신러닝기초 · 1202 수업 (Lecture09, MML 12장)</p>
+    </div>
+    <section id="s0"><h2>시작</h2>
+<article class="topic" id="s0-learning-map" data-learning-map="v1">
+  <h3>초평면 하나로 두 클래스를 가장 안전하게 가르는 법</h3>
+  <div class="tags"><span class="tag date">1202 수업</span><span class="tag slide">L09 s6–16</span></div>
+  <div class="layer formal">
+    <span class="layer-title">먼저 큰 그림</span>
+    <p data-map="goal"><b>선형 분리 가능한 두 클래스를 오류 0으로 가르는 초평면(hyperplane)은 무수히 많아서, 아직 보지 못한 새 데이터(unseen data)에도 가장 안전한 경계 하나를 고를 기준이 필요해요.</b> Hard-Margin SVM은 양쪽 데이터에서 가장 가까운 점까지의 최단 여유 거리인 마진(margin)이 최대가 되는 초평면을 최적화로 찾아요.</p>
+    <p data-map="bridge"><b>앞선 회귀·확률 모델처럼 목적함수를 최적화해 파라미터를 찾지만, 확률분포 가정 대신 고차원 공간의 기하학적 거리와 내적만으로 결정 경계를 설계해요.</b> 모든 훈련 데이터를 오류 0으로 가를 수 있으면 Hard SVM을, 데이터가 섞여 일부 오류를 허용해야 하면 다음 수업의 Soft SVM을 써요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>단계 · 정식화</th>
+            <th>핵심 식과 대상</th>
+            <th>구하는 결과 (종류)</th>
+            <th>다음 계산 용도와 성립 조건</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. 초평면 · 부호 점수</td>
+            <td>점수 함수 ${g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b}$, 부호 점수(signed score) $t_n=y_n g(\mathbf{x}_n)$</td>
+            <td>정분류 판정 부호 (스칼라, $t_n\gt 0$)</td>
+            <td>입력 $\mathbf{x}_n\in\mathbb{R}^D$와 라벨 $y_n\in\{+1,-1\}$ ($n=1,\dots,N$)의 정분류 조건을 한 줄로 통합 ($\mathbf{w}\neq\mathbf{0}$)</td>
+          </tr>
+          <tr>
+            <td>2. 평행 초평면 거리</td>
+            <td>평행 초평면 $H_0:\mathbf{w}^\top\mathbf{x}+b=0$, $H_r:\mathbf{w}^\top\mathbf{x}+b=r$</td>
+            <td>두 초평면 사이 최단 유클리드 거리 $\frac{r}{\|\mathbf{w}\|}$ (양수 스칼라)</td>
+            <td>점수 상수항 차이 $r\gt 0$을 실제 기하학적 마진으로 환산</td>
+          </tr>
+          <tr>
+            <td>3. Hard SVM (Formulation 1)</td>
+            <td>$\max_{\mathbf{w},b,r} r$, 제약 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r$, $\|\mathbf{w}\|=1$, $r\gt 0$</td>
+            <td>단위 법선·편향·최대 마진 $(\mathbf{w}^*, b^*, r^*)$</td>
+            <td>$\|\mathbf{w}\|=1$로 스케일을 고정해 마진 직접 최대화 (단, 비볼록 제약)</td>
+          </tr>
+          <tr>
+            <td>4. Hard SVM (Formulation 2 · QP)</td>
+            <td>$\min_{\mathbf{w},b}\frac{1}{2}\|\mathbf{w}\|^2$, 제약 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$</td>
+            <td>$(\mathbf{w}, b)$ ($\|\mathbf{w}\|=\frac{1}{r^*}$, 재스케일된 최적 파라미터)</td>
+            <td>볼록 이차함수와 아핀 제약의 QP 표준형으로 전역 최적해 계산 (선형 분리 가능)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p data-map="result"><b>결정 경계 초평면 $\mathbf{w}^\top\mathbf{x}+b=0$을 하나로 확정하는 파라미터 한 쌍 $(\mathbf{w}, b)$을 구해요.</b> $D$차원 특징 열벡터 $\mathbf{x}\in\mathbb{R}^D$에 수직인 법선 가중치 열벡터 $\mathbf{w}\in\mathbb{R}^D$($\mathbf{w}\neq\mathbf{0}$)가 경계의 방향을, 평행이동 편향 스칼라 $b\in\mathbb{R}$가 경계의 위치를 정해요.</p>
+    <p data-map="formula"><b>핵심은 비볼록 단위벡터 제약을 변수 재스케일링으로 없애 볼록 이차 계획법(Quadratic Programming, QP)으로 바꾸는 거예요.</b> 마진 거리 $\frac{r}{\|\mathbf{w}\|}$를 직접 키우는 대신, 훈련 데이터 $N$개 모두의 부호 점수 $t_n$ 하한을 1로 맞춰 아래 표준형에서 전역 최적해를 구해요.
+    $$\min_{\mathbf{w}, b}\;\frac{1}{2}\|\mathbf{w}\|^2 \quad \text{subject to} \quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1 \;\; (\forall n=1,\dots,N)$$</p>
+    <p data-map="pitfall"><b>상수항 차이 $r$이나 부호 점수 $t_n$의 크기를 곧바로 실제 유클리드 거리로 읽으면 안 돼요.</b> 같은 초평면이라도 $(\mathbf{w}, b)$에 양수 배율 $c\gt 0$을 곱하면 $r$과 $t_n$은 그 배율만큼 달라지지만, 실제 최단 거리는 법선 노름으로 나눈 $\frac{r}{\|\mathbf{w}\|}$로 변하지 않아요.</p>
+  </div>
+  <p class="stage-bridge">눈에 보이지 않는 4차원 이상의 공간에서는 두 클래스를 가르는 경계인 초평면과 두 영역을 어떻게 정의할까요?</p>
+  <div class="sum" hidden>
+    <p class="sum-lead">Hard-Margin SVM은 선형 분리 가능한 두 클래스의 부호 점수 $t_n$과 평행 초평면 최단 거리 $\frac{r}{\|\mathbf{w}\|}$를 결합해, 볼록 QP인 $\min_{\mathbf{w},b}\frac{1}{2}\|\mathbf{w}\|^2$로 최대 마진 초평면 $\mathbf{w}^\top\mathbf{x}+b=0$을 구해요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>초평면(hyperplane)</dt>
+      <dd>$D$차원 공간에서 $\mathbf{w}^\top\mathbf{x}+b=0$ ($\mathbf{w}\neq\mathbf{0}$)으로 두 영역을 가르는 결정 경계.</dd>
+      <dt>마진(margin)</dt>
+      <dd>결정 경계에서 양쪽 클래스의 가장 가까운 훈련 데이터까지의 최단 유클리드 여유 거리.</dd>
+      <dt>부호 점수(signed score)</dt>
+      <dd>점수 함수 $g(\mathbf{x}_n)$에 정답 라벨 $y_n\in\{+1,-1\}$을 곱한 $t_n=y_n g(\mathbf{x}_n)$로, $t_n\gt 0$이면 정분류.</dd>
+      <dt>Hard SVM / Soft SVM</dt>
+      <dd>선형 분리 가능(오류 0 가능)이면 Hard SVM, 데이터가 섞여 일부 오류를 허용해야 하면 Soft SVM을 적용.</dd>
+      <dt>이차 계획법(Quadratic Programming, QP)</dt>
+      <dd>볼록 이차 목적함수와 아핀 제약으로 이루어져 전역 최적해를 구할 수 있는 최적화 표준형.</dd>
+    </dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">결정 경계 초평면</span>$$\mathbf{w}^\top\mathbf{x}+b=0 \quad (\mathbf{w}\neq\mathbf{0})$$</li>
+      <li><span class="eq-name">점수 함수와 부호 점수</span>$$g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b,\quad t_n=y_n g(\mathbf{x}_n)$$</li>
+      <li><span class="eq-name">평행 초평면 최단 거리</span>$$\frac{r}{\|\mathbf{w}\|} \quad (r\gt 0,\;\mathbf{w}\neq\mathbf{0})$$</li>
+      <li><span class="eq-name">Hard SVM Formulation 2 (QP)</span>$$\min_{\mathbf{w}, b}\;\frac{1}{2}\|\mathbf{w}\|^2 \quad \text{subject to} \quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1 \;\; (\forall n=1,\dots,N)$$</li>
+    </ul>
+  </div>
+</article>
+    </section>
+    <section id="s1"><h2>1. 초평면과 부호 점수</h2>
+<article class="topic" id="s1-hyperplane-def">
+  <h3>직선에서 D차원 초평면과 반공간 분리까지</h3>
+  <div class="tags"><span class="tag date">1202 수업</span><span class="tag slide">L09 s10</span></div>
+
+  <div class="layer eli5"><span class="layer-title">쉽게 말하면</span>
+    <p class="lead">평평한 칸막이 하나로 공간을 딱 두 구역으로 갈라요.</p>
+    <figure class="figure">
+      <svg id="fig-hyperplane-halfspace" viewBox="0 0 560 220" role="img" aria-label="대각선 경계선 하나가 공간을 두 구역으로 나누고, 한쪽에는 색칠된 점들이, 반대쪽에는 테두리만 있는 원들이 모여 있으며 경계선에 수직인 기준 방향 화살표가 그려진 그림">
+        <line class="fig-accent" x1="90" y1="60" x2="470" y2="186"/>
+        <line class="fig-accent" x1="280" y1="123" x2="295" y2="78" stroke-dasharray="4 3"/>
+        <polyline class="fig-accent" points="286,86 295,78 298,89"/>
+        <polyline class="fig-ink" points="291,127 295,115 284,112"/>
+        <circle class="fig-dot" cx="360" cy="56" r="7"/>
+        <circle class="fig-dot" cx="415" cy="74" r="7"/>
+        <circle class="fig-dot" cx="445" cy="118" r="7"/>
+        <circle class="fig-dot" cx="340" cy="98" r="7"/>
+        <circle class="fig-ink" cx="135" cy="128" r="7"/>
+        <circle class="fig-ink" cx="185" cy="156" r="7"/>
+        <circle class="fig-ink" cx="235" cy="178" r="7"/>
+        <circle class="fig-ink" cx="155" cy="176" r="7"/>
+        <text class="fig-muted" x="94" y="44" text-anchor="start">경계선</text>
+        <text class="fig-muted" x="284" y="68" text-anchor="end">기준 방향</text>
+        <text class="fig-text" x="415" y="34" text-anchor="middle">한쪽 구역</text>
+        <text class="fig-text" x="185" y="206" text-anchor="middle">반대쪽 구역</text>
+      </svg>
+      <figcaption>종이에서는 선, 방에서는 벽이 경계가 되듯 칸막이 하나로 두 편을 나눠요.</figcaption>
+    </figure>
+  </div>
+
+  <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway">
+      <p><b>눈에 보이지 않는 $D$차원 초평면은 일차 내적 방정식 $\mathbf{w}^\top\mathbf{x}+b=0$을 만족하는 점들의 집합으로 정의해요.</b></p>
+      <p>특징 열벡터 $\mathbf{x}\in\mathbb{R}^D$, 법선 벡터(가중치) $\mathbf{w}\in\mathbb{R}^D$($\mathbf{w}\neq\mathbf{0}$), 편향 스칼라 $b\in\mathbb{R}$이며, $\mathbf{w}^\top\mathbf{x}+b$의 부호(내적과 상수의 대소)만으로 $\mathbb{R}^D$를 두 반공간으로 나눠요.</p>
+    </div>
+
+    <p>3차원을 넘어 눈으로 그릴 수 없는 $D$차원 공간에서 두 영역을 가르는 경계인 초평면(hyperplane)과 두 구역은 어떻게 정의할까요? 익숙한 2차원 직선과 3차원 평면을 벡터 내적 방정식 하나로 통일한 뒤, 4차원 이상에서는 그림 대신 그 방정식을 만족하는 점들의 집합으로 정의해요.</p>
+
+    <div class="deriv-body">
+      <ol class="deriv">
+        <li>
+          <div class="deriv-eq">$$y = ax + b$$</div>
+          <div class="deriv-why"><p>익숙한 2차원 직선의 방정식에서 출발해요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$ax_1 - x_2 + b = 0$$</div>
+          <div class="deriv-why"><p>$x$를 $x_1$, $y$를 $x_2$로 두고 한쪽으로 이항해요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\mathbf{w}^\top\mathbf{x}+b=0$$</div>
+          <div class="deriv-why"><p>$\mathbf{w}=(a,-1)^\top$, $\mathbf{x}=(x_1,x_2)^\top$의 내적으로 묶어요</p></div>
+        </li>
+        <li class="deriv-gen">
+          <div class="deriv-eq">$$\{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b=0\} \quad (\mathbf{w}\neq\mathbf{0})$$</div>
+          <div class="deriv-why"><p>$D$차원 초평면의 집합 정의예요</p></div>
+        </li>
+      </ol>
+    </div>
+
+    <p><b>차원이 늘어나도 내적 꼴은 그대로예요.</b> 3차원 평면 $w_1 x_1 + w_2 x_2 + w_3 x_3 + b = 0$도 같은 내적 식이므로, 4차원 이상에서는 기하학적 그림 대신 위 집합을 초평면으로 정의해요. 만약 $\mathbf{w}=\mathbf{0}$이면 모든 $\mathbf{x}$에 대해 좌변이 상수 $b$로 고정되어 공간을 가르는 경계가 사라지므로 $\mathbf{w}\neq\mathbf{0}$ 조건이 꼭 필요해요.</p>
+
+    <p>그렇다면 계수 벡터 $\mathbf{w}$는 초평면과 어떤 기하학적 관계를 가질까요? <b>우변 상수 표기와 법선 벡터.</b> 같은 초평면을 우변 상수 꼴 $\mathbf{a}^\top\mathbf{x}=c$($\mathbf{a}\in\mathbb{R}^D$, $\mathbf{a}\neq\mathbf{0}$, $c\in\mathbb{R}$)로 적으면 $\mathbf{a}\leftrightarrow\mathbf{w}$, $c\leftrightarrow -b$가 정확히 대응해요. 이때 초평면 위의 기준점 $\mathbf{x}_0$($\mathbf{a}^\top\mathbf{x}_0=c$)을 대입해 양변에서 빼면 계수 벡터의 방향이 바로 드러나요.</p>
+
+    $$\{\mathbf{x}\mid\mathbf{a}^\top\mathbf{x}=c\}=\{\mathbf{x}\mid\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0\} \qquad (\mathbf{a}\neq\mathbf{0},\; \mathbf{a}^\top\mathbf{x}_0=c)$$
+
+    <p>초평면 위 임의의 점 $\mathbf{x}$와 기준점 $\mathbf{x}_0$의 차벡터 $\mathbf{x}-\mathbf{x}_0$은 평면 위에 놓인 방향 벡터인데, $\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0$이므로 계수 벡터 $\mathbf{a}$(즉 $\mathbf{w}$)는 초평면 위의 모든 방향과 수직인 <b>법선 벡터(normal vector)</b>예요(이 노트에서는 이후 $\mathbf{w}^\top\mathbf{x}+b=0$으로 표기를 통일해요).</p>
+
+    <p><b>기준 직선으로 확인해요.</b> 2차원 직선 $H_0:\; x_1+2x_2-2=0$은 법선 벡터 $\mathbf{w}_0=(1,2)^\top$, 편향 $b_0=-2$인 초평면이에요(우변 상수 표기 $\mathbf{a}^\top\mathbf{x}=2$와 같아요).</p>
+
+    <details class="check-num">
+      <summary>[검산] 기준 직선 $H_0$ 위의 두 점으로 법선 수직성 확인</summary>
+      <p>$H_0: x_1+2x_2-2=0$ 위의 두 점 $\mathbf{x}_0=(0,1)^\top$, $\mathbf{p}=(2,0)^\top$을 잡으면 차벡터는 다음과 같아요.</p>
+      $$\mathbf{p}-\mathbf{x}_0 = \begin{bmatrix}2\\0\end{bmatrix}-\begin{bmatrix}0\\1\end{bmatrix}=\begin{bmatrix}2\\-1\end{bmatrix}$$
+      <p>법선 벡터 $\mathbf{w}_0=(1,2)^\top$와 내적하면 $0$이 되어 $\mathbf{w}_0$는 직선 $H_0$에 수직이에요.</p>
+      $$\mathbf{w}_0^\top(\mathbf{p}-\mathbf{x}_0)=1\cdot 2 + 2\cdot(-1)=0$$
+    </details>
+
+    <p>그렇다면 그림이 없는 고차원 공간에서 어떤 점이 경계의 어느 쪽에 있는지는 어떻게 구분할까요? <b>실수 값 $\mathbf{w}^\top\mathbf{x}+b$의 부호로 두 반공간(halfspace)을 나눠요.</b> 임의의 $\mathbf{x}\in\mathbb{R}^D$에 대해 $\mathbf{w}^\top\mathbf{x}+b$는 실수 하나이므로, $0$ 이상이거나 $0$보다 작거나 둘 중 하나에 반드시 속해요.</p>
+
+    $$\{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b\ge 0\} \qquad \text{vs.} \qquad \{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b\lt 0\}$$
+
+    <p>우변 상수 표기 $\mathbf{a}^\top\mathbf{x}=c$에서는 같은 분할이 $\{\mathbf{x}\mid\mathbf{a}^\top\mathbf{x}\le c\}$와 $\{\mathbf{x}\mid\mathbf{a}^\top\mathbf{x}\gt c\}$(내적과 상수 $c$의 대소)에 대응해요. 고차원에서는 중력에 묶인 "위·아래"라는 방향을 정의할 수 없으므로, 오직 $\mathbf{w}^\top\mathbf{x}+b$의 부호(내적과 상수의 대소)만으로 두 영역을 구분해요.</p>
+
+    <p class="restore-tip"><b>복원 순서.</b> 2차원 직선 $y=ax+b$를 $\mathbf{w}^\top\mathbf{x}+b=0$으로 고쳐 $D$차원 초평면으로 확장하고, 기준점 $\mathbf{x}_0$를 뺀 $\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0$에서 법선 수직성을, $\mathbf{w}^\top\mathbf{x}+b$의 부호에서 두 반공간 분할을 읽어요.</p>
+  </div>
+
+  <div class="layer prof"><span class="layer-title">교수님 말씀</span>
+    <blockquote>"편의상 내가 위아래, 위아래 뭐 이렇게 얘기한 거지, 그건 이제 잊어라."</blockquote>
+    <p>땅과 하늘이 있는 지구 중력 때문에 평면을 위·아래로 떠올리기 쉽지만, 방을 나누는 벽이나 고차원 초평면에는 위·아래가 없으니 $\mathbf{w}^\top\mathbf{x}+b$의 부호(내적과 상수의 대소)로만 두 쪽을 구분하라는 강조예요.</p>
+  </div>
+
+  <p class="stage-bridge">초평면이 공간을 두 반공간으로 가른다면, 정답 라벨이 $+1$인 점과 $-1$인 점이 모두 올바른 쪽에 놓였는지 식 한 줄로 어떻게 판정할까요?</p>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">$D$차원 초평면은 $\mathbf{w}^\top\mathbf{x}+b=0$($\mathbf{w}\neq\mathbf{0}$)을 만족하는 점들의 집합이며, $\mathbf{w}^\top\mathbf{x}+b$의 부호(내적과 상수의 대소)만으로 공간 전체를 두 반공간으로 나눠요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>초평면(hyperplane)</dt><dd>$\mathbf{w}^\top\mathbf{x}+b=0$($\mathbf{w}\neq\mathbf{0}$)을 만족하는 $D$차원 공간의 경계 점 집합</dd>
+      <dt>법선 벡터(normal vector)</dt><dd>초평면 위의 모든 차벡터 $\mathbf{x}-\mathbf{x}_0$과 내적이 $0$이 되어 경계에 수직인 계수 벡터 $\mathbf{w}$(또는 $\mathbf{a}$)</dd>
+      <dt>반공간(halfspace)</dt><dd>초평면을 경계로 $\mathbf{w}^\top\mathbf{x}+b\ge 0$과 $\lt 0$(우변 표기 $\mathbf{a}^\top\mathbf{x}\le c$와 $\gt c$)에 따라 나뉘는 두 영역</dd>
+    </dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">초평면 정의 (SVM 표기)</span>$$\{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b=0\}\quad(\mathbf{w}\neq\mathbf{0})$$</li>
+      <li><span class="eq-name">법선 직교 표현</span>$$\{\mathbf{x}\mid\mathbf{a}^\top\mathbf{x}=c\}=\{\mathbf{x}\mid\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0\}\quad(\mathbf{a}\leftrightarrow\mathbf{w},\; c\leftrightarrow -b,\; \mathbf{a}^\top\mathbf{x}_0=c)$$</li>
+      <li><span class="eq-name">반공간 분할</span>$$\{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b\ge 0\},\qquad \{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b\lt 0\}$$</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="s1-score-signed">
+  <h3>점수 함수와 부호 점수로 정분류 판정하기</h3>
+  <div class="tags"><span class="tag date">1202 수업</span><span class="tag slide">L09 s6–7, s9–10</span></div>
+
+  <div class="layer eli5"><span class="layer-title">쉽게 말하면</span>
+    <p class="lead">자기 편 구역에 들어가면 가산점, 반대쪽에 들어가면 감점을 줘서 맞혔는지 한눈에 확인해요.</p>
+    <figure class="figure">
+      <svg id="fig-signed-score-1202" viewBox="0 0 560 210" role="img" aria-label="왼쪽 그림은 파란 경계선 양쪽으로 색칠된 점 둘과 테두리 원 둘이 각자 구역에 나뉜 모습이고, 오른쪽 그림은 빨간 경계선 때문에 색칠된 점 하나와 테두리 원 하나가 반대쪽 구역에 놓여 빨간 점선 테두리로 표시된 그림">
+        <text class="fig-text" x="140" y="22" text-anchor="middle">제대로 가른 경계</text>
+        <rect class="fig-ink" x="20" y="34" width="240" height="140" rx="8" stroke-dasharray="3 4"/>
+        <line class="fig-accent" x1="32" y1="63" x2="248" y2="144"/>
+        <circle class="fig-dot" cx="170" cy="59" r="7"/>
+        <circle class="fig-dot" cx="230" cy="59" r="7"/>
+        <circle class="fig-ink" cx="110" cy="149" r="7"/>
+        <circle class="fig-ink" cx="50" cy="149" r="7"/>
+        <text class="fig-muted" x="140" y="196" text-anchor="middle">모두 자기 구역 · 통과</text>
+
+        <text class="fig-text" x="420" y="22" text-anchor="middle">엇갈린 경계</text>
+        <rect class="fig-ink" x="300" y="34" width="240" height="140" rx="8" stroke-dasharray="3 4"/>
+        <line class="fig-danger" x1="342" y1="162" x2="498" y2="45"/>
+        <circle class="fig-dot" cx="450" cy="59" r="7"/>
+        <circle class="fig-danger" cx="450" cy="59" r="14" stroke-dasharray="4 3"/>
+        <circle class="fig-dot" cx="510" cy="59" r="7"/>
+        <circle class="fig-ink" cx="390" cy="149" r="7"/>
+        <circle class="fig-danger" cx="390" cy="149" r="14" stroke-dasharray="4 3"/>
+        <circle class="fig-ink" cx="330" cy="149" r="7"/>
+        <text class="fig-muted" x="420" y="196" text-anchor="middle">반대쪽 두 점 · 오답</text>
+      </svg>
+      <figcaption>어느 편이든 자기 구역에 있으면 통과, 반대쪽에 있으면 오답으로 똑같이 판정해요.</figcaption>
+    </figure>
+  </div>
+
+  <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway">
+      <p><b>점수 함수 $g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$에 정답 라벨 $y_n\in\{+1,-1\}$을 곱한 부호 점수 $t_n=y_n g(\mathbf{x}_n)$을 쓰면, 두 클래스의 정분류 조건이 $t_n\gt 0$ 한 줄로 통일돼요.</b></p>
+      <p>훈련 데이터 $\{(\mathbf{x}_n,y_n)\}_{n=1}^N$($\mathbf{x}_n\in\mathbb{R}^D$, $\mathbf{w}\neq\mathbf{0}$)을 오류 $0$으로 가를 수 있으면 Hard SVM, 불가능하면 Soft SVM을 선택해요.</p>
+    </div>
+
+    <p>지도학습 이진 분류(binary classification)는 정답 라벨이 붙은 훈련 데이터 $\{(\mathbf{x}_n, y_n)\}_{n=1}^N$($\mathbf{x}_n\in\mathbb{R}^D$, $y_n\in\{+1,-1\}$)로 새 데이터를 분류하는 함수 $f:\mathbb{R}^D\to\{+1,-1\}$을 배워요. 그런데 $+1$ 클래스는 점수 $\mathbf{w}^\top\mathbf{x}+b$가 양수여야, $-1$ 클래스는 음수여야 정분류인데, 클래스마다 조건을 따로 쓰지 않고 한 줄로 정분류·오분류를 판정하려면 어떤 점수를 써야 할까요?</p>
+
+    <p><span class="badge">재구성</span> 앞의 기준 직선 $H_0:\; g_0(\mathbf{x})=x_1+2x_2-2$와 오분류가 생기는 대조 경계 $g_{\text{bad}}(\mathbf{x})=x_1-x_2+1$에 2차원 4점을 대입해, 원점수 $g(\mathbf{x}_n)$만 볼 때와 라벨 $y_n$을 곱한 값 $y_n g(\mathbf{x}_n)$을 볼 때의 차이를 비교해 보세요.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>점 · 라벨 ($y_n$)</th>
+            <th>$H_0$ 원점수 $g_0$</th>
+            <th>$H_0$ 부호 점수 $t_n$</th>
+            <th>$g_{\text{bad}}$ 원점수</th>
+            <th>$g_{\text{bad}}$ 부호 점수</th>
+            <th>$g_{\text{bad}}$ 판정</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>$\mathbf{x}_1=(1,3)^\top,\; y_1=+1$</td>
+            <td>$+5$</td>
+            <td>$+5$</td>
+            <td>$-1$</td>
+            <td>$-1$</td>
+            <td>오분류</td>
+          </tr>
+          <tr>
+            <td>$\mathbf{x}_2=(3,3)^\top,\; y_2=+1$</td>
+            <td>$+7$</td>
+            <td>$+7$</td>
+            <td>$+1$</td>
+            <td>$+1$</td>
+            <td>정분류</td>
+          </tr>
+          <tr>
+            <td>$\mathbf{x}_3=(-1,-1)^\top,\; y_3=-1$</td>
+            <td>$-5$</td>
+            <td>$+5$</td>
+            <td>$+1$</td>
+            <td>$-1$</td>
+            <td>오분류</td>
+          </tr>
+          <tr>
+            <td>$\mathbf{x}_4=(-3,-1)^\top,\; y_4=-1$</td>
+            <td>$-7$</td>
+            <td>$+7$</td>
+            <td>$-1$</td>
+            <td>$+1$</td>
+            <td>정분류</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><b>원점수 $g$는 클래스마다 원하는 부호가 반대지만, $y_n$을 곱하면 정분류는 항상 양수, 오분류는 항상 음수로 통일돼요.</b> 예를 들어 $-1$ 클래스인 $\mathbf{x}_3=(-1,-1)^\top$에 $t_n=y_n g(\mathbf{x}_n)$을 대입하면, 올바른 경계 $H_0$에서는 $t_3=(-1)(-5)=+5\gt 0$이 되고 오분류한 $g_{\text{bad}}$에서는 $(-1)(+1)=-1\lt 0$이 돼요.</p>
+
+    <details class="check-num">
+      <summary>[검산] 나머지 세 점의 $g$와 $t_n$ 대입 확인</summary>
+      <p>기준 경계 $g_0(\mathbf{x})=x_1+2x_2-2$에 대입해요.</p>
+      $$g_0(\mathbf{x}_1)=1+2(3)-2=+5,\qquad t_1=(+1)(+5)=+5\gt 0$$
+      $$g_0(\mathbf{x}_2)=3+2(3)-2=+7,\qquad t_2=(+1)(+7)=+7\gt 0$$
+      $$g_0(\mathbf{x}_4)=-3+2(-1)-2=-7,\qquad t_4=(-1)(-7)=+7\gt 0$$
+      <p>대조 경계 $g_{\text{bad}}(\mathbf{x})=x_1-x_2+1$에 대입해요.</p>
+      $$g_{\text{bad}}(\mathbf{x}_1)=1-3+1=-1,\qquad t_1=(+1)(-1)=-1\lt 0$$
+      $$g_{\text{bad}}(\mathbf{x}_2)=3-3+1=+1,\qquad t_2=(+1)(+1)=+1\gt 0$$
+      $$g_{\text{bad}}(\mathbf{x}_4)=-3-(-1)+1=-1,\qquad t_4=(-1)(-1)=+1\gt 0$$
+    </details>
+
+    <p><b>실수 점수 함수(score function)와 예측 규칙.</b> 초평면 방정식의 좌변을 그대로 실수 함수로 정의하면 경계 위는 $g(\mathbf{x})=0$, 두 반공간은 $g(\mathbf{x})\gt 0$과 $g(\mathbf{x})\lt 0$이 돼요.</p>
+
+    $$g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b \qquad (\mathbf{w}\neq\mathbf{0})$$
+
+    <p>새 입력 $\mathbf{x}$를 예측할 때는 $g(\mathbf{x})\gt 0$이면 $+1$, $g(\mathbf{x})\lt 0$이면 $-1$을 선택해요. 우연히 경계 위에 놓여 $g(\mathbf{x})=0$이 되는 동점(tie) 상황은 결정을 유보하거나 한쪽 클래스(또는 랜덤)로 배정하는 규칙을 미리 고정해야 해요.</p>
+
+    <p><b>부호 점수(signed score)와 한 줄 분류 조건.</b> 학습 단계에서는 정답 라벨 $y_n\in\{+1,-1\}$을 알고 있으므로 원점수에 $y_n$을 곱해 부호 점수를 정의해요.</p>
+
+    $$t_n=y_n g(\mathbf{x}_n)=y_n(\mathbf{w}^\top\mathbf{x}_n+b)$$
+
+    <p>정답과 원점수의 부호가 일치하면 $t_n\gt 0$(정분류), 반대면 $t_n\lt 0$(오분류)이에요. 반공간 분리에서 $y_n=+1$일 때 $\mathbf{w}^\top\mathbf{x}_n+b\ge 0$, $y_n=-1$일 때 $\mathbf{w}^\top\mathbf{x}_n+b\lt 0$을 요구하면 두 조건은 모두 아래 부등식을 함의해요.</p>
+
+    $$y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0$$
+
+    <p>그렇다면 모든 훈련 데이터에서 $t_n\gt 0$을 만족하는 초평면이 항상 존재할까요? <b>데이터의 선형 분리 가능 여부에 따라 두 가지 SVM으로 갈라져요.</b></p>
+
+    <ul>
+      <li><b>Hard SVM</b>: 데이터가 <b>선형 분리 가능(linearly separable)</b>해 훈련 오류 $0$으로 완전히 갈라지는 경우에 써요. 모든 점에서 $t_n\gt 0$인 초평면이 무수히 많으므로, 아직 보지 못한 새 데이터(unseen data)에도 안전하도록 데이터와의 여유 폭인 마진(margin)이 최대인 경계를 찾아요.</li>
+      <li><b>Soft SVM</b>: 데이터가 <b>선형 분리 불가능(non-linearly separable)</b>해 어떤 초평면으로도 오류 $0$이 불가능한 경우에 써요. 일정 수준의 분류 오류를 허용하면서 오류를 최소화하도록 초평면을 설계해요.</li>
+    </ul>
+
+    <p class="restore-tip"><b>복원 순서.</b> 초평면 좌변을 점수 함수 $g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$로 두고, 학습 시 라벨 $y_n\in\{+1,-1\}$을 곱해 $t_n=y_n g(\mathbf{x}_n)$으로 정분류($t_n\gt 0$)를 한 줄에 묶은 뒤, 오류 $0$ 가능 여부로 Hard SVM과 Soft SVM을 나눠요.</p>
+  </div>
+
+  <div class="layer prof"><span class="layer-title">교수님 말씀</span>
+    <p><b>칠판 수치 예.</b> 나쁜 점수 함수에서는 $g(\mathbf{x}_1)=+3.7$($y_1=-1$)일 때 $t_1=(-1)(+3.7)=-3.7\lt 0$, $g(\mathbf{x}_2)=-4.1$($y_2=+1$)일 때 $t_2=(+1)(-4.1)=-4.1\lt 0$으로 둘 다 음수가 나와요. 반대로 개선된 점수 함수에서는 $g(\mathbf{x}_1)=-1.6$($y_1=-1$)일 때 $t_1=(-1)(-1.6)=+1.6\gt 0$, $g(\mathbf{x}_2)=+3.3$($y_2=+1$)일 때 $t_2=(+1)(+3.3)=+3.3\gt 0$으로 둘 다 양수가 돼요.</p>
+    <p><b>지표 이름의 방향.</b> 잘할수록 커지는 긍정적 지표는 점수(score)라 불러 최대화하고, 틀릴수록 커지는 부정적 지표는 손실(loss)이나 위험(risk)이라 불러 최소화해요.</p>
+  </div>
+
+  <div class="layer warn"><span class="layer-title">꼭 기억해요</span>
+    <blockquote>"세상에 존재하는 모든 classification 문제에서 loss function이든 어떤 스코어 펑션이든 항상 이런 식으로 정의를 해."</blockquote>
+    <p><b>$y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0$은 양쪽 동치($\iff$)가 아니라 한쪽 함의($\implies$)예요.</b> 동점(tie)인 $g(\mathbf{x}_n)=0$을 $+1$로 배정하는 규칙에서 경계 위 $y_n=-1$ 점은 오분류인데도 $(-1)\cdot 0=0\ge 0$을 만족해요. 따라서 모든 점을 엄격히 정분류하려면 $t_n\gt 0$이 필요하며, Hard SVM에서는 경계와 일정 거리를 띄우기 위해 우변을 양수 하한으로 높여요.</p>
+  </div>
+
+  <p class="stage-bridge">오류 $0$인 초평면이 무수히 많을 때 양쪽 데이터와의 여유 폭을 재려면, 나란한 두 초평면 사이의 가장 짧은 거리는 어떻게 구할까요?</p>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">점수 함수 $g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$에 정답 라벨 $y_n\in\{+1,-1\}$을 곱한 부호 점수 $t_n=y_n g(\mathbf{x}_n)$을 비교하면, 클래스와 무관하게 $t_n\gt 0$이 정분류이고 $t_n\lt 0$이 오분류로 통일돼요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>점수 함수(score function)</dt><dd>입력 $\mathbf{x}$에 대해 초평면 좌변 값을 계산하는 실수 함수 $g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$($\mathbf{w}\neq\mathbf{0}$)</dd>
+      <dt>부호 점수(signed score)</dt><dd>학습 시 정답 라벨과 원점수를 곱한 $t_n=y_n g(\mathbf{x}_n)$으로, 양수면 정분류, 음수면 오분류</dd>
+      <dt>동점(tie)</dt><dd>$g(\mathbf{x})=0$으로 경계 위에 놓여 별도 배정 규칙이 필요한 경우</dd>
+      <dt>Hard SVM / Soft SVM</dt><dd>선형 분리 가능해 오류 $0$과 최대 마진을 추구하면 Hard SVM, 분리 불가능해 일부 오류를 허용하면 Soft SVM</dd>
+    </dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">점수 함수</span>$$g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b\quad(\mathbf{w}\neq\mathbf{0})$$</li>
+      <li><span class="eq-name">부호 점수</span>$$t_n=y_n g(\mathbf{x}_n)$$</li>
+      <li><span class="eq-name">한 줄 분류 조건 (단방향 함의)</span>$$y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0\quad(\text{엄격 정분류는 } t_n\gt 0)$$</li>
+    </ul>
+  </div>
+</article>
+    </section>
+    <section id="s2"><h2>2. 평행 초평면과 최단 거리</h2>
+<article class="topic" id="s2-distance-2d">
+  <h3>2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖</h3>
+  <div class="tags"><span class="tag date">1202 수업</span><span class="tag slide">L09 s8, s11</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">나란히 기울어진 두 길 사이를 가장 짧게 건너려면 세로로 똑바로 올라가는 대신 길과 직각을 이루며 건너야 해요.</p>
+    <figure class="figure">
+      <svg id="fig-parallel-2d-1202" viewBox="0 0 560 220" role="img" aria-label="나란히 기울어진 두 직선 사이에서 세로로 잇는 빨간 선은 비스듬한 빗변이고, 직선과 직각을 이루며 두 강조색 점을 잇는 파란 선이 가장 짧다는 그림">
+        <line class="fig-ink" x1="100" y1="72" x2="360" y2="202"/>
+        <line class="fig-ink" x1="160" y1="22" x2="460" y2="172"/>
+        <text class="fig-muted" x="106" y="96" text-anchor="start">아래쪽 길</text>
+        <text class="fig-muted" x="454" y="156" text-anchor="end">위쪽 길</text>
+        <line class="fig-danger" x1="240" y1="142" x2="240" y2="62"/>
+        <text class="fig-text" x="228" y="106" text-anchor="end">세로로 잰 길 (더 길어요)</text>
+        <line class="fig-accent" x1="240" y1="142" x2="272" y2="78"/>
+        <polyline class="fig-ink" points="280.9,82.5 276.4,91.4 267.5,86.9"/>
+        <circle class="fig-dot" cx="240" cy="142" r="5"/>
+        <circle class="fig-dot" cx="272" cy="78" r="5"/>
+        <text class="fig-text" x="286" y="122" text-anchor="start">직각으로 건넌 길 (가장 짧아요)</text>
+      </svg>
+      <figcaption>기울어진 길에서는 세로 선이 빗변이 되어 길어지고, 두 색칠된 점을 직각으로 잇는 파란 선이 가장 짧아요.</figcaption>
+    </figure>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway">
+      <p><b>평행한 두 초평면 사이의 최단 거리는 상수항 차이 $r$이나 축 방향 절편 차이가 아니라 직각으로 잰 수직 거리 $\frac{r}{\|\mathbf{w}\|}$예요.</b></p>
+      <p>조건: 같은 법선 벡터 $\mathbf{w}\neq\mathbf{0}$를 공유하고 상수항만 $r\gt 0$만큼 다른 두 평행 초평면 $H_0:\mathbf{w}^\top\mathbf{x}+b=0$과 $H_r:\mathbf{w}^\top\mathbf{x}+b=r$에 적용해요.</p>
+    </div>
+
+    <p>평행한 두 직선 $H_0: x_1+2x_2-2=0$과 $H_2: x_1+2x_2-2=2$ 사이에서, 상수항 차이 $r=2$나 $x_2$절편 차이 $1$은 왜 실제 최단 거리가 아니고 진짜 거리는 얼마일까요? 두 직선은 같은 법선 벡터 $\mathbf{w}_0=(1,2)^\top$($\|\mathbf{w}_0\|=\sqrt{1^2+2^2}=\sqrt{5}$)과 편향 $b_0=-2$를 공유하고 우변 상수만 $r=2$만큼 다르므로, 기울기가 $-\frac{1}{2}$로 같은 평행 직선 쌍($H_0: x_2=-\frac{1}{2}x_1+1$, $H_2: x_2=-\frac{1}{2}x_1+2$)이에요.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>재는 방향</th><th>두 직선 위 양 끝점</th><th>선분 길이</th><th>최단 거리 여부</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>가로 ($x_1$절편 차)</td><td>$(2,0)^\top$과 $(4,0)^\top$</td><td>$2$</td><td>아니요 (비스듬히 건넘)</td></tr>
+          <tr><td>세로 ($x_2$절편 차)</td><td>$(0,1)^\top$과 $(0,2)^\top$</td><td>$1$</td><td>아니요 (작은 직각삼각형의 빗변)</td></tr>
+          <tr><td>수직 (직각 선분)</td><td>$(0,1)^\top$과 $\mathbf{x}_1^*=\left(\frac{2}{5},\frac{9}{5}\right)^\top$</td><td>$\frac{2}{\sqrt{5}}\approx 0.8944$</td><td>예 (두 직선에 수직)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><b>기울어진 직선에서는 축 방향 이동이 수직이 아니므로 빗변이 돼요.</b> $H_0$가 두 좌표축과 이루는 큰 직각삼각형의 두 변은 $x_1$절편 $2$와 $x_2$절편 $1$이라 빗변이 $\sqrt{2^2+1^2}=\sqrt{5}$이고, $x_1$축과의 예각 $\alpha$에 대해 $\cos\alpha=\frac{2}{\sqrt{5}}$예요. 두 직선 사이에서 $x_2$절편 선분(길이 $1$)을 빗변으로 삼는 작은 직각삼각형은 $x_2$축이 $x_1$축에, 수직 선분이 $H_0$에 각각 수직이므로 두 선분 사이 각도도 $\alpha$와 같아 큰 삼각형과 닮음이에요. 수직 선분이 각 $\alpha$의 이웃변에 해당하므로 관찰한 빗변 길이 $1$에 $\cos\alpha$를 곱해 실제 최단 거리를 얻어요.</p>
+
+    $$\text{최단 거리} = 1\cdot\cos\alpha = \frac{2}{\sqrt{5}} = \frac{r}{\|\mathbf{w}_0\|} \qquad (r=2,\; \|\mathbf{w}_0\|=\sqrt{5})$$
+
+    <p><b>일반 직선에서 공식 $\frac{r}{\|\mathbf{w}\|}$가 나오는 이유는 두 절편의 비율과 세로 이동량에서 $|w_2|$가 약분되기 때문이에요.</b> 일반 2차원 직선 $w_1 x_1+w_2 x_2+b=0$($w_2\neq 0$)에서는 두 절편의 비율이 $\cos\alpha=\frac{|w_2|}{\|\mathbf{w}\|}$를 결정하고, 상수항 차이 $r$에 따른 세로 이동량은 $\Delta x_2=\frac{r}{|w_2|}$이므로 둘을 곱하면 ${\Delta x_2\cos\alpha=\frac{r}{|w_2|}\cdot\frac{|w_2|}{\|\mathbf{w}\|}=\frac{r}{\|\mathbf{w}\|}}$로 $|w_2|$가 약분돼요($w_2=0$인 수직선은 가로 거리 $\frac{r}{|w_1|}=\frac{r}{\|\mathbf{w}\|}$예요). 위 예에서는 $b_0=-2$라 두 절편이 $(2,1)$로 떨어지면서 큰 삼각형의 빗변 자체가 $\|\mathbf{w}_0\|=\sqrt{5}$와 같아 보인 거예요.</p>
+
+    <details class="check-num">
+      <summary>[검산] 수선의 발 $\mathbf{x}_1^*=\left(\frac{2}{5},\frac{9}{5}\right)^\top$에서 직접 잰 유클리드 거리</summary>
+      <p>$\mathbf{x}_1^*$을 $H_2$ 식에 대입하면 $\frac{2}{5}+2\cdot\frac{9}{5}-2=\frac{20}{5}-2=2$이므로 $H_2$ 위의 점이에요.</p>
+      <p>기준점 $\mathbf{x}_0=(0,1)^\top$과의 차벡터는 $\mathbf{x}_1^*-\mathbf{x}_0=\left(\frac{2}{5},\frac{4}{5}\right)^\top=\frac{2}{5}\mathbf{w}_0$로 법선 방향과 평행해요.</p>
+      $$\|\mathbf{x}_1^*-\mathbf{x}_0\|=\sqrt{\left(\frac{2}{5}\right)^2+\left(\frac{4}{5}\right)^2}=\sqrt{\frac{4+16}{25}}=\sqrt{\frac{4}{5}}=\frac{2}{\sqrt{5}}\approx 0.8944$$
+    </details>
+  </div>
+
+  <p class="stage-bridge">직각삼각형을 그릴 수 없는 4차원 이상의 일반 $D$차원에서도 두 평행 초평면 사이의 최단 거리가 항상 $\frac{r}{\|\mathbf{w}\|}$임을 어떻게 증명할까요?</p>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">평행한 두 직선 사이의 최단 거리는 상수항 차이 $r$이나 절편 차이가 아니라 직각으로 잰 수직 거리 $\frac{r}{\|\mathbf{w}\|}$예요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>평행 초평면(parallel hyperplanes)</dt>
+      <dd>같은 법선 벡터 $\mathbf{w}\neq\mathbf{0}$를 공유하고 우변 상수항만 $r\gt 0$만큼 다른 두 초평면이에요.</dd>
+      <dt>수직 거리(perpendicular distance)</dt>
+      <dd>두 평행 초평면 위의 모든 점 쌍 거리 중 가장 짧은 길이로, 직각 방향으로 건널 때 얻어요.</dd>
+    </dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">2차원 평행 직선 예시의 수직 거리</span>$$1\cdot\cos\alpha=\frac{2}{\sqrt{5}}=\frac{r}{\|\mathbf{w}_0\|}\quad(r=2,\;\|\mathbf{w}_0\|=\sqrt{5})$$</li>
+      <li><span class="eq-name">평행 초평면 최단 거리 공식</span>$$\text{최단 거리}=\frac{r}{\|\mathbf{w}\|}$$</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="s2-distance-proof">
+  <h3>일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명</h3>
+  <div class="tags"><span class="tag date">1202 수업</span><span class="tag slide">L09 s11</span></div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway">
+      <p><b>일반 $D$차원에서 두 평행 초평면 위의 어떤 두 점을 잡아도 내적 $\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=r$이 일정하므로, 법선 벡터 $\mathbf{w}$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각 $\alpha$가 $0$($\cos\alpha=1$)일 때 최단 거리 $\frac{r}{\|\mathbf{w}\|}$가 달성돼요.</b></p>
+      <p>조건: 법선 벡터 $\mathbf{w}\neq\mathbf{0}$, 상수항 차이 $r\gt 0$인 $H_0:\mathbf{w}^\top\mathbf{x}+b=0$과 $H_r:\mathbf{w}^\top\mathbf{x}+b=r$에서 $\mathbf{x}_0\in H_0$, $\mathbf{x}_1\in H_r$을 잡아요. 이 토픽의 $\alpha$는 앞 토픽의 축 예각이 아니라 법선 벡터 $\mathbf{w}$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각이에요.</p>
+    </div>
+
+    <details class="example-ctx">
+      <summary>[표기] 관찰에 쓰는 평행 직선 $H_0, H_2$와 고정 기준점 $\mathbf{x}_0$</summary>
+      <p>앞 토픽의 평행 직선 $H_0: x_1+2x_2-2=0$과 $H_2: x_1+2x_2-2=2$($\mathbf{w}_0=(1,2)^\top$, $\|\mathbf{w}_0\|=\sqrt{5}$, $r=2$)에서 $H_0$ 위의 기준점 $\mathbf{x}_0=(0,1)^\top$을 고정하고, $H_2$ 위의 점 $\mathbf{x}_1(t)=\left(t,\,2-\frac{t}{2}\right)^\top$을 움직여 비교해요.</p>
+    </details>
+
+    <p>그림과 닮음 삼각형 없이, 일반 $D$차원에서 평행한 두 초평면 $H_0$와 $H_r$ 위의 어떤 두 점을 잡아도 거리가 $\frac{r}{\|\mathbf{w}\|}$ 이상이고 수직일 때 정확히 $\frac{r}{\|\mathbf{w}\|}$가 됨을 어떻게 증명할까요? <span class="badge">재구성</span> 먼저 $H_2$ 위의 점 $\mathbf{x}_1(t)$를 옮길 때 어떤 값이 불변으로 남고, 법선 벡터 $\mathbf{w}_0$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각 $\alpha$가 선분 길이를 어떻게 바꾸는지 직접 확인해 보세요.</p>
+
+    <div class="widget" id="widget-parallel-angle">
+      <h4>직접 해 보기: 이동점 위치에 따른 각도와 선분 길이</h4>
+      <p class="widget-help">슬라이더로 $H_2$ 위의 점 $\mathbf{x}_1(t)=(t,\,2-t/2)^\top$을 옮기며 불변 내적 $\mathbf{w}_0^\top(\mathbf{x}_1-\mathbf{x}_0)=2$, 법선 $\mathbf{w}_0$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각 $\alpha$, $\cos\alpha$, 선분 길이 $\|\mathbf{x}_1-\mathbf{x}_0\|$를 관찰해요.</p>
+      <div class="controls">
+        <label>점 위치 $t$ <input type="range" id="parallel-angle-t" min="-2.0" max="2.5" step="0.1" value="0.0"> <b id="parallel-angle-t-val">0.0</b></label>
+      </div>
+      <svg id="parallel-angle-plot" viewBox="0 0 560 300" role="img" aria-label="고정된 두 평행 직선 사이에서 기준점과 이동점을 잇는 선분과 법선 벡터의 사잇각 및 길이 변화를 보여 주는 인터랙티브 그래프"></svg>
+      <p class="readout">점 $\mathbf{x}_1(t)=$ <b id="parallel-angle-x1">(0.0, 2.0)</b> · 내적 $\mathbf{w}_0^\top(\mathbf{x}_1-\mathbf{x}_0)=$ <b id="parallel-angle-inner">2</b> (불변) · $\alpha=$ <b id="parallel-angle-alpha">26.57°</b> · $\cos\alpha=$ <b id="parallel-angle-cos">0.8944</b> · 길이 $\|\mathbf{x}_1-\mathbf{x}_0\|=$ <b id="parallel-angle-len">1.0000</b> (최단 하한 $r/\|\mathbf{w}_0\|=$ <b>2/√5 ≈ 0.8944</b>)</p>
+      <p class="legend"><span><span class="sw fit"></span>선택한 선분 $\mathbf{x}_1(t)-\mathbf{x}_0$</span><span><span class="sw post"></span>법선 방향 $\mathbf{w}_0$ 및 최단 선분($\alpha=0^\circ$)</span><span><span class="sw test"></span>기준점 $\mathbf{x}_0=(0,1)^\top$</span><span><span class="sw train"></span>이동점 $\mathbf{x}_1(t)$</span></p>
+      <div class="widget-static" hidden>
+        <figure class="figure"><svg id="widget-parallel-angle-static-1" viewBox="0 0 560 300" role="img" aria-label="대표 설정 1: t = -1.0 (왼쪽 비스듬한 점), 각도 60.26도, 선분 길이 1.8028, 내적 2 불변"><line class="axis" x1="44" y1="232" x2="526" y2="232"/><line class="axis" x1="220" y1="274" x2="220" y2="18"/><line class="axis" x1="92" y1="228" x2="92" y2="236"/><text class="tick" x="92" y="248" text-anchor="middle">-2</text><line class="axis" x1="156" y1="228" x2="156" y2="236"/><text class="tick" x="156" y="248" text-anchor="middle">-1</text><line class="axis" x1="284" y1="228" x2="284" y2="236"/><text class="tick" x="284" y="248" text-anchor="middle">1</text><line class="axis" x1="348" y1="228" x2="348" y2="236"/><text class="tick" x="348" y="248" text-anchor="middle">2</text><line class="axis" x1="412" y1="228" x2="412" y2="236"/><text class="tick" x="412" y="248" text-anchor="middle">3</text><line class="axis" x1="476" y1="228" x2="476" y2="236"/><text class="tick" x="476" y="248" text-anchor="middle">4</text><line class="axis" x1="216" y1="168" x2="224" y2="168"/><text class="tick" x="211" y="172" text-anchor="end">1</text><line class="axis" x1="216" y1="104" x2="224" y2="104"/><text class="tick" x="211" y="108" text-anchor="end">2</text><line class="axis" x1="216" y1="40" x2="224" y2="40"/><text class="tick" x="211" y="44" text-anchor="end">3</text><text class="fig-muted" x="532" y="236">x₁</text><text class="fig-muted" x="227" y="26">x₂</text><line class="fig-ink" x1="66.4" y1="91.2" x2="412" y2="264"/><line class="fig-ink" x1="66.4" y1="27.2" x2="508" y2="248"/><text class="fig-muted" x="417" y="268">H₀</text><text class="fig-muted" x="512" y="242">H₂</text><polyline class="fig-ink" points="253.6,120.8 249.6,128.9 241.6,124.8"/><line class="plot-post" x1="220" y1="168" x2="261.6" y2="84.8"/><polyline class="plot-post" points="261.6,93.7 261.6,84.8 254.4,90.2"/><text class="fig-muted" x="268.6" y="88.8">w₀</text><path class="fig-danger" d="M232.5,143 A28,28 0 0,0 204.5,144.7"/><text class="fig-text" x="217.4" y="130.1" text-anchor="middle">α</text><line class="plot-fit" x1="220" y1="168" x2="156" y2="72"/><circle class="plot-post" cx="245.6" cy="116.8" r="4"/><circle class="pt-test" cx="220" cy="168" r="5"/><circle class="pt-train" cx="156" cy="72" r="5.5"/><text class="fig-text" x="212" y="186" text-anchor="end">x₀(0,1)</text><text class="fig-text" x="146" y="62" text-anchor="end">x₁</text><text class="fig-muted" x="255.6" y="110.8" text-anchor="start">x₁*</text><text class="fig-text" x="548" y="24" text-anchor="end">t = -1.0, α = 60.26°</text><text class="fig-muted" x="548" y="42" text-anchor="end">w₀ᵀ(x₁−x₀) = 2 (불변)</text><text class="fig-muted" x="548" y="58" text-anchor="end">‖x₁−x₀‖ = 1.8028 (하한 0.8944)</text></svg><figcaption>t = -1.0 (왼쪽 비스듬한 점): α = 60.26°, cos α = 0.4961, ‖x₁−x₀‖ = 1.8028</figcaption></figure>
+        <figure class="figure"><svg id="widget-parallel-angle-static-2" viewBox="0 0 560 300" role="img" aria-label="대표 설정 2: t = 0.0 (x₂절편, 세로 선분), 각도 26.57도, 선분 길이 1.0000, 내적 2 불변"><line class="axis" x1="44" y1="232" x2="526" y2="232"/><line class="axis" x1="220" y1="274" x2="220" y2="18"/><line class="axis" x1="92" y1="228" x2="92" y2="236"/><text class="tick" x="92" y="248" text-anchor="middle">-2</text><line class="axis" x1="156" y1="228" x2="156" y2="236"/><text class="tick" x="156" y="248" text-anchor="middle">-1</text><line class="axis" x1="284" y1="228" x2="284" y2="236"/><text class="tick" x="284" y="248" text-anchor="middle">1</text><line class="axis" x1="348" y1="228" x2="348" y2="236"/><text class="tick" x="348" y="248" text-anchor="middle">2</text><line class="axis" x1="412" y1="228" x2="412" y2="236"/><text class="tick" x="412" y="248" text-anchor="middle">3</text><line class="axis" x1="476" y1="228" x2="476" y2="236"/><text class="tick" x="476" y="248" text-anchor="middle">4</text><line class="axis" x1="216" y1="168" x2="224" y2="168"/><text class="tick" x="211" y="172" text-anchor="end">1</text><line class="axis" x1="216" y1="104" x2="224" y2="104"/><text class="tick" x="211" y="108" text-anchor="end">2</text><line class="axis" x1="216" y1="40" x2="224" y2="40"/><text class="tick" x="211" y="44" text-anchor="end">3</text><text class="fig-muted" x="532" y="236">x₁</text><text class="fig-muted" x="227" y="26">x₂</text><line class="fig-ink" x1="66.4" y1="91.2" x2="412" y2="264"/><line class="fig-ink" x1="66.4" y1="27.2" x2="508" y2="248"/><text class="fig-muted" x="417" y="268">H₀</text><text class="fig-muted" x="512" y="242">H₂</text><polyline class="fig-ink" points="253.6,120.8 249.6,128.9 241.6,124.8"/><line class="plot-post" x1="220" y1="168" x2="261.6" y2="84.8"/><polyline class="plot-post" points="261.6,93.7 261.6,84.8 254.4,90.2"/><text class="fig-muted" x="268.6" y="88.8">w₀</text><path class="fig-danger" d="M232.5,143 A28,28 0 0,0 220,140"/><text class="fig-text" x="229.6" y="131.1" text-anchor="middle">α</text><line class="plot-fit" x1="220" y1="168" x2="220" y2="104"/><circle class="plot-post" cx="245.6" cy="116.8" r="4"/><circle class="pt-test" cx="220" cy="168" r="5"/><circle class="pt-train" cx="220" cy="104" r="5.5"/><text class="fig-text" x="212" y="186" text-anchor="end">x₀(0,1)</text><text class="fig-text" x="210" y="94" text-anchor="end">x₁</text><text class="fig-muted" x="255.6" y="110.8" text-anchor="start">x₁*</text><text class="fig-text" x="548" y="24" text-anchor="end">t = 0.0, α = 26.57°</text><text class="fig-muted" x="548" y="42" text-anchor="end">w₀ᵀ(x₁−x₀) = 2 (불변)</text><text class="fig-muted" x="548" y="58" text-anchor="end">‖x₁−x₀‖ = 1.0000 (하한 0.8944)</text></svg><figcaption>t = 0.0 (x₂절편, 세로 선분): α = 26.57°, cos α = 0.8944, ‖x₁−x₀‖ = 1.0000</figcaption></figure>
+        <figure class="figure"><svg id="widget-parallel-angle-static-3" viewBox="0 0 560 300" role="img" aria-label="대표 설정 3: t = 0.4 (수선의 발, 최단), 각도 0.00도, 선분 길이 0.8944, 내적 2 불변"><line class="axis" x1="44" y1="232" x2="526" y2="232"/><line class="axis" x1="220" y1="274" x2="220" y2="18"/><line class="axis" x1="92" y1="228" x2="92" y2="236"/><text class="tick" x="92" y="248" text-anchor="middle">-2</text><line class="axis" x1="156" y1="228" x2="156" y2="236"/><text class="tick" x="156" y="248" text-anchor="middle">-1</text><line class="axis" x1="284" y1="228" x2="284" y2="236"/><text class="tick" x="284" y="248" text-anchor="middle">1</text><line class="axis" x1="348" y1="228" x2="348" y2="236"/><text class="tick" x="348" y="248" text-anchor="middle">2</text><line class="axis" x1="412" y1="228" x2="412" y2="236"/><text class="tick" x="412" y="248" text-anchor="middle">3</text><line class="axis" x1="476" y1="228" x2="476" y2="236"/><text class="tick" x="476" y="248" text-anchor="middle">4</text><line class="axis" x1="216" y1="168" x2="224" y2="168"/><text class="tick" x="211" y="172" text-anchor="end">1</text><line class="axis" x1="216" y1="104" x2="224" y2="104"/><text class="tick" x="211" y="108" text-anchor="end">2</text><line class="axis" x1="216" y1="40" x2="224" y2="40"/><text class="tick" x="211" y="44" text-anchor="end">3</text><text class="fig-muted" x="532" y="236">x₁</text><text class="fig-muted" x="227" y="26">x₂</text><line class="fig-ink" x1="66.4" y1="91.2" x2="412" y2="264"/><line class="fig-ink" x1="66.4" y1="27.2" x2="508" y2="248"/><text class="fig-muted" x="417" y="268">H₀</text><text class="fig-muted" x="512" y="242">H₂</text><polyline class="fig-ink" points="253.6,120.8 249.6,128.9 241.6,124.8"/><line class="plot-post" x1="220" y1="168" x2="261.6" y2="84.8"/><polyline class="plot-post" points="261.6,93.7 261.6,84.8 254.4,90.2"/><text class="fig-muted" x="268.6" y="88.8">w₀</text><line class="plot-fit" x1="220" y1="168" x2="245.6" y2="116.8"/><circle class="plot-post" cx="245.6" cy="116.8" r="4"/><circle class="pt-test" cx="220" cy="168" r="5"/><circle class="pt-train" cx="245.6" cy="116.8" r="5.5"/><text class="fig-text" x="212" y="186" text-anchor="end">x₀(0,1)</text><text class="fig-text" x="257.6" y="106.8" text-anchor="start">x₁ = x₁*</text><text class="fig-text" x="548" y="24" text-anchor="end">t = 0.4, α = 0.00°</text><text class="fig-muted" x="548" y="42" text-anchor="end">w₀ᵀ(x₁−x₀) = 2 (불변)</text><text class="fig-muted" x="548" y="58" text-anchor="end">‖x₁−x₀‖ = 0.8944 (하한 0.8944)</text></svg><figcaption>t = 0.4 (수선의 발, 최단): α = 0.00°, cos α = 1.0000, ‖x₁−x₀‖ = 0.8944</figcaption></figure>
+        <figure class="figure"><svg id="widget-parallel-angle-static-4" viewBox="0 0 560 300" role="img" aria-label="대표 설정 4: t = 2.0 (오른쪽 수평 선분), 각도 63.43도, 선분 길이 2.0000, 내적 2 불변"><line class="axis" x1="44" y1="232" x2="526" y2="232"/><line class="axis" x1="220" y1="274" x2="220" y2="18"/><line class="axis" x1="92" y1="228" x2="92" y2="236"/><text class="tick" x="92" y="248" text-anchor="middle">-2</text><line class="axis" x1="156" y1="228" x2="156" y2="236"/><text class="tick" x="156" y="248" text-anchor="middle">-1</text><line class="axis" x1="284" y1="228" x2="284" y2="236"/><text class="tick" x="284" y="248" text-anchor="middle">1</text><line class="axis" x1="348" y1="228" x2="348" y2="236"/><text class="tick" x="348" y="248" text-anchor="middle">2</text><line class="axis" x1="412" y1="228" x2="412" y2="236"/><text class="tick" x="412" y="248" text-anchor="middle">3</text><line class="axis" x1="476" y1="228" x2="476" y2="236"/><text class="tick" x="476" y="248" text-anchor="middle">4</text><line class="axis" x1="216" y1="168" x2="224" y2="168"/><text class="tick" x="211" y="172" text-anchor="end">1</text><line class="axis" x1="216" y1="104" x2="224" y2="104"/><text class="tick" x="211" y="108" text-anchor="end">2</text><line class="axis" x1="216" y1="40" x2="224" y2="40"/><text class="tick" x="211" y="44" text-anchor="end">3</text><text class="fig-muted" x="532" y="236">x₁</text><text class="fig-muted" x="227" y="26">x₂</text><line class="fig-ink" x1="66.4" y1="91.2" x2="412" y2="264"/><line class="fig-ink" x1="66.4" y1="27.2" x2="508" y2="248"/><text class="fig-muted" x="417" y="268">H₀</text><text class="fig-muted" x="512" y="242">H₂</text><polyline class="fig-ink" points="253.6,120.8 249.6,128.9 241.6,124.8"/><line class="plot-post" x1="220" y1="168" x2="261.6" y2="84.8"/><polyline class="plot-post" points="261.6,93.7 261.6,84.8 254.4,90.2"/><text class="fig-muted" x="268.6" y="88.8">w₀</text><path class="fig-danger" d="M232.5,143 A28,28 0 0,1 248,168"/><text class="fig-text" x="255.7" y="149.9" text-anchor="middle">α</text><line class="plot-fit" x1="220" y1="168" x2="348" y2="168"/><circle class="plot-post" cx="245.6" cy="116.8" r="4"/><circle class="pt-test" cx="220" cy="168" r="5"/><circle class="pt-train" cx="348" cy="168" r="5.5"/><text class="fig-text" x="212" y="186" text-anchor="end">x₀(0,1)</text><text class="fig-text" x="356" y="157" text-anchor="start">x₁</text><text class="fig-muted" x="255.6" y="110.8" text-anchor="start">x₁*</text><text class="fig-text" x="548" y="24" text-anchor="end">t = 2.0, α = 63.43°</text><text class="fig-muted" x="548" y="42" text-anchor="end">w₀ᵀ(x₁−x₀) = 2 (불변)</text><text class="fig-muted" x="548" y="58" text-anchor="end">‖x₁−x₀‖ = 2.0000 (하한 0.8944)</text></svg><figcaption>t = 2.0 (오른쪽 수평 선분): α = 63.43°, cos α = 0.4472, ‖x₁−x₀‖ = 2.0000</figcaption></figure>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>설정 $t$</th><th>이동점 $\mathbf{x}_1(t)$</th><th>내적 $\mathbf{w}_0^\top(\mathbf{x}_1-\mathbf{x}_0)$</th><th>각도 $\alpha$</th><th>$\cos\alpha$</th><th>선분 길이 $\|\mathbf{x}_1-\mathbf{x}_0\|$</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$-1.0$</td><td>$(-1.0,\,2.5)^\top$</td><td>$2$</td><td>$60.26^\circ$</td><td>$0.4961$</td><td>$1.8028$</td></tr>
+              <tr><td>$0.0$ ($x_2$절편)</td><td>$(0.0,\,2.0)^\top$</td><td>$2$</td><td>$26.57^\circ$</td><td>$0.8944$</td><td>$1.0000$</td></tr>
+              <tr><td>$0.4$ (수선의 발)</td><td>$(0.4,\,1.8)^\top$</td><td>$2$</td><td>$0.00^\circ$</td><td>$1.0000$</td><td>$0.8944$ (최단 하한 $\frac{2}{\sqrt{5}}$)</td></tr>
+              <tr><td>$2.0$</td><td>$(2.0,\,1.0)^\top$</td><td>$2$</td><td>$63.43^\circ$</td><td>$0.4472$</td><td>$2.0000$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p><b>어느 점을 고르든 내적 $\mathbf{w}_0^\top(\mathbf{x}_1-\mathbf{x}_0)=2$는 일정하고, 법선 $\mathbf{w}_0$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각 $\alpha$만 선분 길이를 늘려요.</b> 내적의 기하학적 정의를 관찰값에 대입하면 선분 길이가 $\cos\alpha$에 반비례함을 바로 읽을 수 있고, $t=0.4$($\cos\alpha=1$)에서 최단 하한 $\frac{2}{\sqrt{5}}\approx 0.8944$에 닿아요.</p>
+
+    $$\|\mathbf{w}_0\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha = 2 \implies \|\mathbf{x}_1-\mathbf{x}_0\| = \frac{2}{\sqrt{5}\cos\alpha} \ge \frac{2}{\sqrt{5}}$$
+
+    <div class="deriv-body">
+      <h5 class="note-subheading">일반 $D$차원 벡터 내적 증명</h5>
+      <p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
+      <ol class="deriv">
+        <li>
+          <div class="deriv-eq">$$\mathbf{w}^\top\mathbf{x}_1+b=r,\qquad \mathbf{w}^\top\mathbf{x}_0+b=0$$</div>
+          <div class="deriv-why"><p>$\mathbf{x}_1\in H_r$, $\mathbf{x}_0\in H_0$의 초평면 조건</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\mathbf{w}^\top\textcolor{#3182f6}{(\mathbf{x}_1-\mathbf{x}_0)}=r$$</div>
+          <div class="deriv-why">
+            <p>두 식을 변끼리 빼 편향 $b$를 소거해요</p>
+            <details><summary>[왜?] $-b$ 규약에서도 결과가 같은 이유</summary><p>$\mathbf{w}^\top\mathbf{x}_1-b=r$과 $\mathbf{w}^\top\mathbf{x}_0-b=0$을 빼도 $-b$가 상쇄되어 동일한 $\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=r$이 남아요.</p></details>
+          </div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\textcolor{#3182f6}{\|\mathbf{w}\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha}=r$$</div>
+          <div class="deriv-why">
+            <p>내적의 기하 정의 ($\alpha$는 $\mathbf{w}$와 $\mathbf{x}_1-\mathbf{x}_0$의 사잇각, $0\lt\cos\alpha\le 1$)</p>
+          </div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\|\mathbf{x}_1-\mathbf{x}_0\|=\textcolor{#3182f6}{\frac{r}{\|\mathbf{w}\|\cos\alpha}}\ge\frac{r}{\|\mathbf{w}\|}$$</div>
+          <div class="deriv-why"><p>양변을 $\|\mathbf{w}\|\cos\alpha\gt 0$로 나눈 뒤 $\cos\alpha\le 1$을 적용해 하한 도출</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\textcolor{#3182f6}{\mathbf{x}_1^*=\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|}\frac{\mathbf{w}}{\|\mathbf{w}\|}=\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|^2}\mathbf{w}}\implies\|\mathbf{x}_1^*-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|}$$</div>
+          <div class="deriv-why">
+            <p>$\mathbf{x}_0$에서 단위 법선 $\frac{\mathbf{w}}{\|\mathbf{w}\|}$ 방향으로 거리 $\frac{r}{\|\mathbf{w}\|}$만큼 이동해 $\cos\alpha=1$ 달성</p>
+            <details><summary>[검산] $\mathbf{x}_1^*\in H_r$ 대입 및 길이 확인</summary><p>$\mathbf{w}^\top\mathbf{x}_1^*+b=(\mathbf{w}^\top\mathbf{x}_0+b)+\frac{r}{\|\mathbf{w}\|^2}(\mathbf{w}^\top\mathbf{w})=0+r=r$이므로 $\mathbf{x}_1^*\in H_r$이고, $\|\mathbf{x}_1^*-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|^2}\|\mathbf{w}\|=\frac{r}{\|\mathbf{w}\|}$로 하한과 일치해요.</p></details>
+          </div>
+        </li>
+        <li class="deriv-gen">
+          <div class="deriv-eq">$$\min_{\mathbf{x}_0\in H_0,\;\mathbf{x}_1\in H_r}\|\mathbf{x}_1-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|}$$</div>
+          <div class="deriv-why"><p>하한과 달성점이 일치해 최단 거리 확정</p></div>
+        </li>
+      </ol>
+    </div>
+
+    <p><b>이 공식은 곧바로 한 훈련 점과 결정 경계 사이의 거리로 이어져요.</b> 정분류된 점 $(\mathbf{x}_n, y_n)$의 부호 점수를 $r=y_n(\mathbf{w}^\top\mathbf{x}_n+b)\gt 0$으로 두면, $y_n=+1$일 때는 $H_r:\mathbf{w}^\top\mathbf{x}+b=r$ 위에, $y_n=-1$일 때는 $H_{-r}:\mathbf{w}^\top\mathbf{x}+b=-r$ 위에 놓여요. $H_{-r}$에서도 양변에 $-1$을 곱한 $(-\mathbf{w})^\top\mathbf{x}-b=r$ 대칭성으로 법선 크기가 $\|-\mathbf{w}\|=\|\mathbf{w}\|$ 그대로이므로 $H_0$까지의 최단 거리가 똑같이 $\frac{r}{\|\mathbf{w}\|}$가 돼요.</p>
+
+    $$\text{점 }\mathbf{x}_n\text{과 경계 사이 거리} = \frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}$$
+
+    <p class="check-trap"><b>주의.</b> 증명에서 부등호 방향이 유지되려면 $r\gt 0$과 $\|\mathbf{w}\|\gt 0$($\mathbf{w}\neq\mathbf{0}$)이 필수예요. 두 평행 초평면은 만나지 않으므로($H_0\cap H_r=\emptyset$) $\|\mathbf{x}_1-\mathbf{x}_0\|\gt 0$이고, $\|\mathbf{w}\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha=r\gt 0$에서 자동으로 $0\lt\cos\alpha\le 1$이 보장돼요.</p>
+
+    <p class="restore-tip"><b>복원 순서.</b> 두 초평면 식을 빼 $\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=r$로 $b$를 없앤 뒤, 내적 정의 $\|\mathbf{w}\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha=r$을 $\|\mathbf{x}_1-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|\cos\alpha}$로 풀고, $0\lt\cos\alpha\le 1$과 달성점 $\mathbf{x}_1^*=\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|^2}\mathbf{w}$로 최솟값 $\frac{r}{\|\mathbf{w}\|}$를 확정해요.</p>
+  </div>
+
+  <p class="stage-bridge">모든 훈련 점이 결정 경계에서 거리 $\frac{r}{\|\mathbf{w}\|}$ 이상 떨어지게 하면서 그 마진을 최대화하려면, 최적화 식에 왜 $\|\mathbf{w}\|=1$ 제약을 함께 걸어야 할까요?</p>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">고정 평행 초평면 $H_0, H_r$ 사이의 최단 거리는 내적 불변식 $\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=r$과 법선 $\mathbf{w}$·차벡터 $\mathbf{x}_1-\mathbf{x}_0$의 사잇각 $\alpha$($0\lt\cos\alpha\le 1$)에서 얻어지며, $\cos\alpha=1$일 때 $\frac{r}{\|\mathbf{w}\|}$가 달성돼요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>차벡터($\mathbf{x}_1-\mathbf{x}_0$)</dt>
+      <dd>$H_0$ 위의 점과 $H_r$ 위의 점을 잇는 선분 벡터로, 법선 벡터 $\mathbf{w}$와의 내적이 항상 $r$로 일정해요.</dd>
+      <dt>사잇각($\alpha$)</dt>
+      <dd>법선 벡터 $\mathbf{w}$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 각도로, $\cos\alpha=1$일 때 두 초평면을 수직으로 건너요.</dd>
+      <dt>수선의 발($\mathbf{x}_1^*$)</dt>
+      <dd>$\mathbf{x}_0$에서 단위 법선 $\frac{\mathbf{w}}{\|\mathbf{w}\|}$ 방향으로 거리 $\frac{r}{\|\mathbf{w}\|}$만큼 이동한 $\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|^2}\mathbf{w}$로, $H_r$ 위 최단 거리 달성점이에요.</dd>
+    </dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">내적 불변식과 코사인 전개</span>$$\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=\|\mathbf{w}\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha=r$$</li>
+      <li><span class="eq-name">최단 거리 하한과 달성</span>$$\|\mathbf{x}_1-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|\cos\alpha}\ge\frac{r}{\|\mathbf{w}\|}\quad(\cos\alpha=1\text{에서 등호})$$</li>
+      <li><span class="eq-name">정분류 점과 경계 사이 거리</span>$$\text{거리}=\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}$$</li>
+    </ul>
+  </div>
+</article>
+    </section>
+    <section id="s3"><h2>3. Hard-Margin SVM 주문제</h2>
+<article class="topic" id="s3-formulation-1">
+  <h3>단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</h3>
+  <div class="tags"><span class="tag date">1202 수업</span><span class="tag slide">L09 s12–14</span></div>
+  <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway"><p><b>법선 벡터의 길이를 $\|\mathbf{w}\|=1$로 고정해야 부호 점수 하한 $r$이 곧 실제 유클리드 마진이 되어 마진 최대화 문제를 잘 정의할 수 있어요.</b> 선형 분리 가능한 데이터에서 결정 변수 $(\mathbf{w}, b, r)$을 고르며, $r\gt 0$은 모든 훈련 점이 결정 경계로부터 떨어져야 하는 최소 거리 하한이에요.</p></div>
+    <details class="example-ctx">
+      <summary>[표기] 주 예시 4점 데이터셋과 기준 경계 $H_0$</summary>
+      <p><span class="badge">재구성</span> $+1$ 클래스 $\mathbf{x}_1=(1,3)^\top$, $\mathbf{x}_2=(3,3)^\top$과 $-1$ 클래스 $\mathbf{x}_3=(-1,-1)^\top$, $\mathbf{x}_4=(-3,-1)^\top$, 그리고 기준 경계 $H_0:\; x_1+2x_2-2=0$ ($\mathbf{w}_0=(1,2)^\top$, $b_0=-2$, $\|\mathbf{w}_0\|=\sqrt{5}$)을 그대로 이어서 써요.</p>
+    </details>
+    <p>모든 훈련 점이 결정 경계에서 일정 거리 이상 떨어지도록 마진을 최대화하려 할 때, 왜 부호 점수 하한 $r$만 키우면 안 되고 $\|\mathbf{w}\|=1$ 제약을 함께 걸어야 할까요? 주 예시 4점과 기준 경계 $H_0$를 고정한 채, 파라미터 $(\mathbf{w}_0, b_0)$에 양수 배율 $c$만 곱해 보며 최소 부호 점수 $\min_n t_n$과 실제 유클리드 거리를 비교해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>배율 $c$</th><th>파라미터 $(\mathbf{w}, b)$ · $\|\mathbf{w}\|$</th><th>최소 부호 점수 $\min_n t_n$</th><th>실제 거리 $\frac{\min_n t_n}{\|\mathbf{w}\|}$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>$c=1$</td><td>$((1,2)^\top,-2)$, $\|\mathbf{w}\|=\sqrt{5}$</td><td>$5$</td><td>$\sqrt{5}\approx 2.2361$</td></tr>
+          <tr><td>$c=2$</td><td>$((2,4)^\top,-4)$, $\|\mathbf{w}\|=2\sqrt{5}$</td><td>$10$</td><td>$\sqrt{5}\approx 2.2361$</td></tr>
+          <tr><td>$c=\frac{1}{\sqrt{5}}$</td><td>$\frac{1}{\sqrt{5}}((1,2)^\top,-2)$, $\|\mathbf{w}\|=1$</td><td>$\sqrt{5}\approx 2.2361$</td><td>$\sqrt{5}\approx 2.2361$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>경계 $H_0$는 한 치도 움직이지 않았지만, 배율 $c$를 키우기만 해도 $\min_n t_n$이 $5$에서 $10$으로 커지며 실제 거리 $\sqrt{5}$는 변하지 않아요.</b> $\|\mathbf{w}\|$ 크기를 제한하지 않으면 $(\mathbf{w}, b)$만 무한히 불려 부호 점수 하한을 끝없이 발산시킬 수 있어요. 반면 법선 벡터의 길이를 $1$로 맞추면 비로소 최소 부호 점수가 실제 유클리드 거리 $\sqrt{5}$와 정확히 일치해요.</p>
+    <p>이 관찰을 <a href="#s2-distance-proof">일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명</a>의 점-경계 거리 공식에 연결해요. 정분류된 점 $\mathbf{x}_n$에서 경계까지의 거리는 $\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}$이므로, 모든 점이 경계에서 거리 $\frac{r}{\|\mathbf{w}\|}$ 이상 떨어질 조건은 양수 $\|\mathbf{w}\|$를 소거한 부등식과 동치예요.</p>
+    $$\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}\ge\frac{r}{\|\mathbf{w}\|} \iff y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r$$
+    <p><b>방향만 중요한 법선 벡터의 스케일 자유도를 $\|\mathbf{w}\|=1$로 잠그면, 마진 폭 $\frac{r}{\|\mathbf{w}\|}$가 곧 $r$ 자신이 돼요.</b> 따라서 모든 훈련 점의 실제 거리를 $r$ 이상으로 띄우면서 $r$을 최대화하는 <b>Hard SVM Formulation 1</b>을 다음과 같이 세워요.</p>
+    $$\max_{\mathbf{w},b,r}\; r$$
+    $$\text{subject to}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r\quad(n=1,\dots,N)$$
+    $$\|\mathbf{w}\|=1,\qquad r\gt 0$$
+    <p><b>결정 변수는 단위 법선 방향 $\mathbf{w}\in\mathbb{R}^D$, 평행이동 편향 $b\in\mathbb{R}$, 마진 하한 $r\in\mathbb{R}$ 세 개예요.</b> 유한한 데이터셋이 선형 분리 가능하면 $r\gt 0$인 실행가능해가 최소 하나 존재해요. 모든 훈련 점이 제약을 지키도록 유지하며 $r$을 서서히 키우다가, 어느 한 점이라도 제약을 위반(violation)하기 직전에 멈추는 지점이 최대 마진 해가 되며 가장 가까운 점들이 부등식의 등호($=r$)에 닿아요.</p>
+    <p>이제 $\|\mathbf{w}\|=1$로 크기를 고정한 상태에서 주 예시 4점에 대해 단위 법선 방향을 바꿔 보며 중앙 경계가 얻는 마진 $r$을 비교해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>단위 법선 방향 ($\|\mathbf{w}\|=1$)</th><th>중앙 편향 $b$</th><th>달성 마진 $r$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>수직 경계 $\mathbf{w}=(1,0)^\top$</td><td>$0$</td><td>$1$</td></tr>
+          <tr><td>수평 경계 $\mathbf{w}=(0,1)^\top$</td><td>$-1$</td><td>$2$</td></tr>
+          <tr><td>$45^\circ$ 경계 $\mathbf{w}=\frac{1}{\sqrt{2}}(1,1)^\top$</td><td>$-\frac{1}{\sqrt{2}}\approx -0.7071$</td><td>$\frac{3}{\sqrt{2}}\approx 2.1213$</td></tr>
+          <tr><td>최적 경계 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$</td><td>$-\frac{2}{\sqrt{5}}\approx -0.8944$</td><td>$\sqrt{5}\approx 2.2361$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>양쪽 최단점 $\mathbf{x}_1=(1,3)^\top$과 $\mathbf{x}_3=(-1,-1)^\top$을 잇는 방향 $\mathbf{x}_1-\mathbf{x}_3=(2,4)^\top$에 나란한 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$, $b^*=-\frac{2}{\sqrt{5}}$에서 마진이 $r^*=\sqrt{5}$로 최대예요.</b> 최단점 $\mathbf{x}_1$을 마진 제약에 대입하면 등호가 정확히 성립해요.</p>
+    $$y_1({\mathbf{w}^*}^\top\mathbf{x}_1+b^*) = (+1)\!\left(\frac{1\cdot 1 + 2\cdot 3 - 2}{\sqrt{5}}\right) = \frac{5}{\sqrt{5}} = \sqrt{5} = r^*$$
+    <details class="check-num">
+      <summary>[검산] 나머지 3개 점의 마진 제약과 최적성 확인</summary>
+      <p>최적해 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$, $b^*=-\frac{2}{\sqrt{5}}$를 나머지 세 점에 대입해요.</p>
+      <ul>
+        <li>$\mathbf{x}_2=(3,3)^\top$, $y_2=+1$:
+          $$(+1)\!\left(\frac{1\cdot 3+2\cdot 3-2}{\sqrt{5}}\right)=\frac{7}{\sqrt{5}}\approx 3.1305\gt \sqrt{5}$$</li>
+        <li>$\mathbf{x}_3=(-1,-1)^\top$, $y_3=-1$ (등호 타이트):
+          $$(-1)\!\left(\frac{1(-1)+2(-1)-2}{\sqrt{5}}\right)=(-1)\!\left(-\frac{5}{\sqrt{5}}\right)=\sqrt{5}=r^*$$</li>
+        <li>$\mathbf{x}_4=(-3,-1)^\top$, $y_4=-1$:
+          $$(-1)\!\left(\frac{1(-3)+2(-1)-2}{\sqrt{5}}\right)=\frac{7}{\sqrt{5}}\approx 3.1305\gt \sqrt{5}$$</li>
+      </ul>
+      <p>두 최단점 사이의 거리가 ${\|\mathbf{x}_1-\mathbf{x}_3\|=\sqrt{2^2+4^2}=2\sqrt{5}}$이므로 어떤 경계를 세워도 양쪽 마진의 합 $2r$은 $2\sqrt{5}$를 넘을 수 없고, 따라서 $r^*=\sqrt{5}$가 최댓값이에요.</p>
+    </details>
+    <p class="restore-tip"><b>복원 순서.</b> 점-경계 거리 제약 ${\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}\ge\frac{r}{\|\mathbf{w}\|}}$에서 양수 $\|\mathbf{w}\|$를 소거하고, 스케일 발산을 막기 위해 $\|\mathbf{w}\|=1$을 고정하면 $r\gt 0$ 최대화 문제(Formulation 1)가 완성돼요.</p>
+  </div>
+  <div class="layer warn"><span class="layer-title">꼭 기억해요</span>
+    <blockquote>“이 수식을 딱 눈에 봤을 때 이게 뭔 뜻이야?”</blockquote>
+    <p>Formulation 1은 기하학적 뜻이 바로 보이지만, <b>선형 계획법(LP)이 아니라서 표준 LP 해법으로 바로 풀 수 없어요.</b> 목적함수 $r$과 마진 부등식 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r$은 1차식이지만, 단위벡터 제약 $\|\mathbf{w}\|=1$($\sum_{d=1}^D w_d^2=1$)은 두 단위벡터 $(1,0)^\top$과 $(0,1)^\top$의 중점 $\left(\frac{1}{2},\frac{1}{2}\right)^\top$의 노름이 $\frac{1}{\sqrt{2}}\neq 1$이 되어 허용 집합(속이 빈 원둘레)을 벗어나는 <b>비선형·비볼록(non-convex) 등식 제약</b>이기 때문이에요.</p>
+  </div>
+  <p class="stage-bridge">비선형·비볼록 등식 제약 $\|\mathbf{w}\|=1$을 없애고 표준 최적화기가 전역 최적해를 바로 찾을 수 있는 볼록 문제로 어떻게 바꿀 수 있을까요?</p>
+  <div class="sum" hidden>
+    <p class="sum-lead">법선 길이를 $\|\mathbf{w}\|=1$로 고정해 스케일 발산을 막으면 부호 점수 하한 $r$이 실제 유클리드 마진이 되지만, $\|\mathbf{w}\|=1$은 비볼록 등식 제약이라 표준 LP로 바로 풀 수 없어요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>Hard SVM Formulation 1</dt><dd>단위 법선 제약 $\|\mathbf{w}\|=1$ 아래 모든 훈련 점의 마진 하한 $r\gt 0$을 직접 최대화하는 정식화</dd>
+      <dt>스케일 불변성(scale invariance)</dt><dd>$(\mathbf{w},b)$에 양수 배율을 곱해도 경계 초평면과 실제 거리 $\frac{r}{\|\mathbf{w}\|}$는 변하지 않는 성질</dd>
+      <dt>비볼록 제약(non-convex constraint)</dt><dd>제약을 만족하는 두 점의 중점이 제약 집합 밖에 놓일 수 있는 조건(예: $\|\mathbf{w}\|=1$)</dd>
+    </dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">마진 거리 제약</span>$$\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}\ge\frac{r}{\|\mathbf{w}\|} \iff y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r$$</li>
+      <li><span class="eq-name">Hard SVM Formulation 1</span>$$\max_{\mathbf{w},b,r}\; r\quad\text{s.t.}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r,\;\|\mathbf{w}\|=1,\;r\gt 0$$</li>
+      <li><span class="eq-name">단위벡터 제약의 비볼록성 반례</span>$$\left\|\frac{(1,0)^\top+(0,1)^\top}{2}\right\|=\frac{1}{\sqrt{2}}\neq 1$$</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="s3-formulation-2">
+  <h3>단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)</h3>
+  <div class="tags"><span class="tag date">1202 수업</span><span class="tag slide">L09 s15–16</span></div>
+  <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway"><p><b>법선을 ${\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}}$로 치환해 $\|\mathbf{w}\|=1$을 없앤 뒤 양변을 $r\gt 0$으로 재스케일하면, 같은 최적 경계를 주는 볼록 이차 계획법(QP) $\min_{\mathbf{w},b}\frac{1}{2}\|\mathbf{w}\|^2$로 바뀌어요.</b> 최종 식의 $\mathbf{w}$는 단위벡터가 아니라 $\|\mathbf{w}\|=\frac{1}{r}$인 재스케일 법선 벡터이며, 두 클래스 데이터가 모두 있고 선형 분리 가능할 때 전역 최적해를 구할 수 있어요.</p></div>
+    <details class="example-ctx">
+      <summary>[표기] 주 예시 4점 데이터셋과 Formulation 1 최적해</summary>
+      <p><span class="badge">재구성</span> $+1$ 클래스 $\mathbf{x}_1=(1,3)^\top$, $\mathbf{x}_2=(3,3)^\top$과 $-1$ 클래스 $\mathbf{x}_3=(-1,-1)^\top$, $\mathbf{x}_4=(-3,-1)^\top$에서 Formulation 1의 최적해는 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$, $b^*=-\frac{2}{\sqrt{5}}$, 최대 마진 $r^*=\sqrt{5}$예요.</p>
+    </details>
+    <p>비볼록 제약 $\|\mathbf{w}\|=1$을 없애면서도 Formulation 1과 완전히 같은 결정 경계를 얻으려면 어떤 변수 치환을 써야 할까요? 영벡터가 아닌 임의의 벡터 $\mathbf{w}'$로 단위벡터를 자동 표현한 뒤 양수 마진 $r$을 새 변수에 흡수하면, 마진 최대화가 볼록 이차함수 최소화로 바뀌어요.</p>
+    <div class="deriv-body">
+      <ol class="deriv">
+        <li>
+          <div class="deriv-eq">$$\max_{\mathbf{w},b,r}\; r \quad\text{s.t.}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r,\; \|\mathbf{w}\|=1,\; r\gt 0$$</div>
+          <div class="deriv-why"><p><a href="#s3-formulation-1">Formulation 1</a>의 목적함수와 제약에서 출발해요 ($n=1,\dots,N$)</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$y_n\!\left(\textcolor{#3182f6}{\frac{\mathbf{w}'^\top}{\|\mathbf{w}'\|}}\mathbf{x}_n+b\right)\ge r$$</div>
+          <div class="deriv-why">
+            <p>${\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}}$ ($\mathbf{w}'\neq\mathbf{0}$) 대입으로 $\|\mathbf{w}\|=1$ 제약을 없애요</p>
+            <details><summary>[왜?] 단위벡터를 굳이 다시 나누어 쓰는 이유</summary><p>영벡터가 아닌 어떤 $\mathbf{w}'$을 넣어도 $\frac{\mathbf{w}'}{\|\mathbf{w}'\|}$의 길이는 자동으로 $1$이에요. 이 치환 덕분에 비볼록 등식 제약 $\|\mathbf{w}\|=1$을 제약 목록에서 지울 수 있어요.</p></details>
+          </div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$y_n\!\left(\textcolor{#3182f6}{\frac{\mathbf{w}'^\top}{\|\mathbf{w}'\|r}\mathbf{x}_n+\frac{b}{r}}\right)\ge \textcolor{#3182f6}{1}$$</div>
+          <div class="deriv-why"><p>양수 $r\gt 0$으로 양변을 나눠 부등호 방향을 유지해요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$y_n(\textcolor{#3182f6}{\mathbf{w}''}^\top\mathbf{x}_n+\textcolor{#3182f6}{b''})\ge 1,\qquad \mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r},\quad b''=\frac{b}{r}$$</div>
+          <div class="deriv-why">
+            <p>재스케일 변수 $(\mathbf{w}'',b'')$로 묶어 $r$을 흡수해요</p>
+            <details><summary>[왜?] 양변을 $r$로 나눠도 경계가 유지되는 이유</summary><p>초평면 방정식 $\mathbf{w}^\top\mathbf{x}+b=0$에 양수 $\frac{1}{r}$을 곱해도 $\mathbf{w}''^\top\mathbf{x}+b''=0$을 만족하는 점들의 집합(경계)은 똑같이 보존돼요.</p></details>
+          </div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\|\mathbf{w}''\|=\frac{1}{r}\left\|\frac{\mathbf{w}'}{\|\mathbf{w}'\|}\right\|=\textcolor{#3182f6}{\frac{1}{r}}$$</div>
+          <div class="deriv-why"><p>단위벡터 노름이 $1$이라 $\|\mathbf{w}''\|=\frac{1}{r}$이 성립해요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\max_{\mathbf{w},b,r}\; r \iff \max_{\mathbf{w},b,r}\;\textcolor{#3182f6}{r^2} = \max_{\mathbf{w}'',b''}\;\textcolor{#3182f6}{\frac{1}{\|\mathbf{w}''\|^2}}$$</div>
+          <div class="deriv-why"><p>$r\gt 0$ 단조 제곱 뒤 5번째 줄의 $r=\frac{1}{\|\mathbf{w}''\|}$을 대입해요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\iff \min_{\mathbf{w}'',b''}\;\textcolor{#3182f6}{\|\mathbf{w}''\|^2} \iff \min_{\mathbf{w}'',b''}\;\textcolor{#3182f6}{\frac{1}{2}\|\mathbf{w}''\|^2}$$</div>
+          <div class="deriv-why">
+            <p>$\|\mathbf{w}''\|\gt 0$ 역수 변환으로 최소화로 바꾸고 양수 $\frac{1}{2}$을 곱해요</p>
+            <details><summary>[왜?] 목적함수에 $\frac{1}{2}$을 곱하는 이유</summary><p>양수 상수 $\frac{1}{2}$은 최적해 위치를 바꾸지 않으면서, 제곱을 미분할 때 내려오는 계수 $2$를 상쇄해 계산을 깔끔하게 만들어요.</p></details>
+          </div>
+        </li>
+        <li class="deriv-gen">
+          <div class="deriv-eq">$$\min_{\mathbf{w},b}\;\frac{1}{2}\|\mathbf{w}\|^2 \quad\text{subject to}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1\quad(n=1,\dots,N)$$</div>
+          <div class="deriv-why"><p>기호를 $(\mathbf{w},b)$로 정리한 최종 Formulation 2예요 (이제 $\|\mathbf{w}\|=\frac{1}{r}$)</p></div>
+        </li>
+      </ol>
+    </div>
+    <p class="check-trap"><b>기호 뜻 변화 주의.</b> 최종 식의 $\mathbf{w}$는 앞 토픽의 단위벡터($\|\mathbf{w}\|=1$)가 아니라, 단위 법선을 $r$로 나눈 재스케일 법선 벡터예요. 따라서 Formulation 2의 최적해 $(\mathbf{w}, b)$에서 실제 최대 마진을 읽을 때는 반드시 $r=\frac{1}{\|\mathbf{w}\|}$로 역수를 취해야 해요. 또한 훈련 데이터에 $+1$과 $-1$ 두 클래스가 모두 있으면 $\mathbf{w}=\mathbf{0}$일 때 $b\ge 1$과 $-b\ge 1$이 모순이므로 모든 실행가능해에서 $\|\mathbf{w}\|\gt 0$이 보장되며, 데이터가 선형 분리 가능해야 실행가능해가 존재해요.</p>
+    <p><b>Formulation 2는 볼록 이차 계획법(Quadratic Programming, QP)이라 전역 최적해를 안정적으로 구할 수 있어요.</b> 목적함수 ${\frac{1}{2}\|\mathbf{w}\|^2=\frac{1}{2}\sum_{d=1}^D w_d^2}$는 미분 가능하고 아래로 볼록한(convex, 그릇 모양) 이차함수이며, 모든 제약식 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$은 변수 $(\mathbf{w},b)$에 관한 아핀(affine) 선형 부등식이에요. 비볼록 제약이 사라졌으므로 표준 QP solver에 넣으면 Formulation 1과 완벽히 같은 최적 경계를 구할 수 있어요.</p>
+    <p><b>주 예시의 Formulation 1 최적해를 $r^*=\sqrt{5}$로 나누면 Formulation 2의 최적해와 경계 $H_0$가 그대로 맞물려요.</b> 변환한 해는 ${\mathbf{w}''=\left(\frac{1}{5},\frac{2}{5}\right)^\top}$, $b''=-\frac{2}{5}$이며 노름 ${\|\mathbf{w}''\|=\frac{1}{\sqrt{5}}=\frac{1}{r^*}}$, 목적함수 최솟값은 ${\frac{1}{2}\|\mathbf{w}''\|^2=\frac{1}{10}}$이고, 양변에 $5$를 곱하면 ${5(\mathbf{w}''^\top\mathbf{x}+b'')=x_1+2x_2-2=0}$으로 원래 경계 $H_0$와 완전히 같아요.</p>
+    <details class="check-num">
+      <summary>[검산] 4개 훈련 점의 Formulation 2 제약값과 마진 역산 확인</summary>
+      <p>최적해 ${\mathbf{w}''=\left(\frac{1}{5},\frac{2}{5}\right)^\top=(0.2, 0.4)^\top}$, $b''=-\frac{2}{5}=-0.4$를 네 점에 대입해요.</p>
+      <ul>
+        <li>$\mathbf{x}_1=(1,3)^\top$, $y_1=+1$: ${(+1)\!\left(\frac{1}{5}\cdot 1+\frac{2}{5}\cdot 3-\frac{2}{5}\right)=\frac{5}{5}=1}$ (등호 타이트)</li>
+        <li>$\mathbf{x}_2=(3,3)^\top$, $y_2=+1$: ${(+1)\!\left(\frac{1}{5}\cdot 3+\frac{2}{5}\cdot 3-\frac{2}{5}\right)=\frac{7}{5}=1.4\gt 1}$</li>
+        <li>$\mathbf{x}_3=(-1,-1)^\top$, $y_3=-1$: ${(-1)\!\left(\frac{1}{5}(-1)+\frac{2}{5}(-1)-\frac{2}{5}\right)=(-1)\!\left(-\frac{5}{5}\right)=1}$ (등호 타이트)</li>
+        <li>$\mathbf{x}_4=(-3,-1)^\top$, $y_4=-1$: ${(-1)\!\left(\frac{1}{5}(-3)+\frac{2}{5}(-1)-\frac{2}{5}\right)=\frac{7}{5}=1.4\gt 1}$</li>
+      </ul>
+      <p>노름 제곱은 ${\|\mathbf{w}''\|^2=\frac{1}{25}+\frac{4}{25}=\frac{1}{5}}$이므로 목적함수는 ${\frac{1}{2}\|\mathbf{w}''\|^2=\frac{1}{10}=0.1}$이고, 역산한 최대 마진은 $\frac{1}{\|\mathbf{w}''\|}=\sqrt{5}=r^*$예요.</p>
+    </details>
+    <p class="restore-tip"><b>복원 순서.</b> Formulation 1의 단위 법선을 ${\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}}$로 치환해 $\|\mathbf{w}\|=1$을 지우고, 양변을 $r\gt 0$으로 나눠 ${\mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r}}$, $b''=\frac{b}{r}$로 정의하면 $\|\mathbf{w}''\|=\frac{1}{r}$이 나와 볼록 QP인 $\min_{\mathbf{w},b}\frac{1}{2}\|\mathbf{w}\|^2$ (제약 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$)으로 바로 복원돼요.</p>
+  </div>
+  <div class="layer prof"><span class="layer-title">교수님 말씀</span>
+    <p>$e^3$을 손으로 직접 계산하지 못해도 공학용 계산기에 넣으면 값을 얻듯, Hard SVM을 표준 QP 꼴인 Formulation 2로 정식화해 두면 최적화기(solver)가 최적 $(\mathbf{w}, b)$를 대신 찾아 줘요. 데이터가 수백만 개로 늘어나 제약식이 많아져도 볼록 구조 덕분에 미분 기반 최적화로 전역 최적해를 구할 수 있어요.</p>
+  </div>
+  <p class="stage-bridge">지금까지 유도한 초평면, 평행 거리, Hard-Margin SVM 두 정식화를 한눈에 모으면 어떻게 정리되고, 선형 분리가 안 되는 데이터에는 어떻게 확장될까요?</p>
+  <div class="sum" hidden>
+    <p class="sum-lead">단위벡터 치환과 $r\gt 0$ 재스케일링으로 비볼록 제약 $\|\mathbf{w}\|=1$을 없애면, 원래 경계와 동치이면서 전역 최적해를 구할 수 있는 볼록 이차 계획법(QP)이 돼요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>재스케일링(rescaling)</dt><dd>제약 양변을 $r\gt 0$으로 나눠 ${\mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r}}$, $b''=\frac{b}{r}$로 정의해 우변을 상수 $1$로 고정하는 치환</dd>
+      <dt>이차 계획법(Quadratic Programming, QP)</dt><dd>볼록 이차 목적함수 $\frac{1}{2}\|\mathbf{w}\|^2$와 아핀 선형 부등식 제약으로 이루어져 전역 최적해를 구할 수 있는 최적화 표준형</dd>
+      <dt>아핀 제약(affine constraint)</dt><dd>$y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$처럼 결정 변수에 대해 1차 선형식과 상수로 이루어진 부등식 제약</dd>
+    </dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">변수 치환과 노름 관계</span>$$\mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r},\quad b''=\frac{b}{r},\quad \|\mathbf{w}''\|=\frac{1}{r}$$</li>
+      <li><span class="eq-name">Hard SVM Formulation 2 (볼록 QP)</span>$$\min_{\mathbf{w},b}\;\frac{1}{2}\|\mathbf{w}\|^2\quad\text{subject to}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1\quad(n=1,\dots,N)$$</li>
+      <li><span class="eq-name">QP 해에서 최대 마진 복원</span>$$r=\frac{1}{\|\mathbf{w}\|}$$</li>
+    </ul>
+  </div>
+</article>
+    </section>
+    <section id="s4"><h2>4. 요약 · 예고</h2>
+<article class="topic" id="s4-cheatsheet">
+  <h3>초평면 · 최단 거리 · Hard SVM 한눈에</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">상황</th><th scope="col">쓸 식</th><th scope="col">확인할 조건</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>초평면 · 반공간</td>
+        <td>$\mathbf{w}^\top\mathbf{x}+b=0$ ($\mathbf{x}\in\mathbb{R}^D$)<br>$\mathbf{a}^\top\mathbf{x}=c$<br>$\iff \mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0$<br>반공간: $\mathbf{w}^\top\mathbf{x}+b\ge 0$, $\mathbf{w}^\top\mathbf{x}+b\lt 0$</td>
+        <td>$\mathbf{w}\neq\mathbf{0}$($\mathbf{a}\neq\mathbf{0}$), 기준점 $\mathbf{a}^\top\mathbf{x}_0=c$ 대입($\mathbf{a}\leftrightarrow\mathbf{w}$, 우변 상수 $c\leftrightarrow -b$); 계수 벡터는 경계에 수직인 법선 벡터, $b$는 평행이동 편향; $D$차원에서는 '위/아래' 대신 내적 대소로만 두 반공간 구분</td>
+      </tr>
+      <tr>
+        <td>점수 함수 ·<br>부호 점수</td>
+        <td>$g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$<br>예측: $g\gt 0 \Rightarrow +1$, $g\lt 0 \Rightarrow -1$<br>$t_n=y_n g(\mathbf{x}_n)$<br>$=y_n(\mathbf{w}^\top\mathbf{x}_n+b)$<br>정분류 $\implies y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0$</td>
+        <td>$\mathbf{x}_n\in\mathbb{R}^D$, $y_n\in\{+1,-1\}$, $\mathbf{w}\neq\mathbf{0}$; 경계 밖 정분류 $\iff t_n\gt 0$, 경계 밖 오분류 $\iff t_n\lt 0$; $g=0$은 동점(tie) 규칙 고정 필요; $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0$은 단방향 함의($\implies$, 경계 위 $y_n=-1$ 점은 오분류여도 곱이 $0\ge 0$); 선형 분리 가능이면 Hard SVM, 불가능이면 Soft SVM</td>
+      </tr>
+      <tr>
+        <td>평행 초평면<br>최단 거리</td>
+        <td>$H_0:\mathbf{w}^\top\mathbf{x}+b=0$<br>$H_r:\mathbf{w}^\top\mathbf{x}+b=r$<br>$\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=r$<br>$\|\mathbf{w}\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha=r$<br>$\min\|\mathbf{x}_1-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|}$</td>
+        <td>$\mathbf{w}\neq\mathbf{0}$, $r\gt 0$; 두 식을 빼면 $b$ 소거(부호 규약 무관); $r\gt 0$, $\|\mathbf{w}\|\gt 0$, $\|\mathbf{x}_1-\mathbf{x}_0\|\gt 0$이므로 $0\lt\cos\alpha\le 1$; 법선과 평행한 $\mathbf{x}_1^*=\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|^2}\mathbf{w}\in H_r$에서 $\cos\alpha=1$로 최단 거리 등호 달성; 정분류 점 $\mathbf{x}_n$의 경계 거리는 $\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}$</td>
+      </tr>
+      <tr>
+        <td>Hard SVM<br>Formulation 1</td>
+        <td>$\max_{\mathbf{w},b,r}\;r$<br>제약: $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r$ ($\forall n$)<br>$\|\mathbf{w}\|=1$, $r\gt 0$</td>
+        <td>선형 분리 가능(linearly separable)한 유한 데이터셋에서만 $r\gt 0$ 해 존재; $\|\mathbf{w}\|=1$로 법선 길이를 고정해야 부호 점수 하한 $r$이 실제 유클리드 마진과 일치(미고정 시 배율 증가로 $r$ 발산); $\|\mathbf{w}\|=1$은 비선형·비볼록 등식 제약이므로 선형 계획법(LP)이 아님</td>
+      </tr>
+      <tr>
+        <td>Hard SVM<br>Formulation 2<br>(표준 QP)</td>
+        <td>$\min_{\mathbf{w},b}\;\frac{1}{2}\|\mathbf{w}\|^2$<br>제약: $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$<br>($\forall n=1,\dots,N$)</td>
+        <td>$\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}$ 대입 후 $r\gt 0$으로 나눠 $\mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r}$, $b''=\frac{b}{r}$ 재스케일링($\|\mathbf{w}''\|=\frac{1}{r}$, 최종 $\mathbf{w}$는 단위벡터 아님); 두 클래스($+1,-1$) 모두 존재하면 $\|\mathbf{w}\|\gt 0$ 보장; 선형 분리 가능할 때 볼록 이차 목적함수와 아핀 부등식 제약의 표준 QP로 전역 최적해 계산</td>
+      </tr>
+      <tr>
+        <td>주 예시 수치<br>($H_0$ · $H_2$ · 4점)</td>
+        <td>$H_0:x_1+2x_2-2=0$ ($\|\mathbf{w}_0\|=\sqrt{5}$)<br>$H_2:x_1+2x_2-2=2$ ($r=2$, 거리 $\frac{2}{\sqrt{5}}\approx 0.8944$)<br>4점 <span class="badge">재구성</span>:<br>$+1$: $(1,3)^\top$, $(3,3)^\top$<br>$-1$: $(-1,-1)^\top$, $(-3,-1)^\top$<br>F1 해: $\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top$, $b^*=-\frac{2}{\sqrt{5}}$, $r^*=\sqrt{5}$<br>F2 해: $\mathbf{w}''=(\frac{1}{5},\frac{2}{5})^\top$, $b''=-\frac{2}{5}$, $\frac{1}{2}\|\mathbf{w}''\|^2=\frac{1}{10}$</td>
+        <td>$H_0$와 $H_2$의 $x_2$절편 차 $1$은 빗변이고 수선의 발 $\mathbf{x}_1^*=(\frac{2}{5},\frac{9}{5})^\top$까지 수직 거리가 $\frac{2}{\sqrt{5}}$; 4점 F1·F2 해는 $5(\mathbf{w}''^\top\mathbf{x}+b'')=x_1+2x_2-2=0$으로 $H_0$와 완전 동일한 경계이며 $\|\mathbf{w}''\|=\frac{1}{\sqrt{5}}=\frac{1}{r^*}$; 마진 위 $\mathbf{x}_1,\mathbf{x}_3$에서 F2 제약 $=1$ 타이트 달성, 안쪽 $\mathbf{x}_2,\mathbf{x}_4$에서 $\frac{7}{5}=1.4\gt 1$</td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p class="restore-tip"><b>복원 순서.</b> 초평면 $\mathbf{w}^\top\mathbf{x}+b=0$으로 두 반공간을 가르고, 부호 점수 $t_n=y_n(\mathbf{w}^\top\mathbf{x}_n+b)\gt 0$으로 두 클래스의 정분류 조건을 한 줄로 묶어요. 이어 코사인 내적 증명으로 평행 초평면 최단 거리 $\frac{r}{\|\mathbf{w}\|}$를 얻은 뒤, $\|\mathbf{w}\|=1$을 고정한 Formulation 1의 제약 양변을 $r\gt 0$으로 나눠 재스케일링($\|\mathbf{w}''\|=\frac{1}{r}$)하면 볼록 이차 계획법(QP)인 Formulation 2($\min_{\mathbf{w},b}\frac{1}{2}\|\mathbf{w}\|^2$, $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$)로 복원돼요.</p>
+</article>
+
+<article class="topic" id="s4-next">
+  <h3>다음 수업 일정과 이번 학기 범위 안내</h3>
+  <ul>
+    <li><b>다음 주 조교 실습 (PCA · EM).</b> 다음 주 1주간은 노트북을 지참해 조교님과 함께 앞서 배운 PCA 특징 추출과 EM 알고리즘 실습을 진행해요.</li>
+    <li><b>12월 14일 마지막 수업 — Soft SVM.</b> 선형 분리가 불가능한(non-linearly separable) 데이터에서는 Hard SVM 목적함수에 오류 비용(페널티) 항을 더해 최적화하는 <b>Soft SVM</b>으로 확장해 학기를 마무리해요.</li>
+    <li><b>이번 학기 범위 외 안내 (Dual SVM · Kernels · Numerical Solution).</b> <b>Lagrangian dual</b> 문제 유도(Dual SVM), 커널 트릭(kernel trick), 수치 해법(numerical solution)의 세부 알고리즘은 이번 학기 범위에서 생략하며, 추후 인공지능 수학에서 다뤄요.</li>
+    <li><b>기초 수학과 현대 딥러닝의 연결.</b> 평면의 방정식·선형대수·미적분·최적화가 머신러닝 전체의 핵심 기초예요. 트랜스포머(Transformer)의 초기 임베딩(embedding) 역시 PCA가 분산과 정보를 보존해 특징을 추출하는 것과 본질적으로 같은 특징 추출(feature extraction) 역할을 수행해요.</li>
+  </ul>
+</article>
+
+<article class="topic" id="s4-links">
+  <h3>관련 자료</h3>
+  <ul>
+    <li><a href="확인문제_1202_SVM_Part1.html">1202 확인문제</a> — 1202 수업 핵심 개념을 즉시 채점으로 점검해요.</li>
+    <li><a href="../1130/정리노트_1130_SVM_Part1.html#s0-learning-map">1130 정리노트 · SVM Part 1 (같은 L09 1차 수업 정리)</a></li>
+    <li><a href="../1125/정리노트_1125_EM_ELBO.html#s4-cheatsheet">1125 정리노트 · Q 함수 · ELBO · 단조 증가 한눈에</a></li>
+    <li><a href="../1104/정리노트_1104_PCA_Part2.html#s0-learning-map">1104 정리노트 · PCA 큰 그림과 특징 추출</a></li>
+    <li><a href="../../강의노트/추가%20강의/eli5_lecture10_statistical_inference_part1.html">추가 강의 · 통계적 추론 1</a></li>
+  </ul>
+  <p>이번 범위는 교과서에서 새로 낼 문제가 부족해 복습문제 PDF를 만들지 않았어요.</p>
+</article>
+    </section>
+  </main>
+  <footer>출처: 정방철 교수님 강의자료(Lecture09) · 수업 녹음 전사(1202) · Deisenroth, Faisal, Ong, <i>Mathematics for Machine Learning</i> (2020) 12장.</footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 핵심 식과 용어가 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+  <script id="widget-parallel-angle-ui">(function () {
+  var slider = document.getElementById('parallel-angle-t');
+  var svg = document.getElementById('parallel-angle-plot');
+  if (!slider || !svg) return;
+
+  var outT = document.getElementById('parallel-angle-t-val');
+  var outX1 = document.getElementById('parallel-angle-x1');
+  var outInner = document.getElementById('parallel-angle-inner');
+  var outAlpha = document.getElementById('parallel-angle-alpha');
+  var outCos = document.getElementById('parallel-angle-cos');
+  var outLen = document.getElementById('parallel-angle-len');
+
+  var SQRT5 = Math.sqrt(5);
+  var R = 2;
+  var X0 = [0, 1];
+  var W0 = [1, 2];
+  var X1_STAR = [0.4, 1.8];
+  var SCALE = 64;
+  var OX = 220;
+  var OY = 232;
+
+  function px(x1) { return +(OX + SCALE * x1).toFixed(1); }
+  function py(x2) { return +(OY - SCALE * x2).toFixed(1); }
+
+  function evalState(t) {
+    var tc = Math.abs(t) < 1e-9 ? 0 : +t.toFixed(4);
+    var x1 = [tc, +(2 - 0.5 * tc).toFixed(4)];
+    var dx = x1[0] - X0[0];
+    var dy = x1[1] - X0[1];
+    var inner = +(W0[0] * dx + W0[1] * dy).toFixed(6);
+    var len = Math.hypot(dx, dy);
+    var cosA = Math.max(-1, Math.min(1, inner / (SQRT5 * len)));
+    var alphaDeg = Math.acos(cosA) * (180 / Math.PI);
+    return { t: tc, x1: x1, diff: [dx, dy], inner: inner, len: len, cosAlpha: cosA, alphaDeg: alphaDeg };
+  }
+
+  function render(t) {
+    var st = evalState(t);
+    var x0p = [px(X0[0]), py(X0[1])];
+    var x1p = [px(st.x1[0]), py(st.x1[1])];
+    var xsp = [px(X1_STAR[0]), py(X1_STAR[1])];
+    var wTip = [px(0.65), py(2.3)];
+    var h0a = [px(-2.4), py(2.2)], h0b = [px(3.0), py(-0.5)];
+    var h2a = [px(-2.4), py(3.2)], h2b = [px(4.5), py(-0.25)];
+
+    var sz = 9;
+    var uH = [2 / SQRT5, 1 / SQRT5];
+    var uN = [-1 / SQRT5, 2 / SQRT5];
+    var ra1 = [+(xsp[0] + sz * uH[0]).toFixed(1), +(xsp[1] + sz * uH[1]).toFixed(1)];
+    var ra2 = [+(xsp[0] + sz * (uH[0] + uN[0])).toFixed(1), +(xsp[1] + sz * (uH[1] + uN[1])).toFixed(1)];
+    var ra3 = [+(xsp[0] + sz * uN[0]).toFixed(1), +(xsp[1] + sz * uN[1]).toFixed(1)];
+
+    var uW = [1 / SQRT5, -2 / SQRT5];
+    var perpW = [2 / SQRT5, 1 / SQRT5];
+    var ahL = [+(wTip[0] - 8 * uW[0] + 4 * perpW[0]).toFixed(1), +(wTip[1] - 8 * uW[1] + 4 * perpW[1]).toFixed(1)];
+    var ahR = [+(wTip[0] - 8 * uW[0] - 4 * perpW[0]).toFixed(1), +(wTip[1] - 8 * uW[1] - 4 * perpW[1]).toFixed(1)];
+
+    var arcMarkup = '';
+    if (st.alphaDeg > 1.0) {
+      var angW = Math.atan2(-2, 1);
+      var angD = Math.atan2(-st.diff[1], st.diff[0]);
+      var delta = angD - angW;
+      while (delta > Math.PI) delta -= 2 * Math.PI;
+      while (delta < -Math.PI) delta += 2 * Math.PI;
+      var sweep = delta >= 0 ? 1 : 0;
+      var rArc = 28;
+      var ax1 = +(x0p[0] + rArc * Math.cos(angW)).toFixed(1);
+      var ay1 = +(x0p[1] + rArc * Math.sin(angW)).toFixed(1);
+      var ax2 = +(x0p[0] + rArc * Math.cos(angD)).toFixed(1);
+      var ay2 = +(x0p[1] + rArc * Math.sin(angD)).toFixed(1);
+      var angMid = angW + delta / 2;
+      var lx = +(x0p[0] + 42 * Math.cos(angMid)).toFixed(1);
+      var ly = +(x0p[1] + 42 * Math.sin(angMid) + 4).toFixed(1);
+      arcMarkup = '<path class="fig-danger" d="M' + ax1 + ',' + ay1 + ' A' + rArc + ',' + rArc + ' 0 0,' + sweep + ' ' + ax2 + ',' + ay2 + '"/>' +
+        '<text class="fig-text" x="' + lx + '" y="' + ly + '" text-anchor="middle">α</text>';
+    }
+
+    var xTicks = [-2, -1, 1, 2, 3, 4].map(function (v) {
+      return '<line class="axis" x1="' + px(v) + '" y1="' + (OY - 4) + '" x2="' + px(v) + '" y2="' + (OY + 4) + '"/>' +
+        '<text class="tick" x="' + px(v) + '" y="' + (OY + 16) + '" text-anchor="middle">' + v + '</text>';
+    }).join('');
+    var yTicks = [1, 2, 3].map(function (v) {
+      return '<line class="axis" x1="' + (OX - 4) + '" y1="' + py(v) + '" x2="' + (OX + 4) + '" y2="' + py(v) + '"/>' +
+        '<text class="tick" x="' + (OX - 9) + '" y="' + (py(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    }).join('');
+
+    var nearOpt = Math.abs(st.t - 0.4) < 0.15;
+    var x1Lbl;
+    if (nearOpt) {
+      x1Lbl = '<text class="fig-text" x="' + +(x1p[0] + 12).toFixed(1) + '" y="' + +(x1p[1] - 10).toFixed(1) + '" text-anchor="start">x₁ = x₁*</text>';
+    } else if (st.t < 0.2) {
+      x1Lbl = '<text class="fig-text" x="' + +(x1p[0] - 10).toFixed(1) + '" y="' + +(x1p[1] - 10).toFixed(1) + '" text-anchor="end">x₁</text>' +
+        '<text class="fig-muted" x="' + +(xsp[0] + 10).toFixed(1) + '" y="' + +(xsp[1] - 6).toFixed(1) + '" text-anchor="start">x₁*</text>';
+    } else {
+      x1Lbl = '<text class="fig-text" x="' + +(x1p[0] + 8).toFixed(1) + '" y="' + +(x1p[1] - 11).toFixed(1) + '" text-anchor="start">x₁</text>' +
+        '<text class="fig-muted" x="' + +(xsp[0] + 10).toFixed(1) + '" y="' + +(xsp[1] - 6).toFixed(1) + '" text-anchor="start">x₁*</text>';
+    }
+
+    var tStr = st.t.toFixed(1);
+    var aStr = st.alphaDeg.toFixed(2);
+    var lStr = st.len.toFixed(4);
+
+    svg.innerHTML = [
+      '<line class="axis" x1="44" y1="' + OY + '" x2="526" y2="' + OY + '"/>',
+      '<line class="axis" x1="' + OX + '" y1="274" x2="' + OX + '" y2="18"/>',
+      xTicks, yTicks,
+      '<text class="fig-muted" x="532" y="' + (OY + 4) + '">x₁</text>',
+      '<text class="fig-muted" x="' + (OX + 7) + '" y="26">x₂</text>',
+      '<line class="fig-ink" x1="' + h0a[0] + '" y1="' + h0a[1] + '" x2="' + h0b[0] + '" y2="' + h0b[1] + '"/>',
+      '<line class="fig-ink" x1="' + h2a[0] + '" y1="' + h2a[1] + '" x2="' + h2b[0] + '" y2="' + h2b[1] + '"/>',
+      '<text class="fig-muted" x="' + +(h0b[0] + 5).toFixed(1) + '" y="' + +(h0b[1] + 4).toFixed(1) + '">H₀</text>',
+      '<text class="fig-muted" x="' + +(h2b[0] + 4).toFixed(1) + '" y="' + +(h2b[1] - 6).toFixed(1) + '">H₂</text>',
+      '<polyline class="fig-ink" points="' + ra1[0] + ',' + ra1[1] + ' ' + ra2[0] + ',' + ra2[1] + ' ' + ra3[0] + ',' + ra3[1] + '"/>',
+      '<line class="plot-post" x1="' + x0p[0] + '" y1="' + x0p[1] + '" x2="' + wTip[0] + '" y2="' + wTip[1] + '"/>',
+      '<polyline class="plot-post" points="' + ahL[0] + ',' + ahL[1] + ' ' + wTip[0] + ',' + wTip[1] + ' ' + ahR[0] + ',' + ahR[1] + '"/>',
+      '<text class="fig-muted" x="' + +(wTip[0] + 7).toFixed(1) + '" y="' + +(wTip[1] + 4).toFixed(1) + '">w₀</text>',
+      arcMarkup,
+      '<line class="plot-fit" x1="' + x0p[0] + '" y1="' + x0p[1] + '" x2="' + x1p[0] + '" y2="' + x1p[1] + '"/>',
+      '<circle class="plot-post" cx="' + xsp[0] + '" cy="' + xsp[1] + '" r="4"/>',
+      '<circle class="pt-test" cx="' + x0p[0] + '" cy="' + x0p[1] + '" r="5"/>',
+      '<circle class="pt-train" cx="' + x1p[0] + '" cy="' + x1p[1] + '" r="5.5"/>',
+      '<text class="fig-text" x="' + +(x0p[0] - 8).toFixed(1) + '" y="' + +(x0p[1] + 18).toFixed(1) + '" text-anchor="end">x₀(0,1)</text>',
+      x1Lbl,
+      '<text class="fig-text" x="548" y="24" text-anchor="end">t = ' + tStr + ', α = ' + aStr + '°</text>',
+      '<text class="fig-muted" x="548" y="42" text-anchor="end">w₀ᵀ(x₁−x₀) = ' + R + ' (불변)</text>',
+      '<text class="fig-muted" x="548" y="58" text-anchor="end">‖x₁−x₀‖ = ' + lStr + ' (하한 0.8944)</text>'
+    ].join('');
+
+    if (outT) outT.textContent = tStr;
+    if (outX1) outX1.textContent = '(' + st.x1[0].toFixed(1) + ', ' + st.x1[1].toFixed(2).replace(/0$/, '') + ')';
+    if (outInner) outInner.textContent = String(R);
+    if (outAlpha) outAlpha.textContent = aStr + '°';
+    if (outCos) outCos.textContent = st.cosAlpha.toFixed(4);
+    if (outLen) outLen.textContent = lStr;
+  }
+
+  slider.addEventListener('input', function () {
+    render(parseFloat(slider.value));
+  });
+  render(parseFloat(slider.value));
+})();</script>
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      const progressN = document.getElementById('progress-n');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTotal = document.getElementById('progress-total');
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+        progressN.textContent = String(done.size);
+        progressTotal.textContent = String(total);
+        progressBar.style.transform = 'scaleX(' + (total ? done.size / total : 0) + ')';
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set(store.get(KEY, []).filter((id) => cards.some((c) => c.id === id)));
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          store.set(KEY, Array.from(solved));
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 섹션 링크 아래에 화면(토픽·카드) 목록을 붙인다
+      const tocLinks = [];
+      Array.from(toc.querySelectorAll(':scope > a')).forEach((a) => {
+        const sec = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+        a.replaceWith(group);
+        group.appendChild(a);
+        if (!sec) return;
+        const list = document.createElement('ol');
+        list.className = 'toc-list';
+        screens.forEach((s, i) => {
+          if (!sec.contains(s)) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + s.id;
+          link.innerHTML = '<span class="toc-title"></span>';
+          link.firstChild.textContent = titleOf(s);
+          li.appendChild(link);
+          list.appendChild(li);
+          tocLinks[i] = link;
+        });
+        group.appendChild(list);
+      });
+
+      function indexFor(hash) {
+        const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) target.scrollIntoView({ block: 'start' });
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .katex-display, .table-wrap, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+  <script id="note-stage-navigation">
+    (() => {
+      const scroller = document.querySelector('.content');
+      const topics = Array.from(document.querySelectorAll('article.topic')).filter(t => t.querySelector('.note-stage-nav'));
+      if (!scroller || !topics.length) return;
+      let pending = false;
+      function paint() {
+        pending = false;
+        topics.forEach(topic => {
+          if (!topic.getClientRects().length) return;
+          const nav = topic.querySelector('.note-stage-nav');
+          const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
+          const boundary = nav.getBoundingClientRect().bottom + 48;
+          let current = 0;
+          links.forEach((link, i) => {
+            const heading = document.getElementById(link.hash.slice(1));
+            if (heading && heading.getBoundingClientRect().top <= boundary) current = i;
+          });
+          // 짧은 마지막 단계는 제목이 기준선에 닿기 전에 스크롤이 끝날 수 있다.
+          if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 1) current = links.length - 1;
+          const changed = links[current] && links[current].getAttribute('aria-current') !== 'step';
+          links.forEach((link, i) => {
+            if (i === current) link.setAttribute('aria-current', 'step');
+            else link.removeAttribute('aria-current');
+          });
+          if (changed) {
+            const bounds = nav.getBoundingClientRect();
+            const active = links[current].getBoundingClientRect();
+            if (active.right > bounds.right) nav.scrollLeft += active.right - bounds.right + 8;
+            else if (active.left < bounds.left) nav.scrollLeft += active.left - bounds.left - 8;
+          }
+        });
+      }
+      function schedule() { if (!pending) { pending = true; requestAnimationFrame(paint); } }
+      scroller.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      document.addEventListener('od:screen', schedule);
+      window.addEventListener('hashchange', schedule);
+      window.addEventListener('load', schedule);
+      schedule();
+    })();
+  </script>
+  <script id="deriv-fit">
+    (() => {
+      // 식이 주석 칸 옆에 다 들어가지 않으면 그 줄만 주석을 식 아래로 내린다.
+      function fit(list) {
+        const rows = Array.from(list.children);
+        rows.forEach(li => li.classList.remove('is-wide'));
+        const wide = rows.map(li => {
+          const k = li.querySelector('.katex-display');
+          return Boolean(k) && k.scrollWidth > k.clientWidth + 1;
+        });
+        rows.forEach((li, i) => li.classList.toggle('is-wide', wide[i]));
+      }
+      function start() {
+        const lists = Array.from(document.querySelectorAll('ol.deriv'));
+        if (!lists.length) return;
+        if (!('ResizeObserver' in window)) { lists.forEach(fit); return; }
+        const widths = new WeakMap();
+        const ro = new ResizeObserver(entries => entries.forEach(en => {
+          const w = Math.round(en.contentRect.width);
+          // 숨은 토픽(폭 0)은 기록을 지워, 다시 보일 때 같은 폭이어도 새로 잰다.
+          if (!w) { widths.delete(en.target); return; }
+          if (widths.get(en.target) !== w) { widths.set(en.target, w); fit(en.target); }
+        }));
+        lists.forEach(l => ro.observe(l));
+        // KaTeX 글꼴은 그 식이 처음 보일 때 늦게 불러와 폭이 바뀌므로, 글꼴 로드 뒤에도 다시 잰다.
+        const refitVisible = () => lists.forEach(l => { if (l.clientWidth) fit(l); });
+        if (document.fonts) {
+          if (document.fonts.ready) document.fonts.ready.then(refitVisible);
+          if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refitVisible);
+        }
+      }
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+    })();
+  </script>
+</body>
+</html>
