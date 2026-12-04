@@ -9,7 +9,7 @@
 | `id`, `title` | 공백이 아닌 문자열. `id`는 안정적인 자료 식별자, `title`은 화면 제목. |
 | `modes` | 비어 있지 않은 `[{ key, label, archetype? }]`. 고유한 문자열 `key`와 화면용 `label`을 사용한다. 첫 모드가 기본이다. |
 | `archetype` | `workbench`, `breaker`, `tuner`, `trace` 중 하나. 개별 모드 값을 우선하고 나머지는 최상위 값을 따른다. |
-| `cases` | 선택 `[{id, label, mode?, modes?, params?, conds?, traceIndex?}]`. `params`·`conds`는 키-값 객체다. 선택한 사례는 지정한 값만 바꾼다. |
+| `cases` | 선택 `[{id, label, mode?, modes?, params?, conds?, traceIndex?}]`. `params`·`conds`는 키-값 객체다. 선택한 사례는 지정한 값만 바꾼다. 첫 기본 사례는 화면 수치만으로 암산 검산할 수 있는 작은 정수·단순 분수를 우선 쓴다. |
 | `params` | 선택 `[{key, label, min, max, step, def, mode?, modes?}]`. 유한한 범위와 양의 간격을 쓰고 `def`는 범위·간격에 맞춘다. |
 | `conds` | 선택 `[{key, label, def, mode?, modes?}]`. `def`는 불리언이고 생략하면 `true`다. |
 | `mistakes` | 기존 원고의 선택적 감사 자료. 제공하면 `{ [modeKey]: [{title, text}, …] }` 형식으로 모드별 3개 이상이다. 학습자가 보게 될 피드백은 해당 선택의 `conflictReason`이나 반례에 쓴다. |
@@ -23,22 +23,22 @@
 
 `mode.workbench` 또는 최상위 `workbench`에 같은 구조의 객체나 `(state, ml) => 객체`를 둔다. 함수로 제공하면 사례·파라미터·조건에 맞는 슬롯과 전술을 반환한다. 모드·사례·파라미터·조건을 변경하면 진행도와 충돌이 초기화된다.
 
-- `problemCue`는 학생이 놓을 변수와 출발 상황을 설명한다.
+- `problemCue`는 학생이 놓을 변수와 출발 상황을 설명한다. 첫 문장에서 **고정된 입력/행렬, 지금 찾으려는 미지수(후보), 풀이에 쓰는 기준축/도구**의 배역을 분명히 가른다.
 - 선택 `setupSlots: {templateTex, readyNote, slots}`. 템플릿의 `'\\slot{0}'`부터 `slots` 배열 순서대로 사용한다. 슬롯은 `{id, label, def, options}`이고 `def`는 보기 ID다. 빈 칸에서 시작하려면 `def: null`로 둔다. `options`는 `{id, label, tex, valid, dimLabel?, conflictTex?, conflictReason?}`이고 슬롯마다 유효한 보기 하나 이상이 필요하다. 잘못된 보기에는 차원이나 전제에서 어디가 부딪히는지 쓴다.
-- `decisionSteps: [{id, goal, prompt, choices}, …]`는 두 단계 이상이다. 각 단계에 `{id, label, valid: true, resultTex, why}` 하나와 `{id, label, valid: false, conflictTex, conflictReason}` 한두 개를 둔다. 충돌을 선택하면 진행이 멈추고, 유효한 전술은 식과 이유를 누적한다. 식에 등장하는 새 기호는 `problemCue`나 해당 단계에서 설명한다.
+- `decisionSteps: [{id, goal, prompt, choices}, …]`는 두 단계 이상이다. 각 단계에 `{id, label, valid: true, resultTex, why}` 하나와 `{id, label, valid: false, conflictTex, conflictReason}` 한두 개를 둔다. 오답 보기는 억지 실수 대신 학습자가 실제로 유혹받는 단순화 분기(예: 가우스 소거로 변형된 사다리꼴 열 자체를 기저로 선택, 비자명해에서 계수가 $0$인 벡터를 탈락)로 구성하고, `conflictReason`에는 차원 충돌이나 원래 공간·조건 이탈 메커니즘을 적는다. 충돌을 선택하면 진행이 멈추고, 유효한 전술은 식과 이유를 누적한다. 식에 등장하는 새 기호는 `problemCue`나 해당 단계에서 설명한다.
 - `verifyNote`는 마지막에 보여 줄 독립 검산식이다. 슬롯·보기·단계의 ID를 각각 문자열로 고정한다.
 
 ## `breaker`
 
-해당 모드에 적용되는 `conds`가 하나 이상 필요하다. `evaluate()`는 `eqChain: [{lhs, rel, rhs, valid, brokenRel, brokenReason}]`를 반환한다. 각 행에 `valid: true` 또는 `false`를 명시하고, 거짓일 때는 `brokenRel: '\\neq'`와 실패 이유를 표시한다. 조건을 깨면 적어도 하나의 등호가 깨져야 한다. 그 상태의 `counterexample: {title, matrixTex, checkTex, takeaway}`에는 가장 작은 숫자 반례를 넣고 정상 상태에서는 생략하거나 `null`을 반환한다. 선택 `branchTree: [{label, detail, active}]`는 현재 판정 분기를 표시한다. `predict`로 조건을 바꾸기 전 판정을 묻는다.
+해당 모드에 적용되는 `conds`가 하나 이상 필요하다. `conds`의 `label`은 추상 용어 단독 대신 전제를 지켰을 때와 껐을 때의 행동 차이(예: `피벗 열만 선택 (끄면: 앞 열 무작위 선택)`, `단위벡터 길이 1 유지`)가 드러나게 쓴다. `evaluate()`는 `eqChain: [{lhs, rel, rhs, valid, brokenRel, brokenReason}]`를 반환한다. 각 행에 `valid: true` 또는 `false`를 명시하고, 거짓일 때는 `brokenRel: '\\neq'`와 함께 단순히 “등호 불성립”이 아니라 **어느 항이 남거나 몇 배로 왜곡되어 깨지는지**를 `brokenReason`에 표시한다. 조건을 깨면 적어도 하나의 등호가 깨져야 한다. 그 상태의 `counterexample: {title, matrixTex, checkTex, takeaway}`에는 $0, 1, 2$ 위주의 암산 가능한 가장 작은 숫자 반례를 넣고 정상 상태에서는 생략하거나 `null`을 반환한다. 선택 `branchTree: [{label, detail, active}]`는 현재 판정 분기를 표시한다. `predict`로 조건을 바꾸기 전 판정을 묻는다.
 
 ## `tuner`
 
-해당 모드에 적용되는 `params`가 하나 이상 필요하다. `evaluate()`는 `invariants: [{id, label, ok}]`와 `targets: [{id, label, achieved}]`를 반환한다. 불변량은 모든 유효 입력에서 `ok: true`이고, 목표는 조율 전후에 `achieved: false`와 `true`가 모두 나타나야 한다. 실제 값은 `tiles`에서 보여 준다. `predict`로 무엇이 유지되고 바뀔지 묻는다.
+해당 모드에 적용되는 `params`가 하나 이상 필요하다. `evaluate()`는 `invariants: [{id, label, ok}]`(예: 가중치 제곱합 $c_1^2+c_2^2=1$, 전체 분산 합 $\lambda_1+\lambda_2$ 유지)와 `targets: [{id, label, achieved}]`(예: 첫 축에 분산 100% 몰빵 $V_1=\lambda_1$, 잔차 내적 $0$ 달성)를 나란히 반환해 보존량과 조율 목표를 대비시킨다. 불변량은 모든 유효 입력에서 `ok: true`이고, 목표는 조율 전후에 `achieved: false`와 `true`가 모두 나타나야 한다. 실제 값은 `tiles`에서 보여 준다. `predict`로 무엇이 유지되고 바뀔지 묻는다.
 
 ## `trace`
 
-`mode.traceSteps: [{id, label}, …]`에 출발점을 포함해 두 개 이상의 스텝을 둔다. 최상위에 공통 배열을 두거나 모드 키로 배열을 나눌 수도 있다. `evaluate()`는 `changes: [{id, label, before, after, frozen}]`를 반환한다. `traceIndex > 0`에서 `frozen: true`인 고정 변수와 `frozen: false`인 갱신 변수를 모두 보여 준다. 고정값은 `after`나 `before`, 갱신값은 `before → after`로 표시한다. `predict`로 다음 반 스텝의 갱신을 묻는다.
+`mode.traceSteps: [{id, label}, …]`에 출발점을 포함해 두 개 이상의 스텝을 둔다. 최상위에 공통 배열을 두거나 모드 키로 배열을 나눌 수도 있다. `evaluate()`는 `changes: [{id, label, before, after, frozen}]`를 반환한다. `traceIndex > 0`에서 `frozen: true`인 고정 변수·불변량(예: 고정된 반 스텝 파라미터, 행 연산 중에도 보존되는 해집합·열벡터 자리 대응)과 `frozen: false`인 갱신 변수를 모두 보여 준다. 고정값은 `after`나 `before`, 갱신값은 `before → after`로 표시한다. `predict`로 다음 반 스텝의 갱신을 묻는다.
 
 ## 예측 카드
 
