@@ -1,6 +1,8 @@
 """Convert normalized review cards into the unchanged EC2 template schema."""
 import json
 import re
+from html2md import Node
+from review_pdf_cards import parse, inner
 from review_pdf_types import PageSlice, ReviewPdfError, REVIEW
 
 
@@ -71,6 +73,27 @@ def page_id(page):
     return page.logical_id if page.continuation==1 else f'{page.logical_id}-c{page.continuation}'
 
 
+LETTERED_ITEM_RE=re.compile(r'\s*\([a-z]\)')
+
+
+def mark_lettered_subparts(html):
+    """Add lettered-subparts class to <ol> whose direct <li> items start with (a), (b), ..."""
+    if not html or '<ol' not in html:return html
+    root=parse(html);changed=False
+    for node in root.find_all(lambda n:n.tag=='ol'):
+        items=[c for c in node.children if isinstance(c,Node) and c.tag=='li']
+        if items and all(LETTERED_ITEM_RE.match(c.text()) for c in items):
+            classes=node.attrs.get('class','').split()
+            if 'lettered-subparts' not in classes:
+                node.attrs['class']=' '.join([*classes,'lettered-subparts'])
+                changed=True
+    return inner(root) if changed else html
+
+
+def _prep(html):
+    return space_math(mark_lettered_subparts(html))
+
+
 def to_workbook(problems, assets, mode, pages=None, profile=REVIEW):
     if mode not in ('problems','answers'):raise ReviewPdfError(f'invalid mode: {mode}')
     ps=initial_pages(problems) if pages is None else pages
@@ -82,8 +105,8 @@ def to_workbook(problems, assets, mode, pages=None, profile=REVIEW):
             asset=assets.get((c.id,fid))
             if asset is None:raise ReviewPdfError(f'{c.id}: missing asset {fid}')
             figs.append({'src':asset.src,'w_mm':asset.w_mm,'h_mm':asset.h_mm})
-        item={'id':page_id(page),'kind':profile.kind(c.source),'number':c.id.upper()+(' (계속)' if page.continuation>1 else ''),'title':re.sub(r'^P\d+\.\s*','',c.title),'section':c.source,'book_page':None,'difficulty':0,'sol':False,'original_lang':'en','html':{'original':space_math(c.original_html) if page.show_original and profile.kind(c.source)!='자작' else '', 'conditions':space_math(page.conditions_html),'ask':space_math(page.ask_html)},'figures':figs,'hints':[{'label':c.hint_label or '풀이 방향','html':space_math(c.hint_html)}] if c.hint_html and page.continuation==1 else []}
-        if mode=='answers':item['solution']={'steps':[{'label':'','html':space_math(s)} for s in c.steps[page.step_start:page.step_end]],'answer':space_math(c.answer_html) if page.show_answer else ''}
+        item={'id':page_id(page),'kind':profile.kind(c.source),'number':c.id.upper()+(' (계속)' if page.continuation>1 else ''),'title':re.sub(r'^P\d+\.\s*','',c.title),'section':c.source,'book_page':None,'difficulty':0,'sol':False,'original_lang':'en','html':{'original':_prep(c.original_html) if page.show_original and profile.kind(c.source)!='자작' else '', 'conditions':_prep(page.conditions_html),'ask':_prep(page.ask_html)},'figures':figs,'hints':[{'label':c.hint_label or '풀이 방향','html':_prep(c.hint_html)}] if c.hint_html and page.continuation==1 else []}
+        if mode=='answers':item['solution']={'steps':[{'label':'','html':_prep(s)} for s in c.steps[page.step_start:page.step_end]],'answer':_prep(c.answer_html) if page.show_answer else ''}
         records.append(item)
     return {'meta':{'title':'머신러닝기초 복습문제','total':len(records)},'problems':records}
 

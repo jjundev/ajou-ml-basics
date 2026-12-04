@@ -67,3 +67,8 @@ class TestRender(unittest.TestCase):
         with patch.object(BrowserContext,'new_page',blocked):
             with self.assertRaisesRegex(ReviewPdfError,'resource'):
                 render_workbook(to_workbook(self.ps[:1],{},'problems'),'problems',self.d/'network.html')
+    def test_duplicate_list_index_gate(self):
+        payload=to_workbook(self.ps[:1],{},'problems')
+        payload['problems'][0]['html']['ask']='<ol><li>(a) 첫째</li><li>(b) 둘째</li></ol>'
+        with self.assertRaisesRegex(ReviewPdfError,'duplicate list index'):
+            render_workbook(payload,'problems',self.d/'dup-index.html')

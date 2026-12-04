@@ -19,7 +19,7 @@
 ```html
 <article class="card" id="pN" data-source="MML Example 9.1">
   <h3>PN. 제목</h3>
-  <div class="problem"><div class="conditions">…주어진 조건·식·표·그림…</div><div class="ask">…구할 것… 여러 문항이면 <ol><li>(a) …</li><li>(b) …</li></ol></div></div>
+  <div class="problem"><div class="conditions">…주어진 조건·식·표·그림…</div><div class="ask">…구할 것… 여러 문항이면 <ol class="lettered-subparts"><li>(a) …</li><li>(b) …</li></ol></div></div>
   <details class="original"><summary>교과서 원문 보기</summary>"…원문 짧게…" — Example 9.1</details>
   <details class="hint"><summary>힌트 보기</summary>…한두 문장…</details>
   <details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>…</li></ol><p class="answer">정답: …</p></details>
@@ -38,6 +38,7 @@
 
 ## PDF 계약
 - `.conditions`와 `.ask`는 `.problem`의 직계 자식으로 각각 한 개다. 조건은 질문보다 먼저 쓰고 원본 순서·수치·식·소문항을 보존한다. 증명 목표 식은 ask 안에 유지한다. 풀이와 최종 답은 solution에만 둔다.
+- `(a)`, `(b)` 소문항 목록은 `<ol class="lettered-subparts">`를 쓴다(기본 숫자 마커와 `(a)`가 겹치지 않도록 렌더러도 자동 보정·검증한다).
 - 새 카드는 `<details class="hint" data-label="…">`에 짧은 힌트를 반드시 단다(태그 없는 60자 이내 명사형 한 구절, inline `$…$`만, `$$` 금지). 문제지 오른쪽 Hint 띠에는 이 구절만 보이고, 답안 Hint 부록에서는 이 구절이 제목, 힌트 본문이 설명이 된다. 없으면 띠에 "풀이 방향"만 보여 힌트 구실을 못 한다(파서는 기존 팩 때문에 생략을 허용한다).
 - PDF는 `.ask` 안 `<ol>`의 항목 사이와 풀이 `ol.steps`의 단계 사이에서만 페이지를 나눈다. `.conditions`는 나눌 수 없어 한 화면보다 길면 빌드가 실패한다. 소문항별 데이터(소문항마다 다른 분포·행렬 등)가 길면 조건에는 공통 정의만 두고, 소문항 데이터는 해당 `<ol>` 항목 안에 쓴다.
 - 수식 주변 여백은 PDF 변환기(`space_math`)가 넣는다: 문장 속 행렬은 위아래 여백, 연달은 `$$` 식 사이와 `<div class="part">` 위에는 1.6mm. 카드에 `style` 속성을 쓰지 않는다.

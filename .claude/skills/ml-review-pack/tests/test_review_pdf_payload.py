@@ -4,7 +4,7 @@ import unittest
 from dataclasses import replace
 from _util import FIXTURES, SKILL
 from review_pdf_cards import read_cards, normalize_cards
-from review_pdf_payload import to_workbook, inject_data, space_math
+from review_pdf_payload import to_workbook, inject_data, space_math, mark_lettered_subparts
 from review_pdf_types import HOMEWORK, ReviewPdfError
 
 class TestPayload(unittest.TestCase):
@@ -108,3 +108,24 @@ class TestSpaceMath(unittest.TestCase):
         s=r'P &amp; Q $\begin{bmatrix}1\end{bmatrix}$ $$a$$ $$b$$ <div class="part">(a) $x$</div>'
         strip=lambda t:t.replace(TALL,'').replace('</span>','').replace(GAP,'').replace(PART,'<div class="part">').replace('$$</div>','$$')
         self.assertEqual(strip(space_math(s)),s)
+
+
+class TestLetteredSubparts(unittest.TestCase):
+    def test_adds_class_to_plain_lettered_ol(self):
+        html='<ol><li>(a) 첫째</li><li>(b) 둘째</li></ol>'
+        self.assertEqual(mark_lettered_subparts(html),'<ol class="lettered-subparts"><li>(a) 첫째</li><li>(b) 둘째</li></ol>')
+    def test_idempotent_when_class_already_present(self):
+        html='<ol class="lettered-subparts"><li>(a) 첫째</li><li>(b) 둘째</li></ol>'
+        self.assertEqual(mark_lettered_subparts(html),html)
+    def test_preserves_existing_classes(self):
+        html='<ol class="extra"><li>(a) 첫째</li></ol>'
+        self.assertEqual(mark_lettered_subparts(html),'<ol class="extra lettered-subparts"><li>(a) 첫째</li></ol>')
+    def test_leaves_numbered_ol_untouched(self):
+        html='<ol><li>첫째 단계</li><li>둘째 단계</li></ol>'
+        self.assertEqual(mark_lettered_subparts(html),html)
+    def test_to_workbook_marks_plain_ask_ol(self):
+        path=FIXTURES/'pdf/복습문제_0101_Pdf_Test.html'
+        ps=normalize_cards(read_cards(path),None,path)[:1]
+        ps=(replace(ps[0],ask_html='<ol><li>(a) 구하라</li><li>(b) 보여라</li></ol>'),)
+        item=to_workbook(ps,{},'problems')['problems'][0]
+        self.assertIn('<ol class="lettered-subparts">',item['html']['ask'])

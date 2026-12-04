@@ -147,6 +147,22 @@ def render_workbook(payload, mode, html_path, pdf_path=None, *, layout: Layout='
     return _render_document(payload,mode,html_path,pdf_path,layout=layout,typography=typography)[0]
 
 
+DUPLICATE_INDEX_CHECK = r'''() => {
+ const bad=[];
+ for(const p of document.querySelectorAll('#book > .page')){
+  const pid=p.id||'hint';
+  for(const ol of p.querySelectorAll('.prose ol')){
+   if(getComputedStyle(ol).listStyleType==='none')continue;
+   const items=[...ol.children].filter(c=>c.tagName==='LI');
+   if(items.length && items.every(li=>/^\([a-z]\)/.test(li.textContent.trim()))){
+    bad.push(`${pid}: ${items[0].textContent.trim().slice(0,40)}`);
+   }
+  }
+ }
+ return bad;
+}'''
+
+
 def _render_document(payload,mode,html_path,pdf_path=None,*,layout: Layout='a4',typography: Typography | None=None):
     if mode not in ('problems','answers'):raise ReviewPdfError(f'invalid mode: {mode}')
     html_path=Path(html_path);html_path.parent.mkdir(parents=True,exist_ok=True)
@@ -172,6 +188,8 @@ def _render_document(payload,mode,html_path,pdf_path=None,*,layout: Layout='a4',
             page.wait_for_function('document.documentElement.dataset.ready',timeout=120000)
             _resources(page,failures)
             if page.get_attribute('html','data-ready')!='true':raise ReviewPdfError('workbook data-ready error')
+            dup_indices=page.evaluate(DUPLICATE_INDEX_CHECK)
+            if dup_indices:raise ReviewPdfError(f'{mode}: duplicate list index: {dup_indices}')
             if layout=='video-16x9':
                 # Hint entries may move between appendix pages. Match their stable target,
                 # then restore display math in item order without editing pinned templates.
