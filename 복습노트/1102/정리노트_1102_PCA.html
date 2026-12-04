@@ -1004,7 +1004,16 @@ $$\mathbf{z}_n=\begin{bmatrix}z_{1n}\\ \vdots\\ z_{Mn}\end{bmatrix}=\begin{bmatr
 <li><b>정규직교 고유기저.</b> 서로 다른 고윳값의 고유벡터는 항상 직교해요. 중근 고유공간 안의 독립 벡터는 직교하지 않을 수 있어 직교화·정규화해요(<a href="#s3-spectral-example">3.2 예제</a>). 비대칭 행렬(<a href="#s2-eigen">2.1 예제</a>)은 고윳값이 달라도 직교가 보장되지 않아요.</li>
 <li><b>직교행렬 $\mathbf{P}$.</b> $\mathbf{p}_i^T\mathbf{p}_j$가 $i=j$이면 1, 아니면 0이라 $\mathbf{P}^T\mathbf{P}=\mathbf{I}$이고 역행렬 대신 전치를 써요(<a href="#s2-diagonal">2.2 내적 전개</a>).</li>
 </ol>
-<p class="check-trap"><b>주의.</b> $\mathbf{P}^{-1}=\mathbf{P}^T$는 정규직교 고유벡터 행렬 $\mathbf{P}$의 성질이지, 대칭행렬 $\mathbf{S}$ 자체가 직교행렬이라는 뜻이 아니에요.</p>
+<p class="check-trap"><b>주의.</b> $\mathbf{P}^{-1}=\mathbf{P}^T$는 정규직교 고유벡터 행렬 $\mathbf{P}$의 성질이지, 대칭행렬 $\mathbf{S}$ 자체가 직교행렬이라는 뜻이 아니에요. 또한 1028 전처리(표준화)에서 말한 ‘정사각형 분포’는 산점도 스케일 비유이고, 여기서 요구하는 것은 고유벡터 정의를 위한 $n\times n$ <b>정방행렬</b>이자 <b>대칭행렬</b>($\mathbf{S}^T=\mathbf{S}$) 조건이에요.</p>
+<p><span class="badge">재구성</span> <b>역명제와 기하 변형 경계.</b> 실수 행렬 범위에서는 <b>대칭행렬 $\iff$ 실수 고윳값 + 직교 고유기저</b>로 역도 성립해요($\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^T\Rightarrow \mathbf{A}^T=(\mathbf{P}\mathbf{D}\mathbf{P}^T)^T=\mathbf{A}$). 기하학적으로 실수 대칭행렬은 비틀기·회전 없이 수직 축으로만 늘리는 변환(원 $\to$ 타원체)이라 장축·단축이 90°로 만나며, 고윳값이 $k$번 겹치면(중근) 원처럼 둥근 $k$차원 공간 전체가 고유공간이 되어 기저 개수가 줄어들지 않아요. 반면 대칭이 깨지면 무조건 기저가 부족한 것이 아니라 아래 세 양상 중 하나로 깨져요.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>행렬 조건</th><th>대표 예 ($2\times 2$)</th><th>고유기저 상태</th><th>기하 변형 의미</th></tr></thead>
+<tbody>
+<tr><td>실수 대칭 ($\mathbf{S}^T=\mathbf{S}$)</td><td>$\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$, $\begin{bmatrix}1&amp;0\\0&amp;1\end{bmatrix}$</td><td>기저 $n$개 꽉 참 + 서로 직교 (중근도 $k$차원 유지)</td><td>비틀기 없이 수직 축으로만 신축(타원·원); $\lambda=0$일 때만 차원 납작해짐</td></tr>
+<tr><td>비대칭 ① (단일근)</td><td>$\begin{bmatrix}1&amp;1\\0&amp;2\end{bmatrix}$</td><td>기저 $n$개 꽉 참, 그러나 <b>비직교</b></td><td>비스듬히 밀며 신축해 고유축 각도가 찌그러짐</td></tr>
+<tr><td>비대칭 ② (중근 결손)</td><td>$\begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}$</td><td><b>기저 개수 부족</b> (대각화 불가)</td><td>카드 뭉치를 옆으로 밀어 비틂(전단); 제자리 축이 1개만 남음</td></tr>
+<tr><td>비대칭 ③ (회전)</td><td>$\begin{bmatrix}0&amp;-1\\1&amp;0\end{bmatrix}$</td><td><b>실수 고유벡터 없음</b></td><td>통째로 회전해 방향이 유지되는 실수 축이 없음</td></tr>
+</tbody></table></div>
 </div>
 </div>
 <div class="note-stage">
@@ -1197,7 +1206,7 @@ $$\mathbf{S}\mathbf{p}_j=\sum_{i=1}^{n}\lambda_i\mathbf{p}_i(\mathbf{p}_i^T\math
 <div class="note-stage">
 <h4 class="note-stage-title" id="s3-example-orthogonalize"><span class="note-stage-number">3 / 5</span><span>같은 공간 안에서 수직으로 만들기</span></h4>
 <p class="note-stage-goal">서로 다른 고윳값끼리는 $\mathbf{x}_3^T\mathbf{x}_1=\mathbf{x}_3^T\mathbf{x}_2=0$으로 이미 직교하지만, 같은 고윳값의 두 벡터는 $\mathbf{x}_1^T\mathbf{x}_2=1\neq 0$이라 Gram–Schmidt로 직교화해요.</p>
-<p><span class="badge">재구성</span> <b>원리(1028 사영 재사용).</b> 평면에서 $\mathbf{u}=(1,0)^T$, $\mathbf{v}=(1,1)^T$를 직교화하려면 $\mathbf{v}$에서 $\mathbf{u}$ 방향 그림자 $c\mathbf{u}$를 빼요(<a href="../1028/정리노트_1028_PCA.html#s4-projection-recall">1028 직교사영</a>에서 $\mathbf{x}\to\mathbf{x}_2$, $\mathbf{b}\to\mathbf{x}_1$, $\lambda\to c$). $\mathbf{x}_1$은 길이 $\sqrt{2}$이므로 분모 $\mathbf{x}_1^T\mathbf{x}_1=2$가 필요해요.</p>
+<p><span class="badge">재구성</span> <b>원리(1028 사영 재사용).</b> 평면에서 $\mathbf{u}=(1,0)^T$, $\mathbf{v}=(1,1)^T$를 직교화하려면 $\mathbf{v}$에서 $\mathbf{u}$ 방향 그림자 $c\mathbf{u}$를 빼요(<a href="../1028/정리노트_1028_PCA.html#s4-projection-recall">1028 직교사영</a>에서 $\mathbf{x}\to\mathbf{x}_2$, $\mathbf{b}\to\mathbf{x}_1$, $\lambda\to c$). 왜 크기 $\|\mathbf{x}_1\|$이 아니라 <b>크기 제곱 $\mathbf{x}_1^T\mathbf{x}_1=\|\mathbf{x}_1\|^2$</b>으로 나눌까요? 그림자 벡터는 $(\text{그림자 길이 }\frac{\mathbf{x}_1^T\mathbf{x}_2}{\|\mathbf{x}_1\|})\times(\text{단위 방향화살표 }\frac{\mathbf{x}_1}{\|\mathbf{x}_1\|})$이라 $\|\mathbf{x}_1\|$로 <b>두 번</b> 나누기 때문이에요($\|\mathbf{x}_1\|=\sqrt{2}\Rightarrow\mathbf{x}_1^T\mathbf{x}_1=2$).</p>
 $$c=\frac{\mathbf{x}_1^T\mathbf{x}_2}{\mathbf{x}_1^T\mathbf{x}_1},\qquad \underbrace{c\mathbf{x}_1}_{\text{사영한 성분}},\qquad \underbrace{\mathbf{x}_2-c\mathbf{x}_1}_{\text{빼고 남은 벡터}}$$
 <p><b>고유벡터 성질 보존.</b> $\mathbf{x}_1,\mathbf{x}_2$가 같은 고윳값 1에 속하므로 영이 아닌 선형결합 $\alpha\mathbf{x}_1+\beta\mathbf{x}_2$도 여전히 $\lambda=1$의 고유벡터예요(서로 다른 고윳값 벡터를 섞으면 성질 상실).</p>
 $$\mathbf{A}(\alpha\mathbf{x}_1+\beta\mathbf{x}_2)=\alpha\mathbf{A}\mathbf{x}_1+\beta\mathbf{A}\mathbf{x}_2=1\cdot(\alpha\mathbf{x}_1+\beta\mathbf{x}_2)$$
@@ -1485,7 +1494,7 @@ $$\max_{\mathbf{b}_1} \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1 \quad \text{subject t
 <h5 class="note-subheading" id="s4-proof-check">위젯 관찰과 가중평균 구조</h5>
 <p><span class="badge">재구성</span> 위젯에서 $\mathbf{S}=\begin{bmatrix}2.5 &amp; \sqrt3/2\\ \sqrt3/2 &amp; 1.5\end{bmatrix}$의 고유축 30°($\mathbf{p}_1$, $\lambda_1=3$)와 120°($\mathbf{p}_2$, $\lambda_2=1$)에서만 $\mathbf{b}$와 $\mathbf{S}\mathbf{b}$가 나란해요. 임의 단위벡터 $\mathbf{b}=c_1\mathbf{p}_1+c_2\mathbf{p}_2$($c_1^2+c_2^2=1$)를 넣으면 교차항이 0이 되어 $\mathbf{b}^T\mathbf{S}\mathbf{b}=3c_1^2+c_2^2\le 3$이에요.</p>
 <details class="check-num"><summary>[검산] 75°에서 $3c_1^2+c_2^2=2$ 확인</summary><p>75°는 두 고유축과 각각 45°를 이뤄 $c_1^2=c_2^2=1/2$이므로 $3\cdot\frac{1}{2}+1\cdot\frac{1}{2}=2$예요. 30°에서는 $c_1^2=1, c_2^2=0$이라 최댓값 $3$에 도달해요.</p></details>
-<details class="check-num"><summary>[단계별] 시그마 없이 2차원 4항 손전개로 보는 $\mathbf{b}^T\mathbf{S}\mathbf{b}=\lambda_1 c_1^2+\lambda_2 c_2^2\le\lambda_1$</summary>
+<details class="check-num"><summary>[왜?] 시그마 없이 2차원 4항 손전개로 보는 $\mathbf{b}^T\mathbf{S}\mathbf{b}=\lambda_1 c_1^2+\lambda_2 c_2^2\le\lambda_1$</summary>
 <p>임의 후보 축 $\mathbf{b}=c_1\mathbf{p}_1+c_2\mathbf{p}_2$에 대해, 고유벡터 성질($\mathbf{S}\mathbf{p}_i=\lambda_i\mathbf{p}_i$)과 정규직교 성질($\mathbf{p}_1^T\mathbf{p}_1=\mathbf{p}_2^T\mathbf{p}_2=1$, $\mathbf{p}_1^T\mathbf{p}_2=\mathbf{p}_2^T\mathbf{p}_1=0$)만 쓰면 돼요.</p>
 <p><b>① 길이 1 조건:</b> $\mathbf{b}^T\mathbf{b}=(c_1\mathbf{p}_1^T+c_2\mathbf{p}_2^T)(c_1\mathbf{p}_1+c_2\mathbf{p}_2)=c_1^2(1)+c_1c_2(0)+c_2c_1(0)+c_2^2(1)=c_1^2+c_2^2=1$.</p>
 <p><b>② 뒤쪽 $\mathbf{S}\mathbf{b}$ 계산:</b> $\mathbf{S}\mathbf{b}=\mathbf{S}(c_1\mathbf{p}_1+c_2\mathbf{p}_2)=c_1\lambda_1\mathbf{p}_1+c_2\lambda_2\mathbf{p}_2$ (행렬 $\mathbf{S}$가 숫자 $\lambda$로 바뀜).</p>

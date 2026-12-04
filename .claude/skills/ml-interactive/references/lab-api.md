@@ -17,7 +17,7 @@
 
 `mode` 문자열이나 `modes` 배열은 항목이 보이는 모드를 고른다. 둘 다 없으면 모든 모드에 적용하며 둘을 함께 쓰면 `mode`가 우선한다. 서로 다른 입력에는 고유한 `key`를 둔다. 화면에 숨겨진 입력도 `state`에는 남으므로 계산에서 활성 모드에 맞는 키만 읽는다.
 
-`evaluate()`의 공통 출력은 `tiles: [{id, label, val}]`, `formula`, `summary`, `stage: {plot2d?, matrixView?}`다. 필요한 것만 반환하고 모든 수치를 유한하게 유지한다. `formula`와 `*Tex`에는 구분자 없이 TeX를 넣는다. 일반 문장 안의 인라인 수식은 `$…$`로 감싼다. 두 경우 모두 JavaScript 문자열에서는 역슬래시를 두 번 쓴다(`'\\frac{a}{b}'`). 후술하는 출력 필드는 해당 아키타입에서 읽는다.
+`evaluate()`의 공통 출력은 `tiles: [{id, label, val}]`, `formula`, `summary`, `stage: {plot2d?, matrixView?}`다. 필요한 것만 반환하고 모든 수치를 유한하게 유지한다. `formula`는 압축 기호($\mathbf{b}^\top\mathbf{S}\mathbf{b}$, $\sum$ 등)만 고정 출력하지 말고, `stage` 도형 조작에 맞춰 **현재 입력 수치가 대입된 $D=2$ 펼침 항(교차항 $0$ 소거·상한 부등식 포함)이나 역할별 분해 인수(`투영 길이 × 단위방향`)** 가 1:1로 읽히게 구성한다. `formula`와 `*Tex`에는 구분자 없이 TeX를 넣는다. 일반 문장 안의 인라인 수식은 `$…$`로 감싼다. 두 경우 모두 JavaScript 문자열에서는 역슬래시를 두 번 쓴다(`'\\frac{a}{b}'`). 후술하는 출력 필드는 해당 아키타입에서 읽는다.
 
 ## `workbench`
 
@@ -30,7 +30,7 @@
 
 ## `breaker`
 
-해당 모드에 적용되는 `conds`가 하나 이상 필요하다. `conds`의 `label`은 추상 용어 단독 대신 전제를 지켰을 때와 껐을 때의 행동 차이(예: `피벗 열만 선택 (끄면: 앞 열 무작위 선택)`, `단위벡터 길이 1 유지`)가 드러나게 쓴다. `evaluate()`는 `eqChain: [{lhs, rel, rhs, valid, brokenRel, brokenReason}]`를 반환한다. 각 행에 `valid: true` 또는 `false`를 명시하고, 거짓일 때는 `brokenRel: '\\neq'`와 함께 단순히 “등호 불성립”이 아니라 **어느 항이 남거나 몇 배로 왜곡되어 깨지는지**를 `brokenReason`에 표시한다. 조건을 깨면 적어도 하나의 등호가 깨져야 한다. 그 상태의 `counterexample: {title, matrixTex, checkTex, takeaway}`에는 $0, 1, 2$ 위주의 암산 가능한 가장 작은 숫자 반례를 넣고 정상 상태에서는 생략하거나 `null`을 반환한다. 선택 `branchTree: [{label, detail, active}]`는 현재 판정 분기를 표시한다. `predict`로 조건을 바꾸기 전 판정을 묻는다.
+해당 모드에 적용되는 `conds`가 하나 이상 필요하다. `conds`의 `label`은 추상 용어 단독 대신 전제를 지켰을 때와 껐을 때의 행동 차이(예: `피벗 열만 선택 (끄면: 앞 열 무작위 선택)`, `단위벡터 길이 1 유지`, `대칭행렬 유지 (끄면: 비대칭 전단 추가)`)가 드러나게 쓴다. `evaluate()`는 `eqChain: [{lhs, rel, rhs, valid, brokenRel, brokenReason}]`를 반환한다. 각 행에 `valid: true` 또는 `false`를 명시하고, 거짓일 때는 `brokenRel: '\\neq'`와 함께 단순히 “등호 불성립”이 아니라 **어느 항이 남거나 몇 배로 왜곡되어 깨지는지**를 `brokenReason`에 표시한다. 조건을 깨면 적어도 하나의 등호가 깨져야 한다. 그 상태의 `counterexample: {title, matrixTex, checkTex, takeaway}`에는 $0, 1, 2$ 위주의 암산 가능한 가장 작은 숫자 반례를 넣고 정상 상태에서는 생략하거나 `null`을 반환한다. 조건 위반이 단일 반대가 아니라 복수 실패 양상(예: 비대칭 시 비직교 기저 / 중근 기저 결손 / 회전 실수해 없음, 또는 $\lambda=0$ 차원 납작해짐)으로 갈리는 주제는 선택 `branchTree: [{label, detail, active}]`로 현재 어느 실패 분기에 놓였는지 기하 변화와 함께 표시한다. `predict`로 조건을 바꾸기 전 판정을 묻는다.
 
 ## `tuner`
 
