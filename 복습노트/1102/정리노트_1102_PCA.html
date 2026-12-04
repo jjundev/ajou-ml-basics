@@ -1308,6 +1308,7 @@ $${\mathbf{P}=\begin{bmatrix}-1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 1/\sqrt2
 <li><b>Goal:</b> 분산을 최대로 남기는 정규직교 기저 ${\mathbf{B}=[\mathbf{b}_1\cdots\mathbf{b}_M]\in\mathbb{R}^{D\times M}}$ 찾기($\|\mathbf{b}_i\|=1$, 서로 수직).</li>
 <li><b>Result:</b> data covariance matrix $\mathbf{S}$의 큰 고윳값 $\lambda_1\ge\cdots\ge\lambda_M$에 대응하는 고유벡터 $\mathbf{p}_1,\dots,\mathbf{p}_M$이 곧 $\mathbf{b}_1,\dots,\mathbf{b}_M$이에요(결론 선행, 완결 증명은 다음 시간).</li>
 <li><b>Question(왜 $\mathbf{X}$가 아니라 $\mathbf{S}$인가?):</b> ① $\mathbf{X}\in\mathbb{R}^{D\times N}$은 대칭(심지어 정방)도 아니어서 스펙트럼 정리의 정규직교 분해가 안 되지만 대칭인 $\mathbf{S}$는 가능해요(<a href="#s3-spectral">3.1 스펙트럼 정리</a>). ② 사영 분산을 전개하면 식 안에 $\mathbf{S}$가 저절로 나타나요(<a href="#s4-v1">4.2 분산 유도</a>).</li>
+<li><b>Question(왜 아무 수직 기저가 아니라 $\mathbf{S}$의 고유벡터인가?):</b> $D$차원을 그대로 다 쓸 거라면 수직 기저 $D$개를 아무렇게나 잡아도 손실은 $0$이에요. 하지만 $M$개($M\lt D$)로 <b>압축</b>할 때는 앞쪽 축에 분산(에너지)을 최대한 몰아넣어야 차원당 가성비가 극대화돼요. 예를 들어 45° 대각선으로 길게 퍼진 2차원 데이터를 $x,y$축으로 보면 50:50으로 나뉘어 한 축을 버릴 때 반토막이 나지만, $\mathbf{S}$의 고유벡터로 축을 돌리면 첫 축에 95%를 몰아넣어 둘째 축을 버려도 손실이 5%뿐이에요.</li>
 <li><b>Strategy(귀납법):</b> Step 1에서 1차원 최대 분산 방향 $\mathbf{b}_1$을 찾고(<a href="#s4-max-proof">4.3 고유기저 전개</a>), Step $k$에서 $\mathbf{b}_1,\dots,\mathbf{b}_{k-1}$과 직교하면서 분산을 최대화하는 $\mathbf{b}_k$를 찾아요.</li>
 </ul>
 <details class="check-num"><summary>[왜?] Step $k$에서 $\mathbf{b}_k=\mathbf{p}_k$가 되는 이유(보충)</summary><p>후보 $\mathbf{b}_k$의 고유기저 계수 $c_i=\mathbf{p}_i^T\mathbf{b}_k$는 앞의 $\mathbf{p}_1,\dots,\mathbf{p}_{k-1}$과 수직이므로 $c_1=\cdots=c_{k-1}=0$이에요. 남은 항에 <a href="#s4-max-proof">4.3 가중평균 상한</a>을 적용하면 최대치는 $\lambda_k$이고 $\mathbf{b}_k=\mathbf{p}_k$($c_k=1$)에서 도달해요.</p></details>
@@ -1352,7 +1353,7 @@ $${\mathbf{P}=\begin{bmatrix}-1/\sqrt2 &amp; -1/\sqrt6 &amp; 1/\sqrt3\\ 1/\sqrt2
 <div class="layer formal"><span class="layer-title">정확히 말하면</span>
 <div class="topic-takeaway">
 <p><b>중심화한 데이터 $\mathbf{x}_n\in\mathbb{R}^D$를 단위방향 $\mathbf{b}_1\in\mathbb{R}^D$에 사영한 좌표 $z_{1n}=\mathbf{b}_1^T\mathbf{x}_n$의 분산은 $V_1=\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$($\mathbf{S}=\frac{1}{N}\sum_{n=1}^N\mathbf{x}_n\mathbf{x}_n^T$)이에요.</b></p>
-<p>길이를 키우면 분산이 제곱으로 커지므로 $\|\mathbf{b}_1\|^2=1$ 제약 아래 $\max_{\mathbf{b}_1}\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$을 풀어요.</p>
+<p><b>$\mathbf{b}_1$의 정체.</b> $D$차원 데이터를 우선 <b>1차원(기저 1개)</b>으로 줄이려 할 때, 아직 정답을 모른 채 "어느 방향이 제일 좋을까?" 하고 잡아 둔 <b>미지수 후보 축</b>이 $\mathbf{b}_1$이에요. 길이를 키우면 분산이 제곱으로 커지므로 $\|\mathbf{b}_1\|^2=1$ 제약 아래 $\max_{\mathbf{b}_1}\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$을 풀어, 이 미지수 $\mathbf{b}_1$의 정답이 $\mathbf{p}_1$임을 보일 거예요.</p>
 </div>
 <nav class="note-stage-nav" aria-label="계산 단계">
 <a href="#s4-v1-scalar" aria-current="step">1. 사영 분산</a>
@@ -1484,6 +1485,16 @@ $$\max_{\mathbf{b}_1} \mathbf{b}_1^T\mathbf{S}\mathbf{b}_1 \quad \text{subject t
 <h5 class="note-subheading" id="s4-proof-check">위젯 관찰과 가중평균 구조</h5>
 <p><span class="badge">재구성</span> 위젯에서 $\mathbf{S}=\begin{bmatrix}2.5 &amp; \sqrt3/2\\ \sqrt3/2 &amp; 1.5\end{bmatrix}$의 고유축 30°($\mathbf{p}_1$, $\lambda_1=3$)와 120°($\mathbf{p}_2$, $\lambda_2=1$)에서만 $\mathbf{b}$와 $\mathbf{S}\mathbf{b}$가 나란해요. 임의 단위벡터 $\mathbf{b}=c_1\mathbf{p}_1+c_2\mathbf{p}_2$($c_1^2+c_2^2=1$)를 넣으면 교차항이 0이 되어 $\mathbf{b}^T\mathbf{S}\mathbf{b}=3c_1^2+c_2^2\le 3$이에요.</p>
 <details class="check-num"><summary>[검산] 75°에서 $3c_1^2+c_2^2=2$ 확인</summary><p>75°는 두 고유축과 각각 45°를 이뤄 $c_1^2=c_2^2=1/2$이므로 $3\cdot\frac{1}{2}+1\cdot\frac{1}{2}=2$예요. 30°에서는 $c_1^2=1, c_2^2=0$이라 최댓값 $3$에 도달해요.</p></details>
+<details class="check-num"><summary>[단계별] 시그마 없이 2차원 4항 손전개로 보는 $\mathbf{b}^T\mathbf{S}\mathbf{b}=\lambda_1 c_1^2+\lambda_2 c_2^2\le\lambda_1$</summary>
+<p>임의 후보 축 $\mathbf{b}=c_1\mathbf{p}_1+c_2\mathbf{p}_2$에 대해, 고유벡터 성질($\mathbf{S}\mathbf{p}_i=\lambda_i\mathbf{p}_i$)과 정규직교 성질($\mathbf{p}_1^T\mathbf{p}_1=\mathbf{p}_2^T\mathbf{p}_2=1$, $\mathbf{p}_1^T\mathbf{p}_2=\mathbf{p}_2^T\mathbf{p}_1=0$)만 쓰면 돼요.</p>
+<p><b>① 길이 1 조건:</b> $\mathbf{b}^T\mathbf{b}=(c_1\mathbf{p}_1^T+c_2\mathbf{p}_2^T)(c_1\mathbf{p}_1+c_2\mathbf{p}_2)=c_1^2(1)+c_1c_2(0)+c_2c_1(0)+c_2^2(1)=c_1^2+c_2^2=1$.</p>
+<p><b>② 뒤쪽 $\mathbf{S}\mathbf{b}$ 계산:</b> $\mathbf{S}\mathbf{b}=\mathbf{S}(c_1\mathbf{p}_1+c_2\mathbf{p}_2)=c_1\lambda_1\mathbf{p}_1+c_2\lambda_2\mathbf{p}_2$ (행렬 $\mathbf{S}$가 숫자 $\lambda$로 바뀜).</p>
+<p><b>③ 앞쪽 $\mathbf{b}^T$를 곱해 4개 항 전개:</b></p>
+$$\mathbf{b}^T(\mathbf{S}\mathbf{b})=(c_1\mathbf{p}_1^T+c_2\mathbf{p}_2^T)(c_1\lambda_1\mathbf{p}_1+c_2\lambda_2\mathbf{p}_2)=c_1^2\lambda_1(1)+c_1c_2\lambda_2(0)+c_2c_1\lambda_1(0)+c_2^2\lambda_2(1)=\lambda_1 c_1^2+\lambda_2 c_2^2$$
+<p><b>④ 2줄 부등식(천장 값):</b> $\lambda_1\ge\lambda_2$이고 $c_2^2\ge 0$이므로 $\lambda_2$를 $\lambda_1$으로 키우면</p>
+$$\lambda_1 c_1^2+\lambda_2 c_2^2 \le \lambda_1 c_1^2+\lambda_1 c_2^2 = \lambda_1(c_1^2+c_2^2) = \lambda_1$$
+<p>천장 값 $\lambda_1$에 닿으려면 $c_2=0, c_1=\pm 1$, 곧 <b>미지수 $\mathbf{b}$의 정답이 $\pm\mathbf{p}_1$</b>이에요. 둘째 축은 $\mathbf{p}_1$과 수직이라 $c_1=0$이 강제되므로 같은 논리로 $\mathbf{p}_2$가 돼요.</p>
+</details>
 <p><b>수업에서 한 부분(일반 $D$차원).</b> 실수 대칭 $\mathbf{S}\in\mathbb{R}^{D\times D}$(${\frac{1}{N}\mathbf{X}\mathbf{X}^T}$, 반면 $\mathbf{X}^T\mathbf{X}$는 $N\times N$)의 정규직교 고유기저 $\mathbf{p}_1,\dots,\mathbf{p}_D$($\lambda_1\ge\cdots\ge\lambda_D$)로 $\mathbf{b}_1$을 전개해 $V_1=\mathbf{b}_1^T\mathbf{S}\mathbf{b}_1$($\|\mathbf{b}_1\|^2=1$)에 넣었어요.</p>
 <ol class="steps">
 <li><b>고유기저 전개:</b> $\mathbf{b}_1=\sum_{i=1}^{D}c_i\mathbf{p}_i$ ($c_i$는 스칼라 가중치).</li>

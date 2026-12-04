@@ -856,6 +856,12 @@
     <h4>(a) 직교사영 $\pi_U(\mathbf{x})$</h4>
     <p><strong>기저 고르기.</strong> 첫 줄의 넷째 성분 $-b+2c=0$에서 $b=2c$, 첫째 성분 $b-3c=-1$에 넣으면 $c=1$, $b=2$예요. 셋째 성분 $2a+b+c=5$에서 $a=1$이고, 둘째·다섯째 성분($-1-6+4=-3$, $2+4+1=7$)도 맞으므로 $\mathbf{u}_4=\mathbf{u}_1+2\mathbf{u}_2+\mathbf{u}_3$예요.</p>
     <p>$a\mathbf{u}_1+b\mathbf{u}_2+c\mathbf{u}_3=\mathbf{0}$이면 첫째·넷째 성분 $b-3c=0$, $-b+2c=0$에서 $c=b=0$, 둘째 성분 $-a-3b+4c=0$에서 $a=0$이에요. 따라서 $\mathbf{B}=[\mathbf{u}_1,\mathbf{u}_2,\mathbf{u}_3]\in\mathbb{R}^{5\times3}$이 $U$의 기저이고, 계수 벡터를 $\boldsymbol{\lambda}=[\lambda_1,\lambda_2,\lambda_3]^\top$라 둬요.</p>
+    <details><summary>[보충] 왜 $\mathbf{u}_4$를 빼도 되며, 일반적으로는 어떻게 기저를 찾나요? (가우스 소거)</summary>
+      <p>$\mathbf{u}_1+2\mathbf{u}_2+\mathbf{u}_3-\mathbf{u}_4=\mathbf{0}$에서는 네 계수가 모두 $0$이 아니므로, 사실 넷 중 어느 하나를 빼도 남은 셋이 같은 $U$의 기저가 돼요(앞의 $\mathbf{u}_1$에 $0$이 많아 $\mathbf{u}_4$를 빼는 편이 계산이 쉬워요). 다만 일반 문제에서는 <b>계수가 $0$이 아닌 벡터</b>만 뺄 수 있고, $a\mathbf{u}_1+b\mathbf{u}_2+c\mathbf{u}_3=\mathbf{0}\Rightarrow a=b=c=0$ 확인이 곧 남은 셋이 서로 겹치지 않는지 한꺼번에 검사한 과정이에요.</p>
+      <p><b>가우스 소거로 한 번에 찾기.</b> 네 벡터를 열로 세운 행렬 $A=[\mathbf{u}_1,\mathbf{u}_2,\mathbf{u}_3,\mathbf{u}_4]$에 행 연산(1·2행 교환 및 $-R_1$, $R_3-2R_1$, $R_5-2R_1$ → $R_3+5R_2$, $R_4+R_2$, $R_5+4R_2$ → $-\frac{1}{6}R_3$, $R_4+R_3$, $R_5+3R_3$)을 하면 다음 행 사다리꼴이 나와요.</p>
+      $$\begin{bmatrix}\mathbf{1} &amp; 3 &amp; -4 &amp; 3\\0 &amp; \mathbf{1} &amp; -3 &amp; -1\\0 &amp; 0 &amp; \mathbf{1} &amp; 1\\0 &amp; 0 &amp; 0 &amp; 0\\0 &amp; 0 &amp; 0 &amp; 0\end{bmatrix}$$
+      <p>행 연산은 방정식 순서만 바꾸므로 열 자리($\mathbf{u}_1,\dots,\mathbf{u}_4$)는 그대로예요. <b>피벗이 생긴 1·2·3열의 원래 벡터</b> $\mathbf{u}_1,\mathbf{u}_2,\mathbf{u}_3$가 기저이고 피벗 없는 4열($\mathbf{u}_4$)이 탈락해요. (피벗이 3개라고 무작위로 3개를 고르면 종속 쌍이 끼어 실패할 수 있으니, 반드시 피벗 열만 고르세요.)</p>
+    </details>
     <p><strong>정규방정식 풀기.</strong> $\mathbf{B}^\top\mathbf{B}$의 $(i,j)$ 칸은 $\mathbf{u}_i^\top\mathbf{u}_j$, $\mathbf{B}^\top\mathbf{x}$의 $i$번째 성분은 $\mathbf{u}_i^\top\mathbf{x}$예요.</p>
     $$\mathbf{B}^\top\mathbf{B}=\begin{bmatrix}9 &amp; 9 &amp; 0\\9 &amp; 16 &amp; -14\\0 &amp; -14 &amp; 31\end{bmatrix},\qquad\mathbf{B}^\top\mathbf{x}=\begin{bmatrix}9\\23\\-25\end{bmatrix}$$
     <p>$\mathbf{B}^\top\mathbf{B}\boldsymbol{\lambda}=\mathbf{B}^\top\mathbf{x}$에서 둘째 식에서 첫째 식을 빼면 $7\lambda_2-14\lambda_3=14$, 곧 $\lambda_2=2+2\lambda_3$이에요. 셋째 식 $-14(2+2\lambda_3)+31\lambda_3=-25$에서 $3\lambda_3=3$, 곧 $\lambda_3=1$이고, 차례로 $\lambda_2=4$, $9\lambda_1=9-36\Rightarrow\lambda_1=-3$이에요.</p>
@@ -896,7 +902,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>종속인 $\mathbf{u}_4$까지 포함한 $4$열 행렬로 $\mathbf{B}$를 세우면 $\mathbf{B}^\top\mathbf{B}$의 역행렬이 없어요. 또 기저가 정규직교가 아니므로 $\mathbf{B}^\top\mathbf{x}$를 곧바로 $\boldsymbol{\lambda}$로 쓰면 틀리며, (a)의 답은 계수 $\boldsymbol{\lambda}$가 아니라 사영 $\mathbf{B}\boldsymbol{\lambda}$, (b)의 답은 제곱 $60$이 아니라 $\sqrt{60}$이에요.</p>
+  <p>종속인 $\mathbf{u}_4$까지 포함한 $4$열 행렬로 $\mathbf{B}$를 세우면 $\mathbf{B}^\top\mathbf{B}$의 역행렬이 없어요. 또 피벗이 $3$개라고 아무 $3$개 열이나 무작위로 고르면 안 되며, 가우스 소거에서 피벗이 생긴 열의 원래 벡터를 골라야 안전해요. 기저가 정규직교가 아니므로 $\mathbf{B}^\top\mathbf{x}$를 곧바로 $\boldsymbol{\lambda}$로 쓰면 틀리며, (a)의 답은 계수 $\boldsymbol{\lambda}$가 아니라 사영 $\mathbf{B}\boldsymbol{\lambda}$, (b)의 답은 제곱 $60$이 아니라 $\sqrt{60}$이에요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>일차독립 기저 $\mathbf{B}$에서 정규방정식 $\mathbf{B}^\top\mathbf{B}\boldsymbol{\lambda}=\mathbf{B}^\top\mathbf{x}$로 사영 $\pi_U(\mathbf{x})=\mathbf{B}\boldsymbol{\lambda}$와 거리 $\|\mathbf{x}-\pi_U(\mathbf{x})\|$를 구해요.</p></div>
