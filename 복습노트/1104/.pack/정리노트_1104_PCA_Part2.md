@@ -1231,12 +1231,26 @@ $$
 
 | 비교 항목 | PCA (공분산 고유분해) | SVD (데이터 행렬 분해) | 대응 관계 |
 |---|---|---|---|
-| 분해 대상 | 공분산 $\mathbf S=\frac{1}{N}\mathbf X\mathbf X^\top$ ($D\times D$ 대칭) | 중심화 데이터 $\mathbf X$ ($D\times N$ 직사각) | 정방 전용을 일반 행렬로 확장 |
+| 분해 대상 | 공분산 $\mathbf S=\frac{1}{N}\mathbf X\mathbf X^\top$ ($D\times D$ 대칭) | 중심화 데이터 $\mathbf X$ ($D\times N$ 직사각) | $\mathbf S=\frac{1}{N}\mathbf X\mathbf X^\top$ |
+| 적용 범위 | 대칭 정방행렬 ($\mathbf S$) | 모든 행렬 (정방·직사각 무관, 항상 존재) | 고유분해를 일반 행렬로 확장 |
 | 먼저 도출되는 식 | $\mathbf S\mathbf P=\mathbf P\boldsymbol\Lambda$ ($\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$) | $\mathbf X\mathbf V=\mathbf U\mathbf\Sigma$ ($\mathbf X\mathbf v_i=\sigma_i\mathbf u_i$) | 같은 축 유지 대 입력축에서 출력축 |
 | 최종 분해 식 | $\mathbf S=\mathbf P\boldsymbol\Lambda\mathbf P^\top$ | $\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top$ | $\mathbf S=\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top/N)\mathbf U^\top$ |
 | 주성분 축 행렬 | $\mathbf P$ ($\mathbf S$ 고유벡터를 열로 세움) | $\mathbf U$ ($\mathbf X\mathbf X^\top$ 고유벡터를 열로 세움) | $\mathbf P\leftrightarrow\mathbf U$ (부호·중복축 제외 동일) |
-| 대각 스케일 | $\boldsymbol\Lambda$ (대각에 분산 $\lambda_i$) | $\mathbf\Sigma$ (대각에 특잇값 $\sigma_i=\sqrt{\mu_i}$) | $\boldsymbol\Lambda=\mathbf\Sigma\mathbf\Sigma^\top/N$, $\lambda_i=\sigma_i^2/N$ |
-| 표본 좌표 ($\mathbf Z$) | $\mathbf Z=\mathbf P^\top\mathbf X$ | $\mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top$ | $\mathbf V$는 좌표에 남고 $\mathbf S$에서 소거 |
+| 대각 스케일 | $\boldsymbol\Lambda$ ($D\times D$, 대각에 분산 $\lambda_i$) | $\mathbf\Sigma$ ($D\times N$, 대각에 특잇값 $\sigma_i=\sqrt{\mu_i}$, 남는 행·열은 $0$) | $\boldsymbol\Lambda=\mathbf\Sigma\mathbf\Sigma^\top/N$ |
+| 축별 분산 | $\lambda_i$ (바로 분산) | $\sigma_i$ (데이터 길이 스케일, $\sigma_i^2$는 제곱합) | $\lambda_i=\sigma_i^2/N$ |
+| 표본 좌표 ($\mathbf Z$)와 $\mathbf V$ | $\mathbf Z=\mathbf P^\top\mathbf X$ (축을 구한 뒤 직접 곱함) | $\mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top$ ($\mathbf V$는 정규화된 표본 위치) | $\mathbf V$는 좌표에 남고 $\mathbf S$에서 $\mathbf V^\top\mathbf V=\mathbf I_N$으로 소거 |
+| 컴퓨터 계산 특징 | 개념이 직관적 | $D\times D$ 공분산 행렬을 안 만들어 메모리 절약 · 제곱 오차 없이 수치 정밀도 우수 | 실무 라이브러리는 SVD를 기본 사용 |
+
+**분산 식 1대1 비교.** $\mathbf X$에는 아직 $1/N$이 들어 있지 않아 $\sigma_i^2$는 분산에 $N$이 곱해진 제곱합(Sum of Squares)이에요.
+
+| 구분 | PCA (공분산 행렬 $\mathbf S$) | SVD (데이터 행렬 $\mathbf X$) |
+|---|---|---|
+| 분해하는 행렬 | $\mathbf S=\frac{1}{N}\mathbf X\mathbf X^\top$ (이미 $N$으로 나눔) | $\mathbf X$ (아직 $N$으로 안 나눔) |
+| 행렬 식 | $\lambda_i=\mathbf u_i^\top\mathbf S\mathbf u_i=\mathbf u_i^\top\left(\frac{1}{N}\mathbf X\mathbf X^\top\right)\mathbf u_i$ | $\sigma_i^2=\mathbf u_i^\top(\mathbf X\mathbf X^\top)\mathbf u_i=\lVert\mathbf X^\top\mathbf u_i\rVert^2$ |
+| 합($\Sigma$)으로 풀면 | $\lambda_i=\frac{1}{N}\sum_{n=1}^{N}(\mathbf u_i^\top\mathbf x_n)^2$ | $\sigma_i^2=\sum_{n=1}^{N}(\mathbf u_i^\top\mathbf x_n)^2$ |
+| 통계적 의미 | 제곱의 **평균** (= 분산) | 제곱의 **합** ($N\times$분산) |
+
+그래서 분산 값 자체가 필요할 때만 $\lambda_i=\sigma_i^2/N$으로 나누면 되고, 주성분 순서나 설명 분산 비율($\frac{\lambda_i}{\sum_j\lambda_j}=\frac{\sigma_i^2}{\sum_j\sigma_j^2}$)을 볼 때는 $N$이 약분돼 그대로 같아요.
 
 **주의.** $\mathbf X$는 반드시 평균을 뺀 중심화 데이터여야 $\mathbf X\mathbf X^\top/N=\mathbf S$가 성립해요. $\mathbf\Sigma$ 대각에는 $\mathbf X\mathbf X^\top$의 고윳값 $\mu_i$ 자체가 아니라 제곱근 $\sigma_i=\sqrt{\mu_i}$가 들어가고, $N\lt D$이면 특잇값은 $N$개뿐이라 나머지 방향의 분산은 $0$이에요. 고유분해와 SVD의 축은 부호가 반대일 수 있고, 중복 고윳값 공간에서는 축을 다르게 고를 수 있어요.
 
@@ -1284,7 +1298,7 @@ SVD로 찾은 성분 중 큰 것부터 $M$개만 남기면 데이터 행렬 전�
   \lambda_i=\frac{\sigma_i^2}{N},\qquad \mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top
   $$
 
-특잇값은 $\mathbf X\mathbf X^\top$ 고윳값의 제곱근($\sigma_i=\sqrt{\mu_i}$)이며, 제곱해 $N$으로 나눠야 분산이에요. 중심화 조건이 필요하고 부호나 중복 고윳값 공간의 축은 다르게 고를 수 있어요.
+특잇값은 $\mathbf X\mathbf X^\top$ 고윳값의 제곱근($\sigma_i=\sqrt{\mu_i}$)이며, 제곱한 $\sigma_i^2$는 $N$개 표본의 제곱합($N\times$분산)이라 $N$으로 나눠야 분산이에요. 중심화 조건이 필요하고 부호나 중복 고윳값 공간의 축은 다르게 고를 수 있어요.
 
 ---
 
