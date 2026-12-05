@@ -2,7 +2,7 @@
 
 정방철 교수님 머신러닝기초 · 1104 수업 (Lecture05–06, MML 10장)
 
-> `정리노트_1104_PCA_Part2.html`를 마크다운으로 옮겼어요. 그림은 `figures_1104/` 폴더의 SVG, 위젯은 대표 설정의 정적 그림으로 바꿨어요. 수식은 `$…$` / `$$…$$`라서 GitHub, Obsidian, Typora에서 보여요.
+> `정리노트_1104_PCA_Part2.html`를 마크다운으로 옮겼어요. 그림은 `figures_1104/` 폴더의 SVG, 위젯은 대표 설정의 정적 그림으로 바꿨어요. 수식은 `$…$` / `17953…17953`라서 GitHub, Obsidian, Typora에서 보여요.
 
 **목차**
 
@@ -337,6 +337,8 @@ $$
 
 **복원 순서.** $V(\mathbf b)=\mathbf b^\top\mathbf S\mathbf b$에서 출발해 $\mathbf b=\sum_i c_i\mathbf p_i$를 넣고, $\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$와 정규직교성($\mathbf p_i^\top\mathbf p_i=1$, $\mathbf p_i^\top\mathbf p_j=0$)을 쓰면 가중평균 식이 바로 나와요.
 
+고유기저 전개에서 교차항이 사라지는 이유와 단위 길이·대칭성 전제가 깨질 때의 반례를 [고유기저 가중평균과 주성분 선택 실험](../%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EA%B3%A0%EC%9C%A0%EA%B8%B0%EC%A0%80_%EA%B0%80%EC%A4%91%ED%8F%89%EA%B7%A0%EA%B3%BC_%EC%A3%BC%EC%84%B1%EB%B6%84_%EC%84%A0%ED%83%9D.html)에서 직접 확인해 보세요.
+
 **교수님 말씀**
 
 > “이게 또 대표적인 하나마나 한 짓이지.”
@@ -538,6 +540,8 @@ $$
 따라서 앞 $M$개의 고유방향에 가중치를 1씩 두는 선택이 전체 보존 분산도 최대로 만들어요. $M=D$라면 뒤쪽 합은 빈 합인 0이고 모든 방향을 보존해요.
 
 </details>
+
+상한 도달과 둘째 축 직교 제약을 유도하고, 각도에 따른 남긴 분산과 버린 오차의 분할을 [고유기저 가중평균과 주성분 선택 실험](../%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EA%B3%A0%EC%9C%A0%EA%B8%B0%EC%A0%80_%EA%B0%80%EC%A4%91%ED%8F%89%EA%B7%A0%EA%B3%BC_%EC%A3%BC%EC%84%B1%EB%B6%84_%EC%84%A0%ED%83%9D.html)에서 비교해 보세요.
 
 **교수님 말씀**
 
@@ -1133,25 +1137,39 @@ $$
 
 #### 1 / 3 데이터 행렬 분해하기
 
-고유분해는 정방행렬 전용이므로, 직사각 데이터 행렬 $\mathbf X\in\mathbb R^{D\times N}$($\mathbf S=\mathbf X\mathbf X^\top/N$)을 SVD로 세 행렬로 나눠요.
+고유분해는 정방행렬 전용이므로, 직사각 데이터 행렬 $\mathbf X\in\mathbb R^{D\times N}$($\mathbf S=\mathbf X\mathbf X^\top/N$)을 입력 축과 출력 축이 짝을 이루는 SVD로 세 행렬로 나눠요.
 
 $$
-\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top
+\mathbf X\mathbf V=\mathbf U\mathbf\Sigma\qquad(\mathbf X\mathbf v_i=\sigma_i\mathbf u_i)
 $$
 
-↳ 특잇값 분해(SVD)
+↳ 입력 축 $\mathbf v_i$를 $\mathbf X$에 넣으면 출력 축 $\mathbf u_i$로 $\sigma_i$배 늘어나요
+
+$$
+\mathbf X=\mathbf U\mathbf\Sigma\textcolor{#3182f6}{\mathbf V^\top}
+$$
+
+↳ 양변 오른쪽에 $\mathbf V^\top$ 곱해 정리($\mathbf V\mathbf V^\top=\mathbf I_N$)
+
+<details><summary>[왜?] 순환 없이 임의의 행렬 X에서 X=UΣVᵀ가 성립하는 순서</summary>
+
+결론식을 가정하지 않고 대칭·양의 준정부호 행렬 $\mathbf X^\top\mathbf X$에서 출발해요. 스펙트럼 정리로 $\mathbf X^\top\mathbf X$의 정규직교 고유벡터 $\mathbf v_1,\dots,\mathbf v_N$($\mathbf V$)과 고윳값 $\mu_i\ge 0$이 반드시 존재해요. 서로 다른 두 축을 $\mathbf X$에 통과시키면 $(\mathbf X\mathbf v_i)^\top(\mathbf X\mathbf v_j)=\mathbf v_i^\top(\mathbf X^\top\mathbf X\mathbf v_j)=\mu_j(\mathbf v_i^\top\mathbf v_j)=0$이라 출력 벡터들도 자동으로 직교하고, 길이는 $\|\mathbf X\mathbf v_i\|=\sqrt{\mu_i}=:\sigma_i$가 돼요. $\sigma_i\gt 0$인 출력 벡터를 단위길이로 정규화해 $\mathbf u_i:=\mathbf X\mathbf v_i/\sigma_i$로 두고(부족한 열은 직교 단위벡터로 채워 $\mathbf U$ 완성), $\mathbf X\mathbf v_i=\sigma_i\mathbf u_i$를 열로 모으면 $\mathbf X\mathbf V=\mathbf U\mathbf\Sigma$가 먼저 도출돼요. 마지막에 양변 오른쪽에 $\mathbf V^\top$를 곱하면 $\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top$가 완성돼요.
+
+</details>
 
 | 행렬 | 크기 | 담긴 것 |
 |---|---|---|
-| $\mathbf U$ | $D\times D$ | 특성 공간의 정규직교 왼쪽 특이벡터 $\mathbf u_i$ |
-| $\mathbf\Sigma$ | $D\times N$ | 대각에 큰 순서로 놓인 특잇값 $\sigma_i\ge0$ |
-| $\mathbf V$ | $N\times N$ | 표본 공간의 정규직교 오른쪽 특이벡터 $\mathbf v_i$ |
+| $\mathbf U$ | $D\times D$ | 특성 공간의 정규직교 왼쪽 특이벡터 $\mathbf u_i$를 열로 세워 나열($\mathbf X\mathbf X^\top$ 고유벡터) |
+| $\mathbf\Sigma$ | $D\times N$ | 대각에 특잇값 $\sigma_i=\sqrt{\mu_i}\ge 0$을 큰 순서로 배치(남는 행·열은 $0$) |
+| $\mathbf V$ | $N\times N$ | 표본 공간의 정규직교 오른쪽 특이벡터 $\mathbf v_i$를 열로 세워 나열($\mathbf X^\top\mathbf X$ 고유벡터) |
 
 $$
 \mathbf U^\top\mathbf U=\mathbf I_D,\qquad \mathbf V^\top\mathbf V=\mathbf I_N
 $$
 
 ↳ 열이 직교 정규인 정방행렬(고유기저 $\mathbf P$와 같은 성질)
+
+**계산 경로 구분.** 손풀이에서는 $\mathbf X\mathbf X^\top$와 $\mathbf X^\top\mathbf X$ 중 크기가 작은 정방행렬을 고유분해해 한쪽 특이벡터와 $\sigma_i=\sqrt{\mu_i}$를 구하고, 반대쪽 벡터는 $\mathbf v_i=\frac{1}{\sigma_i}\mathbf X^\top\mathbf u_i$(또는 $\mathbf u_i=\frac{1}{\sigma_i}\mathbf X\mathbf v_i$)로 짝을 맞춰요. 반면 컴퓨터 라이브러리는 $\mathbf X\mathbf X^\top$를 실제로 곱하지 않고 $\mathbf X$에 직접 직교 변환을 반복해 $D\times D$ 메모리 부담과 제곱 시 생기는 수치 오차를 피해요.
 
 <a id="s2-svd-covariance"></a>
 
@@ -1176,6 +1194,8 @@ $$
 $$
 
 ↳ $\mathbf V^\top\mathbf V=\mathbf I_N$이라 $\mathbf V$가 사라져요
+
+공분산 $\mathbf S$는 개별 표본 위치를 합쳐 분산으로 요약하므로 가운데에서 $\mathbf V^\top\mathbf V=\mathbf I_N$으로 사라지지만, 주성분 축 $\mathbf U$ 위로 사영한 표본 좌표 $\mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top$ 안에는 $\mathbf V$가 정규화된 표본 위치로 그대로 남아요.
 
 <a id="s2-svd-components"></a>
 
@@ -1209,13 +1229,32 @@ $$
 
 **왼쪽 특이벡터 $\mathbf u_i$가 주성분 축이고, 축의 분산은 특잇값 제곱을 표본 수로 나눈 $\sigma_i^2/N$이에요.**
 
-**주의.** $N\lt D$이면 특잇값은 $N$개뿐이고 나머지 방향의 분산은 $0$이에요. 고유분해와 SVD의 축은 부호가 반대일 수 있고, 중복 고윳값 공간에서는 축을 다르게 고를 수 있어요.
+| 비교 항목 | PCA (공분산 고유분해) | SVD (데이터 행렬 분해) | 대응 관계 |
+|---|---|---|---|
+| 분해 대상 | 공분산 $\mathbf S=\frac{1}{N}\mathbf X\mathbf X^\top$ ($D\times D$ 대칭) | 중심화 데이터 $\mathbf X$ ($D\times N$ 직사각) | 정방 전용을 일반 행렬로 확장 |
+| 먼저 도출되는 식 | $\mathbf S\mathbf P=\mathbf P\boldsymbol\Lambda$ ($\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$) | $\mathbf X\mathbf V=\mathbf U\mathbf\Sigma$ ($\mathbf X\mathbf v_i=\sigma_i\mathbf u_i$) | 같은 축 유지 대 입력축에서 출력축 |
+| 최종 분해 식 | $\mathbf S=\mathbf P\boldsymbol\Lambda\mathbf P^\top$ | $\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top$ | $\mathbf S=\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top/N)\mathbf U^\top$ |
+| 주성분 축 행렬 | $\mathbf P$ ($\mathbf S$ 고유벡터를 열로 세움) | $\mathbf U$ ($\mathbf X\mathbf X^\top$ 고유벡터를 열로 세움) | $\mathbf P\leftrightarrow\mathbf U$ (부호·중복축 제외 동일) |
+| 대각 스케일 | $\boldsymbol\Lambda$ (대각에 분산 $\lambda_i$) | $\mathbf\Sigma$ (대각에 특잇값 $\sigma_i=\sqrt{\mu_i}$) | $\boldsymbol\Lambda=\mathbf\Sigma\mathbf\Sigma^\top/N$, $\lambda_i=\sigma_i^2/N$ |
+| 표본 좌표 ($\mathbf Z$) | $\mathbf Z=\mathbf P^\top\mathbf X$ | $\mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top$ | $\mathbf V$는 좌표에 남고 $\mathbf S$에서 소거 |
+
+**주의.** $\mathbf X$는 반드시 평균을 뺀 중심화 데이터여야 $\mathbf X\mathbf X^\top/N=\mathbf S$가 성립해요. $\mathbf\Sigma$ 대각에는 $\mathbf X\mathbf X^\top$의 고윳값 $\mu_i$ 자체가 아니라 제곱근 $\sigma_i=\sqrt{\mu_i}$가 들어가고, $N\lt D$이면 특잇값은 $N$개뿐이라 나머지 방향의 분산은 $0$이에요. 고유분해와 SVD의 축은 부호가 반대일 수 있고, 중복 고윳값 공간에서는 축을 다르게 고를 수 있어요.
 
 <details><summary>[검산] 앞의 네 점 데이터 행렬에서 특잇값과 분산 확인</summary>
 
 네 점을 열로 모은 $\mathbf X$의 특잇값 제곱은 $12$와 $4$이고, $N=4$로 나누면 공분산 고윳값 $12/4=3$과 $4/4=1$을 되찾아요.
 
 </details>
+
+<details><summary>[검산] 2×3 중심화 행렬로 U, Σ, V 직접 구해 보기</summary>
+
+중심화 데이터 $\mathbf X=\begin{bmatrix}4&-2&-2\\2&-4&2\end{bmatrix}$($D=2, N=3$)에서 작은 정방행렬 $\mathbf X\mathbf X^\top=\begin{bmatrix}24&12\\12&24\end{bmatrix}$의 고윳값은 $\mu_1=36, \mu_2=12$예요. 루트를 씌운 특잇값은 $\sigma_1=6, \sigma_2=2\sqrt3$이므로 $\mathbf\Sigma=\begin{bmatrix}6&0&0\\0&2\sqrt3&0\end{bmatrix}$이고, 정규직교 고유벡터를 열로 세우면 $\mathbf U=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$이에요. 반대쪽 특이벡터는 $\mathbf v_1=\frac{1}{6}\mathbf X^\top\mathbf u_1=\frac{1}{\sqrt2}[1,-1,0]^\top$, $\mathbf v_2=\frac{1}{2\sqrt3}\mathbf X^\top\mathbf u_2=\frac{1}{\sqrt6}[1,1,-2]^\top$이고 두 벡터와 직교하는 단위벡터 $\mathbf v_3=\frac{1}{\sqrt3}[1,1,1]^\top$로 $\mathbf V$를 채워요. 검산하면 $\mathbf U\mathbf\Sigma\mathbf V^\top=\mathbf X$이며, 각 축의 분산은 $\lambda_1=36/3=12$, $\lambda_2=12/3=4$로 공분산 $\mathbf S=\mathbf X\mathbf X^\top/3=\begin{bmatrix}8&4\\4&8\end{bmatrix}$의 고윳값과 일치해요.
+
+</details>
+
+작은 그람 행렬에서 U·Σ를 구해 vᵢ를 짝짓고 영공간 열을 채우는 과정과 부호·전치 위반 반례를 [SVD 손풀이 짝짓기와 저랭크 근사 실험](../%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_04_SVD_%EC%86%90%ED%92%80%EC%9D%B4_%EC%A7%9D%EC%A7%93%EA%B8%B0%EC%99%80_%EC%A0%80%EB%9E%AD%ED%81%AC_%EA%B7%BC%EC%82%AC.html)에서 직접 확인해 보세요.
+
+직사각 행렬 X에서 X=UΣVᵀ가 성립하는 논리 순서, 손풀이 단계, 루트·중심화 전제 위반을 [SVD가 성립하는 순서와 PCA 대응 실험](../%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_02_SVD%EA%B0%80_%EC%84%B1%EB%A6%BD%ED%95%98%EB%8A%94_%EC%88%9C%EC%84%9C%EC%99%80_PCA_%EB%8C%80%EC%9D%91.html)에서 차례대로 확인해 보세요.
 
 **교수님 말씀**
 
@@ -1229,23 +1268,23 @@ SVD로 찾은 성분 중 큰 것부터 $M$개만 남기면 데이터 행렬 전�
 
 *핵심 식*
 
-- 데이터의 특잇값 분해
+- 선행 관계와 SVD
 
   $$
-  \mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top
+  \mathbf X\mathbf V=\mathbf U\mathbf\Sigma\;\Longrightarrow\;\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top
   $$
 - 공분산의 직교 분해
 
   $$
   \mathbf S=\mathbf U\left(\frac{\mathbf\Sigma\mathbf\Sigma^\top}{N}\right)\mathbf U^\top
   $$
-- 축에 남는 분산
+- 축 분산과 표본 좌표
 
   $$
-  \lambda_i=\frac{\sigma_i^2}{N}
+  \lambda_i=\frac{\sigma_i^2}{N},\qquad \mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top
   $$
 
-특잇값은 제곱한 뒤 $N$으로 나눠야 분산이며, 부호나 중복 고윳값 공간의 축은 다르게 고를 수 있어요.
+특잇값은 $\mathbf X\mathbf X^\top$ 고윳값의 제곱근($\sigma_i=\sqrt{\mu_i}$)이며, 제곱해 $N$으로 나눠야 분산이에요. 중심화 조건이 필요하고 부호나 중복 고윳값 공간의 축은 다르게 고를 수 있어요.
 
 ---
 
@@ -1404,6 +1443,8 @@ $$
 세 번째 특잇값 $\sigma_3=\sqrt{2}$까지 버리므로 오차는 $\sigma_3^2+\sigma_4^2=2+0.534\approx2.534$로 위 표와 일치해요.
 
 </details>
+
+랭크-1 근사 행렬 조립과 버린 특잇값 제곱오차(σ₂²), 중심화 데이터의 PCA 분산 대응을 [SVD 손풀이 짝짓기와 저랭크 근사 실험](../%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_04_SVD_%EC%86%90%ED%92%80%EC%9D%B4_%EC%A7%9D%EC%A7%93%EA%B8%B0%EC%99%80_%EC%A0%80%EB%9E%AD%ED%81%AC_%EA%B7%BC%EC%82%AC.html)의 단계별 조립 모드에서 비교해 보세요.
 
 **꼭 기억해요**
 
