@@ -127,9 +127,11 @@ $\lambda_m$은 $m$번째 주성분 방향의 분산이고 $V_M=\sum_{m=1}^{M}\la
 
 $V_M=V_{M-1}+\lambda_M$으로 마지막 항만 분리해요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) $V_M-V_{M-1}=\lambda_M$이에요. (b) 앞쪽 고윳값이 크고 빠르게 감소해 처음 몇 개를 추가할 때 크게 늘고 뒤에서는 완만하게 늘어요.
+(a) $V_M-V_{M-1}=\lambda_M$이에요.
+
+(b) 앞쪽 고윳값이 크고 빠르게 감소해 처음 몇 개를 추가할 때 크게 늘고 뒤에서는 완만하게 늘어요.
 
 #### 검산
 
@@ -244,9 +246,11 @@ MNIST 학습 데이터의 숫자 0(파란 점)과 숫자 1(주황 점)을 첫 �
 
 파란 점(0)과 주황 점(1)의 위치·경계 겹침과 각 무리의 가로·세로 폭을 읽어요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) 경계에 일부 겹침이 있으나 비교적 뚜렷하게 나뉘어요. (b) 숫자 0 집단이 더 넓게 퍼져 집단 안의 분산이 더 커요.
+(a) 경계에 일부 겹침이 있으나 비교적 뚜렷하게 나뉘어요.
+
+(b) 숫자 0 집단이 더 넓게 퍼져 집단 안의 분산이 더 커요.
 
 #### 검산
 
@@ -401,9 +405,13 @@ $0\le J_{550}^\star\le J_{500}^\star\le J_{450}^\star$이고, 450개는 조건�
 
 $J_{784}^\star=\sum_{i=785}^{784}\lambda_i=0$과 $J_{500}^\star=\sum_{i=501}^{784}\lambda_i$를 적어요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) $M$이 늘수록 흐릿한 8에서 필체와 세부가 선명해져 500개에서 원본과 거의 같아요. (b) $J_{784}^\star=0$이고 $\mathbf B\mathbf B^\top=\mathbf I_{784}$로 $\tilde{\mathbf x}=\mathbf x$예요. (c) 400개 이후 $J_{500}^\star\approx 0$이고 그림의 테스트 4장도 버린 성분이 작아 거의 완벽히 복원돼요.
+(a) $M$이 늘수록 흐릿한 8에서 필체와 세부가 선명해져 500개에서 원본과 거의 같아요.
+
+(b) $J_{784}^\star=0$이고 $\mathbf B\mathbf B^\top=\mathbf I_{784}$로 $\tilde{\mathbf x}=\mathbf x$예요.
+
+(c) 400개 이후 $J_{500}^\star\approx 0$이고 그림의 테스트 4장도 버린 성분이 작아 거의 완벽히 복원돼요.
 
 #### 검산
 
@@ -581,9 +589,15 @@ $\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\to
 
 $\mathbf A^\top\mathbf A=\begin{bmatrix}1&1&0\\1&2&1\\0&1&1\end{bmatrix}$과 $\det(\mathbf A^\top\mathbf A-\lambda\mathbf I)=0$으로 시작해요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) 고윳값 $3,1,0$, $\mathbf v_1=\frac{1}{\sqrt6}(1,2,1)^\top$, $\mathbf v_2=\frac{1}{\sqrt2}(1,0,-1)^\top$, $\mathbf v_3=\frac{1}{\sqrt3}(1,-1,1)^\top$. (b) $\sigma_1=\sqrt3,\sigma_2=1$, $\mathbf\Sigma=\begin{bmatrix}\sqrt3&0&0\\0&1&0\end{bmatrix}$. (c) $\mathbf U=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$. (d) $2\times2$, $2\times3$, $3\times3$이에요.
+(a) 고윳값 $3,1,0$, $\mathbf v_1=\frac{1}{\sqrt6}(1,2,1)^\top$, $\mathbf v_2=\frac{1}{\sqrt2}(1,0,-1)^\top$, $\mathbf v_3=\frac{1}{\sqrt3}(1,-1,1)^\top$.
+
+(b) $\sigma_1=\sqrt3,\sigma_2=1$, $\mathbf\Sigma=\begin{bmatrix}\sqrt3&0&0\\0&1&0\end{bmatrix}$.
+
+(c) $\mathbf U=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$.
+
+(d) $2\times2$, $2\times3$, $3\times3$이에요.
 
 #### 검산
 
@@ -756,9 +770,13 @@ $i$번째 층 $\sigma_i\mathbf u_i\mathbf v_i^\top$의 $j$번째 열은 $\sigma_
 
 $\sigma_1 v_{1,3}=9.6438\times(-0.1811)\approx -1.7465$를 구해요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) $(1.1719,1.2570,0.1640,0.2646)^\top$. (b) $(1.0246,-0.0250,4.9727,4.0280)^\top$으로 $(1,0,5,4)^\top$과 거의 같음. (c) $\sigma_3^2/134\approx 0.37\%$라 버려도 돼요.
+(a) $(1.1719,1.2570,0.1640,0.2646)^\top$.
+
+(b) $(1.0246,-0.0250,4.9727,4.0280)^\top$으로 $(1,0,5,4)^\top$과 거의 같음.
+
+(c) $\sigma_3^2/134\approx 0.37\%$라 버려도 돼요.
 
 #### 검산
 
@@ -901,9 +919,11 @@ $(I-\pi)^2$을 $I^2-\pi^2$로 풀면 이번에는 우연히 $I-\pi$가 나오지
 
 $(I-\pi)\big((I-\pi)(\mathbf x)\big)=(I-\pi)\big(\mathbf x-\pi(\mathbf x)\big)$를 적어요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) 선형성과 $\pi^2=\pi$로 $(\mathrm{id}_V-\pi)^2=\mathrm{id}_V-\pi$. (b) $\rho=\mathrm{id}_V-\pi$에 (a)를 적용해 $\mathrm{id}_V-\rho=\pi$도 사영이에요.
+(a) 선형성과 $\pi^2=\pi$로 $(\mathrm{id}_V-\pi)^2=\mathrm{id}_V-\pi$.
+
+(b) $\rho=\mathrm{id}_V-\pi$에 (a)를 적용해 $\mathrm{id}_V-\rho=\pi$도 사영이에요.
 
 #### 검산
 
@@ -1076,9 +1096,15 @@ $\mathbf A\mathbf A^\top=\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top)\mathbf U^\to
 
 $\mathbf A\mathbf A^\top=\begin{bmatrix}17&8\\8&17\end{bmatrix}$의 특성방정식을 세워요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) $\sigma_1=5,\sigma_2=3$, $\mathbf u_1=\frac{1}{\sqrt2}(1,1)^\top$, $\mathbf u_2=\frac{1}{\sqrt2}(1,-1)^\top$. (b) $\mathbf v_1=\frac{1}{\sqrt2}(1,1,0)^\top$, $\mathbf v_2=\frac{1}{3\sqrt2}(1,-1,4)^\top$. (c) $\mathbf v_3=\frac13(2,-2,-1)^\top$. (d) $\mathbf A\mathbf v_3=\mathbf 0$으로 $\mathbf\Sigma$의 0열과 일치해요.
+(a) $\sigma_1=5,\sigma_2=3$, $\mathbf u_1=\frac{1}{\sqrt2}(1,1)^\top$, $\mathbf u_2=\frac{1}{\sqrt2}(1,-1)^\top$.
+
+(b) $\mathbf v_1=\frac{1}{\sqrt2}(1,1,0)^\top$, $\mathbf v_2=\frac{1}{3\sqrt2}(1,-1,4)^\top$.
+
+(c) $\mathbf v_3=\frac13(2,-2,-1)^\top$.
+
+(d) $\mathbf A\mathbf v_3=\mathbf 0$으로 $\mathbf\Sigma$의 0열과 일치해요.
 
 #### 검산
 
@@ -1239,9 +1265,13 @@ $\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\to
 
 $\mathbf A^\top\mathbf A=\begin{bmatrix}5&3\\3&5\end{bmatrix}$의 특성방정식을 세워요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) 고윳값 $8,2$, $\mathbf V=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$. (b) $\sigma_1=2\sqrt2,\sigma_2=\sqrt2$, $\mathbf U=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$. (c) $\mathbf A\mathbf A^\top=\operatorname{diag}(8,2)$라 $\mathbf u_i$는 고윳값 $\sigma_i^2$의 고유벡터가 맞아요.
+(a) 고윳값 $8,2$, $\mathbf V=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$.
+
+(b) $\sigma_1=2\sqrt2,\sigma_2=\sqrt2$, $\mathbf U=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$.
+
+(c) $\mathbf A\mathbf A^\top=\operatorname{diag}(8,2)$라 $\mathbf u_i$는 고윳값 $\sigma_i^2$의 고유벡터가 맞아요.
 
 #### 검산
 
@@ -1405,9 +1435,13 @@ $\mathbf A_1=\sigma_1\mathbf u_1\mathbf v_1^\top$에서 $\sigma_1=5$를 빠뜨�
 
 $\mathbf A\mathbf A^\top=\begin{bmatrix}17&8\\8&17\end{bmatrix}$의 특성방정식 $(17-\lambda)^2-64=0$을 풀어요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) $\sigma_1=5$, $\mathbf u_1=\frac{1}{\sqrt2}(1,1)^\top$, $\mathbf v_1=\frac{1}{\sqrt2}(1,1,0)^\top$. (b) $\mathbf A_1=\frac52\begin{bmatrix}1&1&0\\1&1&0\end{bmatrix}$. (c) $\|\mathbf A-\mathbf A_1\|_F^2=9=\sigma_2^2$예요.
+(a) $\sigma_1=5$, $\mathbf u_1=\frac{1}{\sqrt2}(1,1)^\top$, $\mathbf v_1=\frac{1}{\sqrt2}(1,1,0)^\top$.
+
+(b) $\mathbf A_1=\frac52\begin{bmatrix}1&1&0\\1&1&0\end{bmatrix}$.
+
+(c) $\|\mathbf A-\mathbf A_1\|_F^2=9=\sigma_2^2$예요.
 
 #### 검산
 
@@ -1624,9 +1658,15 @@ $\mathbf x=\sum c_i\mathbf v_i$($c_i=\mathbf v_i^\top\mathbf x$)와 $\mathbf A^\
 
 $\|\mathbf A\mathbf x\|_2^2=\mathbf x^\top(\mathbf A^\top\mathbf A\mathbf x)$에 $\mathbf x=\sum c_j\mathbf v_j$를 넣어요.
 
-#### 핵심 답
+#### 최종 답
 
-(a) $\|\mathbf A\mathbf x\|_2^2=\sum\sigma_i^2 c_i^2$. (b) $\sigma_i^2\le\sigma_1^2$로 $\le\sigma_1^2\|\mathbf x\|_2^2$. (c) $\mathbf x=\mathbf v_1$에서 등호. (d) 상한 $\sigma_1$에 $\mathbf v_1$이 도달해 최댓값은 $\sigma_1$이에요.
+(a) $\|\mathbf A\mathbf x\|_2^2=\sum\sigma_i^2 c_i^2$.
+
+(b) $\sigma_i^2\le\sigma_1^2$로 $\le\sigma_1^2\|\mathbf x\|_2^2$.
+
+(c) $\mathbf x=\mathbf v_1$에서 등호.
+
+(d) 상한 $\sigma_1$에 $\mathbf v_1$이 도달해 최댓값은 $\sigma_1$이에요.
 
 #### 검산
 

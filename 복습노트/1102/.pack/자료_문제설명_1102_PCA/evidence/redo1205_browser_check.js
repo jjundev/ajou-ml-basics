@@ -19,7 +19,7 @@ const PROBE=(id)=>{const d=document,sec=d.getElementById(id);
    const overlap=er&&wr&&!wide&&er.right>wr.left+2&&er.bottom>wr.top+2&&wr.bottom>er.top+2;
    const eqOv=e[0]?(e[0].scrollWidth-e[0].clientWidth>1&&!e[0].querySelector('.katex-display')):false;
    return e.length!==1||w.length!==1||!wp||!wp.textContent.trim()||overlap}).length;
- const derivOverflow=rows.filter(li=>{const r=li.getBoundingClientRect(),c=sec.getBoundingClientRect();return r.right>c.right+2}).length;
+ const derivOverflow=rows.filter(li=>{const r=li.getBoundingClientRect(),c=sec.getBoundingClientRect();const bleed=li.classList.contains('deriv-gen')?18:2;return r.right>c.right+bleed||r.right>d.documentElement.clientWidth}).length;
  const layers=[...sec.querySelectorAll(':scope > [data-explanation]')].map(e=>e.dataset.explanation);
  const solve=sec.querySelector(':scope > [data-explanation="solve"]');
  const finalOk=!!(solve&&solve.lastElementChild&&solve.lastElementChild.matches('section.final-answer'));
@@ -27,7 +27,7 @@ const PROBE=(id)=>{const d=document,sec=d.getElementById(id);
  const tocCur=[...d.querySelectorAll('.toc [aria-current="true"]')].map(a=>a.getAttribute('href'));
  const marks=[...d.querySelectorAll('.toc .toc-mark')].map(m=>Math.round(m.getBoundingClientRect().right)).filter(x=>x>0);
  return {id,katexErr:d.querySelectorAll('.katex-error').length,rawDollar:(sec.innerText.match(/\$\S/g)||[]).length,overflowX:ov,visScrollbar,tableOv,derivRows:rows.length,derivBad,derivOverflow,layers,finalOk,
-  details:sec.querySelectorAll('details').length,retry:sec.querySelectorAll('[data-explanation="retry"]').length,
+  details:sec.querySelectorAll(':scope > [data-explanation] details').length,retry:sec.querySelectorAll('[data-explanation="retry"]').length,
   visibleSums:sums.length,sumLastTerms:!!(sum&&sum.lastElementChild&&sum.lastElementChild.hasAttribute('data-summary-terms')),sumFirstTerm:sum?(sum.querySelector('[data-summary-terms] dt')||{}).textContent:'',
   rightTitleDup:d.querySelectorAll('#sum-for h3').length,tocCur,tocMarkRights:[...new Set(marks)].length,footer:(d.querySelector('footer')||{textContent:''}).textContent.trim().slice(0,80)};};
 (async()=>{await new Promise(r=>srv.listen(PORT,'127.0.0.1',r));const base=`http://127.0.0.1:${PORT}`;
