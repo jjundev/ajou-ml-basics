@@ -28,11 +28,11 @@
     },
     {
       "path": "복습노트/1102/문제설명_1102_PCA.html",
-      "sha256": "2fb0cd1d438ae9448437b2d4448af9e1ab9197341741dcc713a00ff5192bdddb"
+      "sha256": "e79b1445f59100af97fcdc62511c9294c5d233786976630356da5dc649fefcb6"
     },
     {
       "path": "복습노트/1102/.pack/문제설명_1102_PCA.md",
-      "sha256": "3ab1704b2ae5b6cbe5030ec8b88fd6a3d27190b11adcd286c258742eab650c3c"
+      "sha256": "09c540a18942bb4c579e04bbb2eaf3bc47ca82a283e2bdb444929bbba0d6d583"
     },
     {
       "path": ".claude/skills/ml-problem-explain/SKILL.md",
@@ -40,7 +40,7 @@
     },
     {
       "path": ".claude/skills/ml-problem-explain/references/authoring.md",
-      "sha256": "30b23e14fad611325616650fd065b142ab3786b615e6b34a2b6b8ad1096d854a"
+      "sha256": "0988367ed715efb28800601596c97a91bab63b12fe733cb7b09964e2e954f670"
     },
     {
       "path": ".claude/skills/ml-problem-explain/references/verification.md",
@@ -66,17 +66,17 @@
   "source_visual": {
     "status": "pass",
     "reviewer": "redo1205 author agent (Claude, ml-problem-explain redo-1102)",
-    "evidence": "evidence/redo1205_source_visual.md; evidence/redo1205_problem_pdf-01..10.png(복습문제_1102_PCA-문제.pdf 10쪽 전부 렌더링·육안 대조), evidence/redo1205_mml_p113/114/117/118/123/124/143/144(MML Example 4.5/4.6/4.8/4.11, Exercise 4.1/4.3/4.5/4.6/4.7/4.11). 10문항 조건·행렬·소문항 수·원문 인용이 source.json과 일치, 그림 없음. | 1205 재build 이어받음 — 문제 조건·인용·그림 입력 불변(source.json·문제 PDF 해시 동일). evidence/final_answer_1205.md: 변경은 .sum 답 요약 묶음 제목(핵심 답→최종 답)과 소문항별 <p> 분리뿐. 조각에서 공백·<p>를 빼면 제목 외 바이트 동일(스크립트 assert), 발행 HTML에 같은 변환을 적용한 결과가 새 stage HTML과 바이트 동일."
+    "evidence": "evidence/redo1205_source_visual.md; evidence/redo1205_problem_pdf-01..10.png(복습문제_1102_PCA-문제.pdf 10쪽 전부 렌더링·육안 대조), evidence/redo1205_mml_p113/114/117/118/123/124/143/144(MML Example 4.5/4.6/4.8/4.11, Exercise 4.1/4.3/4.5/4.6/4.7/4.11). 10문항 조건·행렬·소문항 수·원문 인용이 source.json과 일치, 그림 없음. | 1205 재build 이어받음 — 문제 조건·인용·그림 입력 불변(source.json·문제 PDF 해시 동일). evidence/final_answer_1205.md: 변경은 .sum 답 요약 묶음 제목(핵심 답→최종 답)과 소문항별 <p> 분리뿐. 조각에서 공백·<p>를 빼면 제목 외 바이트 동일(스크립트 assert), 발행 HTML에 같은 변환을 적용한 결과가 새 stage HTML과 바이트 동일. | 1205 줄 간격: 템플릿 CSS에 `.sum .summary-group > p + p { margin-top: var(--s2) }` 한 줄만 추가. 새 stage HTML과 직전 stage HTML의 차이는 이 CSS 한 줄뿐(diff 확인), 조각·근거 외 입력 불변. 이어받음."
   },
   "browser": {
     "status": "pass",
-    "reviewer": "controller (1205 최종 답 정리) / Chromium(Playwright)",
-    "evidence": "evidence/final1205_sum_check.js → final1205_sum_check.json(all_passed=true), final1205_sum_shots/*.png: 최종 stage를 127.0.0.1:8710으로 제공, 1280×900·375×812 × light/dark에서 요약 패널(필요 시 #toggle-right로 열기)을 문항마다 확인. 최종 답 묶음 1개·핵심 답 0·소문항 수만큼 <p>·각 줄 같은 시작 x·위에서 아래로 쌓임·KaTeX 오류 0·원시 $ 0·넘침 0, 콘솔/페이지 오류 0, 외부 요청 0. 기존 전체 점검 스크립트도 새 stage에 재실행(final1205_browser.*, final1205_shots/)."
+    "reviewer": "controller (1205 최종 답 줄 간격) / Chromium(Playwright)",
+    "evidence": "evidence/spacing1205_sum_check.js → spacing1205_sum_check.json(all_passed=true), spacing1205_sum_shots/*.png: 1280×900·375×812 × light/dark에서 문항마다 최종 답 묶음 1개·소문항별 <p>·같은 시작 x·KaTeX 오류 0·원시 $ 0·넘침 0·콘솔/외부 요청 0, 소문항 줄 사이 간격 ≥ 8px(대부분 8px, 행렬 등 .math-row가 있는 줄은 그 12px 여백과 겹쳐 12px). 1205 줄 간격: 템플릿 CSS에 `.sum .summary-group > p + p { margin-top: var(--s2) }` 한 줄만 추가. 새 stage HTML과 직전 stage HTML의 차이는 이 CSS 한 줄뿐(diff 확인), 조각·근거 외 입력 불변."
   },
   "content": {
     "status": "pass",
     "reviewer": "redo1205 author agent (Claude, ml-problem-explain redo-1102)",
-    "evidence": "evidence/redo1205_rule_checklist.md(문항×새 규칙 7개), evidence/redo1205_handedit_port.md, RUN/audit.md(Critical1·Important6 모두 수정, 미해결0), evidence/redo1205_math_check.py/.txt(SymPy 41항목 PASS), evidence/redo1205_check_vector_derivatives.txt(pass, 미분 문항 없음), evidence/redo1205_independent/(블라인드 결과: 답 일치, P9(c) D 열 순서만 상이—설명은 열 순서·D 순서 대응을 명시). 구역 순서·최종 답 위치·요약/용어/MD 일치 확인. 답 변경 없음. | 1205 재검토(controller (1205 최종 답 정리)): 요약 답 묶음의 문장·수식이 기존과 같고 소문항 표지 위치에서만 줄을 나눴음을 diff로 확인. (a)를 참조하는 본문 문장(1104 p6 \"(a)를 적용해\")은 표지가 아니라 분리하지 않음. evidence/final_answer_1205.md: 변경은 .sum 답 요약 묶음 제목(핵심 답→최종 답)과 소문항별 <p> 분리뿐. 조각에서 공백·<p>를 빼면 제목 외 바이트 동일(스크립트 assert), 발행 HTML에 같은 변환을 적용한 결과가 새 stage HTML과 바이트 동일.",
+    "evidence": "evidence/redo1205_rule_checklist.md(문항×새 규칙 7개), evidence/redo1205_handedit_port.md, RUN/audit.md(Critical1·Important6 모두 수정, 미해결0), evidence/redo1205_math_check.py/.txt(SymPy 41항목 PASS), evidence/redo1205_check_vector_derivatives.txt(pass, 미분 문항 없음), evidence/redo1205_independent/(블라인드 결과: 답 일치, P9(c) D 열 순서만 상이—설명은 열 순서·D 순서 대응을 명시). 구역 순서·최종 답 위치·요약/용어/MD 일치 확인. 답 변경 없음. | 1205 재검토(controller (1205 최종 답 정리)): 요약 답 묶음의 문장·수식이 기존과 같고 소문항 표지 위치에서만 줄을 나눴음을 diff로 확인. (a)를 참조하는 본문 문장(1104 p6 \"(a)를 적용해\")은 표지가 아니라 분리하지 않음. evidence/final_answer_1205.md: 변경은 .sum 답 요약 묶음 제목(핵심 답→최종 답)과 소문항별 <p> 분리뿐. 조각에서 공백·<p>를 빼면 제목 외 바이트 동일(스크립트 assert), 발행 HTML에 같은 변환을 적용한 결과가 새 stage HTML과 바이트 동일. | 1205 줄 간격: 템플릿 CSS에 `.sum .summary-group > p + p { margin-top: var(--s2) }` 한 줄만 추가. 새 stage HTML과 직전 stage HTML의 차이는 이 CSS 한 줄뿐(diff 확인), 조각·근거 외 입력 불변. 이어받음.",
     "items": {
       "p1:a": {
         "status": "pass",
@@ -243,7 +243,7 @@
   "independent": {
     "status": "pass",
     "reviewer": "blind independent checker agent (redo 2026-12-05) + controller comparison",
-    "evidence": "evidence/redo1205_independent/out/independent.md, solve.py, solve_output.txt (blind: problems-only.json + 문제 PDF + 이론 자료만 사용, 정답·조각 미열람). 32개 소문항 모두 참고 답·저작 최종 답과 일치(sympy exact). P9(c)는 D 대각 순서만 P의 열 순서에 따라 다르며 같은 분해. | 1205 재build 이어받음 — 정답·풀이 본문 불변, blind 근거 파일 동일. evidence/final_answer_1205.md: 변경은 .sum 답 요약 묶음 제목(핵심 답→최종 답)과 소문항별 <p> 분리뿐. 조각에서 공백·<p>를 빼면 제목 외 바이트 동일(스크립트 assert), 발행 HTML에 같은 변환을 적용한 결과가 새 stage HTML과 바이트 동일.",
+    "evidence": "evidence/redo1205_independent/out/independent.md, solve.py, solve_output.txt (blind: problems-only.json + 문제 PDF + 이론 자료만 사용, 정답·조각 미열람). 32개 소문항 모두 참고 답·저작 최종 답과 일치(sympy exact). P9(c)는 D 대각 순서만 P의 열 순서에 따라 다르며 같은 분해. | 1205 재build 이어받음 — 정답·풀이 본문 불변, blind 근거 파일 동일. evidence/final_answer_1205.md: 변경은 .sum 답 요약 묶음 제목(핵심 답→최종 답)과 소문항별 <p> 분리뿐. 조각에서 공백·<p>를 빼면 제목 외 바이트 동일(스크립트 assert), 발행 HTML에 같은 변환을 적용한 결과가 새 stage HTML과 바이트 동일. | 1205 줄 간격: 템플릿 CSS에 `.sum .summary-group > p + p { margin-top: var(--s2) }` 한 줄만 추가. 새 stage HTML과 직전 stage HTML의 차이는 이 CSS 한 줄뿐(diff 확인), 조각·근거 외 입력 불변. 이어받음.",
     "items": {
       "p1:a": {
         "status": "pass",
@@ -580,6 +580,18 @@
     ".pack/자료_문제설명_1102_PCA/evidence/source_visual/problem_pdf_p7.png": "bda60243e8df01b62ce083dd671f3d30177d8faabf8bbc8bba3f18830c962cca",
     ".pack/자료_문제설명_1102_PCA/evidence/source_visual/problem_pdf_p8.png": "54f145d4ca19b20600472788b0960621ee0fd68b4c96e23a056b76dda94bd8cf",
     ".pack/자료_문제설명_1102_PCA/evidence/source_visual/problem_pdf_p9.png": "7b48939d954aa41335f74ed1adc62c4b1bc50b43ef80019bcd9a3f393ea57b72",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_check.js": "184074dc000dc51c787dad28949f6fcfdea20643651e55ed6d4a98255640f85a",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_check.json": "935f8991cfe0c5f4031bb3273f8a97fc01f82ecd3c48ca5183919e83011389d4",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p1.png": "7caf0ef384727e48571eadfaa35cdf74c1a049f1084841e320868ae7a25b0265",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p10.png": "af2d3907397d719f1bbbd886f94d726fabe341bdd25a9d5c28321f2ae5ea8ba3",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p2.png": "36f3bf5bd5ead98fe0194d83a5ef3ee6c0da2f76e99e617574796feba168fc1b",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p3.png": "33bd179b2c89262db89481e0267a7e66e7b5bb9ab991922378a12d7abc17fe87",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p4.png": "82978a2035aefb84f5d74aea2c86b2d683a56f34e83a7f6084bbcba6044c421d",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p5.png": "4d1b5d093e38127ef8126c1d1496c2817f376680b2d90e162b67f3e02cf32389",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p6.png": "3f2808fde98e33ee761648cc4e1d05897e00b04dd599045c2bd376804d8a0156",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p7.png": "e34357e64335cfd9464d285ac6cbf993a7667a6203092d219d5f095b1b366997",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p8.png": "0eb803a5a1240351f1ac21714f968bd3f34882e9d397f8f9080dfc20d5719f71",
+    ".pack/자료_문제설명_1102_PCA/evidence/spacing1205_sum_shots/1102-PCA-p9.png": "c37f40f59b28df16fa4d31d025376902e7082caf4c1e6cb2c20bb9e02d1300e2",
     ".pack/자료_문제설명_1102_PCA/evidence/streamline_browser_check.py": "2c1cf2de0590ea6bdbe061f25a2256b12f635fb6b7ef3229231810aed37534a4",
     ".pack/자료_문제설명_1102_PCA/evidence/streamline_content.md": "febfe261b29059cfd61af0949eced69600826cc6a636b0963f4741b451fb6077",
     ".pack/자료_문제설명_1102_PCA/fragments/p1.html": "02f575a19bcf1516f8f4036d964b4fbdecded495ee10078742a414817a061761",
@@ -593,7 +605,7 @@
     ".pack/자료_문제설명_1102_PCA/fragments/p8.html": "7446f1230839de84b92faaddf131ccc04f1ecaadf918f25892a1e04a061601c2",
     ".pack/자료_문제설명_1102_PCA/fragments/p9.html": "f74c9133241a8c5b85adb0c97b984a8deec40576bde9498fefb2143209531979",
     ".pack/자료_문제설명_1102_PCA/template-provenance.json": "e64248c5ec7a72739800feabb5e51c6dc6afd73ba2af33fb938ef31035864ab1",
-    "문제설명_1102_PCA.html": "e79b1445f59100af97fcdc62511c9294c5d233786976630356da5dc649fefcb6",
-    ".pack/자료_문제설명_1102_PCA/manifest.json": "949fcab240f834691a8c7661f12f82930c9fae7de4f9e75324b5b0b04b243796"
+    "문제설명_1102_PCA.html": "994218dbb3090bea1955a320b47fa94c740a8cb26bfc15b6b0c9251acaaba3b1",
+    ".pack/자료_문제설명_1102_PCA/manifest.json": "b7304a47e827b92d25acf590ba6fcfb5c3f5e490fe62461abcbe0eaeac16a481"
   }
 }
