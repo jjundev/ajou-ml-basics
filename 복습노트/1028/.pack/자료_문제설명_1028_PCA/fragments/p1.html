@@ -1,10 +1,11 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) $\mathbf{x}=[4,-7]^\top$와 (b) $\tilde{\mathbf{x}}=[0,z]^\top$를 표준기저 $(\mathbf{e}_1,\mathbf{e}_2)$의 선형결합으로 쓰고, $\tilde{\mathbf{x}}$를 기억할 때 저장할 수 하나를 고르며, (c) 이런 벡터 전체의 집합 $U$를 생성하는 벡터와 (d) $\dim(U)$를 구해요.</p>
+  <p>직관적으로는 평면 $\mathbb{R}^2$ 안에서 세로축 한 줄 위에만 놓이는 점들이라, 어느 점인지 말하려면 그 축 위의 눈금 하나면 충분한 상황이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>표준기저 $\mathbf{e}_1=[1,0]^\top$, $\mathbf{e}_2=[0,1]^\top$에서는 벡터의 성분이 곧 선형결합의 계수(좌표)예요. 정규직교 기저 $\mathbf{B}$($\mathbf{B}^\top\mathbf{B}=\mathbf{I}$)에 대해 code는 $\mathbf{z}=\mathbf{B}^\top\tilde{\mathbf{x}}$로 읽어요(<a href="정리노트_1028_PCA.html#s4-code">4.2 code: 정규직교 기저의 좌표</a>). $U=\operatorname{span}[\mathbf{v}]$는 양방향 포함으로 보이고, 차원은 기저(일차독립인 생성 벡터 묶음)의 벡터 개수예요.</p>
+  <p>표준기저 $\mathbf{e}_1=[1,0]^\top$, $\mathbf{e}_2=[0,1]^\top$에서는 벡터의 성분이 곧 선형결합의 계수(좌표)예요. 정규직교 기저 $\mathbf{B}$($\mathbf{B}^\top\mathbf{B}=\mathbf{I}$)에 대해 code는 $\mathbf{z}=\mathbf{B}^\top\tilde{\mathbf{x}}$로 읽어요. 이때 $\tilde{\mathbf{x}}$는 주어진 벡터(고정값), $\mathbf{B}=\mathbf{e}_2$는 좌표를 읽는 기준축(도구), $z$는 읽어낼 수(미지수)예요(<a href="정리노트_1028_PCA.html#s4-code">4.2 code: 정규직교 기저의 좌표</a>). $U=\operatorname{span}[\mathbf{v}]$는 양방향 포함으로 보이고, 차원은 기저(일차독립인 생성 벡터 묶음)의 벡터 개수예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -24,7 +25,7 @@
   </div>
   <div data-subpart="c">
     <h4>(c) $U$를 생성하는 벡터</h4>
-    <p>(b)에 의해 $U$의 모든 원소 $[0,z]^\top$는 $z\,\mathbf{e}_2$이고, 반대로 임의의 배수 $t\,\mathbf{e}_2=[0,t]^\top$도 첫 성분이 $0$이라 $U$에 속해요. 따라서 $U=\operatorname{span}[\mathbf{e}_2]$예요.</p>
+    <p>$U$의 원소에서 자유롭게 변하는 수는 $z$ 하나뿐이니, 열벡터를 그 자유변수 덩어리로 묶으면 $[0,z]^\top=z\,[0,1]^\top=z\,\mathbf{e}_2$예요. 즉 $U$의 모든 원소는 $\mathbf{e}_2$의 배수이고, 반대로 임의의 배수 $t\,\mathbf{e}_2=[0,t]^\top$도 첫 성분이 $0$이라 $U$에 속해요. 따라서 $U=\operatorname{span}[\mathbf{e}_2]$예요.</p>
   </div>
   <div data-subpart="d">
     <h4>(d) $U$의 차원</h4>
@@ -59,7 +60,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$\tilde{\mathbf{x}}\in\mathbb{R}^2$라고 숫자 두 개를 저장해야 하는 것은 아니에요. 벡터가 놓인 공간 차원($2$)과 부분공간 차원($1$)은 달라요. 또 $\mathbf{x}=[4,-7]^\top\notin U$이므로 (a)의 계수 $-7$을 (b)의 code $z$로 쓰면 틀려요.</p>
+  <p>$\tilde{\mathbf{x}}\in\mathbb{R}^2$라고 숫자 두 개를 저장해야 하는 것은 아니에요. 벡터가 놓인 공간 차원($2$)과 부분공간 차원($1$)은 달라요. 예를 들어 $[0,3]^\top$과 $[0,-5]^\top$의 첫 성분 $0$은 늘 같아서 저장해도 구별에 쓰이는 정보가 없어요. 또 $\mathbf{x}=[4,-7]^\top\notin U$이므로 (a)의 계수 $-7$을 (b)의 code $z$로 쓰면 틀려요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>표준기저에서는 성분이 곧 계수예요. 정규직교 기저 $\mathbf{B}$에 대한 code는 $\mathbf{z}=\mathbf{B}^\top\mathbf{x}$예요.</p></div>

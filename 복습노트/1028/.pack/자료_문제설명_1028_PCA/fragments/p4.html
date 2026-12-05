@@ -1,10 +1,12 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) $\mathbf{x}^\top\mathbf{A}_1\mathbf{x}$와 (b) $\mathbf{x}^\top\mathbf{A}_2\mathbf{x}$를 완전제곱 꼴로 바꿔 두 대칭행렬이 모든 $\mathbf{x}\ne\mathbf{0}$에서 $\mathbf{x}^\top\mathbf{A}\mathbf{x}&gt;0$(양의 정부호)인지 판정하고, 아니라면 $\mathbf{x}^\top\mathbf{A}_2\mathbf{x}&lt;0$인 반례 $\mathbf{x}$를 하나 찾아요.</p>
+  <p>직관적으로는 $\mathbf{x}^\top\mathbf{A}\mathbf{x}$의 그래프가 원점에서만 바닥에 닿고 어느 방향으로 가도 올라가는 그릇인지, 아니면 어떤 방향으로는 아래로 꺼지는지 확인하는 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>대칭행렬의 이차형식 $\mathbf{x}^\top\mathbf{A}\mathbf{x}=a_{11}x_1^2+2a_{12}x_1x_2+a_{22}x_2^2$를 제곱의 합·차로 바꾸면 모든 $\mathbf{x}\ne\mathbf{0}$에서의 부호를 판정할 수 있어요(<a href="정리노트_1028_PCA.html#s3-data-cov">3.2 데이터 행렬과 표본 공분산 행렬</a>). 실수 제곱은 항상 $0$ 이상이고, 제곱의 합이 $0$이려면 각 항이 모두 $0$이어야 해요.</p>
+  <p>대칭행렬의 이차형식 $\mathbf{x}^\top\mathbf{A}\mathbf{x}=a_{11}x_1^2+2a_{12}x_1x_2+a_{22}x_2^2$를 제곱의 합·차로 바꾸면 모든 $\mathbf{x}\ne\mathbf{0}$에서의 부호를 판정할 수 있어요(<a href="정리노트_1028_PCA.html#s3-data-cov">3.2 데이터 행렬과 표본 공분산 행렬</a>). 실수 제곱은 항상 $0$ 이상이고, 제곱의 합이 $0$이려면 각 항이 모두 $0$이어야 해요. 행렬 $\mathbf{A}$는 주어진 고정값, $\mathbf{x}$는 $\mathbf{0}$이 아닌 모든 벡터를 대표하는 변수이고, 반례 $\mathbf{x}$는 (b)에서 찾을 미지수예요.</p>
+  <p>판정은 두 갈래예요. $a_{11}&gt;0$일 때 $x_1$이 든 항을 $a_{11}\bigl(x_1+\frac{a_{12}}{a_{11}}x_2\bigr)^2$으로 묶으면 $x_2^2$의 계수 $a_{22}-\frac{a_{12}^2}{a_{11}}$가 남아요. 이 계수가 양수면 두 제곱의 계수가 모두 양수라 양의 정부호예요. $0$ 이하이면 괄호를 $0$으로 만들고 $x_2\ne0$으로 고른 $\mathbf{x}$에서 값이 $0$ 이하가 되어 양의 정부호가 아니며, 음수일 때는 그 $\mathbf{x}$가 바로 $\mathbf{x}^\top\mathbf{A}\mathbf{x}&lt;0$인 반례예요. ($a_{11}\le0$이면 $\mathbf{x}=[1,0]^\top$에서 값이 $a_{11}\le0$이라 바로 양의 정부호가 아니에요.)</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -24,7 +26,7 @@
     <h4>(b) $\mathbf{x}^\top\mathbf{A}_2\mathbf{x}$와 반례</h4>
     <p>$\mathbf{A}_2$는 $(2,2)$ 성분이 $0$이므로 $x_2^2$ 항이 빠져 $\mathbf{x}^\top\mathbf{A}_2\mathbf{x}=4x_1^2+4x_1x_2$예요. 같은 제곱 $(2x_1+x_2)^2$을 만들면 $x_2^2$을 빼야 해요.</p>
     $$\mathbf{x}^\top\mathbf{A}_2\mathbf{x}=(2x_1+x_2)^2-x_2^2$$
-    <p>$2x_1+x_2=0$이고 $x_2\ne0$이 되도록 $\mathbf{x}=[1,-2]^\top$를 택하면 $\mathbf{x}^\top\mathbf{A}_2\mathbf{x}=0-(-2)^2=-4&lt;0$이에요. 따라서 $\mathbf{A}_2$는 양의 정부호가 아니에요.</p>
+    <p>음수를 만들려면 양수 쪽 제곱을 $0$으로 지워요. $2x_1+x_2=0$에서 $x_1=-\frac{1}{2}x_2$이고 $x_2$는 자유변수라, 열벡터에 대입해 묶으면 $\mathbf{x}=\begin{bmatrix}-\frac{1}{2}x_2\\x_2\end{bmatrix}=x_2\begin{bmatrix}-\frac{1}{2}\\1\end{bmatrix}$이고 이때 값은 $-x_2^2$예요. 따라서 $x_2\ne0$인 이 방향의 벡터는 모두 반례이고, 정수가 되도록 $x_2=-2$, 곧 $\mathbf{x}=[1,-2]^\top$를 택하면 $\mathbf{x}^\top\mathbf{A}_2\mathbf{x}=0-(-2)^2=-4&lt;0$이에요. 따라서 $\mathbf{A}_2$는 양의 정부호가 아니에요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
@@ -45,7 +47,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>비대각 성분 $2$가 $(1,2)$와 $(2,1)$ 두 곳에 있으므로 교차항 계수는 $2+2=4$예요. 또 행렬 성분이 모두 $0$ 이상이거나 몇 점에서 양수여도 양의 정부호가 아니며, $\mathbf{x}=[0,1]^\top$은 값이 $0$이지만 문제는 음수가 되는 $\mathbf{x}$를 요구해요.</p>
+  <p>비대각 성분 $2$가 $(1,2)$와 $(2,1)$ 두 곳에 있으므로 교차항 계수는 $2+2=4$예요. 또 행렬 성분이 모두 $0$ 이상이거나 몇 점에서 양수여도 양의 정부호가 아니에요. $\mathbf{A}_2$는 성분이 모두 $0$ 이상이고 $\mathbf{x}=[1,0]^\top$에서 값이 $4&gt;0$이지만 $[1,-2]^\top$에서는 $-4$예요. 그리고 $\mathbf{x}=[0,1]^\top$은 값이 $0$이지만 문제는 음수가 되는 $\mathbf{x}$를 요구해요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>대칭행렬의 이차형식 $\mathbf{x}^\top\mathbf{A}\mathbf{x}$를 완전제곱으로 바꿔 모든 $\mathbf{x}\ne\mathbf{0}$에서 양수인지 판정해요.</p></div>

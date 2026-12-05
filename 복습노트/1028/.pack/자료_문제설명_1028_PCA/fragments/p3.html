@@ -1,10 +1,12 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) $\mathbf{x}$를 기저 $(\mathbf{b}_1,\mathbf{b}_2)$의 좌표로 나타내요. (b) 두 기저 벡터의 길이가 각각 1인지 판정해요.</p>
+  <p>직관적으로는 같은 점 $\mathbf{x}$를 표준 눈금 대신 비스듬히 놓인 새 눈금 $\mathbf{b}_1,\mathbf{b}_2$로 다시 읽는 상황이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>새 기저 좌표는 $\mathbf{x}$를 만드는 선형결합의 계수예요. 길이가 1인지는 $\mathbf{b}_i^\top\mathbf{b}_i=1$로 판정해요.</p>
+  <p>새 기저 좌표는 $\mathbf{x}$를 만드는 선형결합의 계수예요. $\mathbf{x}$와 $\mathbf{b}_1,\mathbf{b}_2$는 주어진 고정값이고, 구할 미지수는 계수 $\lambda_1,\lambda_2$예요.</p>
+  <p>길이가 1인지는 $\mathbf{b}_i^\top\mathbf{b}_i=1$로 판정해요. 성립하면 정규화돼 있고, 성립하지 않으면 정규화돼 있지 않으며 $\mathbf{b}_i/\|\mathbf{b}_i\|$로 나눠야 길이 1이 돼요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -15,11 +17,12 @@
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
     <h4>(a) 새 기저에서의 좌표</h4>
-    <p>좌표는 $[2,3]^\top$이에요. $\lambda_1+\lambda_2=5$와 $-\lambda_1+\lambda_2=1$을 더하면 $\lambda_2=3$, 첫 식에 넣으면 $\lambda_1=2$예요.</p>
+    <p>성분별로 쓰면 $\lambda_1+\lambda_2=5$와 $-\lambda_1+\lambda_2=1$이에요. 둘째 식의 $-\lambda_1$을 없애려고 첫 식을 그대로($+1$배) 더하면 $2\lambda_2=6$, 곧 $\lambda_2=3$이고, 첫 식에 넣으면 $\lambda_1=2$예요. 따라서 좌표는 $[2,3]^\top$이에요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 정규화 판정</h4>
-    <p>두 벡터 모두 정규화돼 있지 않아요. 길이 제곱이 각각 $1^2+1^2=2$예요.</p>
+    <p>길이 제곱이 $\mathbf{b}_1^\top\mathbf{b}_1=1^2+(-1)^2=2$, $\mathbf{b}_2^\top\mathbf{b}_2=1^2+1^2=2$로 1이 아니므로 두 벡터 모두 정규화돼 있지 않아요(길이 $\sqrt{2}$).</p>
+    <p>이 길이 제곱 $2$가 좌표 읽기에 끼어드는 곳도 확인해 둬요. 두 벡터가 직교라서 좌표는 $\lambda_i=\dfrac{\mathbf{b}_i^\top\mathbf{x}}{\|\mathbf{b}_i\|^2}$인데, 분모의 $\|\mathbf{b}_i\|$ 두 개는 역할이 달라요. 하나는 $\mathbf{b}_i^\top\mathbf{x}$를 $\mathbf{b}_i$ 방향 그림자 길이 $\frac{\mathbf{b}_i^\top\mathbf{x}}{\|\mathbf{b}_i\|}$로 바꾸고, 다른 하나는 그 길이를 단위방향이 아닌 $\mathbf{b}_i$의 배수로 바꿔요. 그래서 $\lambda_1=\frac{4}{2}=2$, $\lambda_2=\frac{6}{2}=3$으로 (a)와 같아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
@@ -39,13 +42,13 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>두 벡터는 직교하지만 길이가 $\sqrt{2}$예요. $\mathbf{B}=[\mathbf{b}_1,\mathbf{b}_2]$일 때 $\mathbf{B}^\top\mathbf{x}$를 그대로 좌표로 읽으면 틀려요.</p>
+  <p>두 벡터는 직교하지만 길이가 $\sqrt{2}$예요. $\mathbf{B}=[\mathbf{b}_1,\mathbf{b}_2]$일 때 $\mathbf{B}^\top\mathbf{x}=[4,6]^\top$를 그대로 좌표로 읽으면 틀려요. 실제로 $4\mathbf{b}_1+6\mathbf{b}_2=[10,2]^\top\neq\mathbf{x}$로 $\|\mathbf{b}_i\|^2=2$배만큼 커져요. 이 지름길은 $\mathbf{B}^\top\mathbf{B}=\mathbf{I}$인 정규직교 기저에서만 맞아요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>좌표는 선형결합의 계수예요. 정규화 여부는 $\mathbf{b}_i^\top\mathbf{b}_i=1$로 판정해요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\lambda_1[1,-1]^\top+\lambda_2[1,1]^\top=[5,1]^\top$의 성분을 맞춰요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) 좌표는 $[2,3]^\top$이에요. (b) 두 벡터 모두 길이가 $\sqrt{2}$예요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$2\mathbf{b}_1+3\mathbf{b}_2=[5,1]^\top$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>직교해도 길이가 1이 아니면 $\mathbf{B}^\top\mathbf{x}$로 좌표를 바로 읽을 수 없어요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>직교해도 길이가 1이 아니면 $\mathbf{B}^\top\mathbf{x}$로 좌표를 바로 읽을 수 없어요. 좌표는 $\mathbf{b}_i^\top\mathbf{x}/\|\mathbf{b}_i\|^2$이고, $\|\mathbf{b}_i\|$ 하나는 그림자 길이, 다른 하나는 $\mathbf{b}_i$ 배수로 바꾸는 데 써요.</p></div>
 </div>
 <section data-problem-panel="provenance"><h4>출제 근거</h4><p>MML Example 2.20 ($\mathbf{x}$를 $[2,3]^T$에서 $[5,1]^T$로 바꾼 변형). 교과서 51쪽(PDF 57쪽), Figure 2.9.</p><p>관련 정리노트: 1028 4.1 직교 원리로 다시 보는 사영, 4.2 code: 정규직교 기저의 좌표.</p></section><section data-problem-panel="terms" data-summary-terms=""><h4>용어</h4><dl class="terms"><dt>기저(basis)</dt><dd>공간을 생성하는 일차독립 벡터 묶음이에요. 여기서는 $(\mathbf{b}_1,\mathbf{b}_2)$가 $\mathbb{R}^2$의 기저예요.</dd><dt>좌표(coordinate)</dt><dd>기저 벡터에 곱해 더하면 그 벡터가 되는 계수예요. 같은 벡터라도 기저가 바뀌면 좌표가 달라져요.</dd><dt>표준기저(canonical basis)</dt><dd>$\mathbf{e}_1=[1,0]^T$, $\mathbf{e}_2=[0,1]^T$예요. 이 기저에서는 성분이 곧 좌표예요.</dd><dt>길이(norm)·정규화(normalization)</dt><dd>$\|\mathbf{b}\|=\sqrt{\mathbf{b}^T\mathbf{b}}$예요. 길이가 1이면 정규화돼 있다고 해요.</dd><dt>사영 계수(projection coefficients)</dt><dd>$\boldsymbol{\lambda}=(\mathbf{B}^T\mathbf{B})^{-1}\mathbf{B}^T\mathbf{x}$예요. $\mathbf{B}$는 기저 벡터를 열로 모은 $2\times2$ 행렬이고, $\mathbf{x}$가 열공간 안에 있으면 좌표와 같아요.</dd><dt>정규직교 기저(orthonormal basis)</dt><dd>서로 직교하고 각 길이가 1인 기저예요. 이때만 $\mathbf{B}^T\mathbf{B}=\mathbf{I}$라서 code $\mathbf{B}^T\mathbf{x}$가 좌표와 같아요.</dd></dl></section>
