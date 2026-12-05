@@ -1,11 +1,13 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>$2\times 3$ 행렬 $\mathbf A$의 SVD $\mathbf A=\mathbf U\mathbf\Sigma\mathbf V^\top$를 작은 $2\times 2$ 행렬 $\mathbf A\mathbf A^\top$에서 시작해 (a) $\sigma_i,\mathbf u_i$, (b) $\mathbf v_1,\mathbf v_2$, (c) $\mathbf v_3$와 $\mathbf V$, (d) $\mathbf A\mathbf v_3=\mathbf 0$ 판정 순으로 구해요.</p>
+  <p>기하로 보면 $\mathbf A$는 $\mathbb R^3$을 $\mathbb R^2$로 보내므로 적어도 한 방향은 $0$으로 납작해져야 해요. 그 방향이 $\mathbf v_3$이고, (d)는 이 납작해지는 방향이 $\mathbf\Sigma$의 0열과 맞는지 보는 거예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>$\mathbf A\mathbf A^\top=\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top)\mathbf U^\top$($\mathbf V^\top\mathbf V=\mathbf I_3$)이므로 $\mathbf U$의 열 $\mathbf u_i$는 $\mathbf A\mathbf A^\top$의 단위 고유벡터, 대각값 $\sigma_1^2,\sigma_2^2$이 고윳값이에요(<a href="정리노트_1104_PCA_Part2.html#s2-svd">데이터의 SVD에서 주성분 찾기</a>).</p>
-  <p>$\mathbf A^\top\mathbf U=\mathbf V\mathbf\Sigma^\top$에서 $\sigma_i&gt;0$ 열은 $\mathbf v_i=\mathbf A^\top\mathbf u_i/\sigma_i$로 구하고, 나머지 열 $\mathbf v_3$은 $\mathbf v_1,\mathbf v_2$에 모두 직교인 단위벡터로 채워요.</p>
+  <p>$\mathbf A^\top\mathbf U=\mathbf V\mathbf\Sigma^\top$에서 $\sigma_i&gt;0$ 열은 $\mathbf v_i=\mathbf A^\top\mathbf u_i/\sigma_i$로 구하고, 나머지 열 $\mathbf v_3$은 대응하는 $\mathbf u_3$·양의 $\sigma_3$이 없어 나눗셈 대신 $\mathbf v_1,\mathbf v_2$에 모두 직교인 단위벡터로 채워요.</p>
+  <p>기호 배역: $\mathbf A$는 고정값, $\sigma_i,\mathbf u_i,\mathbf v_i$는 구할 미지수, 작은 $\mathbf A\mathbf A^\top$은 $\mathbf u_i$와 $\sigma_i^2$를 꺼내는 계산 도구예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -22,7 +24,7 @@
         <li class="deriv-gen"><div class="deriv-eq">$$\begin{aligned}\lambda_1&amp;=25\implies\sigma_1=5,\\\lambda_2&amp;=9\implies\sigma_2=3\end{aligned}$$</div><div class="deriv-why"><p>양의 제곱근이 특잇값이에요</p></div></li>
       </ol>
     </div>
-    <p>$(\mathbf A\mathbf A^\top-\lambda\mathbf I)(x,y)^\top=\mathbf 0$의 첫째 행에 $\lambda_1=25$를 넣으면 $-8x+8y=0$($y=x$), $\lambda_2=9$를 넣으면 $8x+8y=0$($y=-x$)이에요. 길이 $\sqrt2$로 나눠요.</p>
+    <p>$(\mathbf A\mathbf A^\top-\lambda\mathbf I)(x,y)^\top=\mathbf 0$의 첫째 행에 $\lambda_1=25$를 넣으면 $-8x+8y=0$이라 $y=x$, $(x,x)^\top=x(1,1)^\top$이고, $\lambda_2=9$를 넣으면 $8x+8y=0$이라 $y=-x$, $(x,-x)^\top=x(1,-1)^\top$이에요. 자유변수 $x=1$로 덩어리를 꺼내 길이 $\sqrt2$로 나눠요.</p>
     $$\mathbf u_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\qquad\mathbf u_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix}$$
   </div>
   <div data-subpart="b">
@@ -36,7 +38,7 @@
   </div>
   <div data-subpart="c">
     <h4>(c) 셋째 열 $\mathbf v_3$과 행렬 $\mathbf V$</h4>
-    <p>$\mathbf v_3\propto (a,b,c)^\top$가 $\mathbf v_1,\mathbf v_2$에 직교하려면 $a+b=0$, $a-b+4c=0$이에요. $b=-a$를 넣으면 $c=-a/2$이므로 $a=2$를 택해 $(2,-2,-1)^\top$을 길이 $\sqrt{4+4+1}=3$으로 나눠요.</p>
+    <p>$\mathbf v_3\propto (a,b,c)^\top$가 $\mathbf v_1,\mathbf v_2$에 직교하려면 $a+b=0$, $a-b+4c=0$이에요. 첫 식의 $b=-a$를 둘째 식에 넣으면 $a+a+4c=0$, 곧 $c=-a/2$예요. 자유변수 $a$로 묶으면 $(a,-a,-a/2)^\top=\frac a2(2,-2,-1)^\top$이므로 $a=2$로 덩어리 $(2,-2,-1)^\top$을 꺼내 길이 $\sqrt{4+4+1}=3$으로 나눠요.</p>
     $$\mathbf v_3=\frac13\begin{bmatrix}2\\-2\\-1\end{bmatrix},\qquad\mathbf V=\begin{bmatrix}\frac{1}{\sqrt2}&\frac{1}{3\sqrt2}&\frac23\\\frac{1}{\sqrt2}&-\frac{1}{3\sqrt2}&-\frac23\\0&\frac{4}{3\sqrt2}&-\frac13\end{bmatrix}$$
   </div>
   <div data-subpart="d">
@@ -60,7 +62,7 @@
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 검산</h4>
-    <p>$\mathbf A\mathbf A^\top\mathbf u_1=25\mathbf u_1$, $\mathbf A\mathbf A^\top\mathbf u_2=9\mathbf u_2$이고 $\mathbf u_1^\top\mathbf u_2=0$이에요.</p>
+    <p>$\mathbf A\mathbf A^\top\mathbf u_1=25\mathbf u_1$, $\mathbf A\mathbf A^\top\mathbf u_2=9\mathbf u_2$이고 $\mathbf u_1^\top\mathbf u_2=0$이에요. 원소 제곱합도 $\|\mathbf A\|_F^2=9+4+4+4+9+4=34=\sigma_1^2+\sigma_2^2$로 맞아요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 검산</h4>
@@ -78,13 +80,14 @@
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
   <p>$\mathbf v_1,\mathbf v_2$는 $\mathbf A^\top\mathbf u_i/\sigma_i$로 $\mathbf u_i$와 부호 짝을 맞춰 구해야 해요. 또 양의 특잇값이 2개뿐이라 $\mathbf v_3$는 나눗셈이 아니라 직교 조건으로 구해요.</p>
+  <p>최소 반례로, $\mathbf A^\top\mathbf A$의 고유벡터라는 이유만으로 $-\mathbf v_2$를 고르면 $5\mathbf u_1\mathbf v_1^\top+3\mathbf u_2(-\mathbf v_2)^\top=\begin{bmatrix}2&amp;3&amp;-2\\3&amp;2&amp;2\end{bmatrix}\ne\mathbf A$로 두 행이 뒤바뀌어요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf A\mathbf A^\top=\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top)\mathbf U^\top$이고 $\sigma_i&gt;0$이면 $\mathbf v_i=\mathbf A^\top\mathbf u_i/\sigma_i$예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf A\mathbf A^\top=\begin{bmatrix}17&8\\8&17\end{bmatrix}$의 특성방정식을 세워요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $\sigma_1=5,\sigma_2=3$, $\mathbf u_1=\frac{1}{\sqrt2}(1,1)^\top$, $\mathbf u_2=\frac{1}{\sqrt2}(1,-1)^\top$. (b) $\mathbf v_1=\frac{1}{\sqrt2}(1,1,0)^\top$, $\mathbf v_2=\frac{1}{3\sqrt2}(1,-1,4)^\top$. (c) $\mathbf v_3=\frac13(2,-2,-1)^\top$. (d) $\mathbf A\mathbf v_3=\mathbf 0$으로 $\mathbf\Sigma$의 0열과 일치해요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$5\mathbf u_1\mathbf v_1^\top+3\mathbf u_2\mathbf v_2^\top=\mathbf A$이고 $\mathbf V$가 정규직교행렬이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$\mathbf v_1,\mathbf v_2$는 $\mathbf u_i$와 부호를 맞추고, $\mathbf v_3$는 직교 조건으로 구해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\mathbf v_1,\mathbf v_2$는 $\mathbf u_i$와 부호를 맞추고(따로 고른 $-\mathbf v_2$면 두 행이 뒤바뀜), $\mathbf v_3$는 직교 조건으로 구해요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

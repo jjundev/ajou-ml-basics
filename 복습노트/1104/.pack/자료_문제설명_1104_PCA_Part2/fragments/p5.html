@@ -1,16 +1,18 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>$4\times 3$ 영화 평점 행렬 $\mathbf A$의 SVD에서 (a) 첫째 층의 Chandra 열, (b) 랭크 2 근사 $\hat{\mathbf A}(2)$의 Chandra 열과 실제 평점 $(1,0,5,4)^\top$ 비교, (c) 셋째 층을 버려도 되는지 제곱오차 비율로 판정해요.</p>
+  <p>상황으로 보면 각 층 $\sigma_i\mathbf u_i\mathbf v_i^\top$은 “어떤 영화 묶음($\mathbf u_i$)을 어떤 관객 묶음($\mathbf v_i$)이 좋아하는가”를 담은 취향 패턴 하나이고, 랭크 2 근사는 힘이 센 패턴 두 개만 남겨 평점표를 다시 그리는 거예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>외적 $\mathbf u_i\mathbf v_i^\top$의 $j$번째 열은 $\mathbf v_i$의 $j$번째 성분을 곱한 $v_{i,j}\mathbf u_i$예요. Chandra는 셋째 열($j=3$)이므로 $i$번째 층 $\sigma_i\mathbf u_i\mathbf v_i^\top$의 Chandra 열은 $\sigma_i v_{i,3}\mathbf u_i$예요.</p>
   <p>버린 셋째 층의 Frobenius 제곱오차는 $\|\mathbf A-\hat{\mathbf A}(2)\|_F^2=\sigma_3^2$이므로, 원 행렬의 전체 제곱합 $\|\mathbf A\|_F^2$과 비교해 버릴 만한지 판정해요(<a href="정리노트_1104_PCA_Part2.html#s2-low-rank">작은 행렬 두 개로 데이터 복원하기</a>).</p>
+  <p>기호 배역: $\sigma_i,\mathbf u_i,\mathbf v_i$는 주어진 고정값, 구할 것은 Chandra 열(네 값), 열 추출식 $\sigma_iv_{i,3}\mathbf u_i$는 계산 도구예요. (c)는 두 갈래로 판정해요. 버리는 제곱오차 $\sigma_3^2$가 $\|\mathbf A\|_F^2$에서 차지하는 비율이 정한 허용치보다 작으면 버리고, 크면 남겨요. 일반적으로는 가장 작은 특잇값부터 $\sigma_i^2$를 더해 버린 비율이 허용치 안에 드는 곳까지 잘라요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
   $$\sigma_1 v_{1,3}=9.6438\times(-0.1811)\approx -1.7465$$
-  <p>계산한 계수를 $\mathbf u_1$의 네 성분에 곱해 첫째 층 Chandra 열을 구한 뒤, 둘째 층을 더해 비교해요.</p>
+  <p>표준 절차는 $4\times 3$ 외적 $\sigma_1\mathbf u_1\mathbf v_1^\top$ 전체를 만든 뒤 셋째 열을 읽는 것이에요. 셋째 열은 네 성분 모두에 같은 수 $\sigma_1v_{1,3}$이 곱해진 $\sigma_1v_{1,3}\mathbf u_1$이라 이 계수만 먼저 구해도 같은 값이에요. 계산한 계수를 $\mathbf u_1$의 네 성분에 곱해 첫째 층 Chandra 열을 구한 뒤, 둘째 층을 더해 비교해요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
@@ -71,19 +73,19 @@
   </div>
   <div data-subpart="c">
     <h4>(c) 검산</h4>
-    <p>$\sigma_1^2+\sigma_2^2+\sigma_3^2\approx 93.003+40.499+0.498=134.000$으로 전체 원소 제곱합 $134$와 맞아요.</p>
+    <p>$\sigma_1^2+\sigma_2^2+\sigma_3^2\approx 93.003+40.499+0.498=134.000$으로 전체 원소 제곱합 $134$와 맞아요. 세 층이 서로 직교하는 조각이라 피타고라스처럼 제곱합이 그대로 더해지는 구조예요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$i$번째 층의 $j$번째 열은 $\sigma_i v_{i,j}\mathbf u_i$예요. 행과 열($u_{i,k}\mathbf v_i^\top$)을 바꾸거나 교과서 표기 $\mathbf A_i=\mathbf u_i\mathbf v_i^\top$처럼 $\sigma_i$를 빼뜨리면 값이 달라져요. 비율을 낼 때는 $\sigma_3$가 아니라 $\sigma_3^2$을 $134$로 나눠요.</p>
+  <p>$i$번째 층의 $j$번째 열은 $\sigma_i v_{i,j}\mathbf u_i$예요. 행과 열($u_{i,k}\mathbf v_i^\top$)을 바꾸거나 교과서 표기 $\mathbf A_i=\mathbf u_i\mathbf v_i^\top$처럼 $\sigma_i$를 빼뜨리면 값이 달라져요. 비율을 낼 때는 $\sigma_3$가 아니라 $\sigma_3^2$을 $134$로 나눠요. 제곱 없이 $\sigma_3/(\sigma_1+\sigma_2+\sigma_3)=0.7056/16.7133\approx4.2\%$로 계산하면 실제 버린 제곱오차 비율 $0.37\%$보다 열 배 넘게 부풀려져요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$i$번째 층 $\sigma_i\mathbf u_i\mathbf v_i^\top$의 $j$번째 열은 $\sigma_i v_{i,j}\mathbf u_i$이고, 오차는 $\|\mathbf A-\hat{\mathbf A}(2)\|_F^2=\sigma_3^2$예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\sigma_1 v_{1,3}=9.6438\times(-0.1811)\approx -1.7465$를 구해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $(1.1719,1.2570,0.1640,0.2646)^\top$. (b) $(1.0246,-0.0250,4.9727,4.0280)^\top$으로 $(1,0,5,4)^\top$과 거의 같음. (c) $\sigma_3^2/134\approx 0.37\%$라 버려도 돼요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>교과서 (4.100b)·(4.102)와 반올림 범위 내 일치하고 $\sum\sigma_i^2\approx 134.000$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>열 추출에 $\sigma_i$와 $\mathbf v_i$의 성분을 곱하고, 오차 비율은 제곱노름 $\sigma_3^2$과 $134$로 계산해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>열 추출에 $\sigma_i$와 $\mathbf v_i$의 성분을 곱하고, 오차 비율은 제곱노름 $\sigma_3^2$과 $134$로 계산해요(제곱 없는 $\sigma_3/\sum\sigma_i\approx4.2\%$는 틀린 비율).</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

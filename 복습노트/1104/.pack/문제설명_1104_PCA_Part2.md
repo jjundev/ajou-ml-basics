@@ -57,11 +57,15 @@ $$
 
 (a) 누적 설명 분산 $V_M$의 차분 $V_M-V_{M-1}$을 고윳값으로 나타내고, (b) 주성분을 앞쪽과 뒤쪽에서 추가할 때 증가 폭을 왼쪽 그래프로 비교해요.
 
+그림으로 보면 큰 순서로 세운 고윳값 막대(왼쪽)를 하나씩 쌓아 올린 탑의 높이가 오른쪽 곡선이에요. 막대 하나를 더 올릴 때 탑이 얼마나 높아지는지를 묻는 문제예요.
+
 #### 풀이 단서
 
 고윳값 $\lambda_m$은 공분산 행렬 $\mathbf S$의 $m$번째 단위 고유벡터 $\mathbf p_m$ 방향 분산($\mathbf p_m^\top\mathbf S\mathbf p_m=\lambda_m$)이에요. 내림차순($\lambda_1\ge\lambda_2\ge\cdots$) 고윳값의 합 $V_M=\sum_{m=1}^{M}\lambda_m$이 상위 $M$개 주성분의 누적 설명 분산이에요([첫 번째부터 M번째까지 방향 고르기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s0-top-directions)).
 
 따라서 $V_M$과 $V_{M-1}$의 차이는 마지막 항 $\lambda_M$뿐이고, 왼쪽 그래프의 점 높이가 오른쪽 곡선의 한 칸 상승 폭이에요.
+
+기호 배역: $\lambda_m$은 데이터($\mathbf S$)로 이미 정해진 고정값, $V_M$은 $M$에 따라 바뀌는 누적합이고, 구할 것은 한 칸 증가량 $V_M-V_{M-1}$이에요. (b)는 두 갈래로 판정해요. 추가하는 $\lambda_M$이 크면 그 칸에서 곡선이 가파르게 오르고, $\lambda_M$이 $0$에 가까우면 거의 평평해요. 그래서 왼쪽 점 높이가 큰 구간이 누적 설명 분산이 크게 늘어나는 구간이에요.
 
 #### 첫 단계
 
@@ -105,9 +109,13 @@ $M$번째 주성분을 추가하면 누적 설명 분산은 그 축의 고윳값
 
 오른쪽 그래프의 50칸 증가량은 $[0,50]$에서 약 $370$, $[150,200]$에서 약 $20$($\approx 525-505$)이에요. 초반 증가가 후반의 약 18배로 왼쪽 점 높이 감소와 맞아요.
 
+구조로도 맞아요. $\lambda_m\ge0$이라 $V_M$은 줄지 않고, 증가량 $\lambda_M$이 내림차순이라 곡선의 기울기도 뒤로 갈수록 작아져요(위로 볼록한 모양).
+
 #### 주의할 점
 
 오른쪽 곡선의 높이($V_M$)와 한 칸 증가량($\lambda_M$)을 혼동하지 않아요. 또 $m=150\sim 200$에서 $\lambda_m$이 작아도 양수여서 곡선은 200개까지 계속 조금씩 올라요. $V_M$은 비율(%)이 아니라 분산의 합이에요.
+
+“곡선이 높은 곳에서 추가한 주성분일수록 중요하다”는 단순화도 깨져요. $M=200$의 높이 $V_{200}\approx525$는 가장 높지만 그 칸의 증가량 $\lambda_{200}$은 $1$보다 작아요.
 
 **페이지 요약**
 
@@ -129,7 +137,7 @@ $V_M=V_{M-1}+\lambda_M$으로 마지막 항만 분리해요.
 
 #### 조건·구분
 
-오른쪽 높이는 누적합, 왼쪽 점 높이는 한 칸 증분이에요. $V_M$은 비율이 아니라 분산의 합이에요.
+오른쪽 높이는 누적합, 왼쪽 점 높이는 한 칸 증분이에요. 높이가 가장 큰 $M=200$ 칸도 증가량은 $1$ 미만이에요. $V_M$은 비율이 아니라 분산의 합이에요.
 
 #### 출제 근거
 
@@ -176,11 +184,15 @@ MNIST 학습 데이터의 숫자 0(파란 점)과 숫자 1(주황 점)을 첫 �
 
 첫 두 주성분 평면의 산점도(파란 점: 숫자 0, 주황 점: 숫자 1)에서 (a) 두 숫자 무리의 분리 정도와 (b) 집단 안의 분산이 더 큰 쪽을 읽어요.
 
+상황으로 보면 784차원 공간에 떠 있는 이미지 점들을 주성분 평면이라는 바닥에 그림자로 내린 그림이에요. 바닥 밖으로 솟은 높이(나머지 782개 방향 성분)는 그림에서 사라지므로 그림자만 보고 판단해요.
+
 #### 풀이 단서
 
 각 점은 중심화한 784차원 이미지를 상위 두 주성분 기저 $\mathbf B=[\mathbf b_1,\mathbf b_2]\in\mathbb R^{784\times 2}$에 사영한 2차원 좌표 $\mathbf z_n=\mathbf B^\top\mathbf x_n\in\mathbb R^2$예요([MNIST에서 사영과 복원 읽기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s1-mnist)).
 
 분리 정도는 두 무리의 중심 분리와 경계 겹침 여부로 읽고, 집단 안의 분산은 각 집단 중심에서 점들이 떨어진 제곱 거리의 평균이므로 외곽점 몇 개보다 중심부터 외곽까지 퍼진 폭을 비교해요.
+
+기호 배역: $\mathbf x_n$은 고정된 이미지 데이터, $\mathbf B$는 그림자를 만드는 도구(상위 두 주성분), 판독할 대상은 좌표 $\mathbf z_n$의 배치예요. 판정은 갈래로 나눠요. (a) 두 무리의 중심이 떨어져 있고 겹침이 경계 일부뿐이면 “비교적 뚜렷하게 분리”, 중심 부근까지 섞여 있으면 “분리되지 않음”으로 답해요. (b) 각 무리에서 점이 조밀한 영역의 가로·세로 폭을 비교해 더 넓은 쪽을 분산이 큰 집단으로 골라요.
 
 #### 첫 단계
 
@@ -220,6 +232,8 @@ MNIST 학습 데이터의 숫자 0(파란 점)과 숫자 1(주황 점)을 첫 �
 
 점유 면적(가장 먼 외곽점)만 보고 분산을 단정하지 않고 중심 주변 점들의 전체 퍼짐을 함께 봐요. (a)의 분리도와 (b)의 집단 내 분산은 서로 다른 질문이며, 이 비교는 784차원 전체가 아니라 첫 두 주성분 평면(2차원)에서의 결과예요.
 
+“가장 먼 점까지의 범위가 넓으면 분산도 크다”는 단순화의 최소 반례예요. 값이 $0$ 아홉 개와 $10$ 하나인 집단은 범위가 $10$이지만 분산이 $9$이고, $-4$와 $4$가 반씩인 집단은 범위가 $8$인데 분산이 $16$이에요.
+
 **페이지 요약**
 
 #### 떠올릴 개념·공식
@@ -240,7 +254,7 @@ MNIST 학습 데이터의 숫자 0(파란 점)과 숫자 1(주황 점)을 첫 �
 
 #### 조건·구분
 
-집단 내 분산은 중심에서의 퍼짐으로 판단하며, 2차원 사영 평면에서의 관찰이에요.
+집단 내 분산은 외곽점 범위가 아니라 중심에서의 퍼짐으로 판단하며(범위 10·분산 9 vs 범위 8·분산 16), 2차원 사영 평면에서의 관찰이에요.
 
 #### 출제 근거
 
@@ -296,6 +310,8 @@ MML에 따르면 이 오차를 $M$에 따라 그린 곡선(그림 10.13)은 주�
 
 $D=784$차원 숫자 8 이미지에서 (a) 그림 10.12의 $M=1,10,100,500$ 복원 변화를 읽고, (b) $M=784$일 때 $J_{784}^\star$와 완전 복원을 보이며, (c) 500개만으로 테스트 이미지가 거의 완벽히 복원되는 이유를 설명해요.
 
+상황으로 보면 이미지 점을 상위 $M$개 주성분이 만드는 바닥에 그림자 $\tilde{\mathbf x}$로 내리고, 바닥 밖에 남은 높이 $\mathbf x-\tilde{\mathbf x}$의 제곱을 학습 데이터에서 평균한 것이 복원오차예요. $M$을 늘리면 바닥이 넓어져 남는 높이가 줄어요.
+
 #### 풀이 단서
 
 원본 이미지 벡터를 $\mathbf x$, 학습 이미지 5,389장의 평균 벡터를 $\bar{\mathbf x}$라 두면 상위 $M$개 정규직교 고유벡터 열행렬 $\mathbf B\in\mathbb R^{784\times M}$로 중심화 벡터를 사영·복원해요([MNIST에서 사영과 복원 읽기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s1-mnist)).
@@ -305,6 +321,8 @@ $$
 $$
 
 $M=D=784$이면 $\mathbf B$가 정사각 직교행렬이라 $\mathbf B\mathbf B^\top=\mathbf I_{784}$가 되고, 학습 평균 제곱 복원오차는 버린 방향의 고윳값 합 $J_M^\star=\sum_{i=M+1}^{D}\lambda_i$예요([버린 방향에서 복원오차 계산하기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s1-discarded)).
+
+기호 배역: $\mathbf x$(복원할 이미지)·$\bar{\mathbf x}$(학습 평균)·$\lambda_i$(학습 데이터의 고윳값)는 고정값, $\mathbf z$는 구할 좌표, $\mathbf B$는 사영·복원 도구예요. 한 방향 $\mathbf b$로의 사영 $\frac{\mathbf b^\top\mathbf y}{\|\mathbf b\|^2}\mathbf b$는 (그림자 길이 $\frac{\mathbf b^\top\mathbf y}{\|\mathbf b\|}$)×(단위 방향 $\frac{\mathbf b}{\|\mathbf b\|}$)라 $\|\mathbf b\|$로 두 번 나눠요. 주성분 $\mathbf b_m$은 단위벡터라 분모가 $1$이 되어 $\mathbf B\mathbf B^\top$만 남아요.
 
 #### 첫 단계
 
@@ -365,9 +383,13 @@ $\tilde{\mathbf x}-\mathbf x=(\mathbf B\mathbf B^\top-\mathbf I_{784})(\mathbf x
 
 $0\le J_{550}^\star\le J_{500}^\star\le J_{450}^\star$이고, 450개는 조건에서 학습 오차가 거의 0이라 한 구간에 있어요. 테스트 4장의 실제 복원은 그림 10.12의 $M=500$ 행과 원본 행 비교로 확인해요.
 
+구조로도 맞아요. $\mathbf x-\bar{\mathbf x}=\mathbf B\mathbf B^\top(\mathbf x-\bar{\mathbf x})+(\mathbf I-\mathbf B\mathbf B^\top)(\mathbf x-\bar{\mathbf x})$의 두 조각은 서로 수직이라 제곱 길이가 피타고라스로 나뉘고, 학습 평균을 내면 전체 분산 $\sum_{i=1}^{784}\lambda_i=\sum_{i=1}^{M}\lambda_i+J_M^\star$예요. 그래서 $J_{500}^\star\approx0$은 앞 500개가 전체 분산을 거의 다 담는다는 뜻이에요.
+
 #### 주의할 점
 
 (b)의 완전 복원은 $J_{784}^\star=0$(학습 평균)만으로는 부족하고 $\mathbf B\mathbf B^\top=\mathbf I_{784}$로 보여야 임의의 테스트 이미지까지 성립해요. 또 500개 복원(시각적 근사)과 784개 복원(수학적 일치), 학습 평균 오차 $J_M^\star$와 개별 테스트 오차를 구별해요.
+
+“학습 평균 오차가 거의 0이면 어떤 이미지든 오차가 거의 0”이라는 단순화의 최소 반례예요. 학습에서 늘 검정이던 가장자리 픽셀에 획이 걸친 테스트 이미지는, 그 픽셀 방향은 학습 분산이 0이라 상위 500개 주성분(완전 복원에 약 550개가 드는 분산이 있는 방향들)에 들어가지 않으므로 그 성분을 되살릴 수 없어 $J_{500}^\star\approx0$이어도 오차가 남아요.
 
 **페이지 요약**
 
@@ -389,7 +411,7 @@ $\tilde{\mathbf x}-\mathbf x=(\mathbf B\mathbf B^\top-\mathbf I_{784})(\mathbf x
 
 #### 조건·구분
 
-완전 복원(784)과 근사(500), 학습 평균 오차와 테스트 사례 관찰을 구별해요.
+완전 복원(784)과 근사(500), 학습 평균 오차와 테스트 사례 관찰을 구별해요. 학습에서 분산 0인 픽셀에 획이 있는 테스트 이미지는 500개로 되살릴 수 없어요.
 
 #### 출제 근거
 
@@ -439,11 +461,15 @@ $$
 
 $2\times 3$ 행렬 $\mathbf A$의 SVD $\mathbf A=\mathbf U\mathbf\Sigma\mathbf V^\top$를 (a) $\mathbf A^\top\mathbf A$에서 $\mathbf V$, (b) $\mathbf\Sigma$, (c) $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 $\mathbf U$, (d) 세 행렬의 크기 순으로 구해요.
 
+기하로 보면 $\mathbf A$는 $\mathbb R^3$의 벡터를 정규직교 축 $\mathbf v_i$로 읽고, 축마다 $\sigma_i$배 늘인 뒤 $\mathbb R^2$의 축 $\mathbf u_i$로 내보내는 사상이에요. 셋째 축 $\mathbf v_3$ 방향은 $0$배로 납작해져요.
+
 #### 풀이 단서
 
 $\mathbf A=\mathbf U\mathbf\Sigma\mathbf V^\top$($\mathbf U^\top\mathbf U=\mathbf I_2$)를 $\mathbf A^\top\mathbf A$에 넣으면 $\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\top$이므로 $\mathbf V$의 열은 $\mathbf A^\top\mathbf A$의 단위 고유벡터, 대각값 $\sigma_1^2,\sigma_2^2,0$이 고윳값이에요([데이터의 SVD에서 주성분 찾기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s2-svd)).
 
 또 $\mathbf A\mathbf V=\mathbf U\mathbf\Sigma$의 양의 특잇값($\sigma_i>0$) 열에서 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 $\mathbf U$의 열을 구해요.
+
+기호 배역: $\mathbf A$는 고정값, $\mathbf U,\mathbf\Sigma,\mathbf V$는 구할 미지수, $\mathbf A^\top\mathbf A$는 $\mathbf V$와 $\sigma_i^2$를 꺼내는 계산 도구예요. 열마다 갈래가 있어요. $\sigma_i>0$이면 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 짝을 만들고, $\sigma_i=0$이면($\lambda_3=0$) 나눌 수 없으니 $\mathbf v_3$은 $\mathbf V$에만 넣고 $\mathbf\Sigma$의 그 열을 $\mathbf 0$으로 둬요.
 
 #### 첫 단계
 
@@ -458,7 +484,7 @@ $$
 #### (a) $\mathbf A^\top\mathbf A$의 고윳값과 $\mathbf V$
 
 $$
-\begin{aligned}\det(\mathbf A^\top\mathbf A-\lambda\mathbf I)&=(1-\lambda)\big[(2-\lambda)(1-\lambda)-1\big]\\&\quad-(1-\lambda)\end{aligned}
+\begin{aligned}&\det(\mathbf A^\top\mathbf A-\lambda\mathbf I)\\&=(1-\lambda)\big[(2-\lambda)(1-\lambda)-1\big]-(1-\lambda)\end{aligned}
 $$
 
 ↳ 첫째 행으로 여인수 전개해요
@@ -475,9 +501,9 @@ $$
 
 ↳ 큰 순서로 고윳값 $3,1,0$을 얻어요
 
-고유벡터 후보 $(x,y,z)^\top$에 $(\mathbf A^\top\mathbf A-\lambda\mathbf I)(x,y,z)^\top=\mathbf 0$을 풀고 길이로 나눠요.
+고유벡터 후보 $(x,y,z)^\top$에 $(\mathbf A^\top\mathbf A-\lambda\mathbf I)(x,y,z)^\top=\mathbf 0$을 풀어요. 세 경우 모두 한 행이 나머지 두 행의 결합이라(예: $\lambda=3$에서 $R_1+R_3=(-2,2,-2)=-2R_2$) 독립인 식이 두 개뿐이고 자유변수 하나가 남아요. 종속변수를 자유변수 $x$로 이항해 열벡터에 넣고 $x$로 묶어요.
 
-$\lambda_1=3$: $-2x+y=0$, $y-2z=0$에서 $(1,2,1)^\top$, $\lambda_2=1$: $y=0$, $x+y+z=0$에서 $(1,0,-1)^\top$, $\lambda_3=0$: $x+y=0$, $y+z=0$에서 $(1,-1,1)^\top$이에요.
+$\lambda_1=3$: $-2x+y=0$, $y-2z=0$에서 $y=2x$, $z=x$라 $(x,2x,x)^\top=x(1,2,1)^\top$, $\lambda_2=1$: $y=0$, $x+y+z=0$에서 $z=-x$라 $(x,0,-x)^\top=x(1,0,-1)^\top$, $\lambda_3=0$: $x+y=0$, $y+z=0$에서 $y=-x$, $z=x$라 $(x,-x,x)^\top=x(1,-1,1)^\top$이에요. $x=1$로 덩어리를 꺼낸 뒤 길이 $\sqrt6,\sqrt2,\sqrt3$으로 나눠요.
 
 $$
 \mathbf v_1=\frac{1}{\sqrt6}\begin{bmatrix}1\\2\\1\end{bmatrix},\quad\mathbf v_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\0\\-1\end{bmatrix},\quad\mathbf v_3=\frac{1}{\sqrt3}\begin{bmatrix}1\\-1\\1\end{bmatrix},\quad\mathbf V=\begin{bmatrix}\frac{1}{\sqrt6}&\frac{1}{\sqrt2}&\frac{1}{\sqrt3}\\\frac{2}{\sqrt6}&0&-\frac{1}{\sqrt3}\\\frac{1}{\sqrt6}&-\frac{1}{\sqrt2}&\frac{1}{\sqrt3}\end{bmatrix}
@@ -529,7 +555,7 @@ $\mathbf A^\top\mathbf A(1,2,1)^\top=(3,6,3)^\top$, $\mathbf A^\top\mathbf A(1,0
 
 #### (b) 검산
 
-$\mathbf A\mathbf A^\top=\begin{bmatrix}2&1\\1&2\end{bmatrix}$의 고윳값도 $3,1$이고 $\|\mathbf A\mathbf v_1\|_2=\sqrt3=\sigma_1$이에요.
+$\mathbf A\mathbf A^\top=\begin{bmatrix}2&1\\1&2\end{bmatrix}$의 고윳값도 $3,1$이고 $\|\mathbf A\mathbf v_1\|_2=\sqrt3=\sigma_1$이에요. 원소 제곱합도 $\|\mathbf A\|_F^2=4=\sigma_1^2+\sigma_2^2=3+1$로 맞아요.
 
 #### (c) 검산
 
@@ -542,6 +568,8 @@ $\mathbf U^\top\mathbf U=\mathbf I_2$, $\mathbf V^\top\mathbf V=\mathbf I_3$이�
 #### 주의할 점
 
 $\mathbf u_i$와 $\mathbf v_i$를 따로 구하면 부호가 어긋날 수 있으니 $\sigma_i>0$ 열에는 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 짝을 맞춰요. 특잇값은 고윳값이 아니라 제곱근($\sqrt3$, $1$)이고, $\mathbf\Sigma$는 $\mathbf A$와 같은 $2\times 3$이라 0열을 빠뜨리지 않아요.
+
+“$\mathbf U$도 $\mathbf A\mathbf A^\top$의 고유벡터로 따로 구하면 된다”는 단순화의 최소 반례예요. 똑같이 올바른 고유벡터 $-\mathbf u_2=\frac{1}{\sqrt2}(-1,1)^\top$를 고르면 $\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2(-\mathbf u_2)\mathbf v_2^\top=\begin{bmatrix}0&1&1\\1&1&0\end{bmatrix}\ne\mathbf A$예요.
 
 **페이지 요약**
 
@@ -563,7 +591,7 @@ $\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2\mathbf u_2\mathbf v_2^\top=\mathbf
 
 #### 조건·구분
 
-$\sigma_i=\sqrt{\lambda_i}$($\lambda_i>0$), $\mathbf u_i$ 부호는 $\mathbf v_i$에 연동하고 $\mathbf\Sigma$의 0열을 보존해요.
+$\sigma_i=\sqrt{\lambda_i}$($\lambda_i>0$), $\mathbf u_i$ 부호는 $\mathbf v_i$에 연동하고(따로 구한 $-\mathbf u_2$로는 $\mathbf A$가 복원되지 않음) $\mathbf\Sigma$의 0열을 보존해요.
 
 #### 출제 근거
 
@@ -636,11 +664,15 @@ $$
 
 $4\times 3$ 영화 평점 행렬 $\mathbf A$의 SVD에서 (a) 첫째 층의 Chandra 열, (b) 랭크 2 근사 $\hat{\mathbf A}(2)$의 Chandra 열과 실제 평점 $(1,0,5,4)^\top$ 비교, (c) 셋째 층을 버려도 되는지 제곱오차 비율로 판정해요.
 
+상황으로 보면 각 층 $\sigma_i\mathbf u_i\mathbf v_i^\top$은 “어떤 영화 묶음($\mathbf u_i$)을 어떤 관객 묶음($\mathbf v_i$)이 좋아하는가”를 담은 취향 패턴 하나이고, 랭크 2 근사는 힘이 센 패턴 두 개만 남겨 평점표를 다시 그리는 거예요.
+
 #### 풀이 단서
 
 외적 $\mathbf u_i\mathbf v_i^\top$의 $j$번째 열은 $\mathbf v_i$의 $j$번째 성분을 곱한 $v_{i,j}\mathbf u_i$예요. Chandra는 셋째 열($j=3$)이므로 $i$번째 층 $\sigma_i\mathbf u_i\mathbf v_i^\top$의 Chandra 열은 $\sigma_i v_{i,3}\mathbf u_i$예요.
 
 버린 셋째 층의 Frobenius 제곱오차는 $\|\mathbf A-\hat{\mathbf A}(2)\|_F^2=\sigma_3^2$이므로, 원 행렬의 전체 제곱합 $\|\mathbf A\|_F^2$과 비교해 버릴 만한지 판정해요([작은 행렬 두 개로 데이터 복원하기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s2-low-rank)).
+
+기호 배역: $\sigma_i,\mathbf u_i,\mathbf v_i$는 주어진 고정값, 구할 것은 Chandra 열(네 값), 열 추출식 $\sigma_iv_{i,3}\mathbf u_i$는 계산 도구예요. (c)는 두 갈래로 판정해요. 버리는 제곱오차 $\sigma_3^2$가 $\|\mathbf A\|_F^2$에서 차지하는 비율이 정한 허용치보다 작으면 버리고, 크면 남겨요. 일반적으로는 가장 작은 특잇값부터 $\sigma_i^2$를 더해 버린 비율이 허용치 안에 드는 곳까지 잘라요.
 
 #### 첫 단계
 
@@ -648,7 +680,7 @@ $$
 \sigma_1 v_{1,3}=9.6438\times(-0.1811)\approx -1.7465
 $$
 
-계산한 계수를 $\mathbf u_1$의 네 성분에 곱해 첫째 층 Chandra 열을 구한 뒤, 둘째 층을 더해 비교해요.
+표준 절차는 $4\times 3$ 외적 $\sigma_1\mathbf u_1\mathbf v_1^\top$ 전체를 만든 뒤 셋째 열을 읽는 것이에요. 셋째 열은 네 성분 모두에 같은 수 $\sigma_1v_{1,3}$이 곱해진 $\sigma_1v_{1,3}\mathbf u_1$이라 이 계수만 먼저 구해도 같은 값이에요. 계산한 계수를 $\mathbf u_1$의 네 성분에 곱해 첫째 층 Chandra 열을 구한 뒤, 둘째 층을 더해 비교해요.
 
 #### 핵심 풀이
 
@@ -708,11 +740,11 @@ $$
 
 #### (c) 검산
 
-$\sigma_1^2+\sigma_2^2+\sigma_3^2\approx 93.003+40.499+0.498=134.000$으로 전체 원소 제곱합 $134$와 맞아요.
+$\sigma_1^2+\sigma_2^2+\sigma_3^2\approx 93.003+40.499+0.498=134.000$으로 전체 원소 제곱합 $134$와 맞아요. 세 층이 서로 직교하는 조각이라 피타고라스처럼 제곱합이 그대로 더해지는 구조예요.
 
 #### 주의할 점
 
-$i$번째 층의 $j$번째 열은 $\sigma_i v_{i,j}\mathbf u_i$예요. 행과 열($u_{i,k}\mathbf v_i^\top$)을 바꾸거나 교과서 표기 $\mathbf A_i=\mathbf u_i\mathbf v_i^\top$처럼 $\sigma_i$를 빼뜨리면 값이 달라져요. 비율을 낼 때는 $\sigma_3$가 아니라 $\sigma_3^2$을 $134$로 나눠요.
+$i$번째 층의 $j$번째 열은 $\sigma_i v_{i,j}\mathbf u_i$예요. 행과 열($u_{i,k}\mathbf v_i^\top$)을 바꾸거나 교과서 표기 $\mathbf A_i=\mathbf u_i\mathbf v_i^\top$처럼 $\sigma_i$를 빼뜨리면 값이 달라져요. 비율을 낼 때는 $\sigma_3$가 아니라 $\sigma_3^2$을 $134$로 나눠요. 제곱 없이 $\sigma_3/(\sigma_1+\sigma_2+\sigma_3)=0.7056/16.7133\approx4.2\%$로 계산하면 실제 버린 제곱오차 비율 $0.37\%$보다 열 배 넘게 부풀려져요.
 
 **페이지 요약**
 
@@ -734,7 +766,7 @@ $\sigma_1 v_{1,3}=9.6438\times(-0.1811)\approx -1.7465$를 구해요.
 
 #### 조건·구분
 
-열 추출에 $\sigma_i$와 $\mathbf v_i$의 성분을 곱하고, 오차 비율은 제곱노름 $\sigma_3^2$과 $134$로 계산해요.
+열 추출에 $\sigma_i$와 $\mathbf v_i$의 성분을 곱하고, 오차 비율은 제곱노름 $\sigma_3^2$과 $134$로 계산해요(제곱 없는 $\sigma_3/\sum\sigma_i\approx4.2\%$는 틀린 비율).
 
 #### 출제 근거
 
@@ -777,9 +809,13 @@ $V$는 벡터공간이고 $\pi:V\to V$는 선형사상이에요. $\mathrm{id}_V$
 
 벡터공간 $V$의 선형사상 $\pi:V\to V$에 대해 (a) $\pi$가 사영($\pi\circ\pi=\pi$)이면 $\mathrm{id}_V-\pi$도 사영임을 증명하고, (b) 그 역도 (a)를 $\rho=\mathrm{id}_V-\pi$에 적용해 증명해요.
 
+그림으로 보면 $\pi$는 벡터를 바닥에 내린 그림자, $\mathrm{id}_V-\pi$는 원래 벡터에서 그림자를 뺀 높이(남은 부분)예요. 그림자를 다시 비추면 그대로이듯, 높이에서 다시 높이를 떼어 내도 그대로인지 확인하는 문제예요.
+
 #### 풀이 단서
 
 사영의 정의 $\rho^2=\rho$를 보이려면 임의의 $\mathbf x\in V$에 두 번 적용한 결과가 한 번 적용한 결과와 같아야 해요. 두 선형사상의 차 $\mathrm{id}_V-\pi$도 선형이며, 선형사상 $\pi$는 $\pi(\mathbf a-\mathbf b)=\pi(\mathbf a)-\pi(\mathbf b)$로 전개돼요([기저를 고정하고 좌표 구하기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s1-projection)).
+
+기호 배역: $\pi$는 가정이 주어진 고정 사상, $\mathbf x$는 등식을 시험할 임의의 벡터(도구), $\rho$는 (b)에서 (a)를 다시 쓰려고 붙이는 이름이에요. (b)는 (a)의 역 방향이라 (a)만으로 저절로 성립하지 않고, 두 방향을 따로 보여야 필요충분이 돼요.
 
 #### 첫 단계
 
@@ -843,13 +879,17 @@ $\rho=\mathrm{id}_V-\pi$라 두면 두 선형사상의 차이므로 $\rho:V\to V
 
 전개에는 $\pi$의 선형성만, 정리에는 $\pi^2=\pi$만 썼고 좌표·기저 가정 없이 임의의 $\mathbf x\in V$에서 성립해요.
 
+구조로도 맞아요. $\pi\circ(\mathrm{id}_V-\pi)=\pi-\pi^2=0$이라 그림자 부분과 남은 부분이 서로 섞이지 않고, $\mathbf x=\pi(\mathbf x)+(\mathrm{id}_V-\pi)(\mathbf x)$로 나뉜 두 조각을 각 사상이 그대로 돌려줘요.
+
 #### (b) 검산
 
 (a)의 일반 명제(사영 $T\implies \mathrm{id}_V-T$도 사영)에 $T=\rho$를 대입한 것이라 순환 논리가 아니에요.
 
 #### 주의할 점
 
-$(I-\pi)^2$을 $I^2-\pi^2$로 잘못 풀지 않아요. 교차항 $-2\pi$가 나와야 $\pi^2=\pi$와 합쳐져 $I-\pi$가 돼요. 또 (a)만으로는 한쪽 방향만 보이므로 (b)에서 치환을 꼭 거쳐야 해요.
+$(I-\pi)^2$을 $I^2-\pi^2$로 풀면 이번에는 우연히 $I-\pi$가 나오지만 잘못된 전개예요. 사영이 아닌 $\pi=2I$에서 $(I-2I)^2=I$인데 $I^2-(2I)^2=-3I$라 달라요. 교차항 $-2\pi$가 나와야 $\pi^2=\pi$와 합쳐져 $I-\pi$가 돼요.
+
+“사영끼리 더하거나 빼도 사영”이라는 일반화도 틀려요. $\pi=\rho=I$이면 $\pi+\rho=2I$이고 $(2I)^2=4I\ne 2I$예요. $\mathrm{id}_V-\pi$가 사영인 것은 $\pi^2=\pi$ 덕분이에요. 또 (a)만으로는 한쪽 방향만 보이므로 (b)에서 치환을 꼭 거쳐야 해요.
 
 **페이지 요약**
 
@@ -871,7 +911,7 @@ $(I-\pi)\big((I-\pi)(\mathbf x)\big)=(I-\pi)\big(\mathbf x-\pi(\mathbf x)\big)$�
 
 #### 조건·구분
 
-교차항 $-2\pi$를 빼먹지 않고, 양방향을 분리해 보여요.
+교차항 $-2\pi$를 빼먹지 않고($I^2-\pi^2$ 전개는 $\pi=2I$에서 틀림), 사영의 합·차가 늘 사영인 것은 아니며, 양방향을 분리해 보여요.
 
 #### 출제 근거
 
@@ -920,11 +960,15 @@ $$
 
 $2\times 3$ 행렬 $\mathbf A$의 SVD $\mathbf A=\mathbf U\mathbf\Sigma\mathbf V^\top$를 작은 $2\times 2$ 행렬 $\mathbf A\mathbf A^\top$에서 시작해 (a) $\sigma_i,\mathbf u_i$, (b) $\mathbf v_1,\mathbf v_2$, (c) $\mathbf v_3$와 $\mathbf V$, (d) $\mathbf A\mathbf v_3=\mathbf 0$ 판정 순으로 구해요.
 
+기하로 보면 $\mathbf A$는 $\mathbb R^3$을 $\mathbb R^2$로 보내므로 적어도 한 방향은 $0$으로 납작해져야 해요. 그 방향이 $\mathbf v_3$이고, (d)는 이 납작해지는 방향이 $\mathbf\Sigma$의 0열과 맞는지 보는 거예요.
+
 #### 풀이 단서
 
 $\mathbf A\mathbf A^\top=\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top)\mathbf U^\top$($\mathbf V^\top\mathbf V=\mathbf I_3$)이므로 $\mathbf U$의 열 $\mathbf u_i$는 $\mathbf A\mathbf A^\top$의 단위 고유벡터, 대각값 $\sigma_1^2,\sigma_2^2$이 고윳값이에요([데이터의 SVD에서 주성분 찾기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s2-svd)).
 
-$\mathbf A^\top\mathbf U=\mathbf V\mathbf\Sigma^\top$에서 $\sigma_i>0$ 열은 $\mathbf v_i=\mathbf A^\top\mathbf u_i/\sigma_i$로 구하고, 나머지 열 $\mathbf v_3$은 $\mathbf v_1,\mathbf v_2$에 모두 직교인 단위벡터로 채워요.
+$\mathbf A^\top\mathbf U=\mathbf V\mathbf\Sigma^\top$에서 $\sigma_i>0$ 열은 $\mathbf v_i=\mathbf A^\top\mathbf u_i/\sigma_i$로 구하고, 나머지 열 $\mathbf v_3$은 대응하는 $\mathbf u_3$·양의 $\sigma_3$이 없어 나눗셈 대신 $\mathbf v_1,\mathbf v_2$에 모두 직교인 단위벡터로 채워요.
+
+기호 배역: $\mathbf A$는 고정값, $\sigma_i,\mathbf u_i,\mathbf v_i$는 구할 미지수, 작은 $\mathbf A\mathbf A^\top$은 $\mathbf u_i$와 $\sigma_i^2$를 꺼내는 계산 도구예요.
 
 #### 첫 단계
 
@@ -950,7 +994,7 @@ $$
 
 ↳ 양의 제곱근이 특잇값이에요
 
-$(\mathbf A\mathbf A^\top-\lambda\mathbf I)(x,y)^\top=\mathbf 0$의 첫째 행에 $\lambda_1=25$를 넣으면 $-8x+8y=0$($y=x$), $\lambda_2=9$를 넣으면 $8x+8y=0$($y=-x$)이에요. 길이 $\sqrt2$로 나눠요.
+$(\mathbf A\mathbf A^\top-\lambda\mathbf I)(x,y)^\top=\mathbf 0$의 첫째 행에 $\lambda_1=25$를 넣으면 $-8x+8y=0$이라 $y=x$, $(x,x)^\top=x(1,1)^\top$이고, $\lambda_2=9$를 넣으면 $8x+8y=0$이라 $y=-x$, $(x,-x)^\top=x(1,-1)^\top$이에요. 자유변수 $x=1$로 덩어리를 꺼내 길이 $\sqrt2$로 나눠요.
 
 $$
 \mathbf u_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\qquad\mathbf u_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix}
@@ -972,7 +1016,7 @@ $$
 
 #### (c) 셋째 열 $\mathbf v_3$과 행렬 $\mathbf V$
 
-$\mathbf v_3\propto (a,b,c)^\top$가 $\mathbf v_1,\mathbf v_2$에 직교하려면 $a+b=0$, $a-b+4c=0$이에요. $b=-a$를 넣으면 $c=-a/2$이므로 $a=2$를 택해 $(2,-2,-1)^\top$을 길이 $\sqrt{4+4+1}=3$으로 나눠요.
+$\mathbf v_3\propto (a,b,c)^\top$가 $\mathbf v_1,\mathbf v_2$에 직교하려면 $a+b=0$, $a-b+4c=0$이에요. 첫 식의 $b=-a$를 둘째 식에 넣으면 $a+a+4c=0$, 곧 $c=-a/2$예요. 자유변수 $a$로 묶으면 $(a,-a,-a/2)^\top=\frac a2(2,-2,-1)^\top$이므로 $a=2$로 덩어리 $(2,-2,-1)^\top$을 꺼내 길이 $\sqrt{4+4+1}=3$으로 나눠요.
 
 $$
 \mathbf v_3=\frac13\begin{bmatrix}2\\-2\\-1\end{bmatrix},\qquad\mathbf V=\begin{bmatrix}\frac{1}{\sqrt2}&\frac{1}{3\sqrt2}&\frac23\\\frac{1}{\sqrt2}&-\frac{1}{3\sqrt2}&-\frac23\\0&\frac{4}{3\sqrt2}&-\frac13\end{bmatrix}
@@ -1002,7 +1046,7 @@ $\mathbf\Sigma=\begin{bmatrix}5&0&0\\0&3&0\end{bmatrix}$의 셋째 열이 $\math
 
 #### (a) 검산
 
-$\mathbf A\mathbf A^\top\mathbf u_1=25\mathbf u_1$, $\mathbf A\mathbf A^\top\mathbf u_2=9\mathbf u_2$이고 $\mathbf u_1^\top\mathbf u_2=0$이에요.
+$\mathbf A\mathbf A^\top\mathbf u_1=25\mathbf u_1$, $\mathbf A\mathbf A^\top\mathbf u_2=9\mathbf u_2$이고 $\mathbf u_1^\top\mathbf u_2=0$이에요. 원소 제곱합도 $\|\mathbf A\|_F^2=9+4+4+4+9+4=34=\sigma_1^2+\sigma_2^2$로 맞아요.
 
 #### (b) 검산
 
@@ -1019,6 +1063,8 @@ $5\mathbf u_1\mathbf v_1^\top+3\mathbf u_2\mathbf v_2^\top=\frac52\begin{bmatrix
 #### 주의할 점
 
 $\mathbf v_1,\mathbf v_2$는 $\mathbf A^\top\mathbf u_i/\sigma_i$로 $\mathbf u_i$와 부호 짝을 맞춰 구해야 해요. 또 양의 특잇값이 2개뿐이라 $\mathbf v_3$는 나눗셈이 아니라 직교 조건으로 구해요.
+
+최소 반례로, $\mathbf A^\top\mathbf A$의 고유벡터라는 이유만으로 $-\mathbf v_2$를 고르면 $5\mathbf u_1\mathbf v_1^\top+3\mathbf u_2(-\mathbf v_2)^\top=\begin{bmatrix}2&3&-2\\3&2&2\end{bmatrix}\ne\mathbf A$로 두 행이 뒤바뀌어요.
 
 **페이지 요약**
 
@@ -1040,7 +1086,7 @@ $5\mathbf u_1\mathbf v_1^\top+3\mathbf u_2\mathbf v_2^\top=\mathbf A$이고 $\ma
 
 #### 조건·구분
 
-$\mathbf v_1,\mathbf v_2$는 $\mathbf u_i$와 부호를 맞추고, $\mathbf v_3$는 직교 조건으로 구해요.
+$\mathbf v_1,\mathbf v_2$는 $\mathbf u_i$와 부호를 맞추고(따로 고른 $-\mathbf v_2$면 두 행이 뒤바뀜), $\mathbf v_3$는 직교 조건으로 구해요.
 
 #### 출제 근거
 
@@ -1089,9 +1135,13 @@ $$
 
 $2\times 2$ 행렬 $\mathbf A$의 SVD에서 (a) $\mathbf A^\top\mathbf A$로 $\mathbf V$, (b) 특잇값과 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 $\mathbf U$, (c) $\mathbf A\mathbf A^\top$을 직접 구해 $\mathbf u_i$가 고윳값 $\sigma_i^2$의 고유벡터인지 판정해요.
 
+기하로 보면 $\mathbf A$는 단위원을 $\mathbf V$의 축 방향으로 읽어 $\sigma_1,\sigma_2$배로 늘린 타원을 $\mathbf U$의 축에 놓는 사상이에요. 정사각행렬이어도 입력 축 $\mathbf V$와 출력 축 $\mathbf U$는 일반적으로 달라요.
+
 #### 풀이 단서
 
 $\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\top$이므로 $\mathbf V$의 열이 $\mathbf A^\top\mathbf A$의 단위 고유벡터, 대각값이 $\sigma_i^2$예요. $\sigma_i>0$이면 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 부호를 맞춰 $\mathbf U$를 구하고, $\mathbf A\mathbf A^\top\mathbf u_i=\sigma_i^2\mathbf u_i$를 직접 확인해요([데이터의 SVD에서 주성분 찾기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s2-svd)).
+
+기호 배역: $\mathbf A$는 고정값, $\mathbf V,\mathbf\Sigma,\mathbf U$는 구할 미지수, $\mathbf A^\top\mathbf A$와 $\mathbf A\mathbf A^\top$은 계산 도구예요. (c)는 $\mathbf A\mathbf A^\top\mathbf u_i$를 직접 곱해 $\sigma_i^2\mathbf u_i$와 같으면 “고유벡터·고윳값 맞음”, 방향이 다르거나 배율이 $\sigma_i^2$가 아니면 “아님”으로 갈라요.
 
 #### 첫 단계
 
@@ -1117,7 +1167,7 @@ $$
 
 ↳ 큰 순서로 고윳값을 정해요
 
-$(\mathbf A^\top\mathbf A-\lambda\mathbf I)(x,y)^\top=\mathbf 0$의 첫째 행에 $\lambda_1=8$을 넣으면 $-3x+3y=0$($y=x$), $\lambda_2=2$를 넣으면 $3x+3y=0$($y=-x$)이에요. 길이 $\sqrt2$로 나눠요.
+$(\mathbf A^\top\mathbf A-\lambda\mathbf I)(x,y)^\top=\mathbf 0$의 첫째 행에 $\lambda_1=8$을 넣으면 $-3x+3y=0$이라 $y=x$, $(x,x)^\top=x(1,1)^\top$이고, $\lambda_2=2$를 넣으면 $3x+3y=0$이라 $y=-x$, $(x,-x)^\top=x(1,-1)^\top$이에요. 자유변수 $x=1$로 덩어리를 꺼내 길이 $\sqrt2$로 나눠요.
 
 $$
 \mathbf v_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\qquad\mathbf v_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix},\qquad\mathbf V=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}
@@ -1167,7 +1217,7 @@ $\mathbf A^\top\mathbf A\mathbf v_1=8\mathbf v_1$, $\mathbf A^\top\mathbf A\math
 
 #### (b) 검산
 
-$\mathbf U\mathbf\Sigma\mathbf V^\top=\begin{bmatrix}2\sqrt2&0\\0&-\sqrt2\end{bmatrix}\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}=\begin{bmatrix}2&2\\-1&1\end{bmatrix}=\mathbf A$로 정확히 복원돼요.
+$\mathbf U\mathbf\Sigma\mathbf V^\top=\begin{bmatrix}2\sqrt2&0\\0&-\sqrt2\end{bmatrix}\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}=\begin{bmatrix}2&2\\-1&1\end{bmatrix}=\mathbf A$로 정확히 복원돼요. 구조량도 $\|\mathbf A\|_F^2=4+4+1+1=10=\sigma_1^2+\sigma_2^2$, $|\det\mathbf A|=|2\cdot1-2\cdot(-1)|=4=\sigma_1\sigma_2$로 맞아요.
 
 #### (c) 검산
 
@@ -1176,6 +1226,8 @@ $\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top)\mathbf U^\top=\begin{bmatrix}1&0\\0&
 #### 주의할 점
 
 $\mathbf u_2$를 $\mathbf A\mathbf A^\top$에서 임의로 $(0,1)^\top$으로 잡으면 $\mathbf v_2$와 부호가 어긋나 $\mathbf U\mathbf\Sigma\mathbf V^\top$의 둘째 행 부호가 반전돼요. 반드시 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 짝을 맞추고, 특잇값은 $\mathbf A$의 고윳값이 아니라 $\mathbf A^\top\mathbf A$ 고윳값의 제곱근이에요.
+
+“정사각행렬이면 특잇값이 곧 $\mathbf A$의 고윳값”이라는 단순화의 반례가 바로 이 $\mathbf A$예요. 특성방정식 $\lambda^2-3\lambda+4=0$의 판별식이 $9-16<0$이라 실수 고윳값조차 없지만 특잇값은 $2\sqrt2,\sqrt2$예요. 대칭행렬이면 $\sigma_i=|\lambda_i|$로 이어지지만 이 $\mathbf A$는 비대칭이에요.
 
 **페이지 요약**
 
@@ -1197,7 +1249,7 @@ $\mathbf U\mathbf\Sigma\mathbf V^\top=\mathbf A$이고 $\mathbf U(\mathbf\Sigma\
 
 #### 조건·구분
 
-$\mathbf u_i$ 부호는 $\mathbf v_i$와 연동하고, $\sigma_i$는 $\mathbf A$ 자체가 아니라 $\mathbf A^\top\mathbf A$ 고윳값의 제곱근이에요.
+$\mathbf u_i$ 부호는 $\mathbf v_i$와 연동하고, $\sigma_i$는 $\mathbf A$ 자체가 아니라 $\mathbf A^\top\mathbf A$ 고윳값의 제곱근이에요(비대칭인 이 $\mathbf A$는 실수 고윳값이 없음).
 
 #### 출제 근거
 
@@ -1245,11 +1297,15 @@ $$
 
 $2\times 3$ 행렬 $\mathbf A$에서 (a) 최대 특잇값 $\sigma_1$과 $\mathbf u_1,\mathbf v_1$, (b) 랭크 1 근사 $\mathbf A_1=\sigma_1\mathbf u_1\mathbf v_1^\top$를 구하고, (c) $\|\mathbf A-\mathbf A_1\|_F^2$가 $\sigma_2^2$와 같은지 판정해요.
 
+상황으로 보면 $\mathbf A_1=\mathbf A\mathbf v_1\mathbf v_1^\top$은 $\mathbf A$의 두 행을 한 방향 $\mathbf v_1$ 위로 내린 그림자이고, 그 방향 밖에 남은 높이 $\mathbf A-\mathbf A_1$의 제곱합이 (c)의 오차예요.
+
 #### 풀이 단서
 
 랭크 1 근사는 SVD의 첫 외적 층 $\mathbf A_1=\sigma_1\mathbf u_1\mathbf v_1^\top$이에요. $\mathbf u_1$은 $\mathbf A\mathbf A^\top$의 가장 큰 고윳값에 대응하는 단위 고유벡터, $\mathbf v_1=\mathbf A^\top\mathbf u_1/\sigma_1$이에요.
 
 $2\times 3$ 행렬의 특잇값은 2개뿐이므로 첫 층을 빼고 남는 오차는 버린 특잇값 제곱합 $\|\mathbf A-\mathbf A_1\|_F^2=\sigma_2^2$와 비교해요([작은 행렬 두 개로 데이터 복원하기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s2-low-rank)).
+
+기호 배역: $\mathbf A$는 고정값, $\sigma_1,\mathbf u_1,\mathbf v_1$은 구할 미지수, $\mathbf A\mathbf A^\top$은 계산 도구예요. (c)는 직접 계산한 제곱합이 $\sigma_2^2$와 같으면 “같음”, 다르면 “다름”으로 판정하므로 $\sigma_2$도 같은 특성방정식에서 함께 구해 둬요.
 
 #### 첫 단계
 
@@ -1270,10 +1326,10 @@ $$
 ↳ 특성방정식으로 최대 특잇값을 구해요
 
 $$
-\begin{aligned}(17-25)x+8y&=0\implies x=y,\\\mathbf u_1&=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}\end{aligned}
+\begin{aligned}(17-25)x+8y&=0\implies y=x,\\\begin{bmatrix}x\\y\end{bmatrix}&=x\begin{bmatrix}1\\1\end{bmatrix}\implies\mathbf u_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}\end{aligned}
 $$
 
-↳ 첫째 행으로 고유벡터를 구해 정규화해요
+↳ 자유변수 $x$로 묶고 정규화해요
 
 $$
 \begin{aligned}\mathbf v_1&=\frac{\mathbf A^\top\mathbf u_1}{\sigma_1}=\frac{1}{5\sqrt2}\begin{bmatrix}5\\5\\0\end{bmatrix}\\&=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\\0\end{bmatrix}\end{aligned}
@@ -1333,7 +1389,7 @@ $\|\mathbf A_1\|_F^2=4\times(5/2)^2=25=\sigma_1^2$로 첫 층의 제곱노름과
 
 #### (c) 검산
 
-$\|\mathbf A\|_F^2=9+4+4+4+9+4=34$이고 $\|\mathbf A_1\|_F^2+\|\mathbf A-\mathbf A_1\|_F^2=25+9=34$로 일치해요.
+$\mathbf A_1$과 $\mathbf A-\mathbf A_1$은 원소별 곱의 합이 $\frac52\left(\frac12-\frac12+0-\frac12+\frac12-0\right)=0$인 직교 조각이라, 피타고라스 분해대로 $\|\mathbf A\|_F^2=9+4+4+4+9+4=34$가 $\|\mathbf A_1\|_F^2+\|\mathbf A-\mathbf A_1\|_F^2=25+9=34$와 일치해요.
 
 #### 주의할 점
 
@@ -1355,7 +1411,7 @@ $\mathbf A\mathbf A^\top=\begin{bmatrix}17&8\\8&17\end{bmatrix}$의 특성방정
 
 #### 검산
 
-$\|\mathbf A\|_F^2=34=25+9=\|\mathbf A_1\|_F^2+\|\mathbf A-\mathbf A_1\|_F^2$예요.
+$\mathbf A_1\perp\mathbf A-\mathbf A_1$인 직교 분해라 $\|\mathbf A\|_F^2=34=25+9=\|\mathbf A_1\|_F^2+\|\mathbf A-\mathbf A_1\|_F^2$예요.
 
 #### 조건·구분
 
@@ -1410,11 +1466,15 @@ $$
 
 정규직교기저 $\{\mathbf v_1,\dots,\mathbf v_n\}$($\mathbf A^\top\mathbf A\mathbf v_i=\sigma_i^2\mathbf v_i$, $\sigma_1\ge\cdots\ge\sigma_r>0$, $i>r$이면 $\sigma_i=0$)를 써서 $\mathbf x\ne\mathbf 0$일 때 $\max_{\mathbf x\ne\mathbf 0}\frac{\|\mathbf A\mathbf x\|_2}{\|\mathbf x\|_2}=\sigma_1$을 (a)–(d) 네 단계로 증명해요.
 
+그림으로 보면 $\mathbf A$는 단위 구를 타원(체)으로 늘리는데, 그 가장 긴 반지름이 $\sigma_1$이고 그쪽으로 보내지는 입력 방향이 $\mathbf v_1$이에요. “길이를 가장 많이 늘리는 입력 방향 찾기”라는 최적화 문제예요.
+
 #### 풀이 단서
 
 최댓값 증명은 상한 제시((b))와 실제 도달((c))의 두 단계로 이뤄져요. 정규직교성 $\mathbf v_i^\top\mathbf v_j=\delta_{ij}$($i=j$면 1, 다르면 0) 덕분에 $\mathbf x=\sum_{i=1}^n c_i\mathbf v_i$($c_i=\mathbf v_i^\top\mathbf x$)의 길이 제곱은 $\|\mathbf x\|_2^2=\mathbf x^\top\mathbf x=\sum_{i=1}^n c_i^2$예요([첫 번째부터 M번째까지 방향 고르기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s0-top-directions)).
 
 여기에 $\|\mathbf A\mathbf x\|_2^2=\mathbf x^\top\mathbf A^\top\mathbf A\mathbf x$와 고유방정식 $\mathbf A^\top\mathbf A\mathbf v_j=\sigma_j^2\mathbf v_j$를 연결해요.
+
+기호 배역: $\mathbf A$와 $\sigma_i$는 고정값, $\mathbf x$는 비율을 최대로 만들 미지수 후보, $\mathbf v_i$는 계산을 쉽게 하려고 빌려 온 기준축(도구)이고 $c_i$는 그 축에서 읽은 $\mathbf x$의 좌표예요. 최댓값 주장은 두 관문을 모두 통과해야 해요. 상한이 모든 $\mathbf x\ne\mathbf 0$에서 성립하고 그 상한에 닿는 $\mathbf x$가 있으면 최댓값이고, 닿는 $\mathbf x$가 없으면 상한일 뿐이에요.
 
 #### 첫 단계
 
@@ -1441,30 +1501,80 @@ $$
 ↳ $\mathbf x^\top$와 $\mathbf A^\top\mathbf A\mathbf x$를 내적해요
 
 $$
-\hphantom{\|\mathbf A\mathbf x\|_2^2}=\sum_{i=1}^n\sum_{j=1}^n c_i c_j\sigma_j^2(\mathbf v_i^\top\mathbf v_j)
+\overset{n=2}{=}\big(c_1\mathbf v_1^\top+c_2\mathbf v_2^\top\big)\big(c_1\sigma_1^2\mathbf v_1+c_2\sigma_2^2\mathbf v_2\big)
 $$
 
-↳ 이중 합으로 전개해요
+↳ 먼저 $n=2$로 두 항씩 써요
+
+$$
+\begin{aligned}&=c_1^2\sigma_1^2(\mathbf v_1^\top\mathbf v_1)+c_1c_2\sigma_2^2(\mathbf v_1^\top\mathbf v_2)\\&\quad+c_2c_1\sigma_1^2(\mathbf v_2^\top\mathbf v_1)+c_2^2\sigma_2^2(\mathbf v_2^\top\mathbf v_2)\end{aligned}
+$$
+
+↳ 네 항으로 분배해요
+
+$$
+=\sigma_1^2c_1^2\cdot1+0+0+\sigma_2^2c_2^2\cdot1
+$$
+
+↳ $\mathbf v_1^\top\mathbf v_2=0$이라 교차항이 사라져요
+
+$$
+\|\mathbf A\mathbf x\|_2^2=\sum_{i=1}^n\sum_{j=1}^n c_i c_j\sigma_j^2(\mathbf v_i^\top\mathbf v_j)
+$$
+
+↳ 일반 $n$이면 $n^2$개 항으로 분배해요
 
 $$
 \hphantom{\|\mathbf A\mathbf x\|_2^2}=\sum_{i=1}^n\sigma_i^2 c_i^2
 $$
 
-↳ $\mathbf v_i^\top\mathbf v_j=\delta_{ij}$로 대각항만 남겨요
+↳ $i\ne j$ 교차항은 0, $i=j$만 남아요
 
 #### (b) 상한 부등식 $\|\mathbf A\mathbf x\|_2^2\le\sigma_1^2\|\mathbf x\|_2^2$
 
 모든 $i$에서 $\sigma_i^2\le\sigma_1^2$이고 $c_i^2\ge 0$이므로 각 항을 $\sigma_1^2 c_i^2$로 올려도 부등호가 유지돼요.
 
 $$
-\|\mathbf A\mathbf x\|_2^2=\sum_{i=1}^n\sigma_i^2 c_i^2\le\sum_{i=1}^n\sigma_1^2 c_i^2=\sigma_1^2\sum_{i=1}^n c_i^2=\sigma_1^2\|\mathbf x\|_2^2
+\|\mathbf A\mathbf x\|_2^2=\sum_{i=1}^n\sigma_i^2 c_i^2\le\sum_{i=1}^n\sigma_1^2 c_i^2
 $$
 
-$\mathbf x\ne\mathbf 0$이면 $\|\mathbf x\|_2>0$이므로 나누고 음이 아닌 제곱근을 취하면 $\frac{\|\mathbf A\mathbf x\|_2}{\|\mathbf x\|_2}\le\sigma_1$이에요.
+↳ 각 $\sigma_i^2$를 $\sigma_1^2$로 올린 상한 부등식이에요
+
+$$
+=\sigma_1^2\sum_{i=1}^n c_i^2=\sigma_1^2\|\mathbf x\|_2^2
+$$
+
+↳ $\|\mathbf x\|_2^2=\sum c_i^2$를 써요
+
+$$
+\frac{\|\mathbf A\mathbf x\|_2}{\|\mathbf x\|_2}\le\sigma_1\qquad(\mathbf x\ne\mathbf 0)
+$$
+
+↳ $\|\mathbf x\|_2>0$로 나누고 제곱근을 취해요
 
 #### (c) $\mathbf x=\mathbf v_1$에서의 등호
 
-$\mathbf x=\mathbf v_1$이면 정규직교성으로 $c_1=\mathbf v_1^\top\mathbf v_1=1$, $i>1$에서 $c_i=\mathbf v_i^\top\mathbf v_1=0$이에요. (a)와 $\|\mathbf v_1\|_2=1$을 쓰면 $\|\mathbf A\mathbf v_1\|_2^2=\sigma_1^2$이고 $\frac{\|\mathbf A\mathbf v_1\|_2}{\|\mathbf v_1\|_2}=\sigma_1$이에요.
+(b)에서 등호가 성립하려면 각 항을 올린 양이 모두 $0$이어야 해요.
+
+$$
+\sigma_1^2\|\mathbf x\|_2^2-\|\mathbf A\mathbf x\|_2^2=\sum_{i=1}^n(\sigma_1^2-\sigma_i^2)c_i^2=0
+$$
+
+↳ (b)에서 올린 양의 합이 0이어야 해요
+
+$$
+\sigma_i<\sigma_1\implies c_i=0
+$$
+
+↳ 음이 아닌 항이 모두 0이어야 해요
+
+$$
+c_1=1,\ c_{i>1}=0\implies\mathbf x=\mathbf v_1
+$$
+
+↳ 이 계수를 $\mathbf x=\sum c_i\mathbf v_i$에 역대입해요
+
+거꾸로 $\mathbf x=\mathbf v_1$이면 정규직교성으로 $c_1=\mathbf v_1^\top\mathbf v_1=1$, $i>1$에서 $c_i=\mathbf v_i^\top\mathbf v_1=0$이에요. (a)와 $\|\mathbf v_1\|_2=1$을 쓰면 $\|\mathbf A\mathbf v_1\|_2^2=\sigma_1^2$이고 $\frac{\|\mathbf A\mathbf v_1\|_2}{\|\mathbf v_1\|_2}=\sigma_1$이에요.
 
 #### (d) 최댓값이 $\sigma_1$인 이유
 
@@ -1502,6 +1612,8 @@ $\mathbf A\mathbf v_1=\sigma_1\mathbf u_1$에서 $\|\mathbf u_1\|_2=1$이므로 
 
 (b)의 상한 $\le\sigma_1$만으로는 최댓값이 $\sigma_1$이라고 단정할 수 없고 (c)의 도달 벡터 $\mathbf v_1$이 있어야 해요. 또 직교 성분의 길이는 $\sum\sigma_i|c_i|$가 아니라 제곱합의 제곱근 $\sqrt{\sum\sigma_i^2 c_i^2}$이에요.
 
+“최대 신장 비율은 $\mathbf A$의 가장 큰 고윳값 절댓값”이라는 단순화는 비대칭 행렬에서 깨져요. $\begin{bmatrix}1&1\\0&1\end{bmatrix}$은 고윳값이 $1$뿐이지만 $(0,1)^\top$을 $(1,1)^\top$로 보내 비율이 $\sqrt2>1$이고, 실제 $\sigma_1=\frac{1+\sqrt5}{2}\approx1.618$이에요. 대칭행렬에서만 $\sigma_1=\max_i|\lambda_i|$예요.
+
 **페이지 요약**
 
 #### 떠올릴 개념·공식
@@ -1522,7 +1634,7 @@ $\|\mathbf A\mathbf x\|_2^2=\mathbf x^\top(\mathbf A^\top\mathbf A\mathbf x)$에
 
 #### 조건·구분
 
-상한만으로는 부족하며 도달 벡터 $\mathbf v_1$이 필요해요. 직교 합은 제곱합으로 계산해요.
+상한만으로는 부족하며 등호 조건($\sigma_i<\sigma_1$이면 $c_i=0$)을 역대입한 도달 벡터 $\mathbf v_1$이 필요해요. 직교 합은 제곱합으로 계산하고, 비대칭 행렬에서는 $\sigma_1\ne\max|\lambda_i|$일 수 있어요.
 
 #### 출제 근거
 

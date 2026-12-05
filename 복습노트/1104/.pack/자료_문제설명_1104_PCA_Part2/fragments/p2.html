@@ -1,11 +1,13 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>첫 두 주성분 평면의 산점도(파란 점: 숫자 0, 주황 점: 숫자 1)에서 (a) 두 숫자 무리의 분리 정도와 (b) 집단 안의 분산이 더 큰 쪽을 읽어요.</p>
+  <p>상황으로 보면 784차원 공간에 떠 있는 이미지 점들을 주성분 평면이라는 바닥에 그림자로 내린 그림이에요. 바닥 밖으로 솟은 높이(나머지 782개 방향 성분)는 그림에서 사라지므로 그림자만 보고 판단해요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>각 점은 중심화한 784차원 이미지를 상위 두 주성분 기저 $\mathbf B=[\mathbf b_1,\mathbf b_2]\in\mathbb R^{784\times 2}$에 사영한 2차원 좌표 $\mathbf z_n=\mathbf B^\top\mathbf x_n\in\mathbb R^2$예요(<a href="정리노트_1104_PCA_Part2.html#s1-mnist">MNIST에서 사영과 복원 읽기</a>).</p>
   <p>분리 정도는 두 무리의 중심 분리와 경계 겹침 여부로 읽고, 집단 안의 분산은 각 집단 중심에서 점들이 떨어진 제곱 거리의 평균이므로 외곽점 몇 개보다 중심부터 외곽까지 퍼진 폭을 비교해요.</p>
+  <p>기호 배역: $\mathbf x_n$은 고정된 이미지 데이터, $\mathbf B$는 그림자를 만드는 도구(상위 두 주성분), 판독할 대상은 좌표 $\mathbf z_n$의 배치예요. 판정은 갈래로 나눠요. (a) 두 무리의 중심이 떨어져 있고 겹침이 경계 일부뿐이면 “비교적 뚜렷하게 분리”, 중심 부근까지 섞여 있으면 “분리되지 않음”으로 답해요. (b) 각 무리에서 점이 조밀한 영역의 가로·세로 폭을 비교해 더 넓은 쪽을 분산이 큰 집단으로 골라요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -43,13 +45,14 @@
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
   <p>점유 면적(가장 먼 외곽점)만 보고 분산을 단정하지 않고 중심 주변 점들의 전체 퍼짐을 함께 봐요. (a)의 분리도와 (b)의 집단 내 분산은 서로 다른 질문이며, 이 비교는 784차원 전체가 아니라 첫 두 주성분 평면(2차원)에서의 결과예요.</p>
+  <p>“가장 먼 점까지의 범위가 넓으면 분산도 크다”는 단순화의 최소 반례예요. 값이 $0$ 아홉 개와 $10$ 하나인 집단은 범위가 $10$이지만 분산이 $9$이고, $-4$와 $4$가 반씩인 집단은 범위가 $8$인데 분산이 $16$이에요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>점의 좌표는 $\mathbf z_n=\mathbf B^\top\mathbf x_n\in\mathbb R^2$이고, 분리는 경계 겹침, 분산은 각 집단 중심에서의 퍼짐으로 읽어요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>파란 점(0)과 주황 점(1)의 위치·경계 겹침과 각 무리의 가로·세로 폭을 읽어요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) 경계에 일부 겹침이 있으나 비교적 뚜렷하게 나뉘어요. (b) 숫자 0 집단이 더 넓게 퍼져 집단 안의 분산이 더 커요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>빨간 안내선이 왼쪽 1·오른쪽 0 영역과 맞고, 파란 무리는 밀집 영역 자체도 훨씬 넓어요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>집단 내 분산은 중심에서의 퍼짐으로 판단하며, 2차원 사영 평면에서의 관찰이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>집단 내 분산은 외곽점 범위가 아니라 중심에서의 퍼짐으로 판단하며(범위 10·분산 9 vs 범위 8·분산 16), 2차원 사영 평면에서의 관찰이에요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

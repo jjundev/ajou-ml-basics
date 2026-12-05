@@ -1,10 +1,12 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>$2\times 2$ 행렬 $\mathbf A$의 SVD에서 (a) $\mathbf A^\top\mathbf A$로 $\mathbf V$, (b) 특잇값과 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 $\mathbf U$, (c) $\mathbf A\mathbf A^\top$을 직접 구해 $\mathbf u_i$가 고윳값 $\sigma_i^2$의 고유벡터인지 판정해요.</p>
+  <p>기하로 보면 $\mathbf A$는 단위원을 $\mathbf V$의 축 방향으로 읽어 $\sigma_1,\sigma_2$배로 늘린 타원을 $\mathbf U$의 축에 놓는 사상이에요. 정사각행렬이어도 입력 축 $\mathbf V$와 출력 축 $\mathbf U$는 일반적으로 달라요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>$\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\top$이므로 $\mathbf V$의 열이 $\mathbf A^\top\mathbf A$의 단위 고유벡터, 대각값이 $\sigma_i^2$예요. $\sigma_i&gt;0$이면 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 부호를 맞춰 $\mathbf U$를 구하고, $\mathbf A\mathbf A^\top\mathbf u_i=\sigma_i^2\mathbf u_i$를 직접 확인해요(<a href="정리노트_1104_PCA_Part2.html#s2-svd">데이터의 SVD에서 주성분 찾기</a>).</p>
+  <p>기호 배역: $\mathbf A$는 고정값, $\mathbf V,\mathbf\Sigma,\mathbf U$는 구할 미지수, $\mathbf A^\top\mathbf A$와 $\mathbf A\mathbf A^\top$은 계산 도구예요. (c)는 $\mathbf A\mathbf A^\top\mathbf u_i$를 직접 곱해 $\sigma_i^2\mathbf u_i$와 같으면 “고유벡터·고윳값 맞음”, 방향이 다르거나 배율이 $\sigma_i^2$가 아니면 “아님”으로 갈라요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -21,7 +23,7 @@
         <li class="deriv-gen"><div class="deriv-eq">$$\lambda_1=8,\qquad\lambda_2=2$$</div><div class="deriv-why"><p>큰 순서로 고윳값을 정해요</p></div></li>
       </ol>
     </div>
-    <p>$(\mathbf A^\top\mathbf A-\lambda\mathbf I)(x,y)^\top=\mathbf 0$의 첫째 행에 $\lambda_1=8$을 넣으면 $-3x+3y=0$($y=x$), $\lambda_2=2$를 넣으면 $3x+3y=0$($y=-x$)이에요. 길이 $\sqrt2$로 나눠요.</p>
+    <p>$(\mathbf A^\top\mathbf A-\lambda\mathbf I)(x,y)^\top=\mathbf 0$의 첫째 행에 $\lambda_1=8$을 넣으면 $-3x+3y=0$이라 $y=x$, $(x,x)^\top=x(1,1)^\top$이고, $\lambda_2=2$를 넣으면 $3x+3y=0$이라 $y=-x$, $(x,-x)^\top=x(1,-1)^\top$이에요. 자유변수 $x=1$로 덩어리를 꺼내 길이 $\sqrt2$로 나눠요.</p>
     $$\mathbf v_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\qquad\mathbf v_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix},\qquad\mathbf V=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$$
   </div>
   <div data-subpart="b">
@@ -56,7 +58,7 @@
   </div>
   <div data-subpart="b">
     <h4>(b) 검산</h4>
-    <p>$\mathbf U\mathbf\Sigma\mathbf V^\top=\begin{bmatrix}2\sqrt2&0\\0&-\sqrt2\end{bmatrix}\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}=\begin{bmatrix}2&2\\-1&1\end{bmatrix}=\mathbf A$로 정확히 복원돼요.</p>
+    <p>$\mathbf U\mathbf\Sigma\mathbf V^\top=\begin{bmatrix}2\sqrt2&0\\0&-\sqrt2\end{bmatrix}\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}=\begin{bmatrix}2&2\\-1&1\end{bmatrix}=\mathbf A$로 정확히 복원돼요. 구조량도 $\|\mathbf A\|_F^2=4+4+1+1=10=\sigma_1^2+\sigma_2^2$, $|\det\mathbf A|=|2\cdot1-2\cdot(-1)|=4=\sigma_1\sigma_2$로 맞아요.</p>
   </div>
   <div data-subpart="c">
     <h4>(c) 검산</h4>
@@ -66,13 +68,14 @@
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
   <p>$\mathbf u_2$를 $\mathbf A\mathbf A^\top$에서 임의로 $(0,1)^\top$으로 잡으면 $\mathbf v_2$와 부호가 어긋나 $\mathbf U\mathbf\Sigma\mathbf V^\top$의 둘째 행 부호가 반전돼요. 반드시 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 짝을 맞추고, 특잇값은 $\mathbf A$의 고윳값이 아니라 $\mathbf A^\top\mathbf A$ 고윳값의 제곱근이에요.</p>
+  <p>“정사각행렬이면 특잇값이 곧 $\mathbf A$의 고윳값”이라는 단순화의 반례가 바로 이 $\mathbf A$예요. 특성방정식 $\lambda^2-3\lambda+4=0$의 판별식이 $9-16&lt;0$이라 실수 고윳값조차 없지만 특잇값은 $2\sqrt2,\sqrt2$예요. 대칭행렬이면 $\sigma_i=|\lambda_i|$로 이어지지만 이 $\mathbf A$는 비대칭이에요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\top$, $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$, $\mathbf A\mathbf A^\top\mathbf u_i=\sigma_i^2\mathbf u_i$예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf A^\top\mathbf A=\begin{bmatrix}5&3\\3&5\end{bmatrix}$의 특성방정식을 세워요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) 고윳값 $8,2$, $\mathbf V=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$. (b) $\sigma_1=2\sqrt2,\sigma_2=\sqrt2$, $\mathbf U=\begin{bmatrix}1&0\\0&-1\end{bmatrix}$. (c) $\mathbf A\mathbf A^\top=\operatorname{diag}(8,2)$라 $\mathbf u_i$는 고윳값 $\sigma_i^2$의 고유벡터가 맞아요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$\mathbf U\mathbf\Sigma\mathbf V^\top=\mathbf A$이고 $\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top)\mathbf U^\top=\mathbf A\mathbf A^\top$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$\mathbf u_i$ 부호는 $\mathbf v_i$와 연동하고, $\sigma_i$는 $\mathbf A$ 자체가 아니라 $\mathbf A^\top\mathbf A$ 고윳값의 제곱근이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\mathbf u_i$ 부호는 $\mathbf v_i$와 연동하고, $\sigma_i$는 $\mathbf A$ 자체가 아니라 $\mathbf A^\top\mathbf A$ 고윳값의 제곱근이에요(비대칭인 이 $\mathbf A$는 실수 고윳값이 없음).</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

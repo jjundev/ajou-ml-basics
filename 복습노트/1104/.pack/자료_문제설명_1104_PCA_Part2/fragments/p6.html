@@ -1,10 +1,12 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>벡터공간 $V$의 선형사상 $\pi:V\to V$에 대해 (a) $\pi$가 사영($\pi\circ\pi=\pi$)이면 $\mathrm{id}_V-\pi$도 사영임을 증명하고, (b) 그 역도 (a)를 $\rho=\mathrm{id}_V-\pi$에 적용해 증명해요.</p>
+  <p>그림으로 보면 $\pi$는 벡터를 바닥에 내린 그림자, $\mathrm{id}_V-\pi$는 원래 벡터에서 그림자를 뺀 높이(남은 부분)예요. 그림자를 다시 비추면 그대로이듯, 높이에서 다시 높이를 떼어 내도 그대로인지 확인하는 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>사영의 정의 $\rho^2=\rho$를 보이려면 임의의 $\mathbf x\in V$에 두 번 적용한 결과가 한 번 적용한 결과와 같아야 해요. 두 선형사상의 차 $\mathrm{id}_V-\pi$도 선형이며, 선형사상 $\pi$는 $\pi(\mathbf a-\mathbf b)=\pi(\mathbf a)-\pi(\mathbf b)$로 전개돼요(<a href="정리노트_1104_PCA_Part2.html#s1-projection">기저를 고정하고 좌표 구하기</a>).</p>
+  <p>기호 배역: $\pi$는 가정이 주어진 고정 사상, $\mathbf x$는 등식을 시험할 임의의 벡터(도구), $\rho$는 (b)에서 (a)를 다시 쓰려고 붙이는 이름이에요. (b)는 (a)의 역 방향이라 (a)만으로 저절로 성립하지 않고, 두 방향을 따로 보여야 필요충분이 돼요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -42,6 +44,7 @@
   <div data-subpart="a">
     <h4>(a) 검산</h4>
     <p>전개에는 $\pi$의 선형성만, 정리에는 $\pi^2=\pi$만 썼고 좌표·기저 가정 없이 임의의 $\mathbf x\in V$에서 성립해요.</p>
+    <p>구조로도 맞아요. $\pi\circ(\mathrm{id}_V-\pi)=\pi-\pi^2=0$이라 그림자 부분과 남은 부분이 서로 섞이지 않고, $\mathbf x=\pi(\mathbf x)+(\mathrm{id}_V-\pi)(\mathbf x)$로 나뉜 두 조각을 각 사상이 그대로 돌려줘요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 검산</h4>
@@ -50,14 +53,15 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$(I-\pi)^2$을 $I^2-\pi^2$로 잘못 풀지 않아요. 교차항 $-2\pi$가 나와야 $\pi^2=\pi$와 합쳐져 $I-\pi$가 돼요. 또 (a)만으로는 한쪽 방향만 보이므로 (b)에서 치환을 꼭 거쳐야 해요.</p>
+  <p>$(I-\pi)^2$을 $I^2-\pi^2$로 풀면 이번에는 우연히 $I-\pi$가 나오지만 잘못된 전개예요. 사영이 아닌 $\pi=2I$에서 $(I-2I)^2=I$인데 $I^2-(2I)^2=-3I$라 달라요. 교차항 $-2\pi$가 나와야 $\pi^2=\pi$와 합쳐져 $I-\pi$가 돼요.</p>
+  <p>“사영끼리 더하거나 빼도 사영”이라는 일반화도 틀려요. $\pi=\rho=I$이면 $\pi+\rho=2I$이고 $(2I)^2=4I\ne 2I$예요. $\mathrm{id}_V-\pi$가 사영인 것은 $\pi^2=\pi$ 덕분이에요. 또 (a)만으로는 한쪽 방향만 보이므로 (b)에서 치환을 꼭 거쳐야 해요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>사영은 $\rho\circ\rho=\rho$를 만족하는 선형사상이에요. 선형성으로 합성 괄호를 전개해요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$(I-\pi)\big((I-\pi)(\mathbf x)\big)=(I-\pi)\big(\mathbf x-\pi(\mathbf x)\big)$를 적어요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) 선형성과 $\pi^2=\pi$로 $(\mathrm{id}_V-\pi)^2=\mathrm{id}_V-\pi$. (b) $\rho=\mathrm{id}_V-\pi$에 (a)를 적용해 $\mathrm{id}_V-\rho=\pi$도 사영이에요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>기저 없이 선형성·멱등성만 썼고, (b)는 (a)에 새 사영 $\rho$를 대입한 것이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>교차항 $-2\pi$를 빼먹지 않고, 양방향을 분리해 보여요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>교차항 $-2\pi$를 빼먹지 않고($I^2-\pi^2$ 전개는 $\pi=2I$에서 틀림), 사영의 합·차가 늘 사영인 것은 아니며, 양방향을 분리해 보여요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

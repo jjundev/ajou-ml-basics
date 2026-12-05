@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 1280, height: 900 } });
+ await pg.goto('http://127.0.0.1:8703/' + process.argv[2] + '#p5', { waitUntil: 'networkidle' });
+ const ctr = await pg.evaluate(() => [...document.querySelectorAll('button,a')].filter(e => /다음|이전|next|prev/i.test((e.textContent||'')+(e.getAttribute('aria-label')||'')+(e.className||''))).map(e => e.tagName+':'+(e.className||'')+':'+e.textContent.trim().slice(0,20)).slice(0,8));
+ console.log(JSON.stringify(ctr));
+ const before = await pg.evaluate(() => (document.querySelector('[aria-current="true"]')||{}).getAttribute?.('href'));
+ await pg.locator('button:visible', { hasText: '다음' }).first().click(); await pg.waitForTimeout(400);
+ const after = await pg.evaluate(() => (document.querySelector('[aria-current="true"]')||{}).getAttribute?.('href'));
+ await pg.locator('button:visible', { hasText: '이전' }).first().click(); await pg.waitForTimeout(400);
+ const back = await pg.evaluate(() => (document.querySelector('[aria-current="true"]')||{}).getAttribute?.('href'));
+ console.log('before', before, 'afterNext', after, 'afterPrev', back); await br.close(); })();

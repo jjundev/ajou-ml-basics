@@ -1,11 +1,13 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) 누적 설명 분산 $V_M$의 차분 $V_M-V_{M-1}$을 고윳값으로 나타내고, (b) 주성분을 앞쪽과 뒤쪽에서 추가할 때 증가 폭을 왼쪽 그래프로 비교해요.</p>
+  <p>그림으로 보면 큰 순서로 세운 고윳값 막대(왼쪽)를 하나씩 쌓아 올린 탑의 높이가 오른쪽 곡선이에요. 막대 하나를 더 올릴 때 탑이 얼마나 높아지는지를 묻는 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>고윳값 $\lambda_m$은 공분산 행렬 $\mathbf S$의 $m$번째 단위 고유벡터 $\mathbf p_m$ 방향 분산($\mathbf p_m^\top\mathbf S\mathbf p_m=\lambda_m$)이에요. 내림차순($\lambda_1\ge\lambda_2\ge\cdots$) 고윳값의 합 $V_M=\sum_{m=1}^{M}\lambda_m$이 상위 $M$개 주성분의 누적 설명 분산이에요(<a href="정리노트_1104_PCA_Part2.html#s0-top-directions">첫 번째부터 M번째까지 방향 고르기</a>).</p>
   <p>따라서 $V_M$과 $V_{M-1}$의 차이는 마지막 항 $\lambda_M$뿐이고, 왼쪽 그래프의 점 높이가 오른쪽 곡선의 한 칸 상승 폭이에요.</p>
+  <p>기호 배역: $\lambda_m$은 데이터($\mathbf S$)로 이미 정해진 고정값, $V_M$은 $M$에 따라 바뀌는 누적합이고, 구할 것은 한 칸 증가량 $V_M-V_{M-1}$이에요. (b)는 두 갈래로 판정해요. 추가하는 $\lambda_M$이 크면 그 칸에서 곡선이 가파르게 오르고, $\lambda_M$이 $0$에 가까우면 거의 평평해요. 그래서 왼쪽 점 높이가 큰 구간이 누적 설명 분산이 크게 늘어나는 구간이에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -40,18 +42,20 @@
   <div data-subpart="b">
     <h4>(b) 검산</h4>
     <p>오른쪽 그래프의 50칸 증가량은 $[0,50]$에서 약 $370$, $[150,200]$에서 약 $20$($\approx 525-505$)이에요. 초반 증가가 후반의 약 18배로 왼쪽 점 높이 감소와 맞아요.</p>
+    <p>구조로도 맞아요. $\lambda_m\ge0$이라 $V_M$은 줄지 않고, 증가량 $\lambda_M$이 내림차순이라 곡선의 기울기도 뒤로 갈수록 작아져요(위로 볼록한 모양).</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
   <p>오른쪽 곡선의 높이($V_M$)와 한 칸 증가량($\lambda_M$)을 혼동하지 않아요. 또 $m=150\sim 200$에서 $\lambda_m$이 작아도 양수여서 곡선은 200개까지 계속 조금씩 올라요. $V_M$은 비율(%)이 아니라 분산의 합이에요.</p>
+  <p>“곡선이 높은 곳에서 추가한 주성분일수록 중요하다”는 단순화도 깨져요. $M=200$의 높이 $V_{200}\approx525$는 가장 높지만 그 칸의 증가량 $\lambda_{200}$은 $1$보다 작아요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\lambda_m$은 $m$번째 주성분 방향의 분산이고 $V_M=\sum_{m=1}^{M}\lambda_m$이에요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$V_M=V_{M-1}+\lambda_M$으로 마지막 항만 분리해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $V_M-V_{M-1}=\lambda_M$이에요. (b) 앞쪽 고윳값이 크고 빠르게 감소해 처음 몇 개를 추가할 때 크게 늘고 뒤에서는 완만하게 늘어요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>시작 높이 약 46이 $\lambda_1$과 같고, 50칸 증가량도 $[0,50]$ 약 370 vs $[150,200]$ 약 20이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>오른쪽 높이는 누적합, 왼쪽 점 높이는 한 칸 증분이에요. $V_M$은 비율이 아니라 분산의 합이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>오른쪽 높이는 누적합, 왼쪽 점 높이는 한 칸 증분이에요. 높이가 가장 큰 $M=200$ 칸도 증가량은 $1$ 미만이에요. $V_M$은 비율이 아니라 분산의 합이에요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

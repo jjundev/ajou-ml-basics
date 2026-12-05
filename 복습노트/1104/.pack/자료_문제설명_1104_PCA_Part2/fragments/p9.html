@@ -1,11 +1,13 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>$2\times 3$ 행렬 $\mathbf A$에서 (a) 최대 특잇값 $\sigma_1$과 $\mathbf u_1,\mathbf v_1$, (b) 랭크 1 근사 $\mathbf A_1=\sigma_1\mathbf u_1\mathbf v_1^\top$를 구하고, (c) $\|\mathbf A-\mathbf A_1\|_F^2$가 $\sigma_2^2$와 같은지 판정해요.</p>
+  <p>상황으로 보면 $\mathbf A_1=\mathbf A\mathbf v_1\mathbf v_1^\top$은 $\mathbf A$의 두 행을 한 방향 $\mathbf v_1$ 위로 내린 그림자이고, 그 방향 밖에 남은 높이 $\mathbf A-\mathbf A_1$의 제곱합이 (c)의 오차예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>랭크 1 근사는 SVD의 첫 외적 층 $\mathbf A_1=\sigma_1\mathbf u_1\mathbf v_1^\top$이에요. $\mathbf u_1$은 $\mathbf A\mathbf A^\top$의 가장 큰 고윳값에 대응하는 단위 고유벡터, $\mathbf v_1=\mathbf A^\top\mathbf u_1/\sigma_1$이에요.</p>
   <p>$2\times 3$ 행렬의 특잇값은 2개뿐이므로 첫 층을 빼고 남는 오차는 버린 특잇값 제곱합 $\|\mathbf A-\mathbf A_1\|_F^2=\sigma_2^2$와 비교해요(<a href="정리노트_1104_PCA_Part2.html#s2-low-rank">작은 행렬 두 개로 데이터 복원하기</a>).</p>
+  <p>기호 배역: $\mathbf A$는 고정값, $\sigma_1,\mathbf u_1,\mathbf v_1$은 구할 미지수, $\mathbf A\mathbf A^\top$은 계산 도구예요. (c)는 직접 계산한 제곱합이 $\sigma_2^2$와 같으면 “같음”, 다르면 “다름”으로 판정하므로 $\sigma_2$도 같은 특성방정식에서 함께 구해 둬요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -19,7 +21,7 @@
     <div class="deriv-body">
       <ol class="deriv">
         <li><div class="deriv-eq">$$\begin{aligned}17-\lambda&amp;=\pm8\implies\lambda_1=25,\ \lambda_2=9,\\\sigma_1&amp;=\sqrt{25}=5\end{aligned}$$</div><div class="deriv-why"><p>특성방정식으로 최대 특잇값을 구해요</p></div></li>
-        <li><div class="deriv-eq">$$\begin{aligned}(17-25)x+8y&amp;=0\implies x=y,\\\mathbf u_1&amp;=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}\end{aligned}$$</div><div class="deriv-why"><p>첫째 행으로 고유벡터를 구해 정규화해요</p></div></li>
+        <li><div class="deriv-eq">$$\begin{aligned}(17-25)x+8y&amp;=0\implies y=x,\\\begin{bmatrix}x\\y\end{bmatrix}&amp;=x\begin{bmatrix}1\\1\end{bmatrix}\implies\mathbf u_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}\end{aligned}$$</div><div class="deriv-why"><p>자유변수 $x$로 묶고 정규화해요</p></div></li>
         <li class="deriv-gen"><div class="deriv-eq">$$\begin{aligned}\mathbf v_1&amp;=\frac{\mathbf A^\top\mathbf u_1}{\sigma_1}=\frac{1}{5\sqrt2}\begin{bmatrix}5\\5\\0\end{bmatrix}\\&amp;=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\\0\end{bmatrix}\end{aligned}$$</div><div class="deriv-why"><p>$\mathbf A^\top\mathbf u_1$을 $\sigma_1=5$로 나눠요</p></div></li>
       </ol>
     </div>
@@ -63,7 +65,7 @@
   </div>
   <div data-subpart="c">
     <h4>(c) 검산</h4>
-    <p>$\|\mathbf A\|_F^2=9+4+4+4+9+4=34$이고 $\|\mathbf A_1\|_F^2+\|\mathbf A-\mathbf A_1\|_F^2=25+9=34$로 일치해요.</p>
+    <p>$\mathbf A_1$과 $\mathbf A-\mathbf A_1$은 원소별 곱의 합이 $\frac52\left(\frac12-\frac12+0-\frac12+\frac12-0\right)=0$인 직교 조각이라, 피타고라스 분해대로 $\|\mathbf A\|_F^2=9+4+4+4+9+4=34$가 $\|\mathbf A_1\|_F^2+\|\mathbf A-\mathbf A_1\|_F^2=25+9=34$와 일치해요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
@@ -74,7 +76,7 @@
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>랭크 1 근사는 $\mathbf A_1=\sigma_1\mathbf u_1\mathbf v_1^\top$이고 오차는 $\|\mathbf A-\mathbf A_1\|_F^2=\sigma_2^2$예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf A\mathbf A^\top=\begin{bmatrix}17&8\\8&17\end{bmatrix}$의 특성방정식 $(17-\lambda)^2-64=0$을 풀어요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $\sigma_1=5$, $\mathbf u_1=\frac{1}{\sqrt2}(1,1)^\top$, $\mathbf v_1=\frac{1}{\sqrt2}(1,1,0)^\top$. (b) $\mathbf A_1=\frac52\begin{bmatrix}1&1&0\\1&1&0\end{bmatrix}$. (c) $\|\mathbf A-\mathbf A_1\|_F^2=9=\sigma_2^2$예요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\|\mathbf A\|_F^2=34=25+9=\|\mathbf A_1\|_F^2+\|\mathbf A-\mathbf A_1\|_F^2$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\mathbf A_1\perp\mathbf A-\mathbf A_1$인 직교 분해라 $\|\mathbf A\|_F^2=34=25+9=\|\mathbf A_1\|_F^2+\|\mathbf A-\mathbf A_1\|_F^2$예요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>$\sigma_1$을 꼭 곱하고, 제곱합 $9$를 $\sigma_2^2$과 비교해요.</p></div>
 </div>
 <section data-problem-panel="provenance">

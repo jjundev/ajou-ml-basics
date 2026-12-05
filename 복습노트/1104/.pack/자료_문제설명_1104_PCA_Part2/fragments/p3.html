@@ -1,12 +1,14 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>$D=784$차원 숫자 8 이미지에서 (a) 그림 10.12의 $M=1,10,100,500$ 복원 변화를 읽고, (b) $M=784$일 때 $J_{784}^\star$와 완전 복원을 보이며, (c) 500개만으로 테스트 이미지가 거의 완벽히 복원되는 이유를 설명해요.</p>
+  <p>상황으로 보면 이미지 점을 상위 $M$개 주성분이 만드는 바닥에 그림자 $\tilde{\mathbf x}$로 내리고, 바닥 밖에 남은 높이 $\mathbf x-\tilde{\mathbf x}$의 제곱을 학습 데이터에서 평균한 것이 복원오차예요. $M$을 늘리면 바닥이 넓어져 남는 높이가 줄어요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>원본 이미지 벡터를 $\mathbf x$, 학습 이미지 5,389장의 평균 벡터를 $\bar{\mathbf x}$라 두면 상위 $M$개 정규직교 고유벡터 열행렬 $\mathbf B\in\mathbb R^{784\times M}$로 중심화 벡터를 사영·복원해요(<a href="정리노트_1104_PCA_Part2.html#s1-mnist">MNIST에서 사영과 복원 읽기</a>).</p>
   $$\tilde{\mathbf x}=\bar{\mathbf x}+\mathbf B\mathbf z,\qquad \mathbf z=\mathbf B^\top(\mathbf x-\bar{\mathbf x})$$
   <p>$M=D=784$이면 $\mathbf B$가 정사각 직교행렬이라 $\mathbf B\mathbf B^\top=\mathbf I_{784}$가 되고, 학습 평균 제곱 복원오차는 버린 방향의 고윳값 합 $J_M^\star=\sum_{i=M+1}^{D}\lambda_i$예요(<a href="정리노트_1104_PCA_Part2.html#s1-discarded">버린 방향에서 복원오차 계산하기</a>).</p>
+  <p>기호 배역: $\mathbf x$(복원할 이미지)·$\bar{\mathbf x}$(학습 평균)·$\lambda_i$(학습 데이터의 고윳값)는 고정값, $\mathbf z$는 구할 좌표, $\mathbf B$는 사영·복원 도구예요. 한 방향 $\mathbf b$로의 사영 $\frac{\mathbf b^\top\mathbf y}{\|\mathbf b\|^2}\mathbf b$는 (그림자 길이 $\frac{\mathbf b^\top\mathbf y}{\|\mathbf b\|}$)×(단위 방향 $\frac{\mathbf b}{\|\mathbf b\|}$)라 $\|\mathbf b\|$로 두 번 나눠요. 주성분 $\mathbf b_m$은 단위벡터라 분모가 $1$이 되어 $\mathbf B\mathbf B^\top$만 남아요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -61,18 +63,20 @@
   <div data-subpart="c">
     <h4>(c) 검산</h4>
     <p>$0\le J_{550}^\star\le J_{500}^\star\le J_{450}^\star$이고, 450개는 조건에서 학습 오차가 거의 0이라 한 구간에 있어요. 테스트 4장의 실제 복원은 그림 10.12의 $M=500$ 행과 원본 행 비교로 확인해요.</p>
+    <p>구조로도 맞아요. $\mathbf x-\bar{\mathbf x}=\mathbf B\mathbf B^\top(\mathbf x-\bar{\mathbf x})+(\mathbf I-\mathbf B\mathbf B^\top)(\mathbf x-\bar{\mathbf x})$의 두 조각은 서로 수직이라 제곱 길이가 피타고라스로 나뉘고, 학습 평균을 내면 전체 분산 $\sum_{i=1}^{784}\lambda_i=\sum_{i=1}^{M}\lambda_i+J_M^\star$예요. 그래서 $J_{500}^\star\approx0$은 앞 500개가 전체 분산을 거의 다 담는다는 뜻이에요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
   <p>(b)의 완전 복원은 $J_{784}^\star=0$(학습 평균)만으로는 부족하고 $\mathbf B\mathbf B^\top=\mathbf I_{784}$로 보여야 임의의 테스트 이미지까지 성립해요. 또 500개 복원(시각적 근사)과 784개 복원(수학적 일치), 학습 평균 오차 $J_M^\star$와 개별 테스트 오차를 구별해요.</p>
+  <p>“학습 평균 오차가 거의 0이면 어떤 이미지든 오차가 거의 0”이라는 단순화의 최소 반례예요. 학습에서 늘 검정이던 가장자리 픽셀에 획이 걸친 테스트 이미지는, 그 픽셀 방향은 학습 분산이 0이라 상위 500개 주성분(완전 복원에 약 550개가 드는 분산이 있는 방향들)에 들어가지 않으므로 그 성분을 되살릴 수 없어 $J_{500}^\star\approx0$이어도 오차가 남아요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>복원은 $\tilde{\mathbf x}=\bar{\mathbf x}+\mathbf B\mathbf B^\top(\mathbf x-\bar{\mathbf x})$, 학습 평균 제곱 복원오차는 $J_M^\star=\sum_{i=M+1}^{D}\lambda_i$예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$J_{784}^\star=\sum_{i=785}^{784}\lambda_i=0$과 $J_{500}^\star=\sum_{i=501}^{784}\lambda_i$를 적어요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $M$이 늘수록 흐릿한 8에서 필체와 세부가 선명해져 500개에서 원본과 거의 같아요. (b) $J_{784}^\star=0$이고 $\mathbf B\mathbf B^\top=\mathbf I_{784}$로 $\tilde{\mathbf x}=\mathbf x$예요. (c) 400개 이후 $J_{500}^\star\approx 0$이고 그림의 테스트 4장도 버린 성분이 작아 거의 완벽히 복원돼요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$\tilde{\mathbf x}-\mathbf x=(\mathbf B\mathbf B^\top-\mathbf I_{784})(\mathbf x-\bar{\mathbf x})=\mathbf 0$이고, $0\le J_{550}^\star\le J_{500}^\star\le J_{450}^\star$예요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>완전 복원(784)과 근사(500), 학습 평균 오차와 테스트 사례 관찰을 구별해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>완전 복원(784)과 근사(500), 학습 평균 오차와 테스트 사례 관찰을 구별해요. 학습에서 분산 0인 픽셀에 획이 있는 테스트 이미지는 500개로 되살릴 수 없어요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

@@ -1,11 +1,13 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>$2\times 3$ 행렬 $\mathbf A$의 SVD $\mathbf A=\mathbf U\mathbf\Sigma\mathbf V^\top$를 (a) $\mathbf A^\top\mathbf A$에서 $\mathbf V$, (b) $\mathbf\Sigma$, (c) $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 $\mathbf U$, (d) 세 행렬의 크기 순으로 구해요.</p>
+  <p>기하로 보면 $\mathbf A$는 $\mathbb R^3$의 벡터를 정규직교 축 $\mathbf v_i$로 읽고, 축마다 $\sigma_i$배 늘인 뒤 $\mathbb R^2$의 축 $\mathbf u_i$로 내보내는 사상이에요. 셋째 축 $\mathbf v_3$ 방향은 $0$배로 납작해져요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>$\mathbf A=\mathbf U\mathbf\Sigma\mathbf V^\top$($\mathbf U^\top\mathbf U=\mathbf I_2$)를 $\mathbf A^\top\mathbf A$에 넣으면 $\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\top$이므로 $\mathbf V$의 열은 $\mathbf A^\top\mathbf A$의 단위 고유벡터, 대각값 $\sigma_1^2,\sigma_2^2,0$이 고윳값이에요(<a href="정리노트_1104_PCA_Part2.html#s2-svd">데이터의 SVD에서 주성분 찾기</a>).</p>
   <p>또 $\mathbf A\mathbf V=\mathbf U\mathbf\Sigma$의 양의 특잇값($\sigma_i&gt;0$) 열에서 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 $\mathbf U$의 열을 구해요.</p>
+  <p>기호 배역: $\mathbf A$는 고정값, $\mathbf U,\mathbf\Sigma,\mathbf V$는 구할 미지수, $\mathbf A^\top\mathbf A$는 $\mathbf V$와 $\sigma_i^2$를 꺼내는 계산 도구예요. 열마다 갈래가 있어요. $\sigma_i&gt;0$이면 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 짝을 만들고, $\sigma_i=0$이면($\lambda_3=0$) 나눌 수 없으니 $\mathbf v_3$은 $\mathbf V$에만 넣고 $\mathbf\Sigma$의 그 열을 $\mathbf 0$으로 둬요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -18,13 +20,13 @@
     <h4>(a) $\mathbf A^\top\mathbf A$의 고윳값과 $\mathbf V$</h4>
     <div class="deriv-body">
       <ol class="deriv">
-        <li><div class="deriv-eq">$$\begin{aligned}\det(\mathbf A^\top\mathbf A-\lambda\mathbf I)&amp;=(1-\lambda)\big[(2-\lambda)(1-\lambda)-1\big]\\&amp;\quad-(1-\lambda)\end{aligned}$$</div><div class="deriv-why"><p>첫째 행으로 여인수 전개해요</p></div></li>
+        <li><div class="deriv-eq">$$\begin{aligned}&amp;\det(\mathbf A^\top\mathbf A-\lambda\mathbf I)\\&amp;=(1-\lambda)\big[(2-\lambda)(1-\lambda)-1\big]-(1-\lambda)\end{aligned}$$</div><div class="deriv-why"><p>첫째 행으로 여인수 전개해요</p></div></li>
         <li><div class="deriv-eq">$$=(1-\lambda)(\lambda^2-3\lambda)$$</div><div class="deriv-why"><p>$(1-\lambda)$로 묶고 안쪽을 전개해요</p></div></li>
         <li class="deriv-gen"><div class="deriv-eq">$$=-\lambda(\lambda-1)(\lambda-3)=0$$</div><div class="deriv-why"><p>큰 순서로 고윳값 $3,1,0$을 얻어요</p></div></li>
       </ol>
     </div>
-    <p>고유벡터 후보 $(x,y,z)^\top$에 $(\mathbf A^\top\mathbf A-\lambda\mathbf I)(x,y,z)^\top=\mathbf 0$을 풀고 길이로 나눠요.</p>
-    <p>$\lambda_1=3$: $-2x+y=0$, $y-2z=0$에서 $(1,2,1)^\top$, $\lambda_2=1$: $y=0$, $x+y+z=0$에서 $(1,0,-1)^\top$, $\lambda_3=0$: $x+y=0$, $y+z=0$에서 $(1,-1,1)^\top$이에요.</p>
+    <p>고유벡터 후보 $(x,y,z)^\top$에 $(\mathbf A^\top\mathbf A-\lambda\mathbf I)(x,y,z)^\top=\mathbf 0$을 풀어요. 세 경우 모두 한 행이 나머지 두 행의 결합이라(예: $\lambda=3$에서 $R_1+R_3=(-2,2,-2)=-2R_2$) 독립인 식이 두 개뿐이고 자유변수 하나가 남아요. 종속변수를 자유변수 $x$로 이항해 열벡터에 넣고 $x$로 묶어요.</p>
+    <p>$\lambda_1=3$: $-2x+y=0$, $y-2z=0$에서 $y=2x$, $z=x$라 $(x,2x,x)^\top=x(1,2,1)^\top$, $\lambda_2=1$: $y=0$, $x+y+z=0$에서 $z=-x$라 $(x,0,-x)^\top=x(1,0,-1)^\top$, $\lambda_3=0$: $x+y=0$, $y+z=0$에서 $y=-x$, $z=x$라 $(x,-x,x)^\top=x(1,-1,1)^\top$이에요. $x=1$로 덩어리를 꺼낸 뒤 길이 $\sqrt6,\sqrt2,\sqrt3$으로 나눠요.</p>
     $$\mathbf v_1=\frac{1}{\sqrt6}\begin{bmatrix}1\\2\\1\end{bmatrix},\quad\mathbf v_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\0\\-1\end{bmatrix},\quad\mathbf v_3=\frac{1}{\sqrt3}\begin{bmatrix}1\\-1\\1\end{bmatrix},\quad\mathbf V=\begin{bmatrix}\frac{1}{\sqrt6}&\frac{1}{\sqrt2}&\frac{1}{\sqrt3}\\\frac{2}{\sqrt6}&0&-\frac{1}{\sqrt3}\\\frac{1}{\sqrt6}&-\frac{1}{\sqrt2}&\frac{1}{\sqrt3}\end{bmatrix}$$
   </div>
   <div data-subpart="b">
@@ -62,7 +64,7 @@
   </div>
   <div data-subpart="b">
     <h4>(b) 검산</h4>
-    <p>$\mathbf A\mathbf A^\top=\begin{bmatrix}2&1\\1&2\end{bmatrix}$의 고윳값도 $3,1$이고 $\|\mathbf A\mathbf v_1\|_2=\sqrt3=\sigma_1$이에요.</p>
+    <p>$\mathbf A\mathbf A^\top=\begin{bmatrix}2&1\\1&2\end{bmatrix}$의 고윳값도 $3,1$이고 $\|\mathbf A\mathbf v_1\|_2=\sqrt3=\sigma_1$이에요. 원소 제곱합도 $\|\mathbf A\|_F^2=4=\sigma_1^2+\sigma_2^2=3+1$로 맞아요.</p>
   </div>
   <div data-subpart="c">
     <h4>(c) 검산</h4>
@@ -76,13 +78,14 @@
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
   <p>$\mathbf u_i$와 $\mathbf v_i$를 따로 구하면 부호가 어긋날 수 있으니 $\sigma_i&gt;0$ 열에는 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 짝을 맞춰요. 특잇값은 고윳값이 아니라 제곱근($\sqrt3$, $1$)이고, $\mathbf\Sigma$는 $\mathbf A$와 같은 $2\times 3$이라 0열을 빠뜨리지 않아요.</p>
+  <p>“$\mathbf U$도 $\mathbf A\mathbf A^\top$의 고유벡터로 따로 구하면 된다”는 단순화의 최소 반례예요. 똑같이 올바른 고유벡터 $-\mathbf u_2=\frac{1}{\sqrt2}(-1,1)^\top$를 고르면 $\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2(-\mathbf u_2)\mathbf v_2^\top=\begin{bmatrix}0&amp;1&amp;1\\1&amp;1&amp;0\end{bmatrix}\ne\mathbf A$예요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\top$이고 $\sigma_i&gt;0$일 때 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf A^\top\mathbf A=\begin{bmatrix}1&1&0\\1&2&1\\0&1&1\end{bmatrix}$과 $\det(\mathbf A^\top\mathbf A-\lambda\mathbf I)=0$으로 시작해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) 고윳값 $3,1,0$, $\mathbf v_1=\frac{1}{\sqrt6}(1,2,1)^\top$, $\mathbf v_2=\frac{1}{\sqrt2}(1,0,-1)^\top$, $\mathbf v_3=\frac{1}{\sqrt3}(1,-1,1)^\top$. (b) $\sigma_1=\sqrt3,\sigma_2=1$, $\mathbf\Sigma=\begin{bmatrix}\sqrt3&0&0\\0&1&0\end{bmatrix}$. (c) $\mathbf U=\frac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$. (d) $2\times2$, $2\times3$, $3\times3$이에요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2\mathbf u_2\mathbf v_2^\top=\mathbf A$이고 두 군 모두 정규직교예요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$\sigma_i=\sqrt{\lambda_i}$($\lambda_i&gt;0$), $\mathbf u_i$ 부호는 $\mathbf v_i$에 연동하고 $\mathbf\Sigma$의 0열을 보존해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\sigma_i=\sqrt{\lambda_i}$($\lambda_i&gt;0$), $\mathbf u_i$ 부호는 $\mathbf v_i$에 연동하고(따로 구한 $-\mathbf u_2$로는 $\mathbf A$가 복원되지 않음) $\mathbf\Sigma$의 0열을 보존해요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

@@ -1,11 +1,13 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>정규직교기저 $\{\mathbf v_1,\dots,\mathbf v_n\}$($\mathbf A^\top\mathbf A\mathbf v_i=\sigma_i^2\mathbf v_i$, $\sigma_1\ge\cdots\ge\sigma_r&gt;0$, $i&gt;r$이면 $\sigma_i=0$)를 써서 $\mathbf x\ne\mathbf 0$일 때 $\max_{\mathbf x\ne\mathbf 0}\frac{\|\mathbf A\mathbf x\|_2}{\|\mathbf x\|_2}=\sigma_1$을 (a)–(d) 네 단계로 증명해요.</p>
+  <p>그림으로 보면 $\mathbf A$는 단위 구를 타원(체)으로 늘리는데, 그 가장 긴 반지름이 $\sigma_1$이고 그쪽으로 보내지는 입력 방향이 $\mathbf v_1$이에요. “길이를 가장 많이 늘리는 입력 방향 찾기”라는 최적화 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>최댓값 증명은 상한 제시((b))와 실제 도달((c))의 두 단계로 이뤄져요. 정규직교성 $\mathbf v_i^\top\mathbf v_j=\delta_{ij}$($i=j$면 1, 다르면 0) 덕분에 $\mathbf x=\sum_{i=1}^n c_i\mathbf v_i$($c_i=\mathbf v_i^\top\mathbf x$)의 길이 제곱은 $\|\mathbf x\|_2^2=\mathbf x^\top\mathbf x=\sum_{i=1}^n c_i^2$예요(<a href="정리노트_1104_PCA_Part2.html#s0-top-directions">첫 번째부터 M번째까지 방향 고르기</a>).</p>
   <p>여기에 $\|\mathbf A\mathbf x\|_2^2=\mathbf x^\top\mathbf A^\top\mathbf A\mathbf x$와 고유방정식 $\mathbf A^\top\mathbf A\mathbf v_j=\sigma_j^2\mathbf v_j$를 연결해요.</p>
+  <p>기호 배역: $\mathbf A$와 $\sigma_i$는 고정값, $\mathbf x$는 비율을 최대로 만들 미지수 후보, $\mathbf v_i$는 계산을 쉽게 하려고 빌려 온 기준축(도구)이고 $c_i$는 그 축에서 읽은 $\mathbf x$의 좌표예요. 최댓값 주장은 두 관문을 모두 통과해야 해요. 상한이 모든 $\mathbf x\ne\mathbf 0$에서 성립하고 그 상한에 닿는 $\mathbf x$가 있으면 최댓값이고, 닿는 $\mathbf x$가 없으면 상한일 뿐이에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -20,20 +22,36 @@
       <ol class="deriv">
         <li><div class="deriv-eq">$$\mathbf A^\top\mathbf A\mathbf x=\sum_{j=1}^n c_j\mathbf A^\top\mathbf A\mathbf v_j=\sum_{j=1}^n c_j\sigma_j^2\mathbf v_j$$</div><div class="deriv-why"><p>선형성과 고유방정식을 써요</p></div></li>
         <li><div class="deriv-eq">$$\|\mathbf A\mathbf x\|_2^2=\Big(\sum_{i=1}^n c_i\mathbf v_i^\top\Big)\Big(\sum_{j=1}^n c_j\sigma_j^2\mathbf v_j\Big)$$</div><div class="deriv-why"><p>$\mathbf x^\top$와 $\mathbf A^\top\mathbf A\mathbf x$를 내적해요</p></div></li>
-        <li><div class="deriv-eq">$$\hphantom{\|\mathbf A\mathbf x\|_2^2}=\sum_{i=1}^n\sum_{j=1}^n c_i c_j\sigma_j^2(\mathbf v_i^\top\mathbf v_j)$$</div><div class="deriv-why"><p>이중 합으로 전개해요</p></div></li>
-        <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\|\mathbf A\mathbf x\|_2^2}=\sum_{i=1}^n\sigma_i^2 c_i^2$$</div><div class="deriv-why"><p>$\mathbf v_i^\top\mathbf v_j=\delta_{ij}$로 대각항만 남겨요</p></div></li>
+        <li><div class="deriv-eq">$$\overset{n=2}{=}\big(c_1\mathbf v_1^\top+c_2\mathbf v_2^\top\big)\big(c_1\sigma_1^2\mathbf v_1+c_2\sigma_2^2\mathbf v_2\big)$$</div><div class="deriv-why"><p>먼저 $n=2$로 두 항씩 써요</p></div></li>
+        <li><div class="deriv-eq">$$\begin{aligned}&amp;=c_1^2\sigma_1^2(\mathbf v_1^\top\mathbf v_1)+c_1c_2\sigma_2^2(\mathbf v_1^\top\mathbf v_2)\\&amp;\quad+c_2c_1\sigma_1^2(\mathbf v_2^\top\mathbf v_1)+c_2^2\sigma_2^2(\mathbf v_2^\top\mathbf v_2)\end{aligned}$$</div><div class="deriv-why"><p>네 항으로 분배해요</p></div></li>
+        <li><div class="deriv-eq">$$=\sigma_1^2c_1^2\cdot1+0+0+\sigma_2^2c_2^2\cdot1$$</div><div class="deriv-why"><p>$\mathbf v_1^\top\mathbf v_2=0$이라 교차항이 사라져요</p></div></li>
+        <li><div class="deriv-eq">$$\|\mathbf A\mathbf x\|_2^2=\sum_{i=1}^n\sum_{j=1}^n c_i c_j\sigma_j^2(\mathbf v_i^\top\mathbf v_j)$$</div><div class="deriv-why"><p>일반 $n$이면 $n^2$개 항으로 분배해요</p></div></li>
+        <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\|\mathbf A\mathbf x\|_2^2}=\sum_{i=1}^n\sigma_i^2 c_i^2$$</div><div class="deriv-why"><p>$i\ne j$ 교차항은 0, $i=j$만 남아요</p></div></li>
       </ol>
     </div>
   </div>
   <div data-subpart="b">
     <h4>(b) 상한 부등식 $\|\mathbf A\mathbf x\|_2^2\le\sigma_1^2\|\mathbf x\|_2^2$</h4>
     <p>모든 $i$에서 $\sigma_i^2\le\sigma_1^2$이고 $c_i^2\ge 0$이므로 각 항을 $\sigma_1^2 c_i^2$로 올려도 부등호가 유지돼요.</p>
-    $$\|\mathbf A\mathbf x\|_2^2=\sum_{i=1}^n\sigma_i^2 c_i^2\le\sum_{i=1}^n\sigma_1^2 c_i^2=\sigma_1^2\sum_{i=1}^n c_i^2=\sigma_1^2\|\mathbf x\|_2^2$$
-    <p>$\mathbf x\ne\mathbf 0$이면 $\|\mathbf x\|_2&gt;0$이므로 나누고 음이 아닌 제곱근을 취하면 $\frac{\|\mathbf A\mathbf x\|_2}{\|\mathbf x\|_2}\le\sigma_1$이에요.</p>
+    <div class="deriv-body">
+      <ol class="deriv">
+        <li><div class="deriv-eq">$$\|\mathbf A\mathbf x\|_2^2=\sum_{i=1}^n\sigma_i^2 c_i^2\le\sum_{i=1}^n\sigma_1^2 c_i^2$$</div><div class="deriv-why"><p>각 $\sigma_i^2$를 $\sigma_1^2$로 올린 상한 부등식이에요</p></div></li>
+        <li><div class="deriv-eq">$$=\sigma_1^2\sum_{i=1}^n c_i^2=\sigma_1^2\|\mathbf x\|_2^2$$</div><div class="deriv-why"><p>$\|\mathbf x\|_2^2=\sum c_i^2$를 써요</p></div></li>
+        <li class="deriv-gen"><div class="deriv-eq">$$\frac{\|\mathbf A\mathbf x\|_2}{\|\mathbf x\|_2}\le\sigma_1\qquad(\mathbf x\ne\mathbf 0)$$</div><div class="deriv-why"><p>$\|\mathbf x\|_2&gt;0$로 나누고 제곱근을 취해요</p></div></li>
+      </ol>
+    </div>
   </div>
   <div data-subpart="c">
     <h4>(c) $\mathbf x=\mathbf v_1$에서의 등호</h4>
-    <p>$\mathbf x=\mathbf v_1$이면 정규직교성으로 $c_1=\mathbf v_1^\top\mathbf v_1=1$, $i&gt;1$에서 $c_i=\mathbf v_i^\top\mathbf v_1=0$이에요. (a)와 $\|\mathbf v_1\|_2=1$을 쓰면 $\|\mathbf A\mathbf v_1\|_2^2=\sigma_1^2$이고 $\frac{\|\mathbf A\mathbf v_1\|_2}{\|\mathbf v_1\|_2}=\sigma_1$이에요.</p>
+    <p>(b)에서 등호가 성립하려면 각 항을 올린 양이 모두 $0$이어야 해요.</p>
+    <div class="deriv-body">
+      <ol class="deriv">
+        <li><div class="deriv-eq">$$\sigma_1^2\|\mathbf x\|_2^2-\|\mathbf A\mathbf x\|_2^2=\sum_{i=1}^n(\sigma_1^2-\sigma_i^2)c_i^2=0$$</div><div class="deriv-why"><p>(b)에서 올린 양의 합이 0이어야 해요</p></div></li>
+        <li><div class="deriv-eq">$$\sigma_i&lt;\sigma_1\implies c_i=0$$</div><div class="deriv-why"><p>음이 아닌 항이 모두 0이어야 해요</p></div></li>
+        <li class="deriv-gen"><div class="deriv-eq">$$c_1=1,\ c_{i&gt;1}=0\implies\mathbf x=\mathbf v_1$$</div><div class="deriv-why"><p>이 계수를 $\mathbf x=\sum c_i\mathbf v_i$에 역대입해요</p></div></li>
+      </ol>
+    </div>
+    <p>거꾸로 $\mathbf x=\mathbf v_1$이면 정규직교성으로 $c_1=\mathbf v_1^\top\mathbf v_1=1$, $i&gt;1$에서 $c_i=\mathbf v_i^\top\mathbf v_1=0$이에요. (a)와 $\|\mathbf v_1\|_2=1$을 쓰면 $\|\mathbf A\mathbf v_1\|_2^2=\sigma_1^2$이고 $\frac{\|\mathbf A\mathbf v_1\|_2}{\|\mathbf v_1\|_2}=\sigma_1$이에요.</p>
   </div>
   <div data-subpart="d">
     <h4>(d) 최댓값이 $\sigma_1$인 이유</h4>
@@ -69,13 +87,14 @@
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
   <p>(b)의 상한 $\le\sigma_1$만으로는 최댓값이 $\sigma_1$이라고 단정할 수 없고 (c)의 도달 벡터 $\mathbf v_1$이 있어야 해요. 또 직교 성분의 길이는 $\sum\sigma_i|c_i|$가 아니라 제곱합의 제곱근 $\sqrt{\sum\sigma_i^2 c_i^2}$이에요.</p>
+  <p>“최대 신장 비율은 $\mathbf A$의 가장 큰 고윳값 절댓값”이라는 단순화는 비대칭 행렬에서 깨져요. $\begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}$은 고윳값이 $1$뿐이지만 $(0,1)^\top$을 $(1,1)^\top$로 보내 비율이 $\sqrt2&gt;1$이고, 실제 $\sigma_1=\frac{1+\sqrt5}{2}\approx1.618$이에요. 대칭행렬에서만 $\sigma_1=\max_i|\lambda_i|$예요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf x=\sum c_i\mathbf v_i$($c_i=\mathbf v_i^\top\mathbf x$)와 $\mathbf A^\top\mathbf A\mathbf v_i=\sigma_i^2\mathbf v_i$, $\mathbf v_i^\top\mathbf v_j=\delta_{ij}$를 써요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\|\mathbf A\mathbf x\|_2^2=\mathbf x^\top(\mathbf A^\top\mathbf A\mathbf x)$에 $\mathbf x=\sum c_j\mathbf v_j$를 넣어요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $\|\mathbf A\mathbf x\|_2^2=\sum\sigma_i^2 c_i^2$. (b) $\sigma_i^2\le\sigma_1^2$로 $\le\sigma_1^2\|\mathbf x\|_2^2$. (c) $\mathbf x=\mathbf v_1$에서 등호. (d) 상한 $\sigma_1$에 $\mathbf v_1$이 도달해 최댓값은 $\sigma_1$이에요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>정규직교성·$c_i^2\ge0$·$\|\mathbf x\|_2&gt;0$과 $\mathbf A\mathbf v_1=\sigma_1\mathbf u_1$로 상한과 도달을 확인해요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>상한만으로는 부족하며 도달 벡터 $\mathbf v_1$이 필요해요. 직교 합은 제곱합으로 계산해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>상한만으로는 부족하며 등호 조건($\sigma_i&lt;\sigma_1$이면 $c_i=0$)을 역대입한 도달 벡터 $\mathbf v_1$이 필요해요. 직교 합은 제곱합으로 계산하고, 비대칭 행렬에서는 $\sigma_1\ne\max|\lambda_i|$일 수 있어요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
