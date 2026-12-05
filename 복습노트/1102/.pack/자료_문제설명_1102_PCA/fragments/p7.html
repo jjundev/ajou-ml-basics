@@ -1,6 +1,7 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>네 $2\times 2$ 행렬 $\mathbf{M}_1=\begin{bmatrix}1&0\\0&1\end{bmatrix}$, $\mathbf{M}_2=\begin{bmatrix}1&0\\0&0\end{bmatrix}$, $\mathbf{M}_3=\begin{bmatrix}1&1\\0&1\end{bmatrix}$, $\mathbf{M}_4=\begin{bmatrix}0&1\\0&0\end{bmatrix}$의 (a) 대각화 가능성과 (b) 가역성을 판정해요.</p>
+  <p>그림으로 보면 $\mathbf{M}_2$는 $x$축으로 내리는 사영(납작해지지만 축별 배율 $1,0$), $\mathbf{M}_3$은 옆으로 미는 전단, $\mathbf{M}_4$는 $y$성분을 $x$자리로 옮기며 납작하게 만드는 변환이라, ‘납작해짐(비가역)’과 ‘축별 배율로 쪼개짐(대각화)’을 따로 보는 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
@@ -9,6 +10,7 @@
     <li><b>대각화 가능</b>: $2\times 2$ 행렬에 일차독립인 고유벡터가 2개 있어야 $\mathbf{D}=\mathbf{P}^{-1}\mathbf{M}\mathbf{P}$인 가역행렬 $\mathbf{P}$를 만들 수 있어요. 이미 대각행렬이면 $\mathbf{P}=\mathbf{I}$로 바로 대각화돼요.</li>
     <li><b>가역</b>: $\det(\mathbf{M})\neq 0$과 동치예요($2\times 2$에서는 $ad-bc\neq 0$).</li>
   </ul>
+  <p>판정 분기: (a)는 각 고윳값의 $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$에서 자유변수 수를 더해 $2$이면 대각화 가능, $2$보다 작으면 불가예요. (b)는 $\det\neq 0$이면 가역, $\det=0$이면 비가역이에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -21,8 +23,8 @@
     <h4>(a) 대각화 가능성 판정</h4>
     <ul>
       <li>$\mathbf{M}_1,\mathbf{M}_2$: 이미 대각행렬이므로 $\mathbf{P}=\mathbf{I}$(고유벡터 $[1,0]^\top,[0,1]^\top$ 2개)로 둘 다 대각화 가능해요.</li>
-      <li>$\mathbf{M}_3$: $\det(\mathbf{M}_3-\lambda\mathbf{I})=(1-\lambda)^2=0$에서 $\lambda=1$만 나오고, $(\mathbf{M}_3-\mathbf{I})\mathbf{x}=\begin{bmatrix}0&1\\0&0\end{bmatrix}\mathbf{x}=\begin{bmatrix}x_2\\0\end{bmatrix}=\mathbf{0}\implies x_2=0$이라 $E_1=\operatorname{span}[[1,0]^\top]$으로 1차원이에요. 독립인 고유벡터가 2개 미만이라 대각화할 수 없어요.</li>
-      <li>$\mathbf{M}_4$: $\det(\mathbf{M}_4-\lambda\mathbf{I})=\lambda^2=0$에서 $\lambda=0$만 나오고, $\mathbf{M}_4\mathbf{x}=\begin{bmatrix}x_2\\0\end{bmatrix}=\mathbf{0}\implies x_2=0$이라 $E_0=\operatorname{span}[[1,0]^\top]$으로 1차원이에요. 역시 대각화할 수 없어요.</li>
+      <li>$\mathbf{M}_3$: $\det(\mathbf{M}_3-\lambda\mathbf{I})=(1-\lambda)^2=0$에서 $\lambda=1$만 나오고, $(\mathbf{M}_3-\mathbf{I})\mathbf{x}=\begin{bmatrix}0&1\\0&0\end{bmatrix}\mathbf{x}=\begin{bmatrix}x_2\\0\end{bmatrix}=\mathbf{0}\implies x_2=0$이라 $\mathbf{x}=[x_1,0]^\top=x_1[1,0]^\top$, 곧 $E_1=\operatorname{span}[[1,0]^\top]$으로 1차원이에요. 독립인 고유벡터가 2개 미만이라 대각화할 수 없어요.</li>
+      <li>$\mathbf{M}_4$: $\det(\mathbf{M}_4-\lambda\mathbf{I})=\lambda^2=0$에서 $\lambda=0$만 나오고, $\mathbf{M}_4\mathbf{x}=\begin{bmatrix}x_2\\0\end{bmatrix}=\mathbf{0}\implies x_2=0$이라 같은 덩어리 $x_1[1,0]^\top$만 남아 $E_0=\operatorname{span}[[1,0]^\top]$으로 1차원이에요. 역시 대각화할 수 없어요.</li>
     </ul>
   </div>
   <div data-subpart="b">

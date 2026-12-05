@@ -4,7 +4,8 @@
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>$n\times n$ 실행렬이 실수에서 대각화 가능할 조건은 실수 고윳값들에 대한 고유공간 차원의 합 $\sum_\lambda \dim E_\lambda = n$이에요(<a href="정리노트_1102_PCA.html#s2-evd-condition">2.3 분해 가능한 조건</a>). $\mathbf{A}_1-\lambda\mathbf{I}$는 셋째 행의 처음 두 성분이 0이므로 셋째 행으로 전개하고, $\mathbf{A}_2$는 상삼각행렬이라 대각 성분의 곱이 특성다항식이에요.</p>
+  <p>$n\times n$ 실행렬이 실수에서 대각화 가능할 조건은 실수 고윳값들에 대한 고유공간 차원의 합 $\sum_\lambda \dim E_\lambda = n$이에요(<a href="정리노트_1102_PCA.html#s2-evd-condition">2.3 분해 가능한 조건</a>). $\mathbf{A}_1-\lambda\mathbf{I}$는 셋째 행의 처음 두 성분이 0이므로 셋째 행으로 전개하고, $\mathbf{A}_2$는 상삼각행렬이라 대각 성분의 곱이 특성다항식이에요. 기호 배역은 $\mathbf{A}_1,\mathbf{A}_2$가 고정된 행렬, 고윳값과 고유공간이 구할 미지수, 자유변수 세기가 차원 판정 도구예요.</p>
+  <p>판정 분기: 차원 합이 $n$이면 고유벡터 $n$개로 가역 $\mathbf{P}$를 만들 수 있어 대각화 가능, $n$보다 작으면 $\mathbf{P}$의 열이 모자라 대각화 불가예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -23,7 +24,7 @@
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{A}_1-\mathbf{I})\mathbf{x}=\begin{bmatrix}1 & 3 & 0\\1 & 3 & 3\\0 & 0 & 0\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_3=0,\ x_1=-3x_2$$</div>
-          <div class="deriv-why"><p>$\lambda=1$: 2행−1행에서 $3x_3=0$이에요.</p></div>
+          <div class="deriv-why"><p>$\lambda=1$: 2행에 $-R_1$을 더해 $3x_3=0$이에요.</p></div>
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{A}_1-5\mathbf{I})\mathbf{x}=\begin{bmatrix}-3 & 3 & 0\\1 & -1 & 3\\0 & 0 & -4\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_3=0,\ x_1=x_2$$</div>
@@ -31,7 +32,7 @@
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$E_1=\operatorname{span}\left[\begin{bmatrix}-3\\1\\0\end{bmatrix}\right],\qquad E_5=\operatorname{span}\left[\begin{bmatrix}1\\1\\0\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>두 고유공간 모두 자유변수 1개로 1차원이에요.</p></div>
+          <div class="deriv-why"><p>$x_2[-3,1,0]^\top$, $x_2[1,1,0]^\top$ 덩어리, 각각 1차원이에요.</p></div>
         </li>
       </ol>
     </div>
@@ -62,6 +63,9 @@
         </li>
       </ol>
     </div>
+    <p>$E_0$의 기저는 $x_1=-x_2$를 열벡터에 대입해 자유변수별 덩어리로 묶어 꺼내요.</p>
+    $$\mathbf{x}=\begin{bmatrix}-x_2\\x_2\\x_3\\x_4\end{bmatrix}=x_2\begin{bmatrix}-1\\1\\0\\0\end{bmatrix}+x_3\begin{bmatrix}0\\0\\1\\0\end{bmatrix}+x_4\begin{bmatrix}0\\0\\0\\1\end{bmatrix}$$
+    <p>첫 덩어리에 $-1$을 곱한 $[1,-1,0,0]^\top$을 써도 같은 span이에요. $E_1$은 $x_2=x_3=x_4=0$이라 $\mathbf{x}=x_1[1,0,0,0]^\top$이에요.</p>
   </div>
   <div data-subpart="d">
     <h4>(d) $\mathbf{A}_2$의 대각화 판정</h4>

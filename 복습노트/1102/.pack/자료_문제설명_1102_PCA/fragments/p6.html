@@ -1,10 +1,12 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>두 행렬 $\mathbf{A}=\begin{bmatrix}1 & 0\\1 & 1\end{bmatrix}$, $\mathbf{B}=\begin{bmatrix}-2 & 2\\2 & 1\end{bmatrix}$의 (a), (b) 각 고유공간 $E_\lambda$를 구하고, (c) $\mathbf{B}$의 두 고유벡터가 직교하는지 점곱으로 판정해요.</p>
+  <p>그림으로 보면 각 행렬을 곱해도 같은 직선 위에 머물며 $\lambda$배(음수면 뒤집힘)만 되는 축(원점을 지나는 직선)을 찾고, $\mathbf{B}$의 두 축이 수직으로 만나는지 보는 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>각 행렬 $\mathbf{M}$($\mathbf{A}$ 또는 $\mathbf{B}$)에서 특성방정식 $\det(\mathbf{M}-\lambda\mathbf{I})=0$으로 고윳값을 구한 뒤, $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$을 풀어 고유공간 $E_\lambda$를 찾아요(<a href="정리노트_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>). $\mathbf{B}$처럼 실대칭행렬($\mathbf{B}^\top=\mathbf{B}$)이면 서로 다른 고윳값의 고유벡터가 직교하며, 점곱 $\mathbf{u}^\top\mathbf{v}=0$으로 직접 판정해요(<a href="정리노트_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>).</p>
+  <p>각 행렬 $\mathbf{M}$($\mathbf{A}$ 또는 $\mathbf{B}$)에서 특성방정식 $\det(\mathbf{M}-\lambda\mathbf{I})=0$으로 고윳값을 구한 뒤, $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$을 풀어 고유공간 $E_\lambda$를 찾아요(<a href="정리노트_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>). $\mathbf{B}$처럼 실대칭행렬($\mathbf{B}^\top=\mathbf{B}$)이면 서로 다른 고윳값의 고유벡터가 직교하며, 점곱 $\mathbf{u}^\top\mathbf{v}=0$으로 직접 판정해요(<a href="정리노트_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 기호 배역은 $\mathbf{A},\mathbf{B}$가 고정된 행렬, $\lambda$와 $\mathbf{x}$가 구할 미지수, 점곱이 판정 도구예요.</p>
+  <p>(c)의 판정 분기: 점곱이 $0$이면 직교, $0$이 아니면 비직교예요. 실대칭이고 고윳값이 다르면 결과가 $0$으로 보장되지만, 비대칭이면 보장이 없어 계산이 유일한 판정 근거예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -23,8 +25,8 @@
           <div class="deriv-why"><p>$\lambda=1$을 대입해 행×열을 곱해요.</p></div>
         </li>
         <li class="deriv-gen">
-          <div class="deriv-eq">$$E_1(\mathbf{A})=\operatorname{span}\left[\begin{bmatrix}0\\1\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>$x_1=0$이고 $x_2$가 자유변수예요.</p></div>
+          <div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}0\\x_2\end{bmatrix}=x_2\begin{bmatrix}0\\1\end{bmatrix}\implies E_1(\mathbf{A})=\operatorname{span}\left[\begin{bmatrix}0\\1\end{bmatrix}\right]$$</div>
+          <div class="deriv-why"><p>$x_1=0$, 자유변수 $x_2$ 덩어리로 묶어요.</p></div>
         </li>
       </ol>
     </div>
@@ -43,11 +45,11 @@
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{B}-2\mathbf{I})\mathbf{x}=\begin{bmatrix}-4 & 2\\2 & -1\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_2=2x_1$$</div>
-          <div class="deriv-why"><p>$\lambda=2$를 대입한 동차방정식이에요.</p></div>
+          <div class="deriv-why"><p>둘째 행은 첫째 행의 $-\frac12$배, $\mathbf{x}=x_1[1,2]^\top$이에요.</p></div>
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{B}+3\mathbf{I})\mathbf{x}=\begin{bmatrix}1 & 2\\2 & 4\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_1=-2x_2$$</div>
-          <div class="deriv-why"><p>$\lambda=-3$을 대입한 동차방정식이에요.</p></div>
+          <div class="deriv-why"><p>둘째 행은 첫째 행의 $2$배, $\mathbf{x}=x_2[-2,1]^\top$이에요.</p></div>
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$E_2(\mathbf{B})=\operatorname{span}\left[\begin{bmatrix}1\\2\end{bmatrix}\right],\qquad E_{-3}(\mathbf{B})=\operatorname{span}\left[\begin{bmatrix}-2\\1\end{bmatrix}\right]$$</div>
@@ -84,7 +86,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>(a)에서 $(\mathbf{A}-\mathbf{I})\mathbf{x}=[0,x_1]^\top=\mathbf{0}$의 조건은 $x_1=0$이므로 기저는 $[1,0]^\top$이 아니라 $[0,1]^\top$이에요. (b)에서는 $(-2-\lambda)(1-\lambda)$의 일차항 부호가 $+\lambda$임을 주의하고, (c)의 직교 보장은 $\mathbf{B}$가 대칭이고 고윳값이 다를 때 적용돼요.</p>
+  <p>(a)에서 $(\mathbf{A}-\mathbf{I})\mathbf{x}=[0,x_1]^\top=\mathbf{0}$의 조건은 $x_1=0$이므로 기저는 $[1,0]^\top$이 아니라 $[0,1]^\top$이에요. (b)에서는 $(-2-\lambda)(1-\lambda)$의 일차항 부호가 $+\lambda$임을 주의하고, (c)의 직교 보장은 $\mathbf{B}$가 대칭이고 고윳값이 다를 때 적용돼요. 대조하면 비대칭인 P1의 $\begin{bmatrix}5&4\\1&2\end{bmatrix}$은 고윳값 $6,1$이 달라도 고유벡터 점곱이 $3$이에요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\det(\mathbf{M}-\lambda\mathbf{I})=0$과 $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$으로 고유공간을 구하고, 직교는 점곱 0으로 판정해요.</p></div>

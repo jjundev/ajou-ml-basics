@@ -1,11 +1,14 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>행렬 $\mathbf{A}=\begin{bmatrix}5 & 4\\1 & 2\end{bmatrix}$에 대해 (a) 비영 해 조건 $\det(\mathbf{A}-\lambda\mathbf{I})=0$의 이유를 설명하고, (b) 고윳값, (c) 각 고유공간 $E_\lambda$, (d) 두 고유벡터의 직교 여부를 구해요.</p>
+  <p>그림으로 보면 $\mathbf{A}$를 곱해도 방향은 그대로이고 길이만 $\lambda$배가 되는 축(원점을 지나는 직선)을 찾고, 그 두 축이 수직으로 만나는지 보는 문제예요.</p>
+  <p>원문 인용 상자의 행렬은 교과서 예제의 값이고, 이 문제는 수치를 바꾼 변형이라 풀이에는 조건의 $\mathbf{A}$를 써요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>고유벡터 정의 $\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$ ($\mathbf{x}\neq\mathbf{0}$)을 넘겨 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$으로 묶어요. 동차 연립방정식에 $\mathbf{x}\neq\mathbf{0}$인 해가 있으려면 계수행렬이 역행렬을 갖지 않아야, 곧 $\det(\mathbf{A}-\lambda\mathbf{I})=0$이어야 해요.</p>
-  <p>$2\times 2$ 행렬식은 $\det\begin{bmatrix}a & b\\c & d\end{bmatrix}=ad-bc$이고, 고유공간 $E_\lambda$는 해 전체이므로 $\operatorname{span}[\cdot]$으로 적어요(<a href="정리노트_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>).</p>
+  <p>$2\times 2$ 행렬식은 $\det\begin{bmatrix}a & b\\c & d\end{bmatrix}=ad-bc$이고, 고유공간 $E_\lambda$는 해 전체이므로 $\operatorname{span}[\cdot]$으로 적어요(<a href="정리노트_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>). 기호 배역은 $\mathbf{A}$가 고정된 행렬, $\lambda$와 $\mathbf{x}$가 구할 미지수, 행렬식과 점곱이 판정 도구예요.</p>
+  <p>(d)의 판정 분기: 점곱이 $0$이면 직교, $0$이 아니면 비직교예요. 실대칭행렬이고 고윳값이 서로 다르면 계산 전에 직교가 보장되지만, 이 $\mathbf{A}$처럼 대칭이 아니면 보장이 없으므로 점곱을 직접 계산해서 판정해요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -48,11 +51,11 @@
         </li>
         <li>
           <div class="deriv-eq">$$-x_1+4x_2=0\iff x_1=4x_2$$</div>
-          <div class="deriv-why"><p>첫째 행 곱 $-x_1+4x_2=0$과 둘째 행이 비례해요.</p></div>
+          <div class="deriv-why"><p>둘째 행에 첫째 행을 더하면($+R_1$) $0=0$이라 조건은 첫째 행 하나예요.</p></div>
         </li>
         <li class="deriv-gen">
-          <div class="deriv-eq">$$E_6=\operatorname{span}\left[\begin{bmatrix}4\\1\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>자유변수 $x_2=1$을 넣어 기저를 정해요.</p></div>
+          <div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}4x_2\\x_2\end{bmatrix}=x_2\begin{bmatrix}4\\1\end{bmatrix}\implies E_6=\operatorname{span}\left[\begin{bmatrix}4\\1\end{bmatrix}\right]$$</div>
+          <div class="deriv-why"><p>자유변수 $x_2$ 덩어리로 묶어 기저를 꺼내요.</p></div>
         </li>
       </ol>
     </div>
@@ -65,11 +68,11 @@
         </li>
         <li>
           <div class="deriv-eq">$$x_1+x_2=0\iff x_2=-x_1$$</div>
-          <div class="deriv-why"><p>두 행 모두 $x_1+x_2=0$ 조건을 줘요.</p></div>
+          <div class="deriv-why"><p>첫째 행은 둘째 행의 $4$배라 조건은 $x_1+x_2=0$ 하나예요.</p></div>
         </li>
         <li class="deriv-gen">
-          <div class="deriv-eq">$$E_1=\operatorname{span}\left[\begin{bmatrix}1\\-1\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>자유변수 $x_1=1$을 넣어 기저를 정해요.</p></div>
+          <div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}x_1\\-x_1\end{bmatrix}=x_1\begin{bmatrix}1\\-1\end{bmatrix}\implies E_1=\operatorname{span}\left[\begin{bmatrix}1\\-1\end{bmatrix}\right]$$</div>
+          <div class="deriv-why"><p>자유변수 $x_1$ 덩어리로 묶어 기저를 꺼내요.</p></div>
         </li>
       </ol>
     </div>
@@ -107,14 +110,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>고윳값이 서로 다르더라도 $\mathbf{A}$가 비대칭($A_{12}=4\neq 1=A_{21}$)이면 고유벡터의 직교가 보장되지 않아요(<a href="정리노트_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 또 $\mathbf{A}-\lambda\mathbf{I}$에서 $\lambda$는 대각 성분에서만 빼고, 고유공간 $E_\lambda$는 기저 벡터 하나가 아니라 $\operatorname{span}[\cdot]$으로 적어야 해요.</p>
+  <p>고윳값이 서로 다르더라도 $\mathbf{A}$가 비대칭($A_{12}=4\neq 1=A_{21}$)이면 고유벡터의 직교가 보장되지 않아요(<a href="정리노트_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 또 $\mathbf{A}-\lambda\mathbf{I}$에서 $\lambda$는 대각 성분에서만 빼고, 고유공간 $E_\lambda$는 기저 벡터 하나가 아니라 $\operatorname{span}[\cdot]$으로 적어야 해요. 대조하면 대칭인 $\begin{bmatrix}-2&2\\2&1\end{bmatrix}$(P6의 $\mathbf{B}$)은 고유벡터 $[1,2]^\top$, $[-2,1]^\top$의 점곱이 $0$이지만, 비대칭인 이 $\mathbf{A}$는 $3$이에요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$에 $\mathbf{x}\neq\mathbf{0}$인 해가 있으려면 $\det(\mathbf{A}-\lambda\mathbf{I})=0$이어야 해요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\det\begin{bmatrix}5-\lambda & 4\\1 & 2-\lambda\end{bmatrix}=0$을 세워요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) 역행렬이 있으면 $\mathbf{x}=\mathbf{0}$뿐이라 $\det=0$. (b) $p_{\mathbf{A}}(\lambda)=(\lambda-6)(\lambda-1)$, $\lambda=6,1$. (c) $E_6=\operatorname{span}[[4,1]^\top]$, $E_1=\operatorname{span}[[1,-1]^\top]$. (d) 점곱 $3\neq 0$이라 비직교.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$\operatorname{tr}(\mathbf{A})=7=6+1$, $\det(\mathbf{A})=6=6\cdot 1$, $\mathbf{A}[4,1]^\top=6[4,1]^\top$, $\mathbf{A}[1,-1]^\top=[1,-1]^\top$.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>비대칭 행렬에서는 서로 다른 고윳값의 고유벡터가 직교하지 않을 수 있어요. $\lambda$는 대각에서만 빼요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>점곱 $0$이면 직교, 아니면 비직교로 판정해요. 비대칭 행렬에서는 서로 다른 고윳값의 고유벡터가 직교하지 않을 수 있어요. $\lambda$는 대각에서만 빼요.</p></div>
 </div>
 <section data-problem-panel="provenance"><h4>출제 근거</h4><p>MML Example 4.5 (수치를 바꾼 변형). 교과서 107–108쪽(PDF 113–114쪽).</p><p>수업: 1102 L05 s16 (고윳값 정의, $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$, 특성방정식), L05 s19 (스펙트럼 정리).</p><p>관련 정리노트: 1102 2.1 고윳값과 고유벡터, 3.1 대칭행렬은 직교 고유벡터로 쪼개져요.</p></section>
 <section data-problem-panel="terms" data-summary-terms=""><h4>용어</h4><dl class="terms"><dt>고윳값(eigenvalue)·고유벡터(eigenvector)</dt><dd>$\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$를 만족하는 스칼라 $\lambda$와 $\mathbf{x}\neq\mathbf{0}$인 $n\times 1$ 열벡터 $\mathbf{x}$예요.</dd><dt>특성다항식(characteristic polynomial)</dt><dd>$p_{\mathbf{A}}(\lambda)=\det(\mathbf{A}-\lambda\mathbf{I})$예요. 근이 고윳값이에요.</dd><dt>고유공간(eigenspace)</dt><dd>고윳값 $\lambda$에 대해 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$을 만족하는 해 전체 $E_\lambda$예요.</dd><dt>생성(span)</dt><dd>주어진 벡터들의 모든 선형결합으로 이루어진 부분공간이에요.</dd><dt>점곱(dot product)·직교(orthogonal)</dt><dd>$\mathbf{u}^\top\mathbf{v}=\sum_i u_i v_i$예요. 값이 0이면 두 벡터가 직교해요.</dd></dl></section>

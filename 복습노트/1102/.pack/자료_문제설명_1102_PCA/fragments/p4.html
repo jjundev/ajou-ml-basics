@@ -1,10 +1,13 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>대칭행렬 $\mathbf{A}=\frac{1}{2}\begin{bmatrix}7 & -1\\-1 & 7\end{bmatrix}$의 (a) 고윳값 $\lambda_1>\lambda_2$, (b) 정규화된 고유벡터 $\mathbf{p}_1,\mathbf{p}_2$, (c) $\mathbf{P}^\top\mathbf{P}$를 통한 $\mathbf{P}^{-1}=\mathbf{P}^\top$ 판정, (d) $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$ 분해를 구해요.</p>
+  <p>그림으로 보면 서로 수직인 두 단위 축 $\mathbf{p}_1,\mathbf{p}_2$로 좌표를 돌려 놓으면 $\mathbf{A}$가 각 축을 따로 늘이기만 하는 모습으로 쪼개는 문제예요.</p>
+  <p>원문 인용 상자의 행렬은 교과서 예제의 값이고, 이 문제는 수치를 바꾼 변형이라 풀이에는 조건의 $\mathbf{A}$를 써요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>고유벡터 $\mathbf{x}$를 자기 길이 $\|\mathbf{x}\|=\sqrt{\mathbf{x}^\top\mathbf{x}}$로 나누어 단위 고유벡터 $\mathbf{p}_i$를 만들어요. 정방행렬 $\mathbf{P}=[\mathbf{p}_1,\mathbf{p}_2]$에서 $\mathbf{P}^\top\mathbf{P}=\mathbf{I}$이면 역행렬이 $\mathbf{P}^{-1}=\mathbf{P}^\top$이고, 열별 고유방정식 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$ 양변 오른쪽에 $\mathbf{P}^\top$를 곱해 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$을 얻어요(<a href="정리노트_1102_PCA.html#s2-evd">2.3 고윳값 분해</a>, <a href="정리노트_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>).</p>
+  <p>고유벡터 $\mathbf{x}$를 자기 길이 $\|\mathbf{x}\|=\sqrt{\mathbf{x}^\top\mathbf{x}}$로 나누어 단위 고유벡터 $\mathbf{p}_i$를 만들어요. 정방행렬 $\mathbf{P}=[\mathbf{p}_1,\mathbf{p}_2]$에서 $\mathbf{P}^\top\mathbf{P}=\mathbf{I}$이면 역행렬이 $\mathbf{P}^{-1}=\mathbf{P}^\top$이고, 열별 고유방정식 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$ 양변 오른쪽에 $\mathbf{P}^\top$를 곱해 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$을 얻어요(<a href="정리노트_1102_PCA.html#s2-evd">2.3 고윳값 분해</a>, <a href="정리노트_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 기호 배역은 $\mathbf{A}$가 고정된 행렬, $\lambda_i$와 $\mathbf{p}_i$가 구할 미지수, $\mathbf{P}^\top\mathbf{P}$가 판정 도구예요.</p>
+  <p>(c)의 판정 분기: $\mathbf{P}^\top\mathbf{P}=\mathbf{I}$이면 $\mathbf{P}^{-1}=\mathbf{P}^\top$를 쓰고, 대각이 $1$이 아니거나 비대각이 $0$이 아니면 전치를 역행렬 자리에 쓸 수 없어 일반 역행렬 $\mathbf{P}^{-1}$을 따로 구해야 해요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -38,11 +41,11 @@
       <ol class="deriv">
         <li>
           <div class="deriv-eq">$$(\mathbf{A}-4\mathbf{I})\mathbf{x}=\begin{bmatrix}-\frac12 & -\frac12\\-\frac12 & -\frac12\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\mathbf{0}\iff x_1+x_2=0$$</div>
-          <div class="deriv-why"><p>$\lambda_1=4$를 대입하면 $[1,-1]^\top$ 방향이에요.</p></div>
+          <div class="deriv-why"><p>두 행이 같아 조건 하나, $x_2=-x_1$이라 $\mathbf{x}=x_1[1,-1]^\top$이에요.</p></div>
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{A}-3\mathbf{I})\mathbf{x}=\begin{bmatrix}\frac12 & -\frac12\\-\frac12 & \frac12\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\mathbf{0}\iff x_1-x_2=0$$</div>
-          <div class="deriv-why"><p>$\lambda_2=3$을 대입하면 $[1,1]^\top$ 방향이에요.</p></div>
+          <div class="deriv-why"><p>둘째 행은 첫째 행의 $-1$배, $\mathbf{x}=x_1[1,1]^\top$이에요.</p></div>
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$\mathbf{p}_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix},\qquad\mathbf{p}_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}$$</div>
@@ -114,7 +117,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$\mathbf{P}$의 열 순서($\mathbf{p}_1,\mathbf{p}_2$)와 $\mathbf{D}$의 대각 순서($4,3$)가 어긋나거나 정규화 $\frac{1}{\sqrt2}$을 빠뜨리면 $\mathbf{P}\mathbf{D}\mathbf{P}^\top\neq\mathbf{A}$가 돼요. 또 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$에서 전치 위치가 오른쪽인지 확인해요.</p>
+  <p>$\mathbf{P}$의 열 순서($\mathbf{p}_1,\mathbf{p}_2$)와 $\mathbf{D}$의 대각 순서($4,3$)가 어긋나거나 정규화 $\frac{1}{\sqrt2}$을 빠뜨리면 $\mathbf{P}\mathbf{D}\mathbf{P}^\top\neq\mathbf{A}$가 돼요. 또 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$에서 전치 위치가 오른쪽인지 확인해요. 예를 들어 정규화하지 않은 $\tilde{\mathbf{P}}=\begin{bmatrix}1&1\\-1&1\end{bmatrix}$은 $\tilde{\mathbf{P}}^\top\tilde{\mathbf{P}}=2\mathbf{I}$라 $\tilde{\mathbf{P}}\mathbf{D}\tilde{\mathbf{P}}^\top=2\mathbf{A}$가 돼요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>실대칭행렬은 단위 고유벡터를 열로 모은 직교행렬 $\mathbf{P}$로 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$ 분해돼요.</p></div>

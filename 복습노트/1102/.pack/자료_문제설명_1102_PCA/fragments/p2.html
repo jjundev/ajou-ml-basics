@@ -1,10 +1,13 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>상삼각행렬 $\mathbf{A}=\begin{bmatrix}3 & 1\\0 & 3\end{bmatrix}$의 (a) 고윳값과 특성다항식 근으로 겹친 횟수, (b) 고유공간 $E_3$, (c) $E_3$의 차원(일차독립인 고유벡터 개수)을 구해요.</p>
+  <p>그림으로 보면 3배로 늘이면서 위쪽 점일수록 옆으로 미는 전단(shear)에서, 방향이 바뀌지 않는 축이 몇 개 남는지 세는 문제예요.</p>
+  <p>원문 인용 상자의 행렬은 교과서 예제의 값이고, 이 문제는 수치를 바꾼 변형이라 풀이에는 조건의 $\mathbf{A}$를 써요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>특성다항식 $p_{\mathbf{A}}(\lambda)=\det(\mathbf{A}-\lambda\mathbf{I})$에서 인수 $(\lambda-\lambda_0)^k$의 지수 $k$가 근으로 겹친 횟수예요. 반면 고유공간의 차원은 $(\mathbf{A}-\lambda_0\mathbf{I})\mathbf{x}=\mathbf{0}$을 풀었을 때 남는 자유변수의 개수이므로, 겹친 횟수보다 작을 수 있어요(<a href="정리노트_1102_PCA.html#s2-evd-condition">2.3 분해 가능한 조건 확인하기</a>).</p>
+  <p>특성다항식 $p_{\mathbf{A}}(\lambda)=\det(\mathbf{A}-\lambda\mathbf{I})$에서 인수 $(\lambda-\lambda_0)^k$의 지수 $k$가 근으로 겹친 횟수예요. 반면 고유공간의 차원은 $(\mathbf{A}-\lambda_0\mathbf{I})\mathbf{x}=\mathbf{0}$을 풀었을 때 남는 자유변수의 개수이므로, 겹친 횟수보다 작을 수 있어요(<a href="정리노트_1102_PCA.html#s2-evd-condition">2.3 분해 가능한 조건 확인하기</a>). 기호 배역은 $\mathbf{A}$가 고정된 행렬, $\lambda$와 $\mathbf{x}$가 구할 미지수, 자유변수 세기가 차원 판정 도구예요.</p>
+  <p>판정 분기: 자유변수 수가 겹친 횟수와 같으면 그 고윳값에서 독립 고유벡터가 겹친 횟수만큼 있고, 작으면 그만큼 부족해요. 일반 절차는 $\lambda$를 넣은 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$에서 피벗이 없는 열의 변수를 자유변수로 세는 거예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -41,8 +44,8 @@
           <div class="deriv-why"><p>첫 행에서 $x_2=0$이고 둘째 행은 $0=0$이에요.</p></div>
         </li>
         <li class="deriv-gen">
-          <div class="deriv-eq">$$E_3=\operatorname{span}\left[\begin{bmatrix}1\\0\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>자유변수 $x_1=1$로 기저를 적어요.</p></div>
+          <div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}x_1\\0\end{bmatrix}=x_1\begin{bmatrix}1\\0\end{bmatrix}\implies E_3=\operatorname{span}\left[\begin{bmatrix}1\\0\end{bmatrix}\right]$$</div>
+          <div class="deriv-why"><p>자유변수 $x_1$ 덩어리로 묶어 기저를 꺼내요.</p></div>
         </li>
       </ol>
     </div>
@@ -75,7 +78,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>고윳값이 근으로 2번 겹친다고 해서 고유공간도 2차원이라고 넘겨짚으면 안 돼요. $(\mathbf{A}-3\mathbf{I})\mathbf{x}=[x_2,0]^\top=\mathbf{0}$의 둘째 행 $0=0$은 $x_1=0$이라는 뜻이 아니라 $x_1$이 자유변수라는 뜻이에요.</p>
+  <p>고윳값이 근으로 2번 겹친다고 해서 고유공간도 2차원이라고 넘겨짚으면 안 돼요. 이 행렬은 <b>비대칭</b>($A_{12}=1\neq 0=A_{21}$, 카드를 옆으로 밀어 비튼 전단 변환)이라 중근에서 기저 2개가 보장되지 않고, 실제로 $x_2=0$이 강제되어 일차독립인 고유벡터가 1개만 남아요(반면 실수 대칭행렬 $\begin{bmatrix}3&0\\0&3\end{bmatrix}$이면 중근이라도 자유변수가 2개 남아 기저 2개가 보장돼요). 다만 비대칭이라고 늘 고유벡터가 부족한 것은 아니에요(P1의 비대칭 행렬은 독립 고유벡터 2개). 또한 둘째 행 $0=0$은 $x_1=0$이 아니라 $x_1$이 자유변수라는 뜻이에요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>근의 겹침 횟수는 특성다항식의 지수로, 고유공간 차원은 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$의 자유변수 수로 구해요.</p></div>

@@ -1,10 +1,12 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>행렬 $\mathbf{A}=\begin{bmatrix}1 & 3 & 5\\2 & 4 & 6\\0 & 2 & 4\end{bmatrix}$의 (a) 첫째 행 여인수 전개로 $\det(\mathbf{A})$를 구하고, (b) 그 값으로 세 열이 일차독립인지 판정해요.</p>
+  <p>그림으로 보면 세 열벡터가 만드는 평행육면체의 부피가 $|\det(\mathbf{A})|$이고, 부피가 $0$이면 세 열이 한 평면에 납작하게 놓였다는 뜻이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>첫째 행 여인수 전개는 첫째 행 원소 $a_{1j}$에 그 행과 열을 지운 $2\times 2$ 소행렬식 $\det(\mathbf{A}_{1j})$와 부호 $(-1)^{1+j}$($+,-,+$)를 곱해 더해요(<a href="정리노트_1102_PCA.html#s3-example-eigenvalues">3.2 행렬식 전개</a>). 정방행렬에서 $\det(\mathbf{A})=0$이면 비가역(rank-deficient)이므로 $\mathbf{A}\mathbf{x}=\mathbf{0}$에 $\mathbf{x}\neq\mathbf{0}$인 해가 존재하고, 열들은 일차독립이 아니에요(<a href="정리노트_1102_PCA.html#s2-eigen-characteristic">2.1 동치 조건</a>).</p>
+  <p>(b)의 판정 분기: $\det(\mathbf{A})\neq 0$이면 $\mathbf{A}\mathbf{x}=\mathbf{0}$의 해가 $\mathbf{0}$뿐이라 세 열은 일차독립, $\det(\mathbf{A})=0$이면 비자명해가 있어 일차종속이에요. 기호 배역은 $\mathbf{A}$의 열 $\mathbf{a}_1,\mathbf{a}_2,\mathbf{a}_3$이 고정값, 계수 $\mathbf{x}$가 미지수, 행렬식이 판정 도구예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -46,16 +48,16 @@
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 검산</h4>
-    <p>행렬식을 보존하는 기본 행연산(2행−2×1행, 이어서 3행+2행)을 적용하면 $\begin{bmatrix}1&3&5\\0&-2&-4\\0&0&0\end{bmatrix}$이 되어 영행이 나오므로 $\det(\mathbf{A})=0$이 맞아요.</p>
+    <p>2행 첫 성분 $2$를 없애려 $-2R_1$을 더하고(2행−2×1행), 3행의 $2$는 새 2행의 $-2$와 상쇄되도록 $+R_2$를 더해요. 한 행에 다른 행의 배수를 더하는 연산은 행렬식을 바꾸지 않으므로(불변량), 이렇게 하면 $\begin{bmatrix}1&3&5\\0&-2&-4\\0&0&0\end{bmatrix}$이 되어 영행이 나오므로 $\det(\mathbf{A})=0$이 맞아요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 확인</h4>
-    <p>실제로 $\mathbf{x}=[1,-2,1]^\top$을 넣으면 $1\begin{bmatrix}1\\2\\0\end{bmatrix}-2\begin{bmatrix}3\\4\\2\end{bmatrix}+1\begin{bmatrix}5\\6\\4\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix}$이라 비영 선형결합이 $\mathbf{0}$이 돼요.</p>
+    <p>(a) 검산의 사다리꼴에서 $x_3$이 자유변수라 $-2x_2-4x_3=0\Rightarrow x_2=-2x_3$, $x_1=-3x_2-5x_3=x_3$이므로 $\mathbf{x}=x_3[1,-2,1]^\top$이에요. $x_3=1$인 $\mathbf{x}=[1,-2,1]^\top$을 넣으면 $1\begin{bmatrix}1\\2\\0\end{bmatrix}-2\begin{bmatrix}3\\4\\2\end{bmatrix}+1\begin{bmatrix}5\\6\\4\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix}$이라 비영 선형결합이 $\mathbf{0}$이 돼요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>1행 2열 여인수의 부호는 $(-1)^{1+2}=-1$이라 둘째 항 앞에 반드시 마이너스를 붙여야 해요($+$로 쓰면 $4+24+20=48$로 틀려요). 또 두 열씩은 상수배가 아니어도 세 열 전체는 선형결합으로 종속일 수 있어요.</p>
+  <p>1행 2열 여인수의 부호는 $(-1)^{1+2}=-1$이라 둘째 항 앞에 반드시 마이너스를 붙여야 해요($+$로 쓰면 $4+24+20=48$로 틀려요). 또 두 열씩은 상수배가 아니어도 세 열 전체는 선형결합으로 종속일 수 있어요. 이 $\mathbf{A}$도 어느 두 열도 비례하지 않지만 $\mathbf{a}_1-2\mathbf{a}_2+\mathbf{a}_3=\mathbf{0}$이에요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>1행 여인수 전개 부호는 $+,-,+$예요. 정방행렬에서 $\det(\mathbf{A})=0$이면 열들은 일차독립이 아니에요.</p></div>

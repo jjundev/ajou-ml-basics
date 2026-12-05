@@ -606,11 +606,14 @@
 <section id="problems"><h2>문항별 설명</h2><article class="topic" id="p1"><h3>P1. 2×2 행렬의 고윳값과 고유공간</h3><p class="panel-meta">MML Example 4.5 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1102_PCA-%EB%AC%B8%EC%A0%9C.pdf#page=1">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p1"><div class="layer formal" data-source-problem="p1"><h4>주어진 조건</h4><div data-source-field="conditions"><p>다음 $2\times 2$ 행렬 $\mathbf{A}$를 생각해요.</p>$$\mathbf{A}=\begin{bmatrix}5 &amp; 4\\1 &amp; 2\end{bmatrix}$$<p>고유벡터 $\mathbf{x}\neq\mathbf{0}$와 고윳값 $\lambda$는 $\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$, 곧 ${(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}}$을 만족해요.</p></div><h4>구할 것</h4><div data-source-field="ask"><ol><li>(a) $\mathbf{x}\neq\mathbf{0}$인 해가 있으려면 왜 $\det(\mathbf{A}-\lambda\mathbf{I})=0$이어야 하는지 설명해 보세요.</li><li>(b) 특성다항식 ${p_{\mathbf{A}}(\lambda)=\det(\mathbf{A}-\lambda\mathbf{I})}$를 인수분해해서 고윳값을 구해 보세요.</li><li>(c) (b)에서 구한 각 고윳값의 고유공간을 구해 보세요.</li><li>(d) (c)에서 구한 두 고유벡터가 서로 직교하는지 점곱으로 판정해 보세요.</li></ol></div></div><details class="original" data-original-problem="p1"><summary>원문 보기</summary>“Let us find the eigenvalues and eigenvectors of the 2 × 2 matrix” $\begin{bmatrix}4 &amp; 2\\1 &amp; 3\end{bmatrix}$ — Example 4.5</details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>행렬 $\mathbf{A}=\begin{bmatrix}5 &amp; 4\\1 &amp; 2\end{bmatrix}$에 대해 (a) 비영 해 조건 $\det(\mathbf{A}-\lambda\mathbf{I})=0$의 이유를 설명하고, (b) 고윳값, (c) 각 고유공간 $E_\lambda$, (d) 두 고유벡터의 직교 여부를 구해요.</p>
+  <p>그림으로 보면 $\mathbf{A}$를 곱해도 방향은 그대로이고 길이만 $\lambda$배가 되는 축(원점을 지나는 직선)을 찾고, 그 두 축이 수직으로 만나는지 보는 문제예요.</p>
+  <p>원문 인용 상자의 행렬은 교과서 예제의 값이고, 이 문제는 수치를 바꾼 변형이라 풀이에는 조건의 $\mathbf{A}$를 써요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>고유벡터 정의 $\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$ ($\mathbf{x}\neq\mathbf{0}$)을 넘겨 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$으로 묶어요. 동차 연립방정식에 $\mathbf{x}\neq\mathbf{0}$인 해가 있으려면 계수행렬이 역행렬을 갖지 않아야, 곧 $\det(\mathbf{A}-\lambda\mathbf{I})=0$이어야 해요.</p>
-  <p>$2\times 2$ 행렬식은 $\det\begin{bmatrix}a &amp; b\\c &amp; d\end{bmatrix}=ad-bc$이고, 고유공간 $E_\lambda$는 해 전체이므로 $\operatorname{span}[\cdot]$으로 적어요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>).</p>
+  <p>$2\times 2$ 행렬식은 $\det\begin{bmatrix}a &amp; b\\c &amp; d\end{bmatrix}=ad-bc$이고, 고유공간 $E_\lambda$는 해 전체이므로 $\operatorname{span}[\cdot]$으로 적어요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>). 기호 배역은 $\mathbf{A}$가 고정된 행렬, $\lambda$와 $\mathbf{x}$가 구할 미지수, 행렬식과 점곱이 판정 도구예요.</p>
+  <p>(d)의 판정 분기: 점곱이 $0$이면 직교, $0$이 아니면 비직교예요. 실대칭행렬이고 고윳값이 서로 다르면 계산 전에 직교가 보장되지만, 이 $\mathbf{A}$처럼 대칭이 아니면 보장이 없으므로 점곱을 직접 계산해서 판정해요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -653,11 +656,11 @@
         </li>
         <li>
           <div class="deriv-eq">$$-x_1+4x_2=0\iff x_1=4x_2$$</div>
-          <div class="deriv-why"><p>첫째 행 곱 $-x_1+4x_2=0$과 둘째 행이 비례해요.</p></div>
+          <div class="deriv-why"><p>둘째 행에 첫째 행을 더하면($+R_1$) $0=0$이라 조건은 첫째 행 하나예요.</p></div>
         </li>
         <li class="deriv-gen">
-          <div class="deriv-eq">$$E_6=\operatorname{span}\left[\begin{bmatrix}4\\1\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>자유변수 $x_2=1$을 넣어 기저를 정해요.</p></div>
+          <div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}4x_2\\x_2\end{bmatrix}=x_2\begin{bmatrix}4\\1\end{bmatrix}\implies E_6=\operatorname{span}\left[\begin{bmatrix}4\\1\end{bmatrix}\right]$$</div>
+          <div class="deriv-why"><p>자유변수 $x_2$ 덩어리로 묶어 기저를 꺼내요.</p></div>
         </li>
       </ol>
     </div>
@@ -670,11 +673,11 @@
         </li>
         <li>
           <div class="deriv-eq">$$x_1+x_2=0\iff x_2=-x_1$$</div>
-          <div class="deriv-why"><p>두 행 모두 $x_1+x_2=0$ 조건을 줘요.</p></div>
+          <div class="deriv-why"><p>첫째 행은 둘째 행의 $4$배라 조건은 $x_1+x_2=0$ 하나예요.</p></div>
         </li>
         <li class="deriv-gen">
-          <div class="deriv-eq">$$E_1=\operatorname{span}\left[\begin{bmatrix}1\\-1\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>자유변수 $x_1=1$을 넣어 기저를 정해요.</p></div>
+          <div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}x_1\\-x_1\end{bmatrix}=x_1\begin{bmatrix}1\\-1\end{bmatrix}\implies E_1=\operatorname{span}\left[\begin{bmatrix}1\\-1\end{bmatrix}\right]$$</div>
+          <div class="deriv-why"><p>자유변수 $x_1$ 덩어리로 묶어 기저를 꺼내요.</p></div>
         </li>
       </ol>
     </div>
@@ -712,24 +715,27 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>고윳값이 서로 다르더라도 $\mathbf{A}$가 비대칭($A_{12}=4\neq 1=A_{21}$)이면 고유벡터의 직교가 보장되지 않아요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 또 $\mathbf{A}-\lambda\mathbf{I}$에서 $\lambda$는 대각 성분에서만 빼고, 고유공간 $E_\lambda$는 기저 벡터 하나가 아니라 $\operatorname{span}[\cdot]$으로 적어야 해요.</p>
+  <p>고윳값이 서로 다르더라도 $\mathbf{A}$가 비대칭($A_{12}=4\neq 1=A_{21}$)이면 고유벡터의 직교가 보장되지 않아요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 또 $\mathbf{A}-\lambda\mathbf{I}$에서 $\lambda$는 대각 성분에서만 빼고, 고유공간 $E_\lambda$는 기저 벡터 하나가 아니라 $\operatorname{span}[\cdot]$으로 적어야 해요. 대조하면 대칭인 $\begin{bmatrix}-2&amp;2\\2&amp;1\end{bmatrix}$(P6의 $\mathbf{B}$)은 고유벡터 $[1,2]^\top$, $[-2,1]^\top$의 점곱이 $0$이지만, 비대칭인 이 $\mathbf{A}$는 $3$이에요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$에 $\mathbf{x}\neq\mathbf{0}$인 해가 있으려면 $\det(\mathbf{A}-\lambda\mathbf{I})=0$이어야 해요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\det\begin{bmatrix}5-\lambda &amp; 4\\1 &amp; 2-\lambda\end{bmatrix}=0$을 세워요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) 역행렬이 있으면 $\mathbf{x}=\mathbf{0}$뿐이라 $\det=0$. (b) $p_{\mathbf{A}}(\lambda)=(\lambda-6)(\lambda-1)$, $\lambda=6,1$. (c) $E_6=\operatorname{span}[[4,1]^\top]$, $E_1=\operatorname{span}[[1,-1]^\top]$. (d) 점곱 $3\neq 0$이라 비직교.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$\operatorname{tr}(\mathbf{A})=7=6+1$, $\det(\mathbf{A})=6=6\cdot 1$, $\mathbf{A}[4,1]^\top=6[4,1]^\top$, $\mathbf{A}[1,-1]^\top=[1,-1]^\top$.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>비대칭 행렬에서는 서로 다른 고윳값의 고유벡터가 직교하지 않을 수 있어요. $\lambda$는 대각에서만 빼요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>점곱 $0$이면 직교, 아니면 비직교로 판정해요. 비대칭 행렬에서는 서로 다른 고윳값의 고유벡터가 직교하지 않을 수 있어요. $\lambda$는 대각에서만 빼요.</p></div>
 </div>
 <section data-problem-panel="provenance"><h4>출제 근거</h4><p>MML Example 4.5 (수치를 바꾼 변형). 교과서 107–108쪽(PDF 113–114쪽).</p><p>수업: 1102 L05 s16 (고윳값 정의, $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$, 특성방정식), L05 s19 (스펙트럼 정리).</p><p>관련 정리노트: 1102 2.1 고윳값과 고유벡터, 3.1 대칭행렬은 직교 고유벡터로 쪼개져요.</p></section>
 <section data-problem-panel="terms" data-summary-terms=""><h4>용어</h4><dl class="terms"><dt>고윳값(eigenvalue)·고유벡터(eigenvector)</dt><dd>$\mathbf{A}\mathbf{x}=\lambda\mathbf{x}$를 만족하는 스칼라 $\lambda$와 $\mathbf{x}\neq\mathbf{0}$인 $n\times 1$ 열벡터 $\mathbf{x}$예요.</dd><dt>특성다항식(characteristic polynomial)</dt><dd>$p_{\mathbf{A}}(\lambda)=\det(\mathbf{A}-\lambda\mathbf{I})$예요. 근이 고윳값이에요.</dd><dt>고유공간(eigenspace)</dt><dd>고윳값 $\lambda$에 대해 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$을 만족하는 해 전체 $E_\lambda$예요.</dd><dt>생성(span)</dt><dd>주어진 벡터들의 모든 선형결합으로 이루어진 부분공간이에요.</dd><dt>점곱(dot product)·직교(orthogonal)</dt><dd>$\mathbf{u}^\top\mathbf{v}=\sum_i u_i v_i$예요. 값이 0이면 두 벡터가 직교해요.</dd></dl></section>
 </article><article class="topic" id="p2"><h3>P2. 겹친 고윳값과 고유공간의 차원</h3><p class="panel-meta">MML Example 4.6 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1102_PCA-%EB%AC%B8%EC%A0%9C.pdf#page=2">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p2"><div class="layer formal" data-source-problem="p2"><h4>주어진 조건</h4><div data-source-field="conditions"><p>다음 행렬을 생각해요.</p>$$\mathbf{A}=\begin{bmatrix}3 &amp; 1\\0 &amp; 3\end{bmatrix}$$<p>고윳값 하나가 특성다항식의 근으로 여러 번 겹칠 수 있어요. 고유공간의 차원은 그 고유공간을 생성하는 일차독립인 고유벡터의 개수예요.</p></div><h4>구할 것</h4><div data-source-field="ask"><ol><li>(a) 특성다항식을 인수분해해서 $\mathbf{A}$의 고윳값과, 그 고윳값이 근으로 몇 번 겹치는지 구해 보세요.</li><li>(b) (a)의 고윳값의 고유공간을 구해 보세요.</li><li>(c) (b)의 고유공간의 차원(일차독립인 고유벡터 개수)을 읽어 보세요.</li></ol></div></div><details class="original" data-original-problem="p2"><summary>원문 보기</summary>“has two repeated eigenvalues $\lambda_1=\lambda_2=2$ … only one distinct unit eigenvector” — Example 4.6</details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>상삼각행렬 $\mathbf{A}=\begin{bmatrix}3 &amp; 1\\0 &amp; 3\end{bmatrix}$의 (a) 고윳값과 특성다항식 근으로 겹친 횟수, (b) 고유공간 $E_3$, (c) $E_3$의 차원(일차독립인 고유벡터 개수)을 구해요.</p>
+  <p>그림으로 보면 3배로 늘이면서 위쪽 점일수록 옆으로 미는 전단(shear)에서, 방향이 바뀌지 않는 축이 몇 개 남는지 세는 문제예요.</p>
+  <p>원문 인용 상자의 행렬은 교과서 예제의 값이고, 이 문제는 수치를 바꾼 변형이라 풀이에는 조건의 $\mathbf{A}$를 써요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>특성다항식 $p_{\mathbf{A}}(\lambda)=\det(\mathbf{A}-\lambda\mathbf{I})$에서 인수 $(\lambda-\lambda_0)^k$의 지수 $k$가 근으로 겹친 횟수예요. 반면 고유공간의 차원은 $(\mathbf{A}-\lambda_0\mathbf{I})\mathbf{x}=\mathbf{0}$을 풀었을 때 남는 자유변수의 개수이므로, 겹친 횟수보다 작을 수 있어요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd-condition">2.3 분해 가능한 조건 확인하기</a>).</p>
+  <p>특성다항식 $p_{\mathbf{A}}(\lambda)=\det(\mathbf{A}-\lambda\mathbf{I})$에서 인수 $(\lambda-\lambda_0)^k$의 지수 $k$가 근으로 겹친 횟수예요. 반면 고유공간의 차원은 $(\mathbf{A}-\lambda_0\mathbf{I})\mathbf{x}=\mathbf{0}$을 풀었을 때 남는 자유변수의 개수이므로, 겹친 횟수보다 작을 수 있어요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd-condition">2.3 분해 가능한 조건 확인하기</a>). 기호 배역은 $\mathbf{A}$가 고정된 행렬, $\lambda$와 $\mathbf{x}$가 구할 미지수, 자유변수 세기가 차원 판정 도구예요.</p>
+  <p>판정 분기: 자유변수 수가 겹친 횟수와 같으면 그 고윳값에서 독립 고유벡터가 겹친 횟수만큼 있고, 작으면 그만큼 부족해요. 일반 절차는 $\lambda$를 넣은 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$에서 피벗이 없는 열의 변수를 자유변수로 세는 거예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -766,8 +772,8 @@
           <div class="deriv-why"><p>첫 행에서 $x_2=0$이고 둘째 행은 $0=0$이에요.</p></div>
         </li>
         <li class="deriv-gen">
-          <div class="deriv-eq">$$E_3=\operatorname{span}\left[\begin{bmatrix}1\\0\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>자유변수 $x_1=1$로 기저를 적어요.</p></div>
+          <div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}x_1\\0\end{bmatrix}=x_1\begin{bmatrix}1\\0\end{bmatrix}\implies E_3=\operatorname{span}\left[\begin{bmatrix}1\\0\end{bmatrix}\right]$$</div>
+          <div class="deriv-why"><p>자유변수 $x_1$ 덩어리로 묶어 기저를 꺼내요.</p></div>
         </li>
       </ol>
     </div>
@@ -800,7 +806,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>고윳값이 근으로 2번 겹친다고 해서 고유공간도 2차원이라고 넘겨짚으면 안 돼요. 이 행렬은 <b>비대칭</b>($A_{12}=1\neq 0=A_{21}$, 카드를 옆으로 밀어 비튼 전단 변환)이라 $x_2=0$이 강제되어 고유벡터가 1개만 남아요(반면 실수 대칭행렬 $\begin{bmatrix}3&amp;0\\0&amp;3\end{bmatrix}$이면 중근이라도 자유변수가 2개 남아 기저 2개가 보장돼요). 또한 둘째 행 $0=0$은 $x_1=0$이 아니라 $x_1$이 자유변수라는 뜻이에요.</p>
+  <p>고윳값이 근으로 2번 겹친다고 해서 고유공간도 2차원이라고 넘겨짚으면 안 돼요. 이 행렬은 <b>비대칭</b>($A_{12}=1\neq 0=A_{21}$, 카드를 옆으로 밀어 비튼 전단 변환)이라 중근에서 기저 2개가 보장되지 않고, 실제로 $x_2=0$이 강제되어 일차독립인 고유벡터가 1개만 남아요(반면 실수 대칭행렬 $\begin{bmatrix}3&amp;0\\0&amp;3\end{bmatrix}$이면 중근이라도 자유변수가 2개 남아 기저 2개가 보장돼요). 다만 비대칭이라고 늘 고유벡터가 부족한 것은 아니에요(P1의 비대칭 행렬은 독립 고유벡터 2개). 또한 둘째 행 $0=0$은 $x_1=0$이 아니라 $x_1$이 자유변수라는 뜻이에요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>근의 겹침 횟수는 특성다항식의 지수로, 고유공간 차원은 $(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$의 자유변수 수로 구해요.</p></div>
@@ -814,11 +820,13 @@
 </article><article class="topic" id="p3"><h3>P3. 대칭행렬의 직교 고유벡터 만들기</h3><p class="panel-meta">MML Example 4.8 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1102_PCA-%EB%AC%B8%EC%A0%9C.pdf#page=3">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p3"><div class="layer formal" data-source-problem="p3"><h4>주어진 조건</h4><div data-source-field="conditions"><p>다음 대칭행렬을 생각해요.</p>$$\mathbf{A}=\begin{bmatrix}4 &amp; 1 &amp; 1\\1 &amp; 4 &amp; 1\\1 &amp; 1 &amp; 4\end{bmatrix}$$<p>$\mathbf{A}$의 특성다항식은 다음과 같아요.</p>$$p_{\mathbf{A}}(\lambda)=-(\lambda-3)^2(\lambda-6)$$<p>고유벡터 후보를 ${\mathbf{x}=[x_1,x_2,x_3]^T}$로 써요. 보통 글씨 $x_1,x_2,x_3$는 $\mathbf{x}$의 성분이고, 굵은 $\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3$는 아래에서 정할 생성 벡터 이름이에요.</p></div><h4>구할 것</h4><div data-source-field="ask"><ol><li>(a) 고윳값 3, 6의 고유공간 $E_3$, $E_6$을 구해 보세요. $E_3$은 자유변수 $x_2$, $x_3$에 $(1,0)$, $(0,1)$을 넣어 생성 벡터 $\mathbf{x}_1$, $\mathbf{x}_2$를 정하고, $E_6$의 생성 벡터는 셋째 성분이 1인 $\mathbf{x}_3$으로 정해요.</li><li>(b) 점곱 $\mathbf{x}_3^T\mathbf{x}_1$, $\mathbf{x}_3^T\mathbf{x}_2$, $\mathbf{x}_1^T\mathbf{x}_2$를 계산해서 어느 쌍이 직교하는지 확인해 보세요.</li><li>(c) $\mathbf{x}_1$, $\mathbf{x}_2$의 선형결합도 고윳값 3의 고유벡터라는 점을 써서, Gram-Schmidt로 서로 직교하는 고유벡터 $\mathbf{x}_1'$, $\mathbf{x}_2'$을 만들어 보세요.</li><li>(d) $\mathbf{x}_1'$, $\mathbf{x}_2'$, $\mathbf{x}_3$이 서로 직교하는지 점곱으로 확인해 보세요.</li></ol></div></div><details class="original" data-original-problem="p3"><summary>원문 보기</summary>“since $\mathbf{x}_1^\top\mathbf{x}_2=1\neq 0$, they are not orthogonal. … However, we can construct one.” — Example 4.8</details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>대칭행렬 $\mathbf{A}=\begin{bmatrix}4 &amp; 1 &amp; 1\\1 &amp; 4 &amp; 1\\1 &amp; 1 &amp; 4\end{bmatrix}$와 $p_{\mathbf{A}}(\lambda)=-(\lambda-3)^2(\lambda-6)$을 이용해 (a) $E_3, E_6$과 지정된 생성 벡터 $\mathbf{x}_1,\mathbf{x}_2,\mathbf{x}_3$, (b) 세 쌍의 점곱, (c) $E_3$ 안에서의 Gram-Schmidt 직교 벡터 $\mathbf{x}_1',\mathbf{x}_2'$, (d) 세 벡터 $\mathbf{x}_1',\mathbf{x}_2',\mathbf{x}_3$의 직교를 확인해요.</p>
+  <p>그림으로 보면 $E_3$이라는 평면(바닥) 안에서 $\mathbf{x}_2$가 $\mathbf{x}_1$ 위에 드리운 그림자를 빼, 바닥 안에 머물면서 $\mathbf{x}_1$과 수직인 성분만 남기는 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>실대칭행렬은 서로 다른 고윳값의 고유벡터가 자동으로 직교하지만, 겹친 고윳값($\lambda=3$)의 고유공간 안에서는 임의로 고른 기저 벡터끼리 직교하지 않을 수 있어요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 같은 고유공간 벡터의 비영 선형결합은 여전히 같은 고윳값의 고유벡터이므로, $E_3$ 안에서 사영 성분을 빼는 Gram-Schmidt로 직교화해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-example-orthogonalize">3.2 직교화 단계</a>). 분모가 크기 $\|\mathbf{x}_1\|$이 아니라 크기 제곱 $\mathbf{x}_1^\top\mathbf{x}_1=\|\mathbf{x}_1\|^2$인 이유는 그림자 벡터가 $(\text{그림자 길이 }\frac{\mathbf{x}_1^\top\mathbf{x}_2}{\|\mathbf{x}_1\|})\times(\text{단위 방향 }\frac{\mathbf{x}_1}{\|\mathbf{x}_1\|})$이라 $\|\mathbf{x}_1\|$로 두 번 나누기 때문이에요:</p>
   $$\mathbf{x}_2'=\mathbf{x}_2-\frac{\mathbf{x}_1^\top\mathbf{x}_2}{\mathbf{x}_1^\top\mathbf{x}_1}\mathbf{x}_1$$
+  <p>기호 배역은 $\mathbf{A}$가 고정된 행렬, $\mathbf{x}_1,\mathbf{x}_2$가 (a)에서 정한 재료, 계수 $c=\frac{\mathbf{x}_1^\top\mathbf{x}_2}{\mathbf{x}_1^\top\mathbf{x}_1}$가 구할 미지수, 사영식이 도구예요. 직교화할 쌍 고르기: 점곱이 $0$인 쌍은 그대로 두고, $0$이 아닌 쌍은 같은 고유공간 안의 쌍일 때만 Gram-Schmidt를 적용해요(실대칭이라 다른 고유공간 쌍은 이미 $0$이에요).</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -874,6 +882,10 @@
           <div class="deriv-eq">$$c=\frac{\mathbf{x}_1^\top\mathbf{x}_2}{\mathbf{x}_1^\top\mathbf{x}_1}=\frac{1}{(-1)^2+1^2+0^2}=\frac{1}{2}$$</div>
           <div class="deriv-why"><p>$\mathbf{x}_1^\top(\mathbf{x}_2-c\mathbf{x}_1)=0$이 되는 계수 $c$예요.</p></div>
         </li>
+        <li>
+          <div class="deriv-eq">$$c\,\mathbf{x}_1=\underbrace{\frac{1}{\sqrt2}}_{\text{그림자 길이}}\cdot\underbrace{\frac{1}{\sqrt2}\begin{bmatrix}-1\\1\\0\end{bmatrix}}_{\text{단위 방향}}=\frac12\begin{bmatrix}-1\\1\\0\end{bmatrix}$$</div>
+          <div class="deriv-why"><p>$\|\mathbf{x}_1\|=\sqrt2$로 길이·방향에 한 번씩 나눠요.</p></div>
+        </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$\mathbf{x}_1'=\begin{bmatrix}-1\\1\\0\end{bmatrix},\qquad\mathbf{x}_2'=\begin{bmatrix}-1\\0\\1\end{bmatrix}-\frac{1}{2}\begin{bmatrix}-1\\1\\0\end{bmatrix}=\begin{bmatrix}-1/2\\-1/2\\1\end{bmatrix}$$</div>
           <div class="deriv-why"><p>사영을 빼 $E_3$의 직교 고유벡터를 완성해요.</p></div>
@@ -916,7 +928,7 @@
   </div>
   <div data-subpart="c">
     <h4>(c) 검산</h4>
-    <p>$\mathbf{x}_2'\neq\mathbf{0}$이고 $\mathbf{A}\mathbf{x}_2'=[-3/2,-3/2,3]^\top=3\mathbf{x}_2'$로 여전히 고윳값 3의 고유벡터예요.</p>
+    <p>$\mathbf{x}_2'\neq\mathbf{0}$이고 $\mathbf{A}\mathbf{x}_2'=[-3/2,-3/2,3]^\top=3\mathbf{x}_2'$로 여전히 고윳값 3의 고유벡터예요. 또 $\mathbf{x}_2=c\mathbf{x}_1+\mathbf{x}_2'$의 두 조각이 직교하므로 피타고라스 분해 $\|\mathbf{x}_2\|^2=2=\|c\mathbf{x}_1\|^2+\|\mathbf{x}_2'\|^2=\frac12+\frac32$가 성립해요.</p>
   </div>
   <div data-subpart="d">
     <h4>(d) 확인</h4>
@@ -925,24 +937,27 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>Gram-Schmidt 계수에서 분모 $\mathbf{x}_1^\top\mathbf{x}_1=2$를 빠뜨리면 $\mathbf{x}_2-(\mathbf{x}_1^\top\mathbf{x}_2)\mathbf{x}_1=[0,-1,1]^\top$이 되어 $\mathbf{x}_1$과의 점곱이 $-1\neq 0$이 돼요. 또 직교화는 같은 고유공간($E_3$) 안에서만 해야 고유벡터 성질이 유지돼요.</p>
+  <p>Gram-Schmidt 계수에서 분모 $\mathbf{x}_1^\top\mathbf{x}_1=2$를 빠뜨리면 $\mathbf{x}_2-(\mathbf{x}_1^\top\mathbf{x}_2)\mathbf{x}_1=[0,-1,1]^\top$이 되어 $\mathbf{x}_1$과의 점곱이 $-1\neq 0$이 돼요. 또 직교화는 같은 고유공간($E_3$) 안에서만 해야 고유벡터 성질이 유지돼요. 다른 고유공간 벡터와 섞으면 $\mathbf{A}(\mathbf{x}_1+\mathbf{x}_3)=[3,9,6]^\top$이 $\mathbf{x}_1+\mathbf{x}_3=[0,2,1]^\top$의 상수배가 아니라 고유벡터가 깨져요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>대칭행렬의 서로 다른 고윳값은 자동 직교하고, 같은 고유공간 안에서는 $c=\frac{\mathbf{x}_1^\top\mathbf{x}_2}{\mathbf{x}_1^\top\mathbf{x}_1}$로 Gram-Schmidt 직교화해요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$x_1+x_2+x_3=0$에서 자유변수 $(x_2,x_3)=(1,0),(0,1)$로 $\mathbf{x}_1,\mathbf{x}_2$를 잡아요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $\mathbf{x}_1=[-1,1,0]^\top$, $\mathbf{x}_2=[-1,0,1]^\top$, $\mathbf{x}_3=[1,1,1]^\top$. (b) $\mathbf{x}_3$만 직교, $\mathbf{x}_1^\top\mathbf{x}_2=1$. (c) $\mathbf{x}_1'=[-1,1,0]^\top$, $\mathbf{x}_2'=[-1/2,-1/2,1]^\top$. (d) 세 쌍 점곱 모두 0.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\mathbf{A}\mathbf{x}_2'=3\mathbf{x}_2'$, $\mathbf{x}_3^\top\mathbf{x}_2'=0-c\cdot 0=0$.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>분모 $\mathbf{x}_1^\top\mathbf{x}_1=2$를 빠뜨리지 않고, 같은 고유공간 벡터만 선형결합해요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\mathbf{A}\mathbf{x}_2'=3\mathbf{x}_2'$, $\mathbf{x}_3^\top\mathbf{x}_2'=0-c\cdot 0=0$, $\|\mathbf{x}_2\|^2=\frac12+\frac32$.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>분모 $\mathbf{x}_1^\top\mathbf{x}_1=\|\mathbf{x}_1\|^2=2$는 그림자 길이와 단위 방향에서 한 번씩 나눈 것이라 빠뜨리지 않고, 같은 고유공간 벡터만 선형결합해요.</p></div>
 </div>
 <section data-problem-panel="provenance"><h4>출제 근거</h4><p>MML Example 4.8 (수치를 바꾼 변형). 교과서 111–112쪽(PDF 117–118쪽).</p><p>수업: 1102 L05 s19 (스펙트럼 정리, 교과서 수치의 같은 예제).</p><p>관련 정리노트: 1102 3.1 대칭행렬은 직교 고유벡터로 쪼개져요, 3.2 예제: 3×3 대칭행렬(직교화 단계).</p></section>
 <section data-problem-panel="terms" data-summary-terms=""><h4>용어</h4><dl class="terms"><dt>스펙트럼 정리(spectral theorem)</dt><dd>실대칭행렬은 서로 다른 고윳값의 고유벡터가 직교하고 정규직교 고유기저로 분해된다는 정리예요.</dd><dt>고유공간(eigenspace)</dt><dd>$(\mathbf{A}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$의 해 전체로, 영 아닌 선형결합도 같은 $\lambda$의 고유벡터예요.</dd><dt>Gram-Schmidt 직교화</dt><dd>앞 벡터 방향의 사영 성분을 빼어 같은 공간을 유지하는 직교 기저를 만드는 절차예요.</dd><dt>점곱(dot product)·직교(orthogonal)</dt><dd>$\mathbf{u}^\top\mathbf{v}=\sum_i u_i v_i$가 0이면 두 벡터가 직교해요.</dd></dl></section>
 </article><article class="topic" id="p4"><h3>P4. 대칭행렬의 고윳값 분해</h3><p class="panel-meta">MML Example 4.11 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1102_PCA-%EB%AC%B8%EC%A0%9C.pdf#page=4">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p4"><div class="layer formal" data-source-problem="p4"><h4>주어진 조건</h4><div data-source-field="conditions"><p>다음 대칭행렬의 고윳값 분해(eigendecomposition)를 구해요.</p>$$\mathbf{A}=\frac{1}{2}\begin{bmatrix}7 &amp; -1\\-1 &amp; 7\end{bmatrix}$$</div><h4>구할 것</h4><div data-source-field="ask"><ol><li>(a) 특성다항식을 인수분해해서 고윳값 $\lambda_1\gt\lambda_2$를 구해 보세요.</li><li>(b) 각 고윳값의 정규화된 고유벡터 $\mathbf{p}_1$, $\mathbf{p}_2$를 구해 보세요.</li><li>(c) ${\mathbf{P}=[\mathbf{p}_1,\mathbf{p}_2]}$로 두고 $\mathbf{P}^T\mathbf{P}$를 계산해서, $\mathbf{P}^{-1}$ 자리에 $\mathbf{P}^T$를 쓸 수 있는지 판정해 보세요.</li><li>(d) (c)의 결과를 써서 $\mathbf{A}$를 ${\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^T}$ 꼴로 써 보세요. 대각행렬 $\mathbf{D}$는 성분까지 적어요.</li></ol></div></div><details class="original" data-original-problem="p4"><summary>원문 보기</summary>“Let us compute the eigendecomposition of” $\frac{1}{2}\begin{bmatrix}5 &amp; -2\\-2 &amp; 5\end{bmatrix}$ — Example 4.11</details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>대칭행렬 $\mathbf{A}=\frac{1}{2}\begin{bmatrix}7 &amp; -1\\-1 &amp; 7\end{bmatrix}$의 (a) 고윳값 $\lambda_1&gt;\lambda_2$, (b) 정규화된 고유벡터 $\mathbf{p}_1,\mathbf{p}_2$, (c) $\mathbf{P}^\top\mathbf{P}$를 통한 $\mathbf{P}^{-1}=\mathbf{P}^\top$ 판정, (d) $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$ 분해를 구해요.</p>
+  <p>그림으로 보면 서로 수직인 두 단위 축 $\mathbf{p}_1,\mathbf{p}_2$로 좌표를 돌려 놓으면 $\mathbf{A}$가 각 축을 따로 늘이기만 하는 모습으로 쪼개는 문제예요.</p>
+  <p>원문 인용 상자의 행렬은 교과서 예제의 값이고, 이 문제는 수치를 바꾼 변형이라 풀이에는 조건의 $\mathbf{A}$를 써요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>고유벡터 $\mathbf{x}$를 자기 길이 $\|\mathbf{x}\|=\sqrt{\mathbf{x}^\top\mathbf{x}}$로 나누어 단위 고유벡터 $\mathbf{p}_i$를 만들어요. 정방행렬 $\mathbf{P}=[\mathbf{p}_1,\mathbf{p}_2]$에서 $\mathbf{P}^\top\mathbf{P}=\mathbf{I}$이면 역행렬이 $\mathbf{P}^{-1}=\mathbf{P}^\top$이고, 열별 고유방정식 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$ 양변 오른쪽에 $\mathbf{P}^\top$를 곱해 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$을 얻어요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd">2.3 고윳값 분해</a>, <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>).</p>
+  <p>고유벡터 $\mathbf{x}$를 자기 길이 $\|\mathbf{x}\|=\sqrt{\mathbf{x}^\top\mathbf{x}}$로 나누어 단위 고유벡터 $\mathbf{p}_i$를 만들어요. 정방행렬 $\mathbf{P}=[\mathbf{p}_1,\mathbf{p}_2]$에서 $\mathbf{P}^\top\mathbf{P}=\mathbf{I}$이면 역행렬이 $\mathbf{P}^{-1}=\mathbf{P}^\top$이고, 열별 고유방정식 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$ 양변 오른쪽에 $\mathbf{P}^\top$를 곱해 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$을 얻어요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd">2.3 고윳값 분해</a>, <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 기호 배역은 $\mathbf{A}$가 고정된 행렬, $\lambda_i$와 $\mathbf{p}_i$가 구할 미지수, $\mathbf{P}^\top\mathbf{P}$가 판정 도구예요.</p>
+  <p>(c)의 판정 분기: $\mathbf{P}^\top\mathbf{P}=\mathbf{I}$이면 $\mathbf{P}^{-1}=\mathbf{P}^\top$를 쓰고, 대각이 $1$이 아니거나 비대각이 $0$이 아니면 전치를 역행렬 자리에 쓸 수 없어 일반 역행렬 $\mathbf{P}^{-1}$을 따로 구해야 해요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -976,11 +991,11 @@
       <ol class="deriv">
         <li>
           <div class="deriv-eq">$$(\mathbf{A}-4\mathbf{I})\mathbf{x}=\begin{bmatrix}-\frac12 &amp; -\frac12\\-\frac12 &amp; -\frac12\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\mathbf{0}\iff x_1+x_2=0$$</div>
-          <div class="deriv-why"><p>$\lambda_1=4$를 대입하면 $[1,-1]^\top$ 방향이에요.</p></div>
+          <div class="deriv-why"><p>두 행이 같아 조건 하나, $x_2=-x_1$이라 $\mathbf{x}=x_1[1,-1]^\top$이에요.</p></div>
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{A}-3\mathbf{I})\mathbf{x}=\begin{bmatrix}\frac12 &amp; -\frac12\\-\frac12 &amp; \frac12\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\mathbf{0}\iff x_1-x_2=0$$</div>
-          <div class="deriv-why"><p>$\lambda_2=3$을 대입하면 $[1,1]^\top$ 방향이에요.</p></div>
+          <div class="deriv-why"><p>둘째 행은 첫째 행의 $-1$배, $\mathbf{x}=x_1[1,1]^\top$이에요.</p></div>
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$\mathbf{p}_1=\frac{1}{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix},\qquad\mathbf{p}_2=\frac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}$$</div>
@@ -1052,7 +1067,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$\mathbf{P}$의 열 순서($\mathbf{p}_1,\mathbf{p}_2$)와 $\mathbf{D}$의 대각 순서($4,3$)가 어긋나거나 정규화 $\frac{1}{\sqrt2}$을 빠뜨리면 $\mathbf{P}\mathbf{D}\mathbf{P}^\top\neq\mathbf{A}$가 돼요. 또 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$에서 전치 위치가 오른쪽인지 확인해요.</p>
+  <p>$\mathbf{P}$의 열 순서($\mathbf{p}_1,\mathbf{p}_2$)와 $\mathbf{D}$의 대각 순서($4,3$)가 어긋나거나 정규화 $\frac{1}{\sqrt2}$을 빠뜨리면 $\mathbf{P}\mathbf{D}\mathbf{P}^\top\neq\mathbf{A}$가 돼요. 또 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$에서 전치 위치가 오른쪽인지 확인해요. 예를 들어 정규화하지 않은 $\tilde{\mathbf{P}}=\begin{bmatrix}1&amp;1\\-1&amp;1\end{bmatrix}$은 $\tilde{\mathbf{P}}^\top\tilde{\mathbf{P}}=2\mathbf{I}$라 $\tilde{\mathbf{P}}\mathbf{D}\tilde{\mathbf{P}}^\top=2\mathbf{A}$가 돼요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>실대칭행렬은 단위 고유벡터를 열로 모은 직교행렬 $\mathbf{P}$로 $\mathbf{A}=\mathbf{P}\mathbf{D}\mathbf{P}^\top$ 분해돼요.</p></div>
@@ -1066,10 +1081,12 @@
 </article><article class="topic" id="p5"><h3>P5. 3×3 행렬식과 열의 일차독립</h3><p class="panel-meta">MML Exercise 4.1 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1102_PCA-%EB%AC%B8%EC%A0%9C.pdf#page=5">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p5"><div class="layer formal" data-source-problem="p5"><h4>주어진 조건</h4><div data-source-field="conditions"><p>다음 $3\times 3$ 행렬을 생각해요.</p>$$\mathbf{A}=\begin{bmatrix}1 &amp; 3 &amp; 5\\2 &amp; 4 &amp; 6\\0 &amp; 2 &amp; 4\end{bmatrix}$$</div><h4>구할 것</h4><div data-source-field="ask"><ol><li>(a) 첫째 행을 따라 여인수 전개해서 $\det(\mathbf{A})$를 구해 보세요.</li><li>(b) (a)의 결과로 $\mathbf{A}$의 세 열이 일차독립인지 판정해 보세요.</li></ol></div></div><details class="original" data-original-problem="p5"><summary>원문 보기</summary>“Compute the determinant using the Laplace expansion (using the first row) …” — Exercise 4.1</details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>행렬 $\mathbf{A}=\begin{bmatrix}1 &amp; 3 &amp; 5\\2 &amp; 4 &amp; 6\\0 &amp; 2 &amp; 4\end{bmatrix}$의 (a) 첫째 행 여인수 전개로 $\det(\mathbf{A})$를 구하고, (b) 그 값으로 세 열이 일차독립인지 판정해요.</p>
+  <p>그림으로 보면 세 열벡터가 만드는 평행육면체의 부피가 $|\det(\mathbf{A})|$이고, 부피가 $0$이면 세 열이 한 평면에 납작하게 놓였다는 뜻이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>첫째 행 여인수 전개는 첫째 행 원소 $a_{1j}$에 그 행과 열을 지운 $2\times 2$ 소행렬식 $\det(\mathbf{A}_{1j})$와 부호 $(-1)^{1+j}$($+,-,+$)를 곱해 더해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-example-eigenvalues">3.2 행렬식 전개</a>). 정방행렬에서 $\det(\mathbf{A})=0$이면 비가역(rank-deficient)이므로 $\mathbf{A}\mathbf{x}=\mathbf{0}$에 $\mathbf{x}\neq\mathbf{0}$인 해가 존재하고, 열들은 일차독립이 아니에요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-eigen-characteristic">2.1 동치 조건</a>).</p>
+  <p>(b)의 판정 분기: $\det(\mathbf{A})\neq 0$이면 $\mathbf{A}\mathbf{x}=\mathbf{0}$의 해가 $\mathbf{0}$뿐이라 세 열은 일차독립, $\det(\mathbf{A})=0$이면 비자명해가 있어 일차종속이에요. 기호 배역은 $\mathbf{A}$의 열 $\mathbf{a}_1,\mathbf{a}_2,\mathbf{a}_3$이 고정값, 계수 $\mathbf{x}$가 미지수, 행렬식이 판정 도구예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -1111,16 +1128,16 @@
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 검산</h4>
-    <p>행렬식을 보존하는 기본 행연산(2행−2×1행, 이어서 3행+2행)을 적용하면 $\begin{bmatrix}1&amp;3&amp;5\\0&amp;-2&amp;-4\\0&amp;0&amp;0\end{bmatrix}$이 되어 영행이 나오므로 $\det(\mathbf{A})=0$이 맞아요.</p>
+    <p>2행 첫 성분 $2$를 없애려 $-2R_1$을 더하고(2행−2×1행), 3행의 $2$는 새 2행의 $-2$와 상쇄되도록 $+R_2$를 더해요. 한 행에 다른 행의 배수를 더하는 연산은 행렬식을 바꾸지 않으므로(불변량), 이렇게 하면 $\begin{bmatrix}1&amp;3&amp;5\\0&amp;-2&amp;-4\\0&amp;0&amp;0\end{bmatrix}$이 되어 영행이 나오므로 $\det(\mathbf{A})=0$이 맞아요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 확인</h4>
-    <p>실제로 $\mathbf{x}=[1,-2,1]^\top$을 넣으면 $1\begin{bmatrix}1\\2\\0\end{bmatrix}-2\begin{bmatrix}3\\4\\2\end{bmatrix}+1\begin{bmatrix}5\\6\\4\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix}$이라 비영 선형결합이 $\mathbf{0}$이 돼요.</p>
+    <p>(a) 검산의 사다리꼴에서 $x_3$이 자유변수라 $-2x_2-4x_3=0\Rightarrow x_2=-2x_3$, $x_1=-3x_2-5x_3=x_3$이므로 $\mathbf{x}=x_3[1,-2,1]^\top$이에요. $x_3=1$인 $\mathbf{x}=[1,-2,1]^\top$을 넣으면 $1\begin{bmatrix}1\\2\\0\end{bmatrix}-2\begin{bmatrix}3\\4\\2\end{bmatrix}+1\begin{bmatrix}5\\6\\4\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix}$이라 비영 선형결합이 $\mathbf{0}$이 돼요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>1행 2열 여인수의 부호는 $(-1)^{1+2}=-1$이라 둘째 항 앞에 반드시 마이너스를 붙여야 해요($+$로 쓰면 $4+24+20=48$로 틀려요). 또 두 열씩은 상수배가 아니어도 세 열 전체는 선형결합으로 종속일 수 있어요.</p>
+  <p>1행 2열 여인수의 부호는 $(-1)^{1+2}=-1$이라 둘째 항 앞에 반드시 마이너스를 붙여야 해요($+$로 쓰면 $4+24+20=48$로 틀려요). 또 두 열씩은 상수배가 아니어도 세 열 전체는 선형결합으로 종속일 수 있어요. 이 $\mathbf{A}$도 어느 두 열도 비례하지 않지만 $\mathbf{a}_1-2\mathbf{a}_2+\mathbf{a}_3=\mathbf{0}$이에요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>1행 여인수 전개 부호는 $+,-,+$예요. 정방행렬에서 $\det(\mathbf{A})=0$이면 열들은 일차독립이 아니에요.</p></div>
@@ -1134,10 +1151,12 @@
 </article><article class="topic" id="p6"><h3>P6. 두 행렬의 고유공간과 직교</h3><p class="panel-meta">MML Exercise 4.3 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1102_PCA-%EB%AC%B8%EC%A0%9C.pdf#page=6">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p6"><div class="layer formal" data-source-problem="p6"><h4>주어진 조건</h4><div data-source-field="conditions"><p>두 행렬의 고유공간(eigenspace)을 구해요. 고윳값 $\lambda$의 고유공간을 $E_\lambda$라고 써요.</p>$${\mathbf{A}=\begin{bmatrix}1 &amp; 0\\1 &amp; 1\end{bmatrix}},\qquad{\mathbf{B}=\begin{bmatrix}-2 &amp; 2\\2 &amp; 1\end{bmatrix}}$$</div><h4>구할 것</h4><div data-source-field="ask"><ol><li>(a) $\mathbf{A}$의 고유공간을 구해 보세요.</li><li>(b) $\mathbf{B}$의 고유공간을 구해 보세요.</li><li>(c) (b)에서 구한 $\mathbf{B}$의 두 고유벡터가 서로 직교하는지 점곱으로 판정해 보세요.</li></ol></div></div><details class="original" data-original-problem="p6"><summary>원문 보기</summary>“Compute the eigenspaces of” — Exercise 4.3</details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>두 행렬 $\mathbf{A}=\begin{bmatrix}1 &amp; 0\\1 &amp; 1\end{bmatrix}$, $\mathbf{B}=\begin{bmatrix}-2 &amp; 2\\2 &amp; 1\end{bmatrix}$의 (a), (b) 각 고유공간 $E_\lambda$를 구하고, (c) $\mathbf{B}$의 두 고유벡터가 직교하는지 점곱으로 판정해요.</p>
+  <p>그림으로 보면 각 행렬을 곱해도 같은 직선 위에 머물며 $\lambda$배(음수면 뒤집힘)만 되는 축(원점을 지나는 직선)을 찾고, $\mathbf{B}$의 두 축이 수직으로 만나는지 보는 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>각 행렬 $\mathbf{M}$($\mathbf{A}$ 또는 $\mathbf{B}$)에서 특성방정식 $\det(\mathbf{M}-\lambda\mathbf{I})=0$으로 고윳값을 구한 뒤, $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$을 풀어 고유공간 $E_\lambda$를 찾아요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>). $\mathbf{B}$처럼 실대칭행렬($\mathbf{B}^\top=\mathbf{B}$)이면 서로 다른 고윳값의 고유벡터가 직교하며, 점곱 $\mathbf{u}^\top\mathbf{v}=0$으로 직접 판정해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>).</p>
+  <p>각 행렬 $\mathbf{M}$($\mathbf{A}$ 또는 $\mathbf{B}$)에서 특성방정식 $\det(\mathbf{M}-\lambda\mathbf{I})=0$으로 고윳값을 구한 뒤, $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$을 풀어 고유공간 $E_\lambda$를 찾아요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>). $\mathbf{B}$처럼 실대칭행렬($\mathbf{B}^\top=\mathbf{B}$)이면 서로 다른 고윳값의 고유벡터가 직교하며, 점곱 $\mathbf{u}^\top\mathbf{v}=0$으로 직접 판정해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s3-spectral">3.1 스펙트럼 정리</a>). 기호 배역은 $\mathbf{A},\mathbf{B}$가 고정된 행렬, $\lambda$와 $\mathbf{x}$가 구할 미지수, 점곱이 판정 도구예요.</p>
+  <p>(c)의 판정 분기: 점곱이 $0$이면 직교, $0$이 아니면 비직교예요. 실대칭이고 고윳값이 다르면 결과가 $0$으로 보장되지만, 비대칭이면 보장이 없어 계산이 유일한 판정 근거예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -1156,8 +1175,8 @@
           <div class="deriv-why"><p>$\lambda=1$을 대입해 행×열을 곱해요.</p></div>
         </li>
         <li class="deriv-gen">
-          <div class="deriv-eq">$$E_1(\mathbf{A})=\operatorname{span}\left[\begin{bmatrix}0\\1\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>$x_1=0$이고 $x_2$가 자유변수예요.</p></div>
+          <div class="deriv-eq">$$\mathbf{x}=\begin{bmatrix}0\\x_2\end{bmatrix}=x_2\begin{bmatrix}0\\1\end{bmatrix}\implies E_1(\mathbf{A})=\operatorname{span}\left[\begin{bmatrix}0\\1\end{bmatrix}\right]$$</div>
+          <div class="deriv-why"><p>$x_1=0$, 자유변수 $x_2$ 덩어리로 묶어요.</p></div>
         </li>
       </ol>
     </div>
@@ -1176,11 +1195,11 @@
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{B}-2\mathbf{I})\mathbf{x}=\begin{bmatrix}-4 &amp; 2\\2 &amp; -1\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_2=2x_1$$</div>
-          <div class="deriv-why"><p>$\lambda=2$를 대입한 동차방정식이에요.</p></div>
+          <div class="deriv-why"><p>둘째 행은 첫째 행의 $-\frac12$배, $\mathbf{x}=x_1[1,2]^\top$이에요.</p></div>
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{B}+3\mathbf{I})\mathbf{x}=\begin{bmatrix}1 &amp; 2\\2 &amp; 4\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_1=-2x_2$$</div>
-          <div class="deriv-why"><p>$\lambda=-3$을 대입한 동차방정식이에요.</p></div>
+          <div class="deriv-why"><p>둘째 행은 첫째 행의 $2$배, $\mathbf{x}=x_2[-2,1]^\top$이에요.</p></div>
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$E_2(\mathbf{B})=\operatorname{span}\left[\begin{bmatrix}1\\2\end{bmatrix}\right],\qquad E_{-3}(\mathbf{B})=\operatorname{span}\left[\begin{bmatrix}-2\\1\end{bmatrix}\right]$$</div>
@@ -1217,7 +1236,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>(a)에서 $(\mathbf{A}-\mathbf{I})\mathbf{x}=[0,x_1]^\top=\mathbf{0}$의 조건은 $x_1=0$이므로 기저는 $[1,0]^\top$이 아니라 $[0,1]^\top$이에요. (b)에서는 $(-2-\lambda)(1-\lambda)$의 일차항 부호가 $+\lambda$임을 주의하고, (c)의 직교 보장은 $\mathbf{B}$가 대칭이고 고윳값이 다를 때 적용돼요.</p>
+  <p>(a)에서 $(\mathbf{A}-\mathbf{I})\mathbf{x}=[0,x_1]^\top=\mathbf{0}$의 조건은 $x_1=0$이므로 기저는 $[1,0]^\top$이 아니라 $[0,1]^\top$이에요. (b)에서는 $(-2-\lambda)(1-\lambda)$의 일차항 부호가 $+\lambda$임을 주의하고, (c)의 직교 보장은 $\mathbf{B}$가 대칭이고 고윳값이 다를 때 적용돼요. 대조하면 비대칭인 P1의 $\begin{bmatrix}5&amp;4\\1&amp;2\end{bmatrix}$은 고윳값 $6,1$이 달라도 고유벡터 점곱이 $3$이에요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\det(\mathbf{M}-\lambda\mathbf{I})=0$과 $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$으로 고유공간을 구하고, 직교는 점곱 0으로 판정해요.</p></div>
@@ -1231,6 +1250,7 @@
 </article><article class="topic" id="p7"><h3>P7. 대각화 가능성과 가역성은 따로예요</h3><p class="panel-meta">MML Exercise 4.5 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1102_PCA-%EB%AC%B8%EC%A0%9C.pdf#page=7">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p7"><div class="layer formal" data-source-problem="p7"><h4>주어진 조건</h4><div data-source-field="conditions"><p>대각화 가능성(diagonalizability)은 가역성(invertibility)과 상관이 없어요. 다음 네 행렬을 봐요.</p>$${\mathbf{M}_1=\begin{bmatrix}1 &amp; 0\\0 &amp; 1\end{bmatrix}},\quad{\mathbf{M}_2=\begin{bmatrix}1 &amp; 0\\0 &amp; 0\end{bmatrix}},\quad{\mathbf{M}_3=\begin{bmatrix}1 &amp; 1\\0 &amp; 1\end{bmatrix}},\quad{\mathbf{M}_4=\begin{bmatrix}0 &amp; 1\\0 &amp; 0\end{bmatrix}}$$</div><h4>구할 것</h4><div data-source-field="ask"><ol><li>(a) 네 행렬 각각이 대각화 가능한지 판정해 보세요.</li><li>(b) 네 행렬 각각이 가역인지 판정해 보세요.</li></ol></div></div><details class="original" data-original-problem="p7"><summary>원문 보기</summary>“Diagonalizability of a matrix is unrelated to its invertibility.” — Exercise 4.5</details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>네 $2\times 2$ 행렬 $\mathbf{M}_1=\begin{bmatrix}1&amp;0\\0&amp;1\end{bmatrix}$, $\mathbf{M}_2=\begin{bmatrix}1&amp;0\\0&amp;0\end{bmatrix}$, $\mathbf{M}_3=\begin{bmatrix}1&amp;1\\0&amp;1\end{bmatrix}$, $\mathbf{M}_4=\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix}$의 (a) 대각화 가능성과 (b) 가역성을 판정해요.</p>
+  <p>그림으로 보면 $\mathbf{M}_2$는 $x$축으로 내리는 사영(납작해지지만 축별 배율 $1,0$), $\mathbf{M}_3$은 옆으로 미는 전단, $\mathbf{M}_4$는 $y$성분을 $x$자리로 옮기며 납작하게 만드는 변환이라, ‘납작해짐(비가역)’과 ‘축별 배율로 쪼개짐(대각화)’을 따로 보는 문제예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
@@ -1239,6 +1259,7 @@
     <li><b>대각화 가능</b>: $2\times 2$ 행렬에 일차독립인 고유벡터가 2개 있어야 $\mathbf{D}=\mathbf{P}^{-1}\mathbf{M}\mathbf{P}$인 가역행렬 $\mathbf{P}$를 만들 수 있어요. 이미 대각행렬이면 $\mathbf{P}=\mathbf{I}$로 바로 대각화돼요.</li>
     <li><b>가역</b>: $\det(\mathbf{M})\neq 0$과 동치예요($2\times 2$에서는 $ad-bc\neq 0$).</li>
   </ul>
+  <p>판정 분기: (a)는 각 고윳값의 $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$에서 자유변수 수를 더해 $2$이면 대각화 가능, $2$보다 작으면 불가예요. (b)는 $\det\neq 0$이면 가역, $\det=0$이면 비가역이에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -1251,8 +1272,8 @@
     <h4>(a) 대각화 가능성 판정</h4>
     <ul>
       <li>$\mathbf{M}_1,\mathbf{M}_2$: 이미 대각행렬이므로 $\mathbf{P}=\mathbf{I}$(고유벡터 $[1,0]^\top,[0,1]^\top$ 2개)로 둘 다 대각화 가능해요.</li>
-      <li>$\mathbf{M}_3$: $\det(\mathbf{M}_3-\lambda\mathbf{I})=(1-\lambda)^2=0$에서 $\lambda=1$만 나오고, $(\mathbf{M}_3-\mathbf{I})\mathbf{x}=\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix}\mathbf{x}=\begin{bmatrix}x_2\\0\end{bmatrix}=\mathbf{0}\implies x_2=0$이라 $E_1=\operatorname{span}[[1,0]^\top]$으로 1차원이에요. 독립인 고유벡터가 2개 미만이라 대각화할 수 없어요.</li>
-      <li>$\mathbf{M}_4$: $\det(\mathbf{M}_4-\lambda\mathbf{I})=\lambda^2=0$에서 $\lambda=0$만 나오고, $\mathbf{M}_4\mathbf{x}=\begin{bmatrix}x_2\\0\end{bmatrix}=\mathbf{0}\implies x_2=0$이라 $E_0=\operatorname{span}[[1,0]^\top]$으로 1차원이에요. 역시 대각화할 수 없어요.</li>
+      <li>$\mathbf{M}_3$: $\det(\mathbf{M}_3-\lambda\mathbf{I})=(1-\lambda)^2=0$에서 $\lambda=1$만 나오고, $(\mathbf{M}_3-\mathbf{I})\mathbf{x}=\begin{bmatrix}0&amp;1\\0&amp;0\end{bmatrix}\mathbf{x}=\begin{bmatrix}x_2\\0\end{bmatrix}=\mathbf{0}\implies x_2=0$이라 $\mathbf{x}=[x_1,0]^\top=x_1[1,0]^\top$, 곧 $E_1=\operatorname{span}[[1,0]^\top]$으로 1차원이에요. 독립인 고유벡터가 2개 미만이라 대각화할 수 없어요.</li>
+      <li>$\mathbf{M}_4$: $\det(\mathbf{M}_4-\lambda\mathbf{I})=\lambda^2=0$에서 $\lambda=0$만 나오고, $\mathbf{M}_4\mathbf{x}=\begin{bmatrix}x_2\\0\end{bmatrix}=\mathbf{0}\implies x_2=0$이라 같은 덩어리 $x_1[1,0]^\top$만 남아 $E_0=\operatorname{span}[[1,0]^\top]$으로 1차원이에요. 역시 대각화할 수 없어요.</li>
     </ul>
   </div>
   <div data-subpart="b">
@@ -1309,7 +1330,8 @@
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>$n\times n$ 실행렬이 실수에서 대각화 가능할 조건은 실수 고윳값들에 대한 고유공간 차원의 합 $\sum_\lambda \dim E_\lambda = n$이에요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd-condition">2.3 분해 가능한 조건</a>). $\mathbf{A}_1-\lambda\mathbf{I}$는 셋째 행의 처음 두 성분이 0이므로 셋째 행으로 전개하고, $\mathbf{A}_2$는 상삼각행렬이라 대각 성분의 곱이 특성다항식이에요.</p>
+  <p>$n\times n$ 실행렬이 실수에서 대각화 가능할 조건은 실수 고윳값들에 대한 고유공간 차원의 합 $\sum_\lambda \dim E_\lambda = n$이에요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd-condition">2.3 분해 가능한 조건</a>). $\mathbf{A}_1-\lambda\mathbf{I}$는 셋째 행의 처음 두 성분이 0이므로 셋째 행으로 전개하고, $\mathbf{A}_2$는 상삼각행렬이라 대각 성분의 곱이 특성다항식이에요. 기호 배역은 $\mathbf{A}_1,\mathbf{A}_2$가 고정된 행렬, 고윳값과 고유공간이 구할 미지수, 자유변수 세기가 차원 판정 도구예요.</p>
+  <p>판정 분기: 차원 합이 $n$이면 고유벡터 $n$개로 가역 $\mathbf{P}$를 만들 수 있어 대각화 가능, $n$보다 작으면 $\mathbf{P}$의 열이 모자라 대각화 불가예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -1328,7 +1350,7 @@
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{A}_1-\mathbf{I})\mathbf{x}=\begin{bmatrix}1 &amp; 3 &amp; 0\\1 &amp; 3 &amp; 3\\0 &amp; 0 &amp; 0\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_3=0,\ x_1=-3x_2$$</div>
-          <div class="deriv-why"><p>$\lambda=1$: 2행−1행에서 $3x_3=0$이에요.</p></div>
+          <div class="deriv-why"><p>$\lambda=1$: 2행에 $-R_1$을 더해 $3x_3=0$이에요.</p></div>
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{A}_1-5\mathbf{I})\mathbf{x}=\begin{bmatrix}-3 &amp; 3 &amp; 0\\1 &amp; -1 &amp; 3\\0 &amp; 0 &amp; -4\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_3=0,\ x_1=x_2$$</div>
@@ -1336,7 +1358,7 @@
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$E_1=\operatorname{span}\left[\begin{bmatrix}-3\\1\\0\end{bmatrix}\right],\qquad E_5=\operatorname{span}\left[\begin{bmatrix}1\\1\\0\end{bmatrix}\right]$$</div>
-          <div class="deriv-why"><p>두 고유공간 모두 자유변수 1개로 1차원이에요.</p></div>
+          <div class="deriv-why"><p>$x_2[-3,1,0]^\top$, $x_2[1,1,0]^\top$ 덩어리, 각각 1차원이에요.</p></div>
         </li>
       </ol>
     </div>
@@ -1367,6 +1389,9 @@
         </li>
       </ol>
     </div>
+    <p>$E_0$의 기저는 $x_1=-x_2$를 열벡터에 대입해 자유변수별 덩어리로 묶어 꺼내요.</p>
+    $$\mathbf{x}=\begin{bmatrix}-x_2\\x_2\\x_3\\x_4\end{bmatrix}=x_2\begin{bmatrix}-1\\1\\0\\0\end{bmatrix}+x_3\begin{bmatrix}0\\0\\1\\0\end{bmatrix}+x_4\begin{bmatrix}0\\0\\0\\1\end{bmatrix}$$
+    <p>첫 덩어리에 $-1$을 곱한 $[1,-1,0,0]^\top$을 써도 같은 span이에요. $E_1$은 $x_2=x_3=x_4=0$이라 $\mathbf{x}=x_1[1,0,0,0]^\top$이에요.</p>
   </div>
   <div data-subpart="d">
     <h4>(d) $\mathbf{A}_2$의 대각화 판정</h4>
@@ -1418,7 +1443,8 @@
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>실수 $\mathbf{P},\mathbf{D}$로 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$가 되려면 가역 $\mathbf{P}$의 각 열 $\mathbf{p}_i\neq\mathbf{0}$에 대해 $\mathbf{A}\mathbf{p}_i=d_i\mathbf{p}_i$이므로 대각 성분 $d_i\in\mathbb{R}$가 실수 고윳값이어야 해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd-columns">2.3 행렬 식 묶기</a>, <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd-condition">분해 가능 조건</a>). 2차 특성다항식은 판별식 $b^2-4ac\lt 0$이면 실근이 없고, $\mathbf{A}_2$는 1행 여인수 전개에서 공통인수 $(\lambda-2)$를 묶어 인수분해해요.</p>
+  <p>실수 $\mathbf{P},\mathbf{D}$로 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$가 되려면 가역 $\mathbf{P}$의 각 열 $\mathbf{p}_i\neq\mathbf{0}$에 대해 $\mathbf{A}\mathbf{p}_i=d_i\mathbf{p}_i$이므로 대각 성분 $d_i\in\mathbb{R}$가 실수 고윳값이어야 해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd-columns">2.3 행렬 식 묶기</a>, <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-evd-condition">분해 가능 조건</a>). 2차 특성다항식은 판별식 $b^2-4ac\lt 0$이면 실근이 없고, $\mathbf{A}_2$는 1행 여인수 전개에서 공통인수 $(\lambda-2)$를 묶어 인수분해해요. 기호 배역은 $\mathbf{A}_1,\mathbf{A}_2$가 고정된 행렬, $\mathbf{P}$의 열과 $\mathbf{D}$가 구할 미지수, 판별식·$\det(\mathbf{P})$가 판정 도구예요.</p>
+  <p>판정 분기: 특성방정식에 실근이 없으면(판별식 $\lt 0$) 그 단계에서 실수 대각화 불가로 끝나요. 실근이 있으면 고유공간 차원의 합을 구해 $n$과 같으면 대각화 가능하고 $\mathbf{D}$와 $\mathbf{P}$를 적고, $n$보다 작으면 불가예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -1462,7 +1488,7 @@
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{A}_2-2\mathbf{I})\mathbf{x}=\begin{bmatrix}3 &amp; -6 &amp; -6\\-1 &amp; 2 &amp; 2\\3 &amp; -6 &amp; -6\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_1=2x_2+2x_3$$</div>
-          <div class="deriv-why"><p>$\lambda=2$: 세 행이 모두 같은 식이에요.</p></div>
+          <div class="deriv-why"><p>$\lambda=2$: 2행은 1행의 $-\frac13$배, 3행은 1행과 같아요.</p></div>
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$E_1=\operatorname{span}\left[\begin{bmatrix}3\\-1\\3\end{bmatrix}\right],\qquad E_2=\operatorname{span}\left[\begin{bmatrix}2\\1\\0\end{bmatrix},\begin{bmatrix}2\\0\\1\end{bmatrix}\right]$$</div>
@@ -1470,6 +1496,8 @@
         </li>
       </ol>
     </div>
+    <p>기저는 종속변수를 열벡터에 대입해 자유변수별 덩어리로 묶어 꺼내요. $\lambda=1$은 $\mathbf{x}=x_2[-3,1,-3]^\top$이라 $x_2=-1$을 택해 $[3,-1,3]^\top$이고, $\lambda=2$는 다음과 같아요.</p>
+    $$\mathbf{x}=\begin{bmatrix}2x_2+2x_3\\x_2\\x_3\end{bmatrix}=x_2\begin{bmatrix}2\\1\\0\end{bmatrix}+x_3\begin{bmatrix}2\\0\\1\end{bmatrix}$$
   </div>
   <div data-subpart="c">
     <h4>(c) $\mathbf{A}_2$의 대각화 판정과 $\mathbf{D}$, 기저</h4>
@@ -1499,7 +1527,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>(a)의 특성다항식에서 $-1\cdot(-8)=+8$의 부호를 $-8$로 잘못 쓰면 실근이 생겨 오답이 돼요. (c)에서는 $\mathbf{P}$의 열 순서와 $\mathbf{D}$의 대각 원소 순서를 반드시 맞춰야 해요(예: $[2,1,0]^\top,[2,0,1]^\top,[3,-1,3]^\top$ 순서면 $\mathbf{D}=\operatorname{diag}(2,2,1)$).</p>
+  <p>(a)의 특성다항식에서 $-1\cdot(-8)=+8$의 부호를 $-8$로 잘못 쓰면 실근이 생겨 오답이 돼요. (c)에서는 $\mathbf{P}$의 열 순서와 $\mathbf{D}$의 대각 원소 순서를 반드시 맞춰야 해요(예: $[2,1,0]^\top,[2,0,1]^\top,[3,-1,3]^\top$ 순서면 $\mathbf{D}=\operatorname{diag}(2,2,1)$). 또 ‘중근이 있으면 대각화 불가’로 단순화하면 안 돼요. 여기서는 중근 $2$의 $\dim E_2=2$라 가능하지만, P8의 $\mathbf{A}_1$은 중근 $1$의 $\dim E_1=1$이라 불가예요. (a)의 ‘불가’는 문제가 요구한 실수 $\mathbf{P}$에 한정돼요. 복소수까지 허용하면 고윳값 $2\pm 2i$가 서로 달라 대각화돼요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>실수 대각화에는 실수 고윳값과 $\sum\dim E_\lambda=n$이 필요해요.</p></div>
@@ -1516,7 +1544,8 @@
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>고유벡터는 정의상 <b>영벡터가 아닌</b> 벡터($\mathbf{v}\neq\mathbf{0}$)여야 해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>). 새 후보 $\mathbf{A}\mathbf{x}\in\mathbb{R}^m$를 만들려면 식의 양변 왼쪽에 $\mathbf{A}$를 곱하고 행렬곱의 결합법칙과 스칼라 교환을 써요. 후보가 $\mathbf{0}$이 아님을 보이려면 $\mathbf{A}\mathbf{x}=\mathbf{0}$을 가정해 $\lambda\neq 0$과 모순을 이끌어요.</p>
+  <p>고유벡터는 정의상 <b>영벡터가 아닌</b> 벡터($\mathbf{v}\neq\mathbf{0}$)여야 해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1102_PCA.html#s2-eigen">2.1 고윳값과 고유벡터</a>). 새 후보 $\mathbf{A}\mathbf{x}\in\mathbb{R}^m$를 만들려면 식의 양변 왼쪽에 $\mathbf{A}$를 곱하고 행렬곱의 결합법칙과 스칼라 교환을 써요. 후보가 $\mathbf{0}$이 아님을 보이려면 $\mathbf{A}\mathbf{x}=\mathbf{0}$을 가정해 $\lambda\neq 0$과 모순을 이끌어요. 기호 배역은 $\mathbf{A}$가 고정된 행렬, $(\lambda,\mathbf{x})$와 $(\lambda,\mathbf{u})$가 주어진(가정한) 고유쌍, $\mathbf{A}\mathbf{x}$와 $\mathbf{A}^\top\mathbf{u}$가 상대 행렬의 고유벡터인지 확인할 후보예요.</p>
+  <p>(c)의 판정 분기: $\lambda\neq 0$이면 후보가 $\mathbf{0}$이 될 수 없어 고윳값이 옮겨 가고, $\lambda=0$이면 후보가 $\mathbf{0}$일 수 있어 옮겨 간다고 보장할 수 없어요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>

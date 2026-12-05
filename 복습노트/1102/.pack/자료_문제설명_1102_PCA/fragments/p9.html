@@ -4,7 +4,8 @@
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>실수 $\mathbf{P},\mathbf{D}$로 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$가 되려면 가역 $\mathbf{P}$의 각 열 $\mathbf{p}_i\neq\mathbf{0}$에 대해 $\mathbf{A}\mathbf{p}_i=d_i\mathbf{p}_i$이므로 대각 성분 $d_i\in\mathbb{R}$가 실수 고윳값이어야 해요(<a href="정리노트_1102_PCA.html#s2-evd-columns">2.3 행렬 식 묶기</a>, <a href="정리노트_1102_PCA.html#s2-evd-condition">분해 가능 조건</a>). 2차 특성다항식은 판별식 $b^2-4ac\lt 0$이면 실근이 없고, $\mathbf{A}_2$는 1행 여인수 전개에서 공통인수 $(\lambda-2)$를 묶어 인수분해해요.</p>
+  <p>실수 $\mathbf{P},\mathbf{D}$로 $\mathbf{A}\mathbf{P}=\mathbf{P}\mathbf{D}$가 되려면 가역 $\mathbf{P}$의 각 열 $\mathbf{p}_i\neq\mathbf{0}$에 대해 $\mathbf{A}\mathbf{p}_i=d_i\mathbf{p}_i$이므로 대각 성분 $d_i\in\mathbb{R}$가 실수 고윳값이어야 해요(<a href="정리노트_1102_PCA.html#s2-evd-columns">2.3 행렬 식 묶기</a>, <a href="정리노트_1102_PCA.html#s2-evd-condition">분해 가능 조건</a>). 2차 특성다항식은 판별식 $b^2-4ac\lt 0$이면 실근이 없고, $\mathbf{A}_2$는 1행 여인수 전개에서 공통인수 $(\lambda-2)$를 묶어 인수분해해요. 기호 배역은 $\mathbf{A}_1,\mathbf{A}_2$가 고정된 행렬, $\mathbf{P}$의 열과 $\mathbf{D}$가 구할 미지수, 판별식·$\det(\mathbf{P})$가 판정 도구예요.</p>
+  <p>판정 분기: 특성방정식에 실근이 없으면(판별식 $\lt 0$) 그 단계에서 실수 대각화 불가로 끝나요. 실근이 있으면 고유공간 차원의 합을 구해 $n$과 같으면 대각화 가능하고 $\mathbf{D}$와 $\mathbf{P}$를 적고, $n$보다 작으면 불가예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -48,7 +49,7 @@
         </li>
         <li>
           <div class="deriv-eq">$$(\mathbf{A}_2-2\mathbf{I})\mathbf{x}=\begin{bmatrix}3 & -6 & -6\\-1 & 2 & 2\\3 & -6 & -6\end{bmatrix}\mathbf{x}=\mathbf{0}\iff x_1=2x_2+2x_3$$</div>
-          <div class="deriv-why"><p>$\lambda=2$: 세 행이 모두 같은 식이에요.</p></div>
+          <div class="deriv-why"><p>$\lambda=2$: 2행은 1행의 $-\frac13$배, 3행은 1행과 같아요.</p></div>
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$E_1=\operatorname{span}\left[\begin{bmatrix}3\\-1\\3\end{bmatrix}\right],\qquad E_2=\operatorname{span}\left[\begin{bmatrix}2\\1\\0\end{bmatrix},\begin{bmatrix}2\\0\\1\end{bmatrix}\right]$$</div>
@@ -56,6 +57,8 @@
         </li>
       </ol>
     </div>
+    <p>기저는 종속변수를 열벡터에 대입해 자유변수별 덩어리로 묶어 꺼내요. $\lambda=1$은 $\mathbf{x}=x_2[-3,1,-3]^\top$이라 $x_2=-1$을 택해 $[3,-1,3]^\top$이고, $\lambda=2$는 다음과 같아요.</p>
+    $$\mathbf{x}=\begin{bmatrix}2x_2+2x_3\\x_2\\x_3\end{bmatrix}=x_2\begin{bmatrix}2\\1\\0\end{bmatrix}+x_3\begin{bmatrix}2\\0\\1\end{bmatrix}$$
   </div>
   <div data-subpart="c">
     <h4>(c) $\mathbf{A}_2$의 대각화 판정과 $\mathbf{D}$, 기저</h4>
@@ -85,7 +88,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>(a)의 특성다항식에서 $-1\cdot(-8)=+8$의 부호를 $-8$로 잘못 쓰면 실근이 생겨 오답이 돼요. (c)에서는 $\mathbf{P}$의 열 순서와 $\mathbf{D}$의 대각 원소 순서를 반드시 맞춰야 해요(예: $[2,1,0]^\top,[2,0,1]^\top,[3,-1,3]^\top$ 순서면 $\mathbf{D}=\operatorname{diag}(2,2,1)$).</p>
+  <p>(a)의 특성다항식에서 $-1\cdot(-8)=+8$의 부호를 $-8$로 잘못 쓰면 실근이 생겨 오답이 돼요. (c)에서는 $\mathbf{P}$의 열 순서와 $\mathbf{D}$의 대각 원소 순서를 반드시 맞춰야 해요(예: $[2,1,0]^\top,[2,0,1]^\top,[3,-1,3]^\top$ 순서면 $\mathbf{D}=\operatorname{diag}(2,2,1)$). 또 ‘중근이 있으면 대각화 불가’로 단순화하면 안 돼요. 여기서는 중근 $2$의 $\dim E_2=2$라 가능하지만, P8의 $\mathbf{A}_1$은 중근 $1$의 $\dim E_1=1$이라 불가예요. (a)의 ‘불가’는 문제가 요구한 실수 $\mathbf{P}$에 한정돼요. 복소수까지 허용하면 고윳값 $2\pm 2i$가 서로 달라 대각화돼요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>실수 대각화에는 실수 고윳값과 $\sum\dim E_\lambda=n$이 필요해요.</p></div>
