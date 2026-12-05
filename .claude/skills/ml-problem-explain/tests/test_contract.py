@@ -93,3 +93,18 @@ def test_numerical_residual_requires_real_bounds():
     assert validate_reviews(pack(), {'p1': fragment()}, good)
     item['residual'] = float('nan')
     assert validate_reviews(pack(), {'p1': fragment()}, good)
+
+
+def _with_answer_summary(group):
+    return fragment().replace('<div class="sum" hidden><p>시작·판단·검산</p></div>',
+                              '<div class="sum" hidden>' + group + '</div>')
+
+def test_final_answer_summary_one_paragraph_per_subpart():
+    ok = ('<div class="summary-group"><h4>최종 답</h4>'
+          '<p>(a) $f(a)=1$</p><p>(b) $x=2$이에요.</p></div>')
+    assert validate_fragment(problem(), _with_answer_summary(ok)) == []
+    old_title = ok.replace('최종 답', '핵심 답')
+    assert any('최종 답' in e for e in validate_fragment(problem(), _with_answer_summary(old_title)))
+    joined = ('<div class="summary-group"><h4>최종 답</h4>'
+              '<p>(a) $f(a)=1$ (b) $x=2$이에요.</p></div>')
+    assert any('<p>를 나눠요' in e for e in validate_fragment(problem(), _with_answer_summary(joined)))

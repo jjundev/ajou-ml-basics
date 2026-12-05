@@ -40,6 +40,28 @@ def _body_text(node):
         return ''
     return ''.join(_body_text(child) for child in node.children)
 
+SUBPART_MARK = re.compile(r'(?<![\w)])\([a-h]\)(?=\s)')  # '(a)를'처럼 본문 참조는 제외
+
+def _strip_math(text):
+    return re.sub(r'\$\$.+?\$\$|\$.+?\$', '', text, flags=re.S)
+
+def answer_summary_errors(summaries):
+    """요약 답 묶음은 '최종 답' 제목과 소문항별 문단을 써요."""
+    errors = []
+    for summary in summaries:
+        for group in summary.find_all(lambda n: n.tag == 'div' and 'summary-group' in n.classes):
+            heads = [n for n in group.children if isinstance(n, Node) and n.tag == 'h4']
+            title = heads[0].text().strip() if heads else ''
+            if title == '핵심 답':
+                errors.append("요약 답 묶음 제목은 '최종 답'으로 써요")
+            if title not in ('핵심 답', '최종 답'):
+                continue
+            for para in (n for n in group.children if isinstance(n, Node) and n.tag == 'p'):
+                if len(SUBPART_MARK.findall(_strip_math(para.text()))) > 1:
+                    errors.append('최종 답은 소문항((a), (b) …)마다 <p>를 나눠요')
+                    break
+    return errors
+
 def validate_fragment(problem, fragment):
     root = parse(fragment)
     errors = markup_errors(root, allow_summary=True)
@@ -80,6 +102,7 @@ def validate_fragment(problem, fragment):
     summaries = list(root.find_all(lambda n: 'sum' in n.classes))
     if len(summaries) != 1 or summaries[0].parent is not root or 'hidden' not in summaries[0].attrs or not summaries[0].text().strip():
         errors.append('직계 sum[hidden] 요약 하나 필요')
+    errors.extend(answer_summary_errors(summaries))
     errors.extend(math_delimiter_errors(root.text()))
     errors.extend(deriv_row_errors(fragment))
     for deriv in root.find_all(lambda n: n.tag == 'ol' and 'deriv' in n.classes):
