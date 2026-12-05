@@ -473,7 +473,7 @@ $2\times 3$ 행렬 $\mathbf A$의 SVD $\mathbf A=\mathbf U\mathbf\Sigma\mathbf V
 
 #### 풀이 단서
 
-$\mathbf A=\mathbf U\mathbf\Sigma\mathbf V^\top$($\mathbf U^\top\mathbf U=\mathbf I_2$)를 $\mathbf A^\top\mathbf A$에 넣으면 $\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\top$이므로 $\mathbf V$의 열은 $\mathbf A^\top\mathbf A$의 단위 고유벡터, 대각값 $\sigma_1^2,\sigma_2^2,0$이 고윳값이에요([데이터의 SVD에서 주성분 찾기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s2-svd)).
+$\mathbf A=\mathbf U\mathbf\Sigma\mathbf V^\top$($\mathbf U^\top\mathbf U=\mathbf I_2$)를 $\mathbf A^\top\mathbf A$에 넣으면 $\mathbf A^\top\mathbf A=\mathbf V(\mathbf\Sigma^\top\mathbf\Sigma)\mathbf V^\top$이므로 $\mathbf V$의 열은 $\mathbf A^\top\mathbf A$의 단위 고유벡터, 대각값 $\sigma_1^2,\sigma_2^2,0$이 고윳값이에요([데이터의 SVD에서 주성분 찾기](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1104_PCA_Part2.html#s2-svd)). 정리노트의 공분산 $\mathbf S=\frac1N\mathbf X\mathbf X^\top$과 달리 여기서는 $N$으로 나누지 않은 $\mathbf A^\top\mathbf A$ 자체의 고윳값을 쓰므로 $\lambda_i=\sigma_i^2$, 곧 $\sigma_i=\sqrt{\lambda_i}$예요.
 
 또 $\mathbf A\mathbf V=\mathbf U\mathbf\Sigma$의 양의 특잇값($\sigma_i>0$) 열에서 $\mathbf u_i=\mathbf A\mathbf v_i/\sigma_i$로 $\mathbf U$의 열을 구해요.
 
@@ -579,6 +579,8 @@ $\mathbf u_i$와 $\mathbf v_i$를 따로 구하면 부호가 어긋날 수 있�
 
 “$\mathbf U$도 $\mathbf A\mathbf A^\top$의 고유벡터로 따로 구하면 된다”는 단순화의 최소 반례예요. 똑같이 올바른 고유벡터 $-\mathbf u_2=\frac{1}{\sqrt2}(-1,1)^\top$를 고르면 $\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2(-\mathbf u_2)\mathbf v_2^\top=\begin{bmatrix}0&1&1\\1&1&0\end{bmatrix}\ne\mathbf A$예요.
 
+PCA 공분산 공식 $\lambda_i=\sigma_i^2/N$과 혼동해 $N$으로 나누지 않아요. 여기서의 $\lambda_i$는 공분산 $\mathbf S$가 아니라 원행렬 곱 $\mathbf A^\top\mathbf A$의 고윳값이므로, $N$으로 나누면 $\mathbf U\mathbf\Sigma\mathbf V^\top$이 $\mathbf A$보다 작게 복원돼요. 같은 이유로 $\sum\lambda_i=\sum\sigma_i^2=\|\mathbf A\|_F^2$는 분산 합이 아니라 원소 제곱합이에요(게다가 이 $\mathbf A$는 열 평균이 $\mathbf 0$도 아니에요). 중심화 데이터에서 전체 분산을 구할 때만 $N$으로 나누며, 설명 비율을 볼 때는 분자·분모의 $1/N$이 약분돼요.
+
 **페이지 요약**
 
 #### 떠올릴 개념·공식
@@ -605,7 +607,7 @@ $\sigma_1\mathbf u_1\mathbf v_1^\top+\sigma_2\mathbf u_2\mathbf v_2^\top=\mathbf
 
 #### 조건·구분
 
-$\sigma_i=\sqrt{\lambda_i}$($\lambda_i>0$), $\mathbf u_i$ 부호는 $\mathbf v_i$에 연동하고(따로 구한 $-\mathbf u_2$로는 $\mathbf A$가 복원되지 않음) $\mathbf\Sigma$의 0열을 보존해요.
+$\lambda_i$는 공분산이 아니라 $\mathbf A^\top\mathbf A$의 고윳값이라 $N$으로 나누지 않고 $\sigma_i=\sqrt{\lambda_i}$($\lambda_i>0$, 합은 분산 합이 아니라 원소 제곱합)예요. $\mathbf u_i$ 부호는 $\mathbf v_i$에 연동하고(따로 구한 $-\mathbf u_2$로는 $\mathbf A$가 복원되지 않음) $\mathbf\Sigma$의 0열을 보존해요.
 
 #### 출제 근거
 
