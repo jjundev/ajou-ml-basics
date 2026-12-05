@@ -1,10 +1,11 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) 연쇄법칙 $\frac{\partial L}{\partial\boldsymbol{\theta}}=\frac{\partial L}{\partial\mathbf{e}}\frac{\partial\mathbf{e}}{\partial\boldsymbol{\theta}}$로 $\frac{\partial L}{\partial\boldsymbol{\theta}}$를 $\mathbf{e}$, $\boldsymbol{\Phi}$로 나타내요. (b) 세 미분의 차원을 각각 읽어요.</p>
+  <p>상황으로 보면, $\boldsymbol{\theta}$를 조금 바꾸면 예측 $\boldsymbol{\Phi}\boldsymbol{\theta}$가 움직여 잔차 $\mathbf{e}$가 바뀌고, 그 잔차 길이의 제곱이 손실 $L$이에요. $\boldsymbol{\theta}\to\mathbf{e}\to L$ 두 단계의 변화율을 곱해 잇는 문항이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>수업의 행벡터 관례(<a href="정리노트_1116_EM_Algorithm.html#s2-zero-gradient">기울기를 0으로</a>)로 스칼라 $L$을 열벡터 $\mathbf{e}$로 미분하면 <b>행벡터</b>이고, $\frac{\partial\mathbf{e}}{\partial\boldsymbol{\theta}}$는 $(i,j)$ 성분이 $\partial e_i/\partial\theta_j$인 <b>출력×입력</b> 야코비안이에요(<a href="정리노트_1116_EM_Algorithm.html#s2-log-gauss-quad">이차식 미분</a>). 안쪽 차원 $N$을 맞추려면 $\frac{\partial L}{\partial\mathbf{e}}\frac{\partial\mathbf{e}}{\partial\boldsymbol{\theta}}$ 순서를 지켜요.</p>
+  <p>수업의 행벡터 관례(<a href="정리노트_1116_EM_Algorithm.html#s2-zero-gradient">기울기를 0으로</a>)로 스칼라 $L$을 열벡터 $\mathbf{e}$로 미분하면 <b>행벡터</b>이고, $\frac{\partial\mathbf{e}}{\partial\boldsymbol{\theta}}$는 $(i,j)$ 성분이 $\partial e_i/\partial\theta_j$인 <b>출력×입력</b> 야코비안이에요(<a href="정리노트_1116_EM_Algorithm.html#s2-log-gauss-quad">이차식 미분</a>). 안쪽 차원 $N$을 맞추려면 $\frac{\partial L}{\partial\mathbf{e}}\frac{\partial\mathbf{e}}{\partial\boldsymbol{\theta}}$ 순서를 지켜요. 기호 배역은 <b>고정값</b> $\mathbf{y}$, $\boldsymbol{\Phi}$, <b>미분 변수</b> $\boldsymbol{\theta}$, 두 단계를 잇는 <b>중간 다리</b>(도구) $\mathbf{e}$예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -14,11 +15,24 @@
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
     <h4>(a) 연쇄법칙으로 기울기 구하기</h4>
+    <p>$N=D=2$에서 칸마다 미분하는 모습을 먼저 본 뒤, 같은 규칙을 일반 $N$, $D$로 넓혀요.</p>
     <div class="deriv-body">
       <ol class="deriv">
         <li>
+          <div class="deriv-eq">$$L=e_1^2+e_2^2,\qquad\frac{\partial L}{\partial\mathbf{e}}=\begin{bmatrix}2e_1&2e_2\end{bmatrix}$$</div>
+          <div class="deriv-why"><p>$N=2$로 먼저 펼쳐 칸마다 미분해요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\mathbf{e}=\begin{bmatrix}y_1-\Phi_{11}\theta_1-\Phi_{12}\theta_2\\y_2-\Phi_{21}\theta_1-\Phi_{22}\theta_2\end{bmatrix}$$</div>
+          <div class="deriv-why"><p>$N=D=2$로 잔차를 펼쳐요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\frac{\partial\mathbf{e}}{\partial\boldsymbol{\theta}}=\begin{bmatrix}-\Phi_{11}&-\Phi_{12}\\-\Phi_{21}&-\Phi_{22}\end{bmatrix}$$</div>
+          <div class="deriv-why"><p>$(i,j)$ 칸은 $\partial e_i/\partial\theta_j$예요</p></div>
+        </li>
+        <li>
           <div class="deriv-eq">$$L=\sum_{n=1}^{N}e_n^2$$</div>
-          <div class="deriv-why"><p>제곱 노름을 성분 합으로 펼쳐요</p></div>
+          <div class="deriv-why"><p>일반 $N$으로 제곱 노름을 성분 합으로 펼쳐요</p></div>
         </li>
         <li>
           <div class="deriv-eq">$$\frac{\partial L}{\partial\mathbf{e}}=\begin{bmatrix}2e_1&\cdots&2e_N\end{bmatrix}=2\mathbf{e}^\top$$</div>

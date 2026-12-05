@@ -1,10 +1,12 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) 총 책임도 $N_k$와 관측 수 $N=7$로 새 혼합 가중치 $\pi_k^{\text{new}}$를 셋째 자리까지 구해요. (b) 세 값의 합이 $1$인지 확인하고 갱신 전 $\frac{1}{3}$보다 커진 성분을 골라요.</p>
+  <p>상황으로 보면, E-step이 관측마다 세 성분에 나눠 준 몫(soft assignment)을 성분별로 모은 $N_k$가 전체 관측 $7$개 중 얼마를 차지하는지로 각 성분의 비중을 다시 정하는 M-step이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>주어진 M-step 식 $\pi_k^{\text{new}}=\frac{N_k}{N}$에 대입해요. 책임도 표의 각 행 합이 $1$이므로 열 합을 모두 더하면 $\sum_{k=1}^3 N_k=N$이고, 새 가중치 합은 항상 $1$이에요(<a href="정리노트_1116_EM_Algorithm.html#s1-meaning-pi">비율: 전체 몫 중 성분 k의 몫</a>).</p>
+  <p>기호 배역은 E-step에서 이미 정해진 <b>고정값</b> $N_k$와 관측 수 $N=7$, <b>구할 미지수</b> $\pi_k^{\text{new}}$, (b)의 <b>판정 기준</b>인 갱신 전 값 $\frac{1}{3}$이에요. (b)는 성분마다 $\pi_k^{\text{new}}\gt\frac{1}{3}$(곧 $N_k\gt\frac{7}{3}$)이면 커진 성분, $\pi_k^{\text{new}}\lt\frac{1}{3}$이면 줄어든 성분(같으면 그대로)으로 갈라요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -51,14 +53,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>분모는 성분 개수 $K=3$이 아니라 관측 수 $N=7$이에요. $3$으로 나누면 합이 $\frac{7}{3}$이 되어 확률이 되지 않아요.</p>
+  <p>분모는 성분 개수 $K=3$이 아니라 관측 수 $N=7$이에요. $3$으로 나누면 합이 $\frac{7}{3}$이 되어 확률이 되지 않아요. 예를 들어 $\frac{2.934}{3}=0.978$이라 성분 $3$ 하나만으로도 거의 $1$을 차지해요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\pi_k^{\text{new}}=N_k/N$에서 $N$은 관측 수 $7$이에요. 표 전체의 열 합 $\sum_k N_k=N$이라 합은 항상 $1$이에요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$N=7$을 놓고 $\pi_1^{\text{new}}=2.058/7$부터 나눠요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $(0.294,\,0.287,\,0.419)$, (b) 합은 $1$이고 $\frac{1}{3}$보다 커진 것은 성분 $3$이에요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>각 값에 $7$을 곱하면 주어진 $N_k$가 반올림 오차 안에서 복원돼요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>분모에 $K=3$이 아닌 관측 수 $N=7$을 써야 해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>분모에 $K=3$이 아닌 관측 수 $N=7$을 써야 해요. (b)는 $N_k\gt\frac{7}{3}$이면 커짐, 작으면 줄어듦으로 판정해요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

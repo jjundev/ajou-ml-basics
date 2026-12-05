@@ -1,0 +1,86 @@
+{
+ "range": "1116",
+ "slug": "EM_Algorithm",
+ "problems": [
+  {
+   "id": "p1",
+   "number": 1,
+   "title": "P1. 총 책임도로 혼합 가중치 갱신하기",
+   "source": "MML Example 11.5",
+   "conditions_html": "\n      <p>관측 $7$개에 성분 $3$개짜리 GMM을 맞추고 있어요. 갱신 전 혼합 가중치는 $\\pi_1=\\pi_2=\\pi_3=\\frac{1}{3}$이에요.</p>\n      <p>E-step에서 구한 성분별 총 책임도 $N_k=\\sum_{n=1}^{7} r_{nk}$는 다음과 같아요.</p>\n      <p>${N_1=2.058}$, ${N_2=2.008}$, ${N_3=2.934}$</p>\n      <p>EM의 M-step 가중치 갱신식은 다음과 같이 주어져요. 여기서 $N$은 관측의 개수예요.</p>\n      $$\\pi_k^{\\text{new}}=\\frac{N_k}{N}$$\n    ",
+   "ask_html": "<ol class=\"lettered-subparts\">\n      <li>(a) 세 성분의 새 가중치 $\\pi_k^{\\text{new}}$를 소수점 아래 셋째 자리까지 구해 보세요.</li>\n      <li>(b) (a)의 세 값을 더하면 $1$이 되는지 확인하고, 갱신 전 $\\frac{1}{3}$보다 커진 성분을 골라 보세요.</li>\n    </ol>",
+   "figures_html": []
+  },
+  {
+   "id": "p2",
+   "number": 2,
+   "title": "P2. 책임도 표로 평균 갱신하기",
+   "source": "MML Example 11.3",
+   "conditions_html": "\n      <p>1차원 관측 $x_1,\\dots,x_7$에 성분 $3$개짜리 GMM을 맞추고 있어요. E-step에서 구한 책임도 $r_{nk}$가 아래 표에 있어요. 행은 관측 $x_n$, 열은 성분 $k=1,2,3$이에요.</p>\n      <div class=\"table-wrap\"></div>\n      <p>M-step의 평균 갱신식은 다음과 같아요.</p>\n      $$\\mu_k^{\\text{new}}=\\frac{1}{N_k}\\sum_{n=1}^{7} r_{nk}x_n$$\n    ",
+   "ask_html": "<ol class=\"lettered-subparts\">\n      <li>(a) 세 성분의 총 책임도 $N_k=\\sum_{n=1}^{7} r_{nk}$를 구해 보세요.</li>\n      <li>(b) (a)의 $N_k$를 써서 세 성분의 새 평균 $\\mu_k^{\\text{new}}$를 구해 보세요.</li>\n    </ol>",
+   "figures_html": [
+    "<table>\n        <thead><tr><th scope=\"col\">$x_n$</th> <th scope=\"col\">$r_{n1}$</th> <th scope=\"col\">$r_{n2}$</th> <th scope=\"col\">$r_{n3}$</th></tr></thead>\n        <tbody>\n          <tr><th scope=\"row\">$-4$</th> <td>$1$</td> <td>$0$</td> <td>$0$</td></tr>\n          <tr><th scope=\"row\">$-2$</th> <td>$1$</td> <td>$0$</td> <td>$0$</td></tr>\n          <tr><th scope=\"row\">$-1$</th> <td>$\\frac{1}{2}$</td> <td>$\\frac{1}{2}$</td> <td>$0$</td></tr>\n          <tr><th scope=\"row\">$0$</th> <td>$0$</td> <td>$1$</td> <td>$0$</td></tr>\n          <tr><th scope=\"row\">$2$</th> <td>$0$</td> <td>$\\frac{1}{2}$</td> <td>$\\frac{1}{2}$</td></tr>\n          <tr><th scope=\"row\">$4$</th> <td>$0$</td> <td>$0$</td> <td>$1$</td></tr>\n          <tr><th scope=\"row\">$6$</th> <td>$0$</td> <td>$0$</td> <td>$1$</td></tr>\n        </tbody>\n      </table>"
+   ]
+  },
+  {
+   "id": "p3",
+   "number": 3,
+   "title": "P3. 교과서 책임도 표로 평균 갱신하기",
+   "source": "MML Example 11.3",
+   "conditions_html": "\n      <p>관측값은 $-3,-2.5,-1,0,2,4,5$예요. 성분 $3$개짜리 GMM의 갱신 전 평균은 $\\mu_1=-4$, $\\mu_2=0$, $\\mu_3=8$이에요. E-step에서 구한 책임도 $r_{nk}$가 반올림되어 아래 표에 있어요. 행은 관측 $x_n$, 열은 성분 $k=1,2,3$이에요. 표에 적힌 수로 계산해요.</p>\n      <div class=\"table-wrap\"></div>\n      <p>M-step의 평균 갱신식은 다음과 같아요. 여기서 $N_k=\\sum_{n=1}^{7} r_{nk}$예요.</p>\n      $$\\mu_k^{\\text{new}}=\\frac{1}{N_k}\\sum_{n=1}^{7} r_{nk}x_n$$\n    ",
+   "ask_html": "<ol class=\"lettered-subparts\">\n      <li>(a) 세 성분의 새 평균 $\\mu_k^{\\text{new}}$를 소수점 아래 둘째 자리까지 구해 보세요.</li>\n      <li>(b) (a)의 결과로 갱신 전후 평균의 이동 거리 $|\\mu_k^{\\text{new}}-\\mu_k|$를 구하고, 가장 많이 움직인 성분을 골라 보세요.</li>\n    </ol>",
+   "figures_html": [
+    "<table>\n        <thead><tr><th scope=\"col\">$x_n$</th> <th scope=\"col\">$r_{n1}$</th> <th scope=\"col\">$r_{n2}$</th> <th scope=\"col\">$r_{n3}$</th></tr></thead>\n        <tbody>\n          <tr><th scope=\"row\">$-3$</th> <td>$1.0$</td> <td>$0.0$</td> <td>$0.0$</td></tr>\n          <tr><th scope=\"row\">$-2.5$</th> <td>$1.0$</td> <td>$0.0$</td> <td>$0.0$</td></tr>\n          <tr><th scope=\"row\">$-1$</th> <td>$0.057$</td> <td>$0.943$</td> <td>$0.0$</td></tr>\n          <tr><th scope=\"row\">$0$</th> <td>$0.001$</td> <td>$0.999$</td> <td>$0.0$</td></tr>\n          <tr><th scope=\"row\">$2$</th> <td>$0.0$</td> <td>$0.066$</td> <td>$0.934$</td></tr>\n          <tr><th scope=\"row\">$4$</th> <td>$0.0$</td> <td>$0.0$</td> <td>$1.0$</td></tr>\n          <tr><th scope=\"row\">$5$</th> <td>$0.0$</td> <td>$0.0$</td> <td>$1.0$</td></tr>\n        </tbody>\n      </table>"
+   ]
+  },
+  {
+   "id": "p4",
+   "number": 4,
+   "title": "P4. 갱신된 평균으로 분산 갱신하기",
+   "source": "MML Example 11.4",
+   "conditions_html": "\n      <p>관측값 $-3,-2.5,-1,0,2,4,5$에 성분 $3$개짜리 1차원 GMM을 맞추고 있어요. E-step에서 구한 책임도 $r_{nk}$가 반올림되어 아래 표에 있어요. 행은 관측 $x_n$, 열은 성분 $k=1,2,3$이에요.</p>\n      <div class=\"table-wrap\"></div>\n      <p>총 책임도는 ${(N_1,N_2,N_3)=(2.058,2.008,2.934)}$이에요. 이미 갱신된 평균은 ${(\\mu_1^{\\text{new}},\\mu_2^{\\text{new}},\\mu_3^{\\text{new}})=(-2.7,-0.4,3.7)}$이고, 이 값을 그대로 써요. 갱신 전 분산은 ${(\\sigma_1^2,\\sigma_2^2,\\sigma_3^2)=(1,0.2,3)}$이에요. 분산 갱신식은 다음과 같아요.</p>\n      $$(\\sigma_k^{\\text{new}})^2=\\frac{1}{N_k}\\sum_{n=1}^{7} r_{nk}(x_n-\\mu_k^{\\text{new}})^2$$\n    ",
+   "ask_html": "<ol class=\"lettered-subparts\">\n      <li>(a) 세 성분의 새 분산 $(\\sigma_k^{\\text{new}})^2$을 소수점 아래 둘째 자리까지 구해 보세요.</li>\n      <li>(b) (a)의 결과를 갱신 전 분산과 비교해, 분산이 줄어든 성분과 커진 성분을 골라 보세요.</li>\n    </ol>",
+   "figures_html": [
+    "<table>\n        <thead><tr><th scope=\"col\">$x_n$</th> <th scope=\"col\">$r_{n1}$</th> <th scope=\"col\">$r_{n2}$</th> <th scope=\"col\">$r_{n3}$</th></tr></thead>\n        <tbody>\n          <tr><th scope=\"row\">$-3$</th> <td>$1.0$</td> <td>$0.0$</td> <td>$0.0$</td></tr>\n          <tr><th scope=\"row\">$-2.5$</th> <td>$1.0$</td> <td>$0.0$</td> <td>$0.0$</td></tr>\n          <tr><th scope=\"row\">$-1$</th> <td>$0.057$</td> <td>$0.943$</td> <td>$0.0$</td></tr>\n          <tr><th scope=\"row\">$0$</th> <td>$0.001$</td> <td>$0.999$</td> <td>$0.0$</td></tr>\n          <tr><th scope=\"row\">$2$</th> <td>$0.0$</td> <td>$0.066$</td> <td>$0.934$</td></tr>\n          <tr><th scope=\"row\">$4$</th> <td>$0.0$</td> <td>$0.0$</td> <td>$1.0$</td></tr>\n          <tr><th scope=\"row\">$5$</th> <td>$0.0$</td> <td>$0.0$</td> <td>$1.0$</td></tr>\n        </tbody>\n      </table>"
+   ]
+  },
+  {
+   "id": "p5",
+   "number": 5,
+   "title": "P5. 수렴한 GMM을 초기값과 비교하기",
+   "source": "MML Example 11.6",
+   "conditions_html": "\n      <p>관측값 $-3,-2.5,-1,0,2,4,5$에 성분 $3$개짜리 1차원 GMM을 EM으로 맞췄어요. 반복이 수렴해 얻은 GMM은 다음과 같아요.</p>\n      $$p(x)=0.29\\,\\mathcal{N}(x\\mid-2.75,\\,0.06)$$\n      $$\\qquad+0.28\\,\\mathcal{N}(x\\mid-0.50,\\,0.25)$$\n      $$\\qquad+0.43\\,\\mathcal{N}(x\\mid3.64,\\,1.63)$$\n      <p>$\\mathcal{N}(x\\mid\\mu_k,\\sigma_k^2)$에서 세로선 뒤 두 값은 평균과 분산이에요. 그래서 위 식의 $0.06$, $0.25$, $1.63$은 분산이에요.</p>\n      <p>EM을 시작한 초기값은 평균 $(\\mu_1,\\mu_2,\\mu_3)=(-4,0,8)$, 분산 ${(\\sigma_1^2,\\sigma_2^2,\\sigma_3^2)=(1,0.2,3)}$, 혼합 가중치 $\\pi_1=\\pi_2=\\pi_3=\\frac{1}{3}$이었어요.</p>\n    ",
+   "ask_html": "<ol class=\"lettered-subparts\">\n      <li>(a) 수렴한 GMM의 세 혼합 가중치를 더하면 $1$이 되는지 확인하고, 각 성분의 표준편차 $\\sigma_k$를 소수점 아래 둘째 자리까지 구해 보세요.</li>\n      <li>(b) 수렴한 GMM을 초기값과 비교해, 평균이 가장 많이 이동한 성분과 분산이 커진 성분을 골라 보세요.</li>\n    </ol>",
+   "figures_html": []
+  },
+  {
+   "id": "p6",
+   "number": 6,
+   "title": "P6. 최소제곱 손실의 기울기와 차원",
+   "source": "MML Example 5.11",
+   "conditions_html": "\n      <p>선형모형 ${\\mathbf{y}=\\boldsymbol{\\Phi}\\boldsymbol{\\theta}}$를 생각해요. 파라미터 $\\boldsymbol{\\theta}\\in\\mathbb{R}^{D}$와 관측 $\\mathbf{y}\\in\\mathbb{R}^{N}$은 열벡터이고, 입력 특징 행렬은 $\\boldsymbol{\\Phi}\\in\\mathbb{R}^{N\\times D}$예요. 두 함수를 다음처럼 정의해요.</p>\n      $$L(\\mathbf{e})=\\|\\mathbf{e}\\|^2$$\n      $$\\mathbf{e}(\\boldsymbol{\\theta})=\\mathbf{y}-\\boldsymbol{\\Phi}\\boldsymbol{\\theta}$$\n      <p>미분은 수업 관례를 따라요. 스칼라를 열벡터로 미분한 결과는 행벡터예요. 벡터 $\\mathbf{e}$를 벡터 $\\boldsymbol{\\theta}$로 미분한 결과는 $(i,j)$ 성분이 $\\partial e_i/\\partial\\theta_j$인 행렬이에요.</p>\n    ",
+   "ask_html": "<ol class=\"lettered-subparts\">\n      <li>(a) 연쇄법칙 ${\\frac{\\partial L}{\\partial\\boldsymbol{\\theta}}=\\frac{\\partial L}{\\partial\\mathbf{e}}\\frac{\\partial\\mathbf{e}}{\\partial\\boldsymbol{\\theta}}}$를 써서 $\\frac{\\partial L}{\\partial\\boldsymbol{\\theta}}$를 $\\mathbf{e}$와 $\\boldsymbol{\\Phi}$로 나타내 보세요.</li>\n      <li>(b) (a)에서 구한 $\\frac{\\partial L}{\\partial\\mathbf{e}}$, $\\frac{\\partial\\mathbf{e}}{\\partial\\boldsymbol{\\theta}}$, $\\frac{\\partial L}{\\partial\\boldsymbol{\\theta}}$의 차원을 각각 읽어 보세요.</li>\n    </ol>",
+   "figures_html": []
+  },
+  {
+   "id": "p7",
+   "number": 7,
+   "title": "P7. 분수로 분산 갱신하기",
+   "source": "MML Example 11.4",
+   "conditions_html": "\n      <p>1차원 관측 $x_1,\\dots,x_7$에 성분 $3$개짜리 GMM을 맞추고 있어요. E-step에서 구한 책임도 $r_{nk}$가 아래 표에 있어요. 행은 관측 $x_n$, 열은 성분 $k=1,2,3$이에요.</p>\n      <div class=\"table-wrap\"></div>\n      <p>총 책임도는 ${(N_1,N_2,N_3)=\\left(\\frac{5}{2},2,\\frac{5}{2}\\right)}$예요. 이미 갱신된 평균은 ${(\\mu_1^{\\text{new}},\\mu_2^{\\text{new}},\\mu_3^{\\text{new}})=\\left(-\\frac{13}{5},\\frac{1}{4},\\frac{22}{5}\\right)}$이에요. 갱신 전 분산은 ${(\\sigma_1^2,\\sigma_2^2,\\sigma_3^2)=\\left(2,\\frac{1}{2},3\\right)}$이에요. 분산 갱신식은 다음과 같아요.</p>\n      $$(\\sigma_k^{\\text{new}})^2=\\frac{1}{N_k}\\sum_{n=1}^{7} r_{nk}(x_n-\\mu_k^{\\text{new}})^2$$\n    ",
+   "ask_html": "<ol class=\"lettered-subparts\">\n      <li>(a) 세 성분의 새 분산 $(\\sigma_k^{\\text{new}})^2$을 기약분수로 구해 보세요.</li>\n      <li>(b) (a)의 결과를 갱신 전 분산과 비교해, 분산이 줄어든 성분과 커진 성분을 골라 보세요.</li>\n    </ol>",
+   "figures_html": [
+    "<table>\n        <thead><tr><th scope=\"col\">$x_n$</th> <th scope=\"col\">$r_{n1}$</th> <th scope=\"col\">$r_{n2}$</th> <th scope=\"col\">$r_{n3}$</th></tr></thead>\n        <tbody>\n          <tr><th scope=\"row\">$-4$</th> <td>$1$</td> <td>$0$</td> <td>$0$</td></tr>\n          <tr><th scope=\"row\">$-2$</th> <td>$1$</td> <td>$0$</td> <td>$0$</td></tr>\n          <tr><th scope=\"row\">$-1$</th> <td>$\\frac{1}{2}$</td> <td>$\\frac{1}{2}$</td> <td>$0$</td></tr>\n          <tr><th scope=\"row\">$0$</th> <td>$0$</td> <td>$1$</td> <td>$0$</td></tr>\n          <tr><th scope=\"row\">$2$</th> <td>$0$</td> <td>$\\frac{1}{2}$</td> <td>$\\frac{1}{2}$</td></tr>\n          <tr><th scope=\"row\">$4$</th> <td>$0$</td> <td>$0$</td> <td>$1$</td></tr>\n          <tr><th scope=\"row\">$6$</th> <td>$0$</td> <td>$0$</td> <td>$1$</td></tr>\n        </tbody>\n      </table>"
+   ]
+  },
+  {
+   "id": "p8",
+   "number": 8,
+   "title": "P8. 벡터와 행렬로 스칼라 함수 미분하기",
+   "source": "MML Exercise 5.6",
+   "conditions_html": "\n      <p>두 스칼라 함수를 생각해요.</p>\n      $$f(\\mathbf{t})=\\sin\\bigl(\\log(\\mathbf{t}^\\top\\mathbf{t})\\bigr)$$\n      $$g(\\mathbf{X})=\\operatorname{tr}(\\mathbf{A}\\mathbf{X}\\mathbf{B})$$\n      <p>크기는 ${\\mathbf{t}\\in\\mathbb{R}^{D}}$, ${\\mathbf{A}\\in\\mathbb{R}^{D\\times E}}$, ${\\mathbf{X}\\in\\mathbb{R}^{E\\times F}}$, ${\\mathbf{B}\\in\\mathbb{R}^{F\\times D}}$예요.</p>\n      <p>$\\mathbf{t}$는 영벡터가 아닌 열벡터예요. $\\mathbf{A}\\mathbf{X}\\mathbf{B}$는 $D\\times D$ 정사각행렬이고, $\\operatorname{tr}$은 정사각행렬의 대각 성분을 모두 더한 대각합(trace)이에요.</p>\n      <p>미분은 수업 관례를 따라요. 스칼라를 열벡터로 미분한 결과는 행벡터예요. 스칼라를 행렬 $\\mathbf{X}$로 미분한 결과는 $\\mathbf{X}$의 각 원소 $X_{pq}$에 대한 편미분 $\\partial g/\\partial X_{pq}$를 같은 $(p,q)$ 자리에 둔 행렬이에요.</p>\n    ",
+   "ask_html": "<ol class=\"lettered-subparts\">\n      <li>(a) $f$를 $\\mathbf{t}$로 미분한 $\\frac{df}{d\\mathbf{t}}$를 구해 보세요.</li>\n      <li>(b) $g$를 $\\mathbf{X}$로 미분한 $\\frac{dg}{d\\mathbf{X}}$를 $\\mathbf{A}$와 $\\mathbf{B}$로 나타내 보세요.</li>\n      <li>(c) (a)와 (b)에서 구한 두 미분의 차원을 각각 읽어 보세요.</li>\n    </ol>",
+   "figures_html": []
+  }
+ ]
+}

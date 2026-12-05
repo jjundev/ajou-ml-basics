@@ -1,14 +1,15 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) 반올림된 책임도 표의 수를 그대로 써서 세 성분의 새 평균 $\mu_k^{\text{new}}$를 둘째 자리까지 구해요. (b) 이동 거리 $|\mu_k^{\text{new}}-\mu_k|$와 가장 많이 움직인 성분을 골라요.</p>
+  <p>상황으로 보면, E-step 책임도를 고정한 채 각 성분의 중심이 자기가 맡은 관측 쪽으로 끌려가는 M-step 한 번이에요. 갱신 전 중심이 맡은 관측에서 멀리 있을수록 많이 끌려와요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>평균 갱신식 $\mu_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^{7} r_{nk}x_n$에서 분자와 분모 모두 같은 열 $k$의 책임도를 써요(<a href="정리노트_1116_EM_Algorithm.html#s1-meaning-mean">평균: 합이 1인 가중치로 낸 평균</a>). 갱신 전 평균 $\mu_k$는 (b)의 이동 거리 비교에만 써요.</p>
+  <p>평균 갱신식 $\mu_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^{7} r_{nk}x_n$에서 분자와 분모 모두 같은 열 $k$의 책임도를 써요(<a href="정리노트_1116_EM_Algorithm.html#s1-meaning-mean">평균: 합이 1인 가중치로 낸 평균</a>). 갱신 전 평균 $\mu_k$는 (b)의 이동 거리 비교에만 써요. 기호 배역은 <b>고정값</b> $x_n$과 표의 $r_{nk}$, <b>비교 기준</b> $\mu_k$, <b>구할 미지수</b> $\mu_k^{\text{new}}$, <b>계산 도구</b> $N_k$예요. (b)는 세 성분의 거리를 모두 구한 뒤 가장 큰 값의 성분을 골라요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>열 $1$에서 $0$이 아닌 칸($x_n=-3,-2.5,-1,0$)으로 $N_1=1.0+1.0+0.057+0.001$부터 계산해요.</p>
+  <p>열 $1$에서 $0$이 아닌 칸($x_n=-3,-2.5,-1,0$)으로 $N_1=1.0+1.0+0.057+0.001$부터 계산해요. 표준식 $N_1=\sum_{n=1}^{7}r_{n1}$에서 $0.0$인 세 항을 생략한 것이라 값은 같아요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
@@ -50,7 +51,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$0.001$이나 $0.066$처럼 작은 책임도도 한쪽에만 빼면 가중치 합이 $1$이 깨지고, 양쪽에서 모두 빼면 관측이 누락되어 $\sum_k N_k=N$과 새 평균이 달라져요. (b)의 이동 거리는 방향 부호 없는 절댓값이에요.</p>
+  <p>$0.001$이나 $0.066$처럼 작은 책임도도 한쪽에만 빼면 가중치 합이 $1$이 깨지고, 양쪽에서 모두 빼면 관측이 누락되어 $\sum_k N_k=N$과 새 평균이 달라져요. 예를 들어 분자에서만 $0.057\cdot(-1)$을 빼면 $\mu_1^{\text{new}}=\frac{-5.5}{2.058}\approx-2.67$로 답 $-2.70$과 어긋나요. (b)의 이동 거리는 방향 부호 없는 절댓값이에요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mu_k^{\text{new}}=\frac{1}{N_k}\sum_n r_{nk}x_n$에서 분자와 분모 모두 열 $k$의 책임도를 써요.</p></div>

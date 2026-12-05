@@ -1,14 +1,15 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) 분수 책임도 표와 주어진 $N_k$, $\mu_k^{\text{new}}$로 새 분산 $(\sigma_k^{\text{new}})^2$을 기약분수로 구해요. (b) 갱신 전 분산 $\left(2,\frac{1}{2},3\right)$ 대비 증감을 판정해요.</p>
+  <p>상황으로 보면, M-step에서 각 성분의 중심을 새 평균으로 옮긴 뒤, 그 중심에서 책임도만큼 잰 퍼짐으로 성분의 폭을 다시 맞추는 단계예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>1차원 가중 분산 $(\sigma_k^{\text{new}})^2=\frac{1}{N_k}\sum_{n=1}^{7} r_{nk}(x_n-\mu_k^{\text{new}})^2$를 계산해요(<a href="정리노트_1116_EM_Algorithm.html#s1-meaning-cov">공분산: 같은 가중치로 낸 편차 외적의 평균</a>). $r_{nk}=0$인 칸을 빼면 성분마다 $3$개 관측만 남고, 편차를 분수로 통분해 더한 뒤 $N_k$로 나눠요.</p>
+  <p>1차원 가중 분산 $(\sigma_k^{\text{new}})^2=\frac{1}{N_k}\sum_{n=1}^{7} r_{nk}(x_n-\mu_k^{\text{new}})^2$를 계산해요(<a href="정리노트_1116_EM_Algorithm.html#s1-meaning-cov">공분산: 같은 가중치로 낸 편차 외적의 평균</a>). $r_{nk}=0$인 칸을 빼면 성분마다 $3$개 관측만 남고, 편차를 분수로 통분해 더한 뒤 $N_k$로 나눠요. 기호 배역은 <b>고정값</b> $r_{nk}$, $N_k$, $\mu_k^{\text{new}}$, <b>비교 기준</b> $\sigma_k^2$, <b>구할 미지수</b> $(\sigma_k^{\text{new}})^2$예요. (b)는 성분마다 $(\sigma_k^{\text{new}})^2\lt\sigma_k^2$이면 줄어든 성분, $(\sigma_k^{\text{new}})^2\gt\sigma_k^2$이면 커진 성분으로 갈라요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>성분 $1$($\mu_1^{\text{new}}=-\frac{13}{5}$)에서 $r_{n1}\neq0$인 $x_n=-4,-2,-1$의 편차 $-\frac{7}{5},\,\frac{3}{5},\,\frac{8}{5}$부터 구해요.</p>
+  <p>성분 $1$($\mu_1^{\text{new}}=-\frac{13}{5}$)에서 $r_{n1}\neq0$인 $x_n=-4,-2,-1$의 편차 $-\frac{7}{5},\,\frac{3}{5},\,\frac{8}{5}$부터 구해요. 표준식 $\sum_{n=1}^{7}r_{n1}(x_n-\mu_1^{\text{new}})^2$에서 $r_{n1}=0$인 네 항은 $0$이라 생략한 거예요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
@@ -50,7 +51,7 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>반씩 맡은 관측($-1,2$)의 편차 제곱에는 $\frac{1}{2}$을 곱해야 해요. 또 나누는 분모는 $0$이 아닌 칸 수 $3$이 아니라 $N_k$예요.</p>
+  <p>반씩 맡은 관측($-1,2$)의 편차 제곱에는 $\frac{1}{2}$을 곱해야 해요. 예를 들어 성분 $1$에서 $\frac{1}{2}$을 빠뜨리면 $\frac{122/25}{5/2}=\frac{244}{125}\approx1.95$가 되어 답 $\frac{36}{25}=1.44$와 달라요. 또 나누는 분모는 $0$이 아닌 칸 수 $3$이 아니라 $N_k$예요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>1차원 가중 분산 $\frac{1}{N_k}\sum_n r_{nk}(x_n-\mu_k^{\text{new}})^2$에서 $r_{nk}\neq0$인 $3$개 관측만 남겨 분수로 계산해요.</p></div>

@@ -1,10 +1,11 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
   <p>(a) $f(\mathbf{t})=\sin\bigl(\log(\mathbf{t}^\top\mathbf{t})\bigr)$의 행벡터 미분 $\frac{df}{d\mathbf{t}}$를 구해요. (b) $g(\mathbf{X})=\operatorname{tr}(\mathbf{A}\mathbf{X}\mathbf{B})$의 행렬 미분 $\frac{dg}{d\mathbf{X}}$를 구해요. (c) 두 미분의 차원을 각각 읽어요.</p>
+  <p>상황으로 보면, (a)의 $f$는 $\mathbf{t}$의 길이 제곱 $u$ 하나에만 의존하므로 기울기가 $\mathbf{t}^\top$의 스칼라배, 곧 $\mathbf{t}$와 같은 직선 위에 놓여요. (b)의 $g$는 $\mathbf{X}$의 원소들에 대한 일차식이라 미분 결과에 $\mathbf{X}$가 남지 않아요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>(a) 안쪽 스칼라 $u=\mathbf{t}^\top\mathbf{t}$($\gt0$, $\mathbf{t}\neq\mathbf{0}$)로 치환해 연쇄법칙 $\frac{df}{d\mathbf{t}}=\frac{df}{du}\frac{du}{d\mathbf{t}}$와 행벡터 미분 $\frac{d(\mathbf{t}^\top\mathbf{t})}{d\mathbf{t}}=2\mathbf{t}^\top$을 써요(<a href="정리노트_1116_EM_Algorithm.html#s2-zero-gradient">기울기를 0으로</a>). (b) 대각합 $g=\sum_{i=1}^{D}(\mathbf{A}\mathbf{X}\mathbf{B})_{ii}$를 성분 삼중합으로 펼쳐 $\left[\frac{dg}{d\mathbf{X}}\right]_{pq}=\frac{\partial g}{\partial X_{pq}}$로 모아요(<a href="정리노트_1116_EM_Algorithm.html#s3-matrix-deriv-def">칸마다 미분하는 정의</a>).</p>
+  <p>(a) 안쪽 스칼라 $u=\mathbf{t}^\top\mathbf{t}$($\gt0$, $\mathbf{t}\neq\mathbf{0}$)로 치환해 연쇄법칙 $\frac{df}{d\mathbf{t}}=\frac{df}{du}\frac{du}{d\mathbf{t}}$와 행벡터 미분 $\frac{d(\mathbf{t}^\top\mathbf{t})}{d\mathbf{t}}=2\mathbf{t}^\top$을 써요(<a href="정리노트_1116_EM_Algorithm.html#s2-zero-gradient">기울기를 0으로</a>). (b) 대각합 $g=\sum_{i=1}^{D}(\mathbf{A}\mathbf{X}\mathbf{B})_{ii}$를 성분 삼중합으로 펼쳐 $\left[\frac{dg}{d\mathbf{X}}\right]_{pq}=\frac{\partial g}{\partial X_{pq}}$로 모아요(<a href="정리노트_1116_EM_Algorithm.html#s3-matrix-deriv-def">칸마다 미분하는 정의</a>). 기호 배역은 <b>고정값</b> $\mathbf{A}$, $\mathbf{B}$, <b>미분 변수</b> $\mathbf{t}$, $\mathbf{X}$, <b>계산 도구</b>인 치환 $u$와 합 첨자 $i,j,l$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -21,8 +22,12 @@
           <div class="deriv-why"><p>안쪽 스칼라를 $u$로 둬요</p></div>
         </li>
         <li>
+          <div class="deriv-eq">$$u=t_1^2+t_2^2,\qquad\frac{du}{d\mathbf{t}}=\begin{bmatrix}2t_1&2t_2\end{bmatrix}$$</div>
+          <div class="deriv-why"><p>$D=2$로 먼저 펼쳐 칸마다 미분해요</p></div>
+        </li>
+        <li>
           <div class="deriv-eq">$$\frac{du}{d\mathbf{t}}=2\mathbf{t}^\top$$</div>
-          <div class="deriv-why"><p>$\partial u/\partial t_d=2t_d$를 행벡터로 모아요</p></div>
+          <div class="deriv-why"><p>일반 $D$에서 $\partial u/\partial t_d=2t_d$를 가로로 모아요</p></div>
         </li>
         <li>
           <div class="deriv-eq">$$\frac{df}{du}=\cos(\log u)\cdot\frac{1}{u}$$</div>
@@ -53,12 +58,20 @@
           <div class="deriv-why"><p>대각합은 $i=1,\dots,D$의 합이에요</p></div>
         </li>
         <li>
-          <div class="deriv-eq">$$\frac{\partial g}{\partial X_{pq}}=\sum_{i=1}^{D}A_{ip}B_{qi}$$</div>
-          <div class="deriv-why"><p>$j=p$, $l=q$인 항만 $X_{pq}$를 포함해요</p></div>
+          <div class="deriv-eq">$$D=2:\ \frac{\partial g}{\partial X_{pq}}=A_{1p}B_{q1}+A_{2p}B_{q2}$$</div>
+          <div class="deriv-why"><p>대각 칸 $i=1,2$에 $X_{pq}$가 한 번씩 있어요</p></div>
         </li>
         <li>
-          <div class="deriv-eq">$$\hphantom{\frac{\partial g}{\partial X_{pq}}}=\sum_{i=1}^{D}(\mathbf{A}^\top)_{pi}(\mathbf{B}^\top)_{iq}=(\mathbf{A}^\top\mathbf{B}^\top)_{pq}$$</div>
+          <div class="deriv-eq">$$\frac{\partial g}{\partial X_{pq}}=\sum_{i=1}^{D}A_{ip}B_{qi}$$</div>
+          <div class="deriv-why"><p>일반 $D$: $j=p$, $l=q$인 항만 남아요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\hphantom{\frac{\partial g}{\partial X_{pq}}}=\sum_{i=1}^{D}(\mathbf{A}^\top)_{pi}(\mathbf{B}^\top)_{iq}$$</div>
           <div class="deriv-why"><p>전치로 행×열 곱 첨자를 맞춰요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\hphantom{\frac{\partial g}{\partial X_{pq}}}=(\mathbf{A}^\top\mathbf{B}^\top)_{pq}$$</div>
+          <div class="deriv-why"><p>행×열 곱의 $(p,q)$ 성분이에요</p></div>
         </li>
         <li class="deriv-gen">
           <div class="deriv-eq">$$\frac{dg}{d\mathbf{X}}=\mathbf{A}^\top\mathbf{B}^\top$$</div>
