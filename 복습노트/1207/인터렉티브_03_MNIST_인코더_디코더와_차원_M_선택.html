@@ -1,0 +1,3493 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MNIST 인코더·디코더와 차원 M 선택</title>
+<!-- 생성 파일: .pack/자료_인터렉티브_03_MNIST_인코더_디코더와_차원_M_선택/lab.js을 고친 뒤 ml-interactive/scripts/build.cjs로 다시 만드세요. -->
+<link rel="stylesheet" href="../../assets/vendor/pretendard/pretendard.css">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+  --ink: #111111;
+  --muted: #6b7280;
+  --border: #d9dee7;
+  --accent: #1677ff;
+  --accent-ink: #1b64da;
+  --btn-bg: #1b64da;
+  --on-btn: #ffffff;
+  --warn: #b54708;
+  --ok: #067647;
+  --danger: #d92d20;
+  --scroll: #c9d0db;
+  --scroll-hover: #9aa3b2;
+  --surface-2: var(--border);
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  --ok-soft: color-mix(in srgb, var(--ok) 10%, var(--bg));
+  --danger-soft: color-mix(in srgb, var(--danger) 9%, var(--bg));
+  --scrim: rgba(0, 0, 0, .4);
+  --radius: 8px;
+  --radius-sm: 8px;
+  --tap: 48px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --dur: 220ms;
+  --dur-exit: 150ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17171c;
+  --surface: #212128;
+  --ink: #f2f4f6;
+  --muted: #a3abb8;
+  --border: #34353d;
+  --accent: #3182f6;
+  --accent-ink: #6ea4ff;
+  --warn: #f5a15c;
+  --ok: #5fd39a;
+  --danger: #ff6b61;
+  --scroll: #3f414b;
+  --scroll-hover: #5b5e6a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+
+.lab-app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 Pretendard, system-ui, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button, select {
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 14px/1.3 Pretendard, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); }
+button:disabled { color: var(--muted); opacity: .65; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.btn-primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--on-btn); }
+.btn-ghost { background: transparent; color: var(--muted); border: 0; }
+
+.lab-header {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--s2) var(--s3);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.drawer-toggle, .theme-toggle, .drawer-close-row button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.drawer-toggle { gap: var(--s1); padding-inline: var(--s2); }
+.drawer-toggle svg, .theme-toggle svg {
+  flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.drawer-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+.drawer-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+.drawer-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+.theme-toggle { padding: 0; }
+.mode-seg {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.seg-btn {
+  min-height: 40px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.seg-btn.is-active {
+  background: var(--btn-bg); color: var(--on-btn); border-color: var(--btn-bg);
+}
+
+.lab-shell { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+.panel-left, .panel-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+.panel-left { grid-column: 1; border-right: 1px solid var(--border); }
+.panel-right { grid-column: 3; border-left: 1px solid var(--border); }
+.panel-inner {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--s4) var(--s4) var(--s6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.stage {
+  grid-column: 2;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--s4) var(--s4) var(--s6);
+  overflow: auto;
+  container-type: inline-size;
+  overscroll-behavior: contain;
+  background: var(--bg);
+}
+.panel-inner::-webkit-scrollbar, .stage::-webkit-scrollbar { width: 8px; }
+.panel-inner::-webkit-scrollbar-thumb, .stage::-webkit-scrollbar-thumb {
+  background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg);
+}
+.panel-inner::-webkit-scrollbar-thumb:hover, .stage::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+@supports (scrollbar-color: auto) {
+  .panel-inner, .stage { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+}
+
+.drawer-backdrop, .drawer-close-row, .panel-resize { display: none; }
+.drawer-close-row { align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+.drawer-close-row > :first-child { flex: 1 1 0; margin: 0; font-size: 22px; line-height: 1.4; }
+
+.card { min-width: 0; }
+.panel-content > * + *, .stage > * + * {
+  margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--border);
+}
+.lab-explanation { margin-bottom: 0; margin-inline: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.lab-explanation:first-child { margin-top: 0; }
+.lab-formula + .lab-explanation, .lab-explanation + .lab-explanation { margin-top: var(--s3); padding-top: 0; border: 0; }
+.card-title { margin: 0 0 var(--s3); color: var(--ink); font-size: 19px; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; }
+.case-select { width: 100%; }
+.param-row + .param-row { margin-top: var(--s3); }
+.param-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); font-size: 15px; }
+.param-val { color: var(--accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.param-slider { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.cond-toggle { width: 100%; justify-content: space-between; text-align: left; }
+.cond-toggle[aria-pressed="true"], .predict-opt.is-selected, .chip.is-selected {
+  background: var(--bg); border-color: var(--accent); color: var(--accent-ink);
+}
+.cond-toggle[aria-pressed="false"], .chip.is-invalid { border-color: var(--danger); color: var(--danger); }
+.cond-badge, .status-pill {
+  flex: none; padding: 2px var(--s2); border-radius: 6px; font-size: 12px; font-weight: 700;
+}
+.cond-badge.is-on, .status-pill.is-ok { background: var(--ok-soft); color: var(--ok); }
+.cond-badge.is-off, .status-pill.is-bad { background: var(--danger-soft); color: var(--danger); }
+.status-pill.is-pending { background: var(--surface); color: var(--muted); }
+
+.tiles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.tile { display: flex; flex-direction: column; min-width: 0; padding: var(--s3); border-radius: var(--radius); background: var(--surface); }
+.tile-label { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.tile-val { order: -1; font-size: 20px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+
+.predict-options, .predict-compare { display: grid; gap: var(--s2); }
+.predict-opt, .choice-card { width: 100%; justify-content: flex-start; text-align: left; }
+.predict-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.predict-compare { margin-top: var(--s3); }
+.predict-compare-row, .change-row {
+  padding: var(--s3);
+  background: var(--surface);
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.predict-compare-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); }
+
+.stage-visuals { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+.stage-visuals.has-both { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+@container (max-width: 519.98px) {
+  .stage-visuals.has-both { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Plot2D SVG classes — zero hardcoded hex in SVG */
+.plot2d-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+svg.plot2d-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.fig-ink { stroke: var(--ink); fill: none; stroke-width: 2; }
+text.fig-ink { stroke: none; fill: var(--ink); font-size: 12px; font-weight: 500; }
+.fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.2; }
+text.fig-accent { stroke: none; fill: var(--accent); font-size: 12px; font-weight: 600; }
+.fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.2; }
+text.fig-danger { stroke: none; fill: var(--danger); font-size: 12px; font-weight: 600; }
+.fig-muted { stroke: var(--muted); fill: none; stroke-width: 1.5; }
+text.fig-muted { stroke: none; fill: var(--muted); font-size: 11px; }
+@container (max-width: 479px) {
+  .plot2d-svg .plot-axis-label { font-size: 18px; }
+  .plot2d-svg .plot-tick { font-size: 15px; }
+}
+.fig-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.fig-dot.fig-danger { fill: var(--danger); }
+.fig-dot.fig-ink { fill: var(--ink); }
+.fig-dot.fig-muted { fill: var(--muted); }
+.fig-dashed { stroke-dasharray: 6 4; }
+.fig-band { stroke: none; fill: var(--accent); fill-opacity: 0.14; }
+.fig-band.fig-danger { fill: var(--danger); }
+.fig-band.fig-muted { fill: var(--muted); }
+.fig-axis { stroke: var(--muted); stroke-width: 1.25; fill: none; }
+.fig-grid { stroke: var(--border); stroke-width: 1; fill: none; }
+.fig-badge-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.fig-err-bg { fill: var(--danger-soft); stroke: var(--danger); stroke-width: 1.2; }
+
+
+.matrix-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s3); }
+.dim-chip { flex: none; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.matrix-scroll { width: 100%; overflow-x: auto; }
+.matrix-table { border-collapse: collapse; width: auto; font-variant-numeric: tabular-nums; }
+.matrix-table td { padding: 2px; }
+.matrix-cell { min-width: var(--tap); width: 100%; font-variant-numeric: tabular-nums; }
+.matrix-cell.is-focus { border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+.wb-slots, .derivation-list, .eq-chain, .branch-tree { display: grid; gap: var(--s2); }
+.wb-slot-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.wb-choices, .tuner-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--s2);
+}
+.choice-card { padding: var(--s2) var(--s3); }
+.conflict-box, .verify-box, .derivation-item, .eq-row, .branch-node {
+  padding: var(--s4); background: var(--surface); border-radius: var(--radius); font-size: 15px; line-height: 1.7;
+}
+.conflict-box, .verify-box, .derivation-list { margin-top: var(--s3); }
+.conflict-title, .eq-broken-reason { color: var(--danger); font-weight: 700; }
+.conflict-box, .eq-row.is-broken { background: var(--danger-soft); }
+.verify-box { background: var(--ok-soft); }
+.broken-equation { display: flex; justify-content: center; align-items: baseline; gap: .3em; flex-wrap: wrap; }
+.broken-relation { color: var(--danger); }
+.eq-broken-reason { margin-top: var(--s2); font-size: 14px; }
+.branch-node.is-active { background: var(--accent-soft); color: var(--accent-ink); }
+.status-item { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding: var(--s2) 0; }
+.status-item + .status-item { border-top: 1px solid var(--border); }
+
+.trace-steps { display: grid; gap: var(--s2); }
+.trace-step {
+  width: 100%;
+  justify-content: flex-start;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  text-align: left;
+}
+.trace-step[aria-current="step"] { border-color: var(--accent); color: var(--accent-ink); }
+.step-number {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.trace-step[aria-current="step"] .step-number { border-color: currentColor; }
+.step-label { min-width: 0; font-size: 15px; font-weight: 700; }
+
+.stage:has(> .trace-bar) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3);
+}
+.stage:has(> .trace-bar) > .stage-visuals {
+  flex: 1 0 auto;
+  align-content: center;
+}
+.stage > .trace-bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: var(--s3);
+  margin-top: auto;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.trace-bar button { width: 44px; min-height: 44px; padding: 0; }
+.trace-bar svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.trace-position {
+  min-width: 0; color: var(--muted); font-size: 14px; line-height: 1.4;
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+.change-row + .change-row { margin-top: var(--s2); }
+.change-row.is-updated { background: var(--accent-soft); }
+.change-val { margin-top: var(--s1); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--s1) 0;
+  margin: var(--s2) 0;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):not(.is-active):not(.btn-primary):hover { background-color: var(--surface); }
+}
+
+@media (min-width: 1024px) {
+  .lab-shell {
+    --pl: var(--pl-user, clamp(260px, 20vw, 320px));
+    --pr: var(--pr-user, clamp(320px, 24vw, 400px));
+  }
+  .panel-left, .panel-right { visibility: visible; transition: width var(--dur) var(--ease-out); }
+  .panel-left, .panel-left .panel-inner { width: var(--pl); }
+  .panel-right, .panel-right .panel-inner { width: var(--pr); }
+  .panel-right .panel-inner { align-self: flex-end; }
+  .lab-app.is-left-closed .panel-left, .lab-app.is-right-closed .panel-right {
+    width: 0;
+    border-width: 0;
+    visibility: hidden;
+    transition: width var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit);
+  }
+  .is-resizing :is(.panel-left, .panel-right) { transition: none; }
+  .is-resizing { cursor: col-resize; user-select: none; }
+  .panel-resize {
+    position: absolute; top: 0; bottom: 0; z-index: 2; display: block;
+    width: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: col-resize; touch-action: none;
+  }
+  .panel-resize[data-side="left"], .panel-resize[data-side="left"]::after { right: 0; }
+  .panel-resize[data-side="right"], .panel-resize[data-side="right"]::after { left: 0; }
+  .panel-resize::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent);
+    opacity: 0; transition: opacity 150ms ease-out;
+  }
+  .panel-resize:focus-visible { outline: none; }
+  .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+  @media (hover: hover) {
+    .panel-resize:hover::after { opacity: 1; }
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .lab-shell { grid-template-columns: minmax(0, 1fr); }
+  .stage { grid-column: 1; }
+  .panel-left, .panel-right {
+    position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+    transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit);
+  }
+  .panel-left { left: 0; width: min(304px, 88vw); transform: translateX(-100%); }
+  .panel-right { right: 0; width: min(360px, 88vw); transform: translateX(100%); }
+  .lab-app[data-drawer="left"] .panel-left, .lab-app[data-drawer="right"] .panel-right {
+    visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out);
+  }
+  .panel-inner {
+    padding-top: calc(var(--s3) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom));
+  }
+  .drawer-close-row { display: flex; }
+  .drawer-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+    transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit);
+  }
+  .lab-app:is([data-drawer="left"], [data-drawer="right"]) .drawer-backdrop {
+    opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out);
+  }
+}
+
+@media (max-width: 640px) {
+  .lab-header { justify-content: space-between; }
+  .lab-title { display: none; }
+  .lab-header:has(.seg-btn:nth-child(3)) { flex-wrap: wrap; }
+  .lab-header:has(.seg-btn:nth-child(3)) .lab-title { display: block; }
+  .mode-seg:has(.seg-btn:nth-child(3)) { order: 1; flex-basis: 100%; }
+  .mode-seg:has(.seg-btn:nth-child(3)) .seg-btn { flex: 1 1 auto; }
+}
+@media (max-width: 480px) {
+  .drawer-toggle span { display: none; }
+  .seg-btn { padding: 0 var(--s2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-app *, .lab-app *::after { transition: none !important; }
+}
+</style>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<div id="ml-lab-root"></div>
+<script>(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    const api = factory();
+    root.MLCore = api;
+    root.MLMath = api;
+  }
+})(globalThis, function () {
+  'use strict';
+
+  const PIVOT_EPS = 1e-11;
+  const SYM_EPS = 1e-10;
+  const SIMPLEX_EPS = 1e-9;
+
+  // --- Validation helpers ---
+
+  const isFiniteVec = (a, n) =>
+    Array.isArray(a) && (n === undefined || a.length === n) && a.every(Number.isFinite);
+
+  function isFiniteMatrix(A, rows, cols) {
+    if (!Array.isArray(A) || A.length === 0) return false;
+    if (rows !== undefined && A.length !== rows) return false;
+    const c = cols !== undefined ? cols : (Array.isArray(A[0]) ? A[0].length : -1);
+    if (c <= 0) return false;
+    return A.every((r) => isFiniteVec(r, c));
+  }
+
+  function requireSPD2x2(S) {
+    if (
+      !Array.isArray(S) ||
+      S.length !== 2 ||
+      !S.every((r) => isFiniteVec(r, 2)) ||
+      Math.abs(S[0][1] - S[1][0]) > 1e-12 ||
+      !(S[0][0] > 0) ||
+      !(S[1][1] > 0) ||
+      !(S[0][0] * S[1][1] - S[0][1] * S[1][0] > 0)
+    ) {
+      throw new RangeError('covariance must be finite symmetric SPD');
+    }
+    if (!Number.isFinite(S[0][0] * S[1][1] - S[0][1] * S[1][0])) {
+      throw new RangeError('covariance overflow');
+    }
+  }
+
+  function validateRegression({ xs, ys, n, m0, S0, sigma2 }) {
+    if (
+      !Array.isArray(xs) ||
+      !xs.every(Number.isFinite) ||
+      !isFiniteVec(ys, xs.length) ||
+      !Number.isInteger(n) ||
+      n < 0 ||
+      n > xs.length ||
+      !isFiniteVec(m0, 2) ||
+      !Number.isFinite(sigma2) ||
+      !(sigma2 > 0)
+    ) {
+      throw new RangeError('invalid regression input');
+    }
+    requireSPD2x2(S0);
+  }
+
+  function validatePosterior(p) {
+    if (!p || !isFiniteVec(p.mean, 2)) throw new RangeError('invalid posterior mean');
+    requireSPD2x2(p.cov);
+  }
+
+  function inverseSPD2x2(S) {
+    const [[a, b], [c, d]] = S;
+    const det = a * d - b * c;
+    if (!(det > 0) || !Number.isFinite(det)) throw new RangeError('covariance must be SPD');
+    return [
+      [d / det, -b / det],
+      [-c / det, a / det],
+    ];
+  }
+
+  // --- Legacy K=2 Bayesian Linear Regression (100% compatible with ml-math.js) ---
+
+  function posterior({ xs, ys, n, m0 = [0, 0], S0 = [[1, 0], [0, 1]], sigma2 } = {}) {
+    if (n === undefined && Array.isArray(xs)) n = xs.length;
+    validateRegression({ xs, ys, n, m0, S0, sigma2 });
+    if (n === 0) return { mean: [...m0], cov: S0.map((r) => [...r]), n };
+    const A = inverseSPD2x2(S0);
+    const b = [
+      A[0][0] * m0[0] + A[0][1] * m0[1],
+      A[1][0] * m0[0] + A[1][1] * m0[1],
+    ];
+    const beta = 1 / sigma2;
+    for (let i = 0; i < n; i++) {
+      const x = xs[i];
+      const y = ys[i];
+      A[0][0] += beta;
+      A[0][1] += beta * x;
+      A[1][0] += beta * x;
+      A[1][1] += beta * x * x;
+      b[0] += beta * y;
+      b[1] += beta * x * y;
+    }
+    const cov = inverseSPD2x2(A);
+    const mean = [
+      cov[0][0] * b[0] + cov[0][1] * b[1],
+      cov[1][0] * b[0] + cov[1][1] * b[1],
+    ];
+    validatePosterior({ mean, cov });
+    return { mean, cov, n };
+  }
+
+  function predict(p, x, sigma2) {
+    validatePosterior(p);
+    if (!Number.isFinite(x) || !(sigma2 > 0) || !Number.isFinite(sigma2)) {
+      throw new RangeError('invalid prediction input');
+    }
+    const mean = p.mean[0] + x * p.mean[1];
+    const raw = p.cov[0][0] + 2 * x * p.cov[0][1] + x * x * p.cov[1][1];
+    if (!Number.isFinite(raw) || raw < -1e-12) throw new RangeError('invalid function variance');
+    const functionVariance = Math.max(0, raw);
+    const observationVariance = functionVariance + sigma2;
+    if (![mean, functionVariance, observationVariance].every(Number.isFinite)) {
+      throw new RangeError('prediction overflow');
+    }
+    return { mean, functionVariance, observationVariance };
+  }
+
+  function normalPdf(x, mu, variance) {
+    if (![x, mu, variance].every(Number.isFinite) || !(variance > 0)) {
+      throw new RangeError('normal density needs positive variance');
+    }
+    return Math.exp((-0.5 * (x - mu) ** 2) / variance) / Math.sqrt(2 * Math.PI * variance);
+  }
+
+  function sampleWeights(p, seed, count) {
+    validatePosterior(p);
+    if (!Number.isInteger(seed) || !Number.isInteger(count) || count < 0 || count > 1000) {
+      throw new RangeError('invalid sampling input');
+    }
+    const L00 = Math.sqrt(p.cov[0][0]);
+    const L10 = p.cov[1][0] / L00;
+    const L11 = Math.sqrt(p.cov[1][1] - L10 * L10);
+    let s = seed >>> 0;
+    const u = () => {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      return (s + 0.5) / 4294967296;
+    };
+    return Array.from({ length: count }, () => {
+      const r = Math.sqrt(-2 * Math.log(u()));
+      const a = 2 * Math.PI * u();
+      const z0 = r * Math.cos(a);
+      const z1 = r * Math.sin(a);
+      return [p.mean[0] + L00 * z0, p.mean[1] + L10 * z0 + L11 * z1];
+    });
+  }
+
+  // --- Linear Algebra Primitives ---
+
+  function dot(a, b) {
+    if (!isFiniteVec(a) || !isFiniteVec(b, a.length)) {
+      throw new RangeError('dot requires equal-length finite vectors');
+    }
+    let s = 0;
+    for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+    return s;
+  }
+
+  function norm(a) {
+    if (!isFiniteVec(a)) throw new RangeError('norm requires a finite vector');
+    let s = 0;
+    for (let i = 0; i < a.length; i++) s += a[i] * a[i];
+    return Math.sqrt(s);
+  }
+
+  function transpose(A) {
+    if (!Array.isArray(A)) throw new RangeError('transpose requires a matrix');
+    if (A.length === 0) return [];
+    if (!isFiniteMatrix(A)) throw new RangeError('transpose requires a finite rectangular matrix');
+    const rows = A.length;
+    const cols = A[0].length;
+    const out = Array.from({ length: cols }, () => new Array(rows));
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        out[j][i] = A[i][j];
+      }
+    }
+    return out;
+  }
+
+  function matMul(A, B) {
+    if (!isFiniteMatrix(A) || !isFiniteMatrix(B)) {
+      throw new RangeError('matMul requires finite matrices');
+    }
+    const m = A.length;
+    const k = A[0].length;
+    if (B.length !== k) throw new RangeError('matMul inner dimensions must match');
+    const n = B[0].length;
+    const out = Array.from({ length: m }, () => new Array(n).fill(0));
+    for (let i = 0; i < m; i++) {
+      for (let t = 0; t < k; t++) {
+        const ait = A[i][t];
+        for (let j = 0; j < n; j++) {
+          out[i][j] += ait * B[t][j];
+        }
+      }
+    }
+    return out;
+  }
+
+  function inv2x2(A) {
+    if (!isFiniteMatrix(A, 2, 2)) {
+      throw new RangeError('inv2x2 requires a finite 2x2 matrix');
+    }
+    const [[a, b], [c, d]] = A;
+    const det = a * d - b * c;
+    if (!Number.isFinite(det) || Math.abs(det) <= PIVOT_EPS) {
+      return {
+        ok: false,
+        singular: true,
+        code: 'SINGULAR_MATRIX',
+        reason: '2x2 matrix determinant magnitude <= 1e-11',
+      };
+    }
+    return {
+      ok: true,
+      singular: false,
+      matrix: [
+        [d / det, -b / det],
+        [-c / det, a / det],
+      ],
+    };
+  }
+
+  function solveLinear(A, b) {
+    if (!isFiniteMatrix(A) || A.length !== A[0].length || !isFiniteVec(b, A.length)) {
+      throw new RangeError('solveLinear requires a square finite matrix A and matching vector b');
+    }
+    const n = A.length;
+    const M = A.map((row) => row.slice());
+    const rhs = b.slice();
+
+    for (let col = 0; col < n; col++) {
+      let pivotRow = col;
+      let maxAbs = Math.abs(M[col][col]);
+      for (let r = col + 1; r < n; r++) {
+        const val = Math.abs(M[r][col]);
+        if (val > maxAbs) {
+          maxAbs = val;
+          pivotRow = r;
+        }
+      }
+      if (!Number.isFinite(maxAbs) || maxAbs <= PIVOT_EPS) {
+        return {
+          ok: false,
+          singular: true,
+          code: 'SINGULAR_MATRIX',
+          reason: `Singular matrix: |pivot| <= 1e-11 at column ${col}`,
+        };
+      }
+      if (pivotRow !== col) {
+        const tmpRow = M[col];
+        M[col] = M[pivotRow];
+        M[pivotRow] = tmpRow;
+        const tmpRhs = rhs[col];
+        rhs[col] = rhs[pivotRow];
+        rhs[pivotRow] = tmpRhs;
+      }
+      const pivot = M[col][col];
+      for (let r = col + 1; r < n; r++) {
+        const factor = M[r][col] / pivot;
+        M[r][col] = 0;
+        for (let c = col + 1; c < n; c++) {
+          M[r][c] -= factor * M[col][c];
+        }
+        rhs[r] -= factor * rhs[col];
+      }
+    }
+
+    const x = new Array(n);
+    for (let i = n - 1; i >= 0; i--) {
+      let sum = rhs[i];
+      for (let j = i + 1; j < n; j++) {
+        sum -= M[i][j] * x[j];
+      }
+      const xi = sum / M[i][i];
+      if (!Number.isFinite(xi)) {
+        return {
+          ok: false,
+          singular: true,
+          code: 'SINGULAR_MATRIX',
+          reason: 'Non-finite value produced during back-substitution',
+        };
+      }
+      x[i] = xi;
+    }
+    return { ok: true, singular: false, x };
+  }
+
+  function invSym(A) {
+    if (!isFiniteMatrix(A) || A.length !== A[0].length) {
+      throw new RangeError('invSym requires a square finite matrix');
+    }
+    const n = A.length;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        if (Math.abs(A[i][j] - A[j][i]) > SYM_EPS) {
+          return {
+            ok: false,
+            singular: true,
+            code: 'NOT_SYMMETRIC',
+            reason: `Matrix is not symmetric at (${i}, ${j})`,
+          };
+        }
+      }
+    }
+    const cols = [];
+    for (let j = 0; j < n; j++) {
+      const e = new Array(n).fill(0);
+      e[j] = 1;
+      const sol = solveLinear(A, e);
+      if (!sol.ok) {
+        return {
+          ok: false,
+          singular: true,
+          code: sol.code,
+          reason: sol.reason,
+        };
+      }
+      cols.push(sol.x);
+    }
+    const inv = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (_, j) => 0.5 * (cols[j][i] + cols[i][j]))
+    );
+    return { ok: true, singular: false, matrix: inv };
+  }
+
+  // --- Eigendecomposition ---
+
+  function normalize2(vx, vy) {
+    const len = Math.hypot(vx, vy);
+    if (len <= 1e-14) return [1, 0];
+    return [vx / len, vy / len];
+  }
+
+  function eigSym2x2(A) {
+    if (!isFiniteMatrix(A, 2, 2)) {
+      throw new RangeError('eigSym2x2 requires a finite 2x2 matrix');
+    }
+    if (Math.abs(A[0][1] - A[1][0]) > SYM_EPS) {
+      return {
+        ok: false,
+        code: 'NOT_SYMMETRIC',
+        reason: '2x2 matrix is not symmetric',
+      };
+    }
+    const a = A[0][0];
+    const b = 0.5 * (A[0][1] + A[1][0]);
+    const d = A[1][1];
+    const tr = a + d;
+    const disc = Math.hypot(a - d, 2 * b);
+    const l1 = 0.5 * (tr + disc);
+    const l2 = 0.5 * (tr - disc);
+
+    let v1;
+    let v2;
+    if (Math.abs(b) <= 1e-14) {
+      if (a >= d) {
+        v1 = [1, 0];
+        v2 = [0, 1];
+      } else {
+        v1 = [0, 1];
+        v2 = [1, 0];
+      }
+    } else {
+      const n1 = Math.hypot(b, l1 - a);
+      const n2 = Math.hypot(l1 - d, b);
+      v1 = n1 >= n2 ? normalize2(b, l1 - a) : normalize2(l1 - d, b);
+      v2 = [-v1[1], v1[0]];
+    }
+    return { ok: true, values: [l1, l2], vectors: [v1, v2] };
+  }
+
+  function eigSym3x3(A) {
+    if (!isFiniteMatrix(A, 3, 3)) {
+      throw new RangeError('eigSym3x3 requires a finite 3x3 matrix');
+    }
+    for (let i = 0; i < 3; i++) {
+      for (let j = i + 1; j < 3; j++) {
+        if (Math.abs(A[i][j] - A[j][i]) > SYM_EPS) {
+          return {
+            ok: false,
+            code: 'NOT_SYMMETRIC',
+            reason: `3x3 matrix is not symmetric at (${i}, ${j})`,
+          };
+        }
+      }
+    }
+    const D = [
+      [A[0][0], 0.5 * (A[0][1] + A[1][0]), 0.5 * (A[0][2] + A[2][0])],
+      [0.5 * (A[0][1] + A[1][0]), A[1][1], 0.5 * (A[1][2] + A[2][1])],
+      [0.5 * (A[0][2] + A[2][0]), 0.5 * (A[1][2] + A[2][1]), A[2][2]],
+    ];
+    const V = [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ];
+    const pairs = [
+      [0, 1],
+      [0, 2],
+      [1, 2],
+    ];
+
+    for (let sweep = 0; sweep < 50; sweep++) {
+      let maxOff = 0;
+      for (const [p, q] of pairs) {
+        const apq = D[p][q];
+        const absApq = Math.abs(apq);
+        if (absApq > maxOff) maxOff = absApq;
+        if (absApq <= 1e-15) continue;
+        const tau = (D[q][q] - D[p][p]) / (2 * apq);
+        const t =
+          tau >= 0
+            ? 1 / (tau + Math.hypot(1, tau))
+            : -1 / (-tau + Math.hypot(1, tau));
+        const c = 1 / Math.hypot(1, t);
+        const s = t * c;
+
+        D[p][p] -= t * apq;
+        D[q][q] += t * apq;
+        D[p][q] = 0;
+        D[q][p] = 0;
+
+        const r = 3 - p - q;
+        const arp = D[r][p];
+        const arq = D[r][q];
+        D[r][p] = D[p][r] = c * arp - s * arq;
+        D[r][q] = D[q][r] = s * arp + c * arq;
+
+        for (let k = 0; k < 3; k++) {
+          const vkp = V[k][p];
+          const vkq = V[k][q];
+          V[k][p] = c * vkp - s * vkq;
+          V[k][q] = s * vkp + c * vkq;
+        }
+      }
+      if (maxOff <= 1e-14) break;
+    }
+
+    const vals = [D[0][0], D[1][1], D[2][2]];
+    const vecs = [0, 1, 2].map((j) => {
+      const col = [V[0][j], V[1][j], V[2][j]];
+      const nrm = norm(col);
+      return nrm > 0 ? col.map((x) => x / nrm) : col;
+    });
+    const order = [0, 1, 2].sort((i, j) => vals[j] - vals[i]);
+    return {
+      ok: true,
+      values: [vals[order[0]], vals[order[1]], vals[order[2]]],
+      vectors: order.map((i) => vecs[i]),
+    };
+  }
+
+  function eig2x2(A) {
+    if (!isFiniteMatrix(A, 2, 2)) {
+      throw new RangeError('eig2x2 requires a finite 2x2 matrix');
+    }
+    // Center on the trace first: a large common diagonal does not change the
+    // discriminant or the eigenvectors of the remaining traceless matrix.
+    const [[a, b], [c, d]] = A;
+    const midpoint = a / 2 + d / 2;
+    const halfDiff = a / 2 - d / 2;
+    // Form (halfDiff² + b*c)/scale without squaring a tiny or huge entry.
+    const larger = Math.max(Math.abs(b), Math.abs(c));
+    const smaller = Math.min(Math.abs(b), Math.abs(c));
+    const scale = Math.max(Math.abs(halfDiff), larger);
+    const signedSmaller = (b < 0) !== (c < 0) ? -smaller : smaller;
+    const diagonalTerm = scale ? (halfDiff / scale) * halfDiff : 0;
+    const crossTerm = scale ? (larger / scale) * signedSmaller : 0;
+    const sum = diagonalTerm + crossTerm;
+    // Opposing scaled products can round differently at an exact double root.
+    const roundoff = 4 * Number.EPSILON * Math.max(diagonalTerm, Math.abs(crossTerm));
+    const disc = crossTerm < 0 && Math.abs(sum) <= roundoff ? 0 : sum;
+    const offset = Math.abs(disc) === scale ? scale : Math.sqrt(scale) * Math.sqrt(Math.abs(disc));
+    if (disc < 0) return { real: false, values: [midpoint, offset] };
+    const l1 = midpoint + offset;
+    const l2 = midpoint - offset;
+
+    const vecFor = (delta) => {
+      const vx = [b, delta - halfDiff];
+      const vy = [delta + halfDiff, c];
+      const v = Math.hypot(...vx) >= Math.hypot(...vy) ? vx : vy;
+      const largest = Math.max(Math.abs(v[0]), Math.abs(v[1]));
+      return largest ? normalize2(v[0] / largest, v[1] / largest) : null;
+    };
+
+    const v1 = vecFor(offset);
+    const v2 = vecFor(-offset);
+    if (!v1 && !v2) {
+      return {
+        real: true,
+        values: [l1, l2],
+        vectors: [
+          [1, 0],
+          [0, 1],
+        ],
+      };
+    }
+    return {
+      real: true,
+      values: [l1, l2],
+      vectors: [v1 || [1, 0], v2 || v1 || [0, 1]],
+    };
+  }
+
+  // --- Orthogonality, Projection, and Ridge Regression ---
+
+  function gramSchmidt(vectors) {
+    if (!Array.isArray(vectors) || vectors.length === 0 || !isFiniteVec(vectors[0])) {
+      throw new RangeError('gramSchmidt requires a non-empty list of finite vectors');
+    }
+    const dim = vectors[0].length;
+    if (!vectors.every((v) => isFiniteVec(v, dim))) {
+      throw new RangeError('gramSchmidt vectors must share the same finite dimension');
+    }
+    const orthogonal = [];
+    const orthonormal = [];
+    for (let k = 0; k < vectors.length; k++) {
+      const u = vectors[k].slice();
+      for (let j = 0; j < orthonormal.length; j++) {
+        const q = orthonormal[j];
+        const proj = dot(u, q);
+        for (let i = 0; i < dim; i++) u[i] -= proj * q[i];
+      }
+      const nrm = norm(u);
+      if (!Number.isFinite(nrm) || nrm <= PIVOT_EPS) {
+        return {
+          ok: false,
+          singular: true,
+          reason: `Vector at index ${k} is linearly dependent`,
+        };
+      }
+      orthogonal.push(u);
+      orthonormal.push(u.map((v) => v / nrm));
+    }
+    return { ok: true, singular: false, orthogonal, orthonormal };
+  }
+
+  function projectOnto(x, unitBasis) {
+    if (!isFiniteVec(x)) throw new RangeError('projectOnto requires a finite vector x');
+    if (!Array.isArray(unitBasis) || !unitBasis.every((q) => isFiniteVec(q, x.length))) {
+      throw new RangeError('projectOnto unitBasis vectors must match dimension of x');
+    }
+    const coords = unitBasis.map((q) => dot(x, q));
+    const proj = new Array(x.length).fill(0);
+    for (let k = 0; k < unitBasis.length; k++) {
+      const ck = coords[k];
+      const q = unitBasis[k];
+      for (let i = 0; i < x.length; i++) proj[i] += ck * q[i];
+    }
+    const residual = x.map((xi, i) => xi - proj[i]);
+    return {
+      coords,
+      proj,
+      residual,
+      projNormSq: dot(proj, proj),
+      resNormSq: dot(residual, residual),
+    };
+  }
+
+  function ridgeFit(Phi, y, lambda) {
+    if (!isFiniteMatrix(Phi)) throw new RangeError('ridgeFit requires a finite design matrix Phi');
+    const N = Phi.length;
+    const D = Phi[0].length;
+    if (!isFiniteVec(y, N)) throw new RangeError('ridgeFit requires finite y matching Phi rows');
+    if (!Number.isFinite(lambda) || lambda < 0) {
+      throw new RangeError('ridgeFit requires finite lambda >= 0');
+    }
+    const PhiT = transpose(Phi);
+    const A = matMul(PhiT, Phi);
+    for (let d = 0; d < D; d++) A[d][d] += lambda;
+    const b = new Array(D).fill(0);
+    for (let d = 0; d < D; d++) {
+      let s = 0;
+      for (let i = 0; i < N; i++) s += PhiT[d][i] * y[i];
+      b[d] = s;
+    }
+    const sol = solveLinear(A, b);
+    if (!sol.ok) {
+      return { ok: false, singular: true, reason: sol.reason };
+    }
+    return { ok: true, singular: false, weights: sol.x };
+  }
+
+  // --- Geometry & Probability ---
+
+  function gaussianEllipse2D(mean, cov, radius, segments = 64) {
+    if (!isFiniteVec(mean, 2)) throw new RangeError('gaussianEllipse2D requires 2D mean');
+    if (!Number.isFinite(radius) || radius < 0) {
+      throw new RangeError('gaussianEllipse2D requires finite radius >= 0');
+    }
+    if (!Number.isInteger(segments) || segments < 3) {
+      throw new RangeError('gaussianEllipse2D requires integer segments >= 3');
+    }
+    const eig = eigSym2x2(cov);
+    if (!eig.ok || eig.values[1] < -1e-12) {
+      throw new RangeError('gaussianEllipse2D requires symmetric positive semi-definite 2x2 cov');
+    }
+    const s0 = radius * Math.sqrt(Math.max(0, eig.values[0]));
+    const s1 = radius * Math.sqrt(Math.max(0, eig.values[1]));
+    const [u0, u1] = eig.vectors;
+    const pts = new Array(segments);
+    for (let i = 0; i < segments; i++) {
+      const theta = (2 * Math.PI * i) / segments;
+      const c = Math.cos(theta);
+      const s = Math.sin(theta);
+      pts[i] = [
+        mean[0] + s0 * c * u0[0] + s1 * s * u1[0],
+        mean[1] + s0 * c * u0[1] + s1 * s * u1[1],
+      ];
+    }
+    return pts;
+  }
+
+  function logSumExp(arr) {
+    let m = -Infinity;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] > m) m = arr[i];
+    }
+    if (m === -Infinity) return -Infinity;
+    let sum = 0;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] !== -Infinity) sum += Math.exp(arr[i] - m);
+    }
+    return m + Math.log(sum);
+  }
+
+  function validateGmmParams(xs, pis, mus, vars) {
+    if (!isFiniteVec(xs) || xs.length === 0) {
+      throw new RangeError('GMM requires non-empty finite xs');
+    }
+    if (!isFiniteVec(pis) || pis.length === 0) {
+      throw new RangeError('GMM requires non-empty finite mixing weights pis');
+    }
+    const K = pis.length;
+    if (!isFiniteVec(mus, K) || !isFiniteVec(vars, K)) {
+      throw new RangeError('GMM mus and vars must match length of pis');
+    }
+    let piSum = 0;
+    for (let k = 0; k < K; k++) {
+      if (pis[k] < 0 || pis[k] > 1) throw new RangeError('GMM mixing weights must be in [0, 1]');
+      if (!(vars[k] > 0)) throw new RangeError('GMM variances must be positive');
+      piSum += pis[k];
+    }
+    if (Math.abs(piSum - 1) > SIMPLEX_EPS) {
+      throw new RangeError('GMM mixing weights must sum to 1');
+    }
+  }
+
+  function gmm1dLogLik(xs, pis, mus, vars) {
+    validateGmmParams(xs, pis, mus, vars);
+    const K = pis.length;
+    const logTerms = new Array(K);
+    let total = 0;
+    for (let n = 0; n < xs.length; n++) {
+      const x = xs[n];
+      for (let k = 0; k < K; k++) {
+        if (pis[k] === 0) {
+          logTerms[k] = -Infinity;
+        } else {
+          const diff = x - mus[k];
+          logTerms[k] =
+            Math.log(pis[k]) - 0.5 * (Math.log(2 * Math.PI * vars[k]) + (diff * diff) / vars[k]);
+        }
+      }
+      total += logSumExp(logTerms);
+    }
+    return total;
+  }
+
+  function gmm1dEStep(xs, pis, mus, vars) {
+    validateGmmParams(xs, pis, mus, vars);
+    const N = xs.length;
+    const K = pis.length;
+    const resp = Array.from({ length: N }, () => new Array(K));
+    const Nk = new Array(K).fill(0);
+    const logTerms = new Array(K);
+    let logLik = 0;
+
+    for (let n = 0; n < N; n++) {
+      const x = xs[n];
+      for (let k = 0; k < K; k++) {
+        if (pis[k] === 0) {
+          logTerms[k] = -Infinity;
+        } else {
+          const diff = x - mus[k];
+          logTerms[k] =
+            Math.log(pis[k]) - 0.5 * (Math.log(2 * Math.PI * vars[k]) + (diff * diff) / vars[k]);
+        }
+      }
+      const lse = logSumExp(logTerms);
+      logLik += lse;
+      for (let k = 0; k < K; k++) {
+        const r = logTerms[k] === -Infinity ? 0 : Math.exp(logTerms[k] - lse);
+        resp[n][k] = r;
+        Nk[k] += r;
+      }
+    }
+    return { resp, Nk, logLik };
+  }
+
+  function gmm1dMStep(xs, resp, opts = {}) {
+    if (!isFiniteVec(xs) || xs.length === 0) {
+      throw new RangeError('gmm1dMStep requires non-empty finite xs');
+    }
+    if (!isFiniteMatrix(resp, xs.length)) {
+      throw new RangeError('gmm1dMStep requires resp matrix matching xs length');
+    }
+    const N = xs.length;
+    const K = resp[0].length;
+    const Nk = new Array(K).fill(0);
+    for (let n = 0; n < N; n++) {
+      for (let k = 0; k < K; k++) Nk[k] += resp[n][k];
+    }
+
+    const pis =
+      opts.freezePi && isFiniteVec(opts.pis, K)
+        ? opts.pis.slice()
+        : Nk.map((nk) => nk / N);
+
+    const mus =
+      opts.freezeMu && isFiniteVec(opts.mus, K)
+        ? opts.mus.slice()
+        : Array.from({ length: K }, (_, k) => {
+            if (Nk[k] <= 1e-12) return opts.mus ? opts.mus[k] : 0;
+            let num = 0;
+            for (let n = 0; n < N; n++) num += resp[n][k] * xs[n];
+            return num / Nk[k];
+          });
+
+    const vars =
+      opts.freezeVar && isFiniteVec(opts.vars, K)
+        ? opts.vars.slice()
+        : Array.from({ length: K }, (_, k) => {
+            if (Nk[k] <= 1e-12) return opts.vars ? opts.vars[k] : 1e-6;
+            const mu = mus[k];
+            let num = 0;
+            for (let n = 0; n < N; n++) {
+              const d = xs[n] - mu;
+              num += resp[n][k] * d * d;
+            }
+            return Math.max(num / Nk[k], 1e-9);
+          });
+
+    return { pis, mus, vars };
+  }
+
+  function elboDiscrete(jointProbs, qProbs) {
+    if (!isFiniteVec(jointProbs) || jointProbs.length === 0) {
+      throw new RangeError('elboDiscrete requires non-empty finite jointProbs');
+    }
+    const K = jointProbs.length;
+    let evidence = 0;
+    for (let k = 0; k < K; k++) {
+      if (jointProbs[k] < 0) throw new RangeError('jointProbs must be non-negative');
+      evidence += jointProbs[k];
+    }
+    if (!(evidence > 0) || !Number.isFinite(evidence)) {
+      throw new RangeError('jointProbs must have positive evidence sum');
+    }
+
+    if (!isFiniteVec(qProbs, K)) {
+      throw new RangeError('qProbs must be a finite vector matching jointProbs length');
+    }
+    let qSum = 0;
+    for (let k = 0; k < K; k++) {
+      if (qProbs[k] < 0 || qProbs[k] > 1) {
+        throw new RangeError('qProbs entries must lie in [0, 1]');
+      }
+      qSum += qProbs[k];
+    }
+    if (Math.abs(qSum - 1) > SIMPLEX_EPS) {
+      throw new RangeError('qProbs must form a valid probability simplex (sum to 1)');
+    }
+
+    const logEvidence = Math.log(evidence);
+    const qPosterior = jointProbs.map((p) => p / evidence);
+    let expectedCompleteLogLik = 0;
+    let entropy = 0;
+    let kl = 0;
+
+    for (let k = 0; k < K; k++) {
+      const q = qProbs[k];
+      if (q === 0) continue; // 0 * log(0) = 0 convention
+      const pJoint = jointProbs[k];
+      const pPost = qPosterior[k];
+      expectedCompleteLogLik += q * Math.log(pJoint);
+      entropy -= q * Math.log(q);
+      kl += q * Math.log(q / pPost);
+    }
+
+    const elbo = expectedCompleteLogLik + entropy;
+    return {
+      logEvidence,
+      elbo,
+      kl,
+      qPosterior,
+      expectedCompleteLogLik,
+      entropy,
+    };
+  }
+
+  return {
+    posterior,
+    predict,
+    normalPdf,
+    sampleWeights,
+    dot,
+    norm,
+    transpose,
+    matMul,
+    inv2x2,
+    invSym,
+    solveLinear,
+    eigSym2x2,
+    eigSym3x3,
+    eig2x2,
+    gramSchmidt,
+    projectOnto,
+    ridgeFit,
+    gaussianEllipse2D,
+    gmm1dLogLik,
+    gmm1dEStep,
+    gmm1dMStep,
+    elboDiscrete,
+  };
+});
+
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    var api = factory();
+    root.MLLabRuntime = api;
+  }
+})(globalThis, function () {
+  'use strict';
+
+  var CUSTOM_CASE_ID = '__custom__';
+  var CUSTOM_CASE_LABEL = '직접 설정';
+
+  function cloneVal(v) {
+    if (v === null || v === undefined || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(cloneVal);
+    var out = {};
+    var keys = Object.keys(v);
+    for (var i = 0; i < keys.length; i++) {
+      out[keys[i]] = cloneVal(v[keys[i]]);
+    }
+    return out;
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getModes(spec) {
+    if (Array.isArray(spec.modes) && spec.modes.length > 0) return spec.modes;
+    return [{ key: 'default', label: '기본', archetype: spec.archetype || 'tuner' }];
+  }
+
+  function getModeObj(spec, modeKey) {
+    var modes = getModes(spec);
+    if (modeKey) {
+      for (var i = 0; i < modes.length; i++) {
+        if (modes[i] && modes[i].key === modeKey) return modes[i];
+      }
+    }
+    return modes[0];
+  }
+
+  function getModeArchetype(spec, modeObj) {
+    return (modeObj && modeObj.archetype) || spec.archetype || 'tuner';
+  }
+
+  function appliesToMode(item, modeKey) {
+    if (!item || typeof item !== 'object') return false;
+    if (item.mode != null) return item.mode === modeKey;
+    if (Array.isArray(item.modes)) return item.modes.indexOf(modeKey) !== -1;
+    return true;
+  }
+
+  function getTraceSteps(spec, modeObj) {
+    if (modeObj && Array.isArray(modeObj.traceSteps)) return modeObj.traceSteps;
+    if (Array.isArray(spec.traceSteps)) return spec.traceSteps;
+    if (spec.traceSteps && typeof spec.traceSteps === 'object' && modeObj && Array.isArray(spec.traceSteps[modeObj.key])) {
+      return spec.traceSteps[modeObj.key];
+    }
+    return [];
+  }
+
+  function normalizeTraceIndex(spec, modeKey, value) {
+    var steps = getTraceSteps(spec, getModeObj(spec, modeKey));
+    var number = Number(value);
+    var index = Number.isFinite(number) ? Math.max(0, Math.floor(number)) : 0;
+    return steps.length ? Math.min(index, steps.length - 1) : index;
+  }
+
+  function initialPrediction(dismissed = false) {
+    return { choice: null, submitted: false, verified: false, dismissed: dismissed, comparison: null };
+  }
+
+  function getPredictConfig(spec, modeObj) {
+    if (modeObj && modeObj.predict) return modeObj.predict;
+    if (spec.predict && (!spec.predict.mode || (modeObj && spec.predict.mode === modeObj.key))) {
+      return spec.predict;
+    }
+    return null;
+  }
+
+  function predictionOptions(pred) {
+    if (!pred) return [];
+    return Array.isArray(pred.options) ? pred.options : (pred.choices || []);
+  }
+
+  function predictionId(option, index) {
+    return option.id ?? option.key ?? option.value ?? index;
+  }
+
+  function resolveWorkbench(spec, modeObj, state, ml) {
+    var raw = (modeObj && modeObj.workbench) || spec.workbench || null;
+    if (!raw) return null;
+    if (typeof raw === 'function') {
+      return raw(state, ml) || null;
+    }
+    return raw;
+  }
+
+  function caseKeyOf(c, idx) {
+    if (!c) return String(idx);
+    if (c.id !== undefined) return String(c.id);
+    if (c.key !== undefined) return String(c.key);
+    return String(idx);
+  }
+
+  function numEq(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') {
+      return Math.abs(a - b) <= 1e-9;
+    }
+    return a === b;
+  }
+
+  function applyPatchToState(state, patch) {
+    if (!patch || typeof patch !== 'object') return;
+    if (patch.params && typeof patch.params === 'object') {
+      var pKeys = Object.keys(patch.params);
+      for (var i = 0; i < pKeys.length; i++) {
+        state.params[pKeys[i]] = patch.params[pKeys[i]];
+      }
+    }
+    if (patch.conds && typeof patch.conds === 'object') {
+      var cKeys = Object.keys(patch.conds);
+      for (var j = 0; j < cKeys.length; j++) {
+        state.conds[cKeys[j]] = Boolean(patch.conds[cKeys[j]]);
+      }
+    }
+    if (patch.preset && typeof patch.preset === 'object') {
+      applyPatchToState(state, patch.preset);
+    }
+    if (patch.state && typeof patch.state === 'object') {
+      var sKeys = Object.keys(patch.state);
+      for (var k = 0; k < sKeys.length; k++) {
+        state[sKeys[k]] = cloneVal(patch.state[sKeys[k]]);
+      }
+    }
+    if (patch.traceIndex !== undefined) {
+      state.traceIndex = patch.traceIndex;
+    }
+  }
+
+  function matchCaseId(spec, modeKey, state) {
+    var cases = (Array.isArray(spec.cases) ? spec.cases : []).filter(function (c) {
+      return appliesToMode(c, modeKey);
+    });
+    if (cases.length === 0) return null;
+    var firstMatch = CUSTOM_CASE_ID;
+
+    for (var i = 0; i < cases.length; i++) {
+      var c = cases[i];
+      var match = true;
+      var cParams = (c.params && typeof c.params === 'object') ? c.params : (c.preset && c.preset.params ? c.preset.params : null);
+      var cConds = (c.conds && typeof c.conds === 'object') ? c.conds : (c.preset && c.preset.conds ? c.preset.conds : null);
+
+      if (cParams) {
+        var pKeys = Object.keys(cParams);
+        for (var p = 0; p < pKeys.length; p++) {
+          if (!numEq(state.params[pKeys[p]], cParams[pKeys[p]])) {
+            match = false;
+            break;
+          }
+        }
+      }
+      if (match && cConds) {
+        var cKeys = Object.keys(cConds);
+        for (var q = 0; q < cKeys.length; q++) {
+          if (Boolean(state.conds[cKeys[q]]) !== Boolean(cConds[cKeys[q]])) {
+            match = false;
+            break;
+          }
+        }
+      }
+      if (match && c.traceIndex !== undefined && state.traceIndex !== normalizeTraceIndex(spec, modeKey, c.traceIndex)) {
+        match = false;
+      }
+      if (match) {
+        var id = caseKeyOf(c, i);
+        if (id === state.caseId) return id;
+        if (firstMatch === CUSTOM_CASE_ID) firstMatch = id;
+      }
+    }
+    return firstMatch;
+  }
+
+  function computeSlotsInit(wb) {
+    var slotChoices = {};
+    var slotsReady = true;
+    var slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var opts = Array.isArray(slot.options) ? slot.options : [];
+      var chosenId = slot.def !== undefined ? slot.def : (opts[0] ? opts[0].id : null);
+      slotChoices[slot.id] = chosenId;
+      var chosenOpt = null;
+      for (var j = 0; j < opts.length; j++) {
+        if (opts[j] && opts[j].id === chosenId) {
+          chosenOpt = opts[j];
+          break;
+        }
+      }
+      if (!chosenOpt || chosenOpt.valid !== true) {
+        slotsReady = false;
+      }
+    }
+    return { slotChoices: slotChoices, slotsReady: slotsReady };
+  }
+
+  function computeSlotsReady(wb, slotChoices) {
+    var slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var opts = Array.isArray(slot.options) ? slot.options : [];
+      var chosenId = slotChoices ? slotChoices[slot.id] : null;
+      var chosenOpt = null;
+      for (var j = 0; j < opts.length; j++) {
+        if (opts[j] && opts[j].id === chosenId) {
+          chosenOpt = opts[j];
+          break;
+        }
+      }
+      if (!chosenOpt || chosenOpt.valid !== true) return false;
+    }
+    return true;
+  }
+
+  function validSlotsMap(wb) {
+    var out = {};
+    var slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var opts = Array.isArray(slot.options) ? slot.options : [];
+      var okOpt = null;
+      for (var j = 0; j < opts.length; j++) {
+        if (opts[j] && opts[j].valid === true) {
+          okOpt = opts[j];
+          break;
+        }
+      }
+      if (!okOpt && opts[0]) okOpt = opts[0];
+      out[slot.id] = okOpt ? okOpt.id : (slot.def !== undefined ? slot.def : null);
+    }
+    return out;
+  }
+
+  function syncLegacyAliases(state) {
+    state.caseKey = state.caseId;
+    state.workbenchSlots = state.slotChoices;
+    state.workbenchConflict = state.openConflict;
+    return state;
+  }
+
+  function resetScenarioWorkbench(spec, state, ml) {
+    state.workbenchStep = 0;
+    state.workbenchChoices = {};
+    state.openConflict = null;
+    state.workbenchCompleted = false;
+    state.slotChoices = {};
+    state.slotsReady = true;
+    syncLegacyAliases(state);
+    var wb = resolveWorkbench(spec, getModeObj(spec, state.mode), state, ml);
+    Object.assign(state, computeSlotsInit(wb));
+    syncLegacyAliases(state);
+    return wb;
+  }
+
+  function createInitialState(spec, modeKey, ml) {
+    var modeObj = getModeObj(spec, modeKey);
+    var activeMode = modeObj ? modeObj.key : 'default';
+
+    var params = {};
+    var pList = Array.isArray(spec.params) ? spec.params : [];
+    for (var i = 0; i < pList.length; i++) {
+      var p = pList[i];
+      if (!p || !p.key) continue;
+      params[p.key] = p.def !== undefined ? p.def : (p.min !== undefined ? p.min : 0);
+    }
+
+    var conds = {};
+    var cList = Array.isArray(spec.conds) ? spec.conds : [];
+    for (var j = 0; j < cList.length; j++) {
+      var c = cList[j];
+      if (!c || !c.key) continue;
+      conds[c.key] = c.def !== undefined ? Boolean(c.def) : true;
+    }
+
+    var toggles = { dimBadge: true };
+    if (Array.isArray(spec.toggles)) {
+      for (var t = 0; t < spec.toggles.length; t++) {
+        var tg = spec.toggles[t];
+        if (tg && tg.key) toggles[tg.key] = tg.def !== undefined ? Boolean(tg.def) : true;
+      }
+    }
+
+    var state = {
+      mode: activeMode,
+      caseId: null,
+      caseKey: null,
+      params: params,
+      conds: conds,
+      stepIndex: 0,
+      traceIndex: 0,
+      slotChoices: {},
+      workbenchSlots: {},
+      slotsReady: true,
+      workbenchStep: 0,
+      workbenchChoices: {},
+      openConflict: null,
+      workbenchConflict: null,
+      workbenchCompleted: false,
+      predict: initialPrediction(),
+      focusCell: null,
+      toggles: toggles,
+      theme: 'light',
+      panels: { left: true, right: true },
+      drawer: 'none',
+    };
+
+    state.caseId = matchCaseId(spec, activeMode, state);
+    syncLegacyAliases(state);
+
+    resetScenarioWorkbench(spec, state, ml);
+    return state;
+  }
+
+  // --- SVG Plot2D Renderer ---
+
+  function formatSvgText(raw) {
+    var str = String(raw == null ? '' : raw).trim();
+    // Strip wrapping $...$ if passed
+    if (str.length >= 2 && str[0] === '$' && str[str.length - 1] === '$') {
+      str = str.slice(1, -1);
+    }
+    // Replace common LaTeX greek/math tokens to clean Unicode for SVG text
+    var tokenMap = {
+      '\\pi': 'π',
+      '\\theta': 'θ',
+      '\\lambda': 'λ',
+      '\\mu': 'μ',
+      '\\sigma': 'σ',
+      '\\Sigma': 'Σ',
+      '\\Phi': 'Φ',
+      '\\Delta': 'Δ',
+      '\\alpha': 'α',
+      '\\beta': 'β',
+      '\\gamma': 'γ',
+      '\\le': '≤',
+      '\\ge': '≥',
+      '\\neq': '≠',
+      '\\cdot': '·',
+      '\\times': '×',
+      '\\infty': '∞',
+    };
+    var tKeys = Object.keys(tokenMap);
+    for (var k = 0; k < tKeys.length; k++) {
+      str = str.split(tKeys[k]).join(tokenMap[tKeys[k]]);
+    }
+    // Strip any remaining bare $ or backslash commands
+    str = str.replace(/\$/g, '').replace(/\\([A-Za-z]+)/g, '$1');
+
+    // Tokenize subscripts and superscripts cleanly
+    var out = '';
+    var i = 0;
+    while (i < str.length) {
+      var ch = str[i];
+      if ((ch === '_' || ch === '^') && i + 1 < str.length) {
+        var shift = ch === '_' ? 'sub' : 'super';
+        var inner = '';
+        if (str[i + 1] === '{') {
+          var close = str.indexOf('}', i + 2);
+          if (close !== -1) {
+            inner = str.slice(i + 2, close);
+            i = close + 1;
+          } else {
+            inner = str.slice(i + 2);
+            i = str.length;
+          }
+        } else {
+          var m = str.slice(i + 1).match(/^[\p{L}\p{M}\p{N}+-]+/u);
+          if (m) {
+            inner = m[0];
+            i += 1 + inner.length;
+          } else {
+            out += escapeHtml(ch);
+            i += 1;
+            continue;
+          }
+        }
+        out += '<tspan baseline-shift="' + shift + '" font-size="78%">' + escapeHtml(inner) + '</tspan>';
+      } else {
+        out += escapeHtml(ch);
+        i += 1;
+      }
+    }
+    return out;
+  }
+
+  function sanitizeFigClass(cls, fallback) {
+    var c = String(cls || fallback || 'fig-ink').trim();
+    var parts = c.split(/\s+/).filter(function (p) {
+      return /^fig-[a-z0-9-]+$/.test(p) || p === 'sym';
+    });
+    return parts.length > 0 ? parts.join(' ') : (fallback || 'fig-ink');
+  }
+
+  function fmtTick(v) {
+    if (!Number.isFinite(v)) return '0';
+    if (Math.abs(v) < 1e-10) return '0';
+    if (Math.abs(v) >= 100 || Math.abs(v - Math.round(v)) < 1e-6) return String(Math.round(v));
+    return String(Number(v.toFixed(2)));
+  }
+
+  function renderPlot2dSvg(plot2d) {
+    var W = 560;
+    var H = 380;
+    var pad = { left: 56, right: 32, top: 44, bottom: 62 };
+    var innerW = W - pad.left - pad.right;
+    var innerH = H - pad.top - pad.bottom;
+
+    if (!plot2d || typeof plot2d !== 'object') {
+      return '<svg xmlns="http://www.w3.org/2000/svg" class="plot2d-svg" viewBox="0 0 560 380"></svg>';
+    }
+
+    var xDom = Array.isArray(plot2d.xDomain) && plot2d.xDomain.length === 2 ? plot2d.xDomain : [0, 1];
+    var yDom = Array.isArray(plot2d.yDomain) && plot2d.yDomain.length === 2 ? plot2d.yDomain : [0, 1];
+    var xMin = Number.isFinite(xDom[0]) ? xDom[0] : 0;
+    var xMax = Number.isFinite(xDom[1]) && xDom[1] !== xMin ? xDom[1] : xMin + 1;
+    var yMin = Number.isFinite(yDom[0]) ? yDom[0] : 0;
+    var yMax = Number.isFinite(yDom[1]) && yDom[1] !== yMin ? yDom[1] : yMin + 1;
+
+    function sx(x) {
+      return pad.left + ((x - xMin) / (xMax - xMin)) * innerW;
+    }
+    function sy(y) {
+      return pad.top + (1 - (y - yMin) / (yMax - yMin)) * innerH;
+    }
+    function n(v) {
+      return Number(v.toFixed(2));
+    }
+
+    var parts = [];
+    var ariaLabel = escapeHtml(plot2d.title || plot2d.ariaLabel || '2D 그래프');
+    parts.push('<svg xmlns="http://www.w3.org/2000/svg" class="plot2d-svg" viewBox="0 0 560 380" role="img" aria-label="' + ariaLabel + '">');
+
+    // Grid & ticks
+    var xTicks = 4;
+    var yTicks = 4;
+    for (var gi = 0; gi <= xTicks; gi++) {
+      var xv = xMin + (gi / xTicks) * (xMax - xMin);
+      var gx = n(sx(xv));
+      parts.push('<line class="fig-grid sym" x1="' + gx + '" y1="' + pad.top + '" x2="' + gx + '" y2="' + (H - pad.bottom) + '" />');
+      parts.push('<line class="fig-axis sym" x1="' + gx + '" y1="' + (H - pad.bottom) + '" x2="' + gx + '" y2="' + (H - pad.bottom + 4) + '" />');
+      parts.push('<text class="fig-muted plot-tick" x="' + gx + '" y="' + (H - pad.bottom + 28) + '" text-anchor="middle">' + escapeHtml(fmtTick(xv)) + '</text>');
+    }
+    for (var gj = 0; gj <= yTicks; gj++) {
+      var yv = yMin + (gj / yTicks) * (yMax - yMin);
+      var gy = n(sy(yv));
+      parts.push('<line class="fig-grid sym" x1="' + pad.left + '" y1="' + gy + '" x2="' + (W - pad.right) + '" y2="' + gy + '" />');
+      parts.push('<line class="fig-axis sym" x1="' + (pad.left - 4) + '" y1="' + gy + '" x2="' + pad.left + '" y2="' + gy + '" />');
+      parts.push('<text class="fig-muted plot-tick" x="' + (pad.left - 12) + '" y="' + n(gy + 4) + '" text-anchor="end">' + escapeHtml(fmtTick(yv)) + '</text>');
+    }
+
+    // Axes frame
+    parts.push('<line class="fig-axis" x1="' + pad.left + '" y1="' + (H - pad.bottom) + '" x2="' + (W - pad.right) + '" y2="' + (H - pad.bottom) + '" />');
+    parts.push('<line class="fig-axis" x1="' + pad.left + '" y1="' + pad.top + '" x2="' + pad.left + '" y2="' + (H - pad.bottom) + '" />');
+
+    // Axis labels (kept well away from axis lines)
+    if (plot2d.xLabel) {
+      parts.push('<text class="fig-ink plot-axis-label" x="' + n(pad.left + innerW / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + formatSvgText(plot2d.xLabel) + '</text>');
+    }
+    if (plot2d.yLabel) {
+      parts.push('<text class="fig-ink plot-axis-label" x="' + pad.left + '" y="20" text-anchor="start">' + formatSvgText(plot2d.yLabel) + '</text>');
+    }
+
+    // Band(s)
+    var bands = [];
+    if (Array.isArray(plot2d.bands)) bands = plot2d.bands;
+    else if (plot2d.band && typeof plot2d.band === 'object') bands = [plot2d.band];
+    for (var bi = 0; bi < bands.length; bi++) {
+      var band = bands[bi];
+      if (!band || !Array.isArray(band.upper) || !Array.isArray(band.lower) || band.upper.length < 2 || band.lower.length < 2) continue;
+      var poly = [];
+      for (var bu = 0; bu < band.upper.length; bu++) {
+        var pu = band.upper[bu];
+        if (Array.isArray(pu) && Number.isFinite(pu[0]) && Number.isFinite(pu[1])) {
+          poly.push(n(sx(pu[0])) + ',' + n(sy(pu[1])));
+        }
+      }
+      for (var bl = band.lower.length - 1; bl >= 0; bl--) {
+        var pl = band.lower[bl];
+        if (Array.isArray(pl) && Number.isFinite(pl[0]) && Number.isFinite(pl[1])) {
+          poly.push(n(sx(pl[0])) + ',' + n(sy(pl[1])));
+        }
+      }
+      if (poly.length >= 3) {
+        var bCls = 'fig-band ' + sanitizeFigClass(band.cls, 'fig-accent');
+        parts.push('<polygon class="' + bCls.trim() + '" points="' + poly.join(' ') + '" />');
+      }
+    }
+
+    // Reference lines: hline & vline
+    var hlines = Array.isArray(plot2d.hline) ? plot2d.hline : (plot2d.hline ? [plot2d.hline] : []);
+    for (var hi = 0; hi < hlines.length; hi++) {
+      var hl = typeof hlines[hi] === 'number' ? { y: hlines[hi] } : hlines[hi];
+      if (!hl || !Number.isFinite(hl.y)) continue;
+      var hy = n(sy(hl.y));
+      var hCls = sanitizeFigClass(hl.cls, 'fig-muted') + ' fig-dashed';
+      parts.push('<line class="' + hCls + '" x1="' + pad.left + '" y1="' + hy + '" x2="' + (W - pad.right) + '" y2="' + hy + '" />');
+      if (hl.label) {
+        var hlY = hy - 12 < pad.top + 10 ? hy + 18 : hy - 12;
+        parts.push('<text class="' + sanitizeFigClass(hl.cls, 'fig-muted') + '" x="' + (W - pad.right - 4) + '" y="' + n(hlY) + '" text-anchor="end">' + formatSvgText(hl.label) + '</text>');
+      }
+    }
+
+    var vlines = Array.isArray(plot2d.vline) ? plot2d.vline : (plot2d.vline ? [plot2d.vline] : []);
+    for (var vi = 0; vi < vlines.length; vi++) {
+      var vl = typeof vlines[vi] === 'number' ? { x: vlines[vi] } : vlines[vi];
+      if (!vl || !Number.isFinite(vl.x)) continue;
+      var vx = n(sx(vl.x));
+      var vCls = sanitizeFigClass(vl.cls, 'fig-muted') + ' fig-dashed';
+      parts.push('<line class="' + vCls + '" x1="' + vx + '" y1="' + pad.top + '" x2="' + vx + '" y2="' + (H - pad.bottom) + '" />');
+      if (vl.label) {
+        var vlX = vx + 12 > W - pad.right - 40 ? vx - 12 : vx + 12;
+        var vlAnchor = vx + 12 > W - pad.right - 40 ? 'end' : 'start';
+        parts.push('<text class="' + sanitizeFigClass(vl.cls, 'fig-muted') + '" x="' + n(vlX) + '" y="' + (pad.top + 16) + '" text-anchor="' + vlAnchor + '">' + formatSvgText(vl.label) + '</text>');
+      }
+    }
+
+    // Ellipse(s)
+    var ellipses = Array.isArray(plot2d.ellipses) ? plot2d.ellipses : (plot2d.ellipse ? [plot2d.ellipse] : []);
+    for (var ei = 0; ei < ellipses.length; ei++) {
+      var el = ellipses[ei];
+      if (!el || !Number.isFinite(el.cx) || !Number.isFinite(el.cy)) continue;
+      var ecx = n(sx(el.cx));
+      var ecy = n(sy(el.cy));
+      var erx = n(Math.abs((el.rx || 0.1) / (xMax - xMin)) * innerW);
+      var ery = n(Math.abs((el.ry || 0.1) / (yMax - yMin)) * innerH);
+      var rot = Number.isFinite(el.angleDeg) ? -el.angleDeg : 0;
+      var eCls = sanitizeFigClass(el.cls, 'fig-accent');
+      parts.push('<ellipse class="' + eCls + '" cx="' + ecx + '" cy="' + ecy + '" rx="' + erx + '" ry="' + ery + '" transform="rotate(' + n(rot) + ' ' + ecx + ' ' + ecy + ')" />');
+    }
+
+    // Curves & DashedCurves
+    function drawCurves(list, isDashed, defaultCls) {
+      for (var ci = 0; ci < list.length; ci++) {
+        var c = list[ci];
+        if (!c) continue;
+        var pts = Array.isArray(c) ? c : (Array.isArray(c.points) ? c.points : []);
+        var dParts = [];
+        var lastSvgPt = null;
+        for (var pi = 0; pi < pts.length; pi++) {
+          var pt = pts[pi];
+          var px = Array.isArray(pt) ? pt[0] : pt.x;
+          var py = Array.isArray(pt) ? pt[1] : pt.y;
+          if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+          var xSvg = n(sx(px));
+          var ySvg = n(sy(py));
+          dParts.push((dParts.length === 0 ? 'M' : 'L') + xSvg + ' ' + ySvg);
+          lastSvgPt = { x: xSvg, y: ySvg };
+        }
+        if (dParts.length >= 2) {
+          var cCls = sanitizeFigClass(c.cls, defaultCls) + (isDashed ? ' fig-dashed' : '');
+          parts.push('<path class="' + cCls + '" d="' + dParts.join(' ') + '" />');
+          if (c.label && lastSvgPt) {
+            var lx = Math.min(W - pad.right - 4, lastSvgPt.x - 4);
+            var ly = isDashed ? Math.min(H - pad.bottom - 12, lastSvgPt.y + 20) : Math.max(pad.top + 14, lastSvgPt.y - 14);
+            parts.push('<text class="' + sanitizeFigClass(c.cls, defaultCls) + '" x="' + n(lx) + '" y="' + n(ly) + '" text-anchor="end">' + formatSvgText(c.label) + '</text>');
+          }
+        }
+      }
+    }
+
+    var curves = Array.isArray(plot2d.curves) ? plot2d.curves : (plot2d.curve ? [plot2d.curve] : []);
+    drawCurves(curves, false, 'fig-ink');
+
+    var dashedCurves = Array.isArray(plot2d.dashedCurves) ? plot2d.dashedCurves : (plot2d.dashedCurve ? [plot2d.dashedCurve] : []);
+    drawCurves(dashedCurves, true, 'fig-accent');
+
+    // Vectors
+    var vectors = Array.isArray(plot2d.vectors) ? plot2d.vectors : [];
+    for (var veci = 0; veci < vectors.length; veci++) {
+      var v = vectors[veci];
+      if (!v || !Number.isFinite(v.x0) || !Number.isFinite(v.y0) || !Number.isFinite(v.x1) || !Number.isFinite(v.y1)) continue;
+      var vx0 = n(sx(v.x0));
+      var vy0 = n(sy(v.y0));
+      var vx1 = n(sx(v.x1));
+      var vy1 = n(sy(v.y1));
+      var vCls2 = sanitizeFigClass(v.cls, 'fig-accent');
+      parts.push('<line class="' + vCls2 + '" x1="' + vx0 + '" y1="' + vy0 + '" x2="' + vx1 + '" y2="' + vy1 + '" />');
+      var ang = Math.atan2(vy1 - vy0, vx1 - vx0);
+      var ah = 8;
+      var ax1 = n(vx1 - ah * Math.cos(ang - 0.45));
+      var ay1 = n(vy1 - ah * Math.sin(ang - 0.45));
+      var ax2 = n(vx1 - ah * Math.cos(ang + 0.45));
+      var ay2 = n(vy1 - ah * Math.sin(ang + 0.45));
+      parts.push('<polygon class="fig-dot sym ' + vCls2 + '" points="' + vx1 + ',' + vy1 + ' ' + ax1 + ',' + ay1 + ' ' + ax2 + ',' + ay2 + '" />');
+      if (v.label) {
+        var vlx = n(vx1 + 12);
+        var vly = n(vy1 - 12);
+        if (vlx > W - pad.right - 24) vlx = n(vx1 - 14);
+        if (vly < pad.top + 14) vly = n(vy1 + 18);
+        parts.push('<text class="' + vCls2 + '" x="' + vlx + '" y="' + vly + '" text-anchor="start">' + formatSvgText(v.label) + '</text>');
+      }
+    }
+
+    // Points
+    var points = Array.isArray(plot2d.points) ? plot2d.points : [];
+    for (var pti = 0; pti < points.length; pti++) {
+      var ptObj = points[pti];
+      if (!ptObj || !Number.isFinite(ptObj.x) || !Number.isFinite(ptObj.y)) continue;
+      var ptx = n(sx(ptObj.x));
+      var pty = n(sy(ptObj.y));
+      var ptCls = sanitizeFigClass(ptObj.cls, 'fig-accent');
+      parts.push('<circle class="fig-dot sym ' + ptCls + '" cx="' + ptx + '" cy="' + pty + '" r="' + (ptObj.r || 4.5) + '" />');
+      if (ptObj.label) {
+        var plx = ptx + 12;
+        var ply = pty - 12;
+        var anchor = 'start';
+        if (plx > W - pad.right - 36) {
+          plx = ptx - 12;
+          anchor = 'end';
+        }
+        if (ply < pad.top + 14) ply = pty + 20;
+        parts.push('<text class="' + ptCls + '" x="' + n(plx) + '" y="' + n(ply) + '" text-anchor="' + anchor + '">' + formatSvgText(ptObj.label) + '</text>');
+      }
+    }
+
+    // Static-offset badges
+    var badges = Array.isArray(plot2d.badges) ? plot2d.badges : [];
+    for (var bdi = 0; bdi < badges.length; bdi++) {
+      var bd = badges[bdi];
+      if (!bd || !bd.text) continue;
+      var bx = Number.isFinite(bd.x) ? sx(bd.x) : (pad.left + innerW - 70);
+      var by = Number.isFinite(bd.y) ? sy(bd.y) : (pad.top + 18 + bdi * 28);
+      var bw = Math.max(64, Math.min(180, String(bd.text).length * 8 + 20));
+      var bh = 24;
+      var rx = Math.max(pad.left + 6, Math.min(W - pad.right - bw - 6, bx - bw / 2));
+      var ry = Math.max(pad.top + 4, Math.min(H - pad.bottom - bh - 4, by - bh / 2));
+      parts.push('<rect class="fig-badge-bg sym" x="' + n(rx) + '" y="' + n(ry) + '" width="' + n(bw) + '" height="' + bh + '" rx="6" />');
+      parts.push('<text class="' + sanitizeFigClass(bd.cls, 'fig-ink') + '" x="' + n(rx + bw / 2) + '" y="' + n(ry + 16) + '" text-anchor="middle">' + formatSvgText(bd.text) + '</text>');
+    }
+
+    // Error badge
+    if (plot2d.errBadge && plot2d.errBadge.text) {
+      var ebText = String(plot2d.errBadge.text);
+      var ebw = Math.max(96, Math.min(240, ebText.length * 8 + 24));
+      var ebh = 26;
+      var erx = W - pad.right - ebw - 4;
+      var ery = pad.top + 4;
+      parts.push('<rect class="fig-err-bg sym" x="' + n(erx) + '" y="' + n(ery) + '" width="' + n(ebw) + '" height="' + ebh + '" rx="6" />');
+      parts.push('<text class="fig-danger" x="' + n(erx + ebw / 2) + '" y="' + n(ery + 17) + '" text-anchor="middle">' + formatSvgText(ebText) + '</text>');
+    }
+
+    parts.push('</svg>');
+    return parts.join('');
+  }
+
+  // --- Headless State Controller ---
+
+  function createLabController(spec, opts) {
+    if (!spec || typeof spec !== 'object') {
+      throw new TypeError('spec must be an object');
+    }
+    var options = opts || {};
+    var ml = options.ml || globalThis.MLCore || globalThis.MLMath || null;
+    var listeners = [];
+
+    var state = createInitialState(spec, options.mode || null, ml);
+    if (options.theme === 'dark' || options.theme === 'light') {
+      state.theme = options.theme;
+    }
+
+    function notify() {
+      for (var i = 0; i < listeners.length; i++) {
+        listeners[i](getViewModel());
+      }
+    }
+
+    function refreshCaseMatch() {
+      state.caseId = matchCaseId(spec, state.mode, state);
+      syncLegacyAliases(state);
+    }
+
+    function safeEvaluate(st) {
+      if (typeof spec.evaluate !== 'function') return {};
+      return spec.evaluate(st, ml) || {};
+    }
+
+    function getState() {
+      return cloneVal(state);
+    }
+
+    function getViewModel() {
+      var modeObj = getModeObj(spec, state.mode);
+      var archetype = getModeArchetype(spec, modeObj);
+      var wb = resolveWorkbench(spec, modeObj, state, ml);
+      var evalRes = safeEvaluate(state);
+      var cases = (Array.isArray(spec.cases) ? spec.cases : []).filter(function (c) {
+        return appliesToMode(c, state.mode);
+      });
+      var selectedCaseId = state.caseId;
+      var selectedCaseLabel = '';
+      if (selectedCaseId === CUSTOM_CASE_ID) {
+        selectedCaseLabel = CUSTOM_CASE_LABEL;
+      } else {
+        for (var i = 0; i < cases.length; i++) {
+          if (caseKeyOf(cases[i], i) === selectedCaseId) {
+            selectedCaseLabel = cases[i].label || selectedCaseId;
+            break;
+          }
+        }
+      }
+
+      return {
+        spec: spec,
+        state: cloneVal(state),
+        modeObj: modeObj,
+        archetype: archetype,
+        modes: getModes(spec),
+        cases: cases,
+        selectedCaseId: selectedCaseId,
+        selectedCaseLabel: selectedCaseLabel,
+        params: (Array.isArray(spec.params) ? spec.params : []).filter(function (p) { return appliesToMode(p, state.mode); }),
+        conds: (Array.isArray(spec.conds) ? spec.conds : []).filter(function (c) { return appliesToMode(c, state.mode); }),
+        traceSteps: getTraceSteps(spec, modeObj),
+        predictConfig: getPredictConfig(spec, modeObj),
+        workbench: wb,
+        mistakes: (spec.mistakes && Array.isArray(spec.mistakes[state.mode])) ? spec.mistakes[state.mode] : [],
+        result: evalRes,
+      };
+    }
+
+    function setMode(modeKey) {
+      var modeObj = getModeObj(spec, modeKey);
+      if (!modeObj) return getState();
+      state.mode = modeObj.key;
+      state.traceIndex = 0;
+      state.focusCell = null;
+      state.predict = initialPrediction();
+      refreshCaseMatch();
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function selectCase(caseId) {
+      if (caseId === CUSTOM_CASE_ID) {
+        if (state.caseId !== CUSTOM_CASE_ID) state.predict = initialPrediction(state.predict.dismissed);
+        state.caseId = CUSTOM_CASE_ID;
+        syncLegacyAliases(state);
+        notify();
+        return getState();
+      }
+      var cases = (Array.isArray(spec.cases) ? spec.cases : []).filter(function (c) {
+        return appliesToMode(c, state.mode);
+      });
+      var found = null;
+      for (var i = 0; i < cases.length; i++) {
+        if (caseKeyOf(cases[i], i) === String(caseId)) {
+          found = cases[i];
+          break;
+        }
+      }
+      if (!found) return getState();
+      state.predict = initialPrediction(state.predict.dismissed);
+      applyPatchToState(state, found);
+      state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
+      state.caseId = String(caseId);
+      syncLegacyAliases(state);
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function setParam(key, value) {
+      var num = Number(value);
+      if (!Number.isFinite(num)) return getState();
+      var pList = Array.isArray(spec.params) ? spec.params : [];
+      for (var i = 0; i < pList.length; i++) {
+        if (pList[i] && pList[i].key === key) {
+          if (pList[i].min !== undefined) num = Math.max(pList[i].min, num);
+          if (pList[i].max !== undefined) num = Math.min(pList[i].max, num);
+          break;
+        }
+      }
+      if (state.params[key] !== num) state.predict = initialPrediction(state.predict.dismissed);
+      state.params[key] = num;
+      refreshCaseMatch();
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function toggleCond(key, value) {
+      var next = typeof value === 'boolean' ? value : !state.conds[key];
+      if (state.conds[key] !== next) state.predict = initialPrediction(state.predict.dismissed);
+      state.conds[key] = next;
+      refreshCaseMatch();
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function setTraceIndex(idx) {
+      var next = normalizeTraceIndex(spec, state.mode, idx);
+      if (state.traceIndex !== next) state.predict = initialPrediction(state.predict.dismissed);
+      state.traceIndex = next;
+      refreshCaseMatch();
+      notify();
+      return getState();
+    }
+
+    function setSlot(slotId, optionId) {
+      var modeObj = getModeObj(spec, state.mode);
+      var wb = resolveWorkbench(spec, modeObj, state, ml);
+      state.slotChoices[slotId] = optionId;
+      state.slotsReady = computeSlotsReady(wb, state.slotChoices);
+
+      var slots = (wb && wb.setupSlots && Array.isArray(wb.setupSlots.slots)) ? wb.setupSlots.slots : [];
+      var badOpt = null;
+      for (var i = 0; i < slots.length; i++) {
+        if (slots[i] && slots[i].id === slotId) {
+          var opts = Array.isArray(slots[i].options) ? slots[i].options : [];
+          for (var j = 0; j < opts.length; j++) {
+            if (opts[j] && opts[j].id === optionId && opts[j].valid === false) {
+              badOpt = opts[j];
+            }
+          }
+          break;
+        }
+      }
+
+      if (badOpt) {
+        state.openConflict = {
+          slotId: slotId,
+          optionId: optionId,
+          conflictTex: badOpt.conflictTex || null,
+          reason: badOpt.conflictReason || badOpt.reason || '슬롯 조합이 맞지 않아요.',
+        };
+      } else if (state.openConflict && state.openConflict.slotId === slotId) {
+        state.openConflict = null;
+      }
+      syncLegacyAliases(state);
+      notify();
+      return getState();
+    }
+
+    function pickChoice(stepRef, choiceId) {
+      var modeObj = getModeObj(spec, state.mode);
+      var wb = resolveWorkbench(spec, modeObj, state, ml);
+      if (!wb || !Array.isArray(wb.decisionSteps)) return getState();
+      if (!state.slotsReady) return getState();
+
+      var dSteps = wb.decisionSteps;
+      var stepIdx = -1;
+      if (typeof stepRef === 'number') {
+        stepIdx = stepRef;
+      } else {
+        for (var i = 0; i < dSteps.length; i++) {
+          if (dSteps[i] && dSteps[i].id === stepRef) {
+            stepIdx = i;
+            break;
+          }
+        }
+      }
+      if (!Number.isInteger(stepIdx) || stepIdx !== state.workbenchStep || stepIdx >= dSteps.length) return getState();
+
+      var step = dSteps[stepIdx];
+      var choices = Array.isArray(step.choices) ? step.choices : [];
+      var ch = null;
+      for (var j = 0; j < choices.length; j++) {
+        if (choices[j] && choices[j].id === choiceId) {
+          ch = choices[j];
+          break;
+        }
+      }
+      if (!ch) return getState();
+
+      if (ch.valid === false) {
+        state.openConflict = {
+          stepIndex: stepIdx,
+          stepId: step.id != null ? step.id : String(stepIdx),
+          choiceId: ch.id,
+          conflictTex: ch.conflictTex || null,
+          reason: ch.conflictReason || ch.reason || '이 전술은 현재 단계에서 성립하지 않아요.',
+        };
+      } else {
+        state.openConflict = null;
+        state.workbenchChoices[step.id != null ? step.id : String(stepIdx)] = ch.id;
+        state.workbenchStep = Math.min(dSteps.length, Math.max(state.workbenchStep, stepIdx + 1));
+        state.workbenchCompleted = state.workbenchStep >= dSteps.length;
+      }
+      syncLegacyAliases(state);
+      notify();
+      return getState();
+    }
+
+    function resetWorkbench() {
+      resetScenarioWorkbench(spec, state, ml);
+      notify();
+      return getState();
+    }
+
+    function answerPredict(choiceId) {
+      var opts = predictionOptions(getPredictConfig(spec, getModeObj(spec, state.mode)));
+      var index = opts.findIndex(function (opt, i) {
+        return String(predictionId(opt, i)) === String(choiceId);
+      });
+      if (index < 0) return getState();
+      state.predict.comparison = null;
+      state.predict.choice = predictionId(opts[index], index);
+      state.predict.submitted = true;
+      state.predict.verified = false;
+      state.predict.dismissed = false;
+      notify();
+      return getState();
+    }
+
+    function verifyPredict() {
+      var modeObj = getModeObj(spec, state.mode);
+      var pred = getPredictConfig(spec, modeObj);
+      if (!pred || !state.predict.submitted || state.predict.choice == null) return getState();
+
+      var beforeState = cloneVal(state);
+      if (pred.check && pred.check.before) {
+        applyPatchToState(beforeState, pred.check.before);
+        beforeState.traceIndex = normalizeTraceIndex(spec, beforeState.mode, beforeState.traceIndex);
+        beforeState.caseId = matchCaseId(spec, beforeState.mode, beforeState);
+        resetScenarioWorkbench(spec, beforeState, ml);
+      }
+      var beforeRes = safeEvaluate(beforeState);
+      var beforeTiles = Array.isArray(beforeRes.tiles) ? beforeRes.tiles : [];
+
+      if (pred.check && pred.check.after) {
+        applyPatchToState(state, pred.check.after);
+        state.traceIndex = normalizeTraceIndex(spec, state.mode, state.traceIndex);
+        refreshCaseMatch();
+        resetScenarioWorkbench(spec, state, ml);
+      }
+      var afterRes = safeEvaluate(state);
+      var afterTiles = Array.isArray(afterRes.tiles) ? afterRes.tiles : [];
+
+      var comparison = [];
+      for (var i = 0; i < afterTiles.length; i++) {
+        var at = afterTiles[i];
+        if (pred.check && Array.isArray(pred.check.tiles) && !pred.check.tiles.includes(at && at.id)) continue;
+        var bt = null;
+        for (var j = 0; j < beforeTiles.length; j++) {
+          if (beforeTiles[j] && at && beforeTiles[j].id === at.id) {
+            bt = beforeTiles[j];
+            break;
+          }
+        }
+        if (!bt && at && at.id == null && beforeTiles[i]) bt = beforeTiles[i];
+        comparison.push({
+          id: at && at.id != null ? at.id : String(i),
+          label: (at && at.label) || (bt && bt.label) || String(i),
+          before: bt ? bt.val : null,
+          after: at ? at.val : null,
+        });
+      }
+
+      state.predict.submitted = true;
+      state.predict.verified = true;
+      state.predict.dismissed = false;
+      state.predict.comparison = comparison;
+      notify();
+      return getState();
+    }
+
+    function dismissPredict() {
+      state.predict.dismissed = true;
+      notify();
+      return getState();
+    }
+
+    function focusMatrixCell(row, col, matrixId) {
+      if (row === null || row === undefined || col === null || col === undefined) {
+        state.focusCell = null;
+      } else if (
+        state.focusCell &&
+        state.focusCell.row === row &&
+        state.focusCell.col === col &&
+        (matrixId === undefined || state.focusCell.matrixId === matrixId)
+      ) {
+        state.focusCell = null;
+      } else {
+        state.focusCell = { row: row, col: col, matrixId: matrixId || 'main' };
+      }
+      notify();
+      return getState();
+    }
+
+    function setTheme(theme) {
+      if (theme !== 'light' && theme !== 'dark') return getState();
+      state.theme = theme;
+      notify();
+      return getState();
+    }
+
+    function togglePanel(side, open) {
+      if (side !== 'left' && side !== 'right') return getState();
+      if (options.isDesktop && !options.isDesktop()) {
+        var showDrawer = typeof open === 'boolean' ? open : state.drawer !== side;
+        if (showDrawer) state.drawer = side;
+        else if (state.drawer === side) state.drawer = 'none';
+      } else {
+        state.panels[side] = typeof open === 'boolean' ? open : !state.panels[side];
+        // Keep the standalone controller usable for headless drawer probes.
+        if (!options.isDesktop) {
+          if (state.panels[side]) state.drawer = side;
+          else if (state.drawer === side) state.drawer = 'none';
+        }
+      }
+      notify();
+      return getState();
+    }
+
+    function closeDrawer() {
+      state.drawer = 'none';
+      notify();
+      return getState();
+    }
+
+    function setToggle(key, value) {
+      state.toggles[key] = typeof value === 'boolean' ? value : !state.toggles[key];
+      notify();
+      return getState();
+    }
+
+    function listProbeStates() {
+      var probes = [];
+      getModes(spec).forEach(function (mode) {
+        function start() { return createLabController(spec, { mode: mode.key, ml: ml }); }
+        function add(label, snapshot) {
+          probes.push({ label: 'mode:' + mode.key + ':' + label, state: snapshot });
+        }
+        function active(items) {
+          return (items || []).filter(function (item) { return appliesToMode(item, mode.key); });
+        }
+
+        add('default', start().getState());
+        active(spec.cases).forEach(function (item, index) {
+          var id = caseKeyOf(item, index);
+          add('case:' + id, start().selectCase(id));
+        });
+        active(spec.steps).forEach(function (step, index) {
+          var patch = { stepIndex: index, params: {}, conds: {} };
+          applyPatchToState(patch, step);
+          add('step:' + (step.id ?? step.key ?? index), start().applyProbeState(patch));
+        });
+        active(spec.params).forEach(function (param) {
+          ['min', 'max'].forEach(function (limit) {
+            if (param[limit] !== undefined) {
+              add('param:' + param.key + ':' + limit, start().setParam(param.key, param[limit]));
+            }
+          });
+        });
+        active(spec.conds).forEach(function (cond) {
+          add('cond:' + cond.key + ':flip', start().toggleCond(cond.key));
+        });
+        var last = getTraceSteps(spec, mode).length - 1;
+        if (last >= 0) {
+          new Set([0, Math.floor(last / 2), last]).forEach(function (index) {
+            add('trace:' + index, start().setTraceIndex(index));
+          });
+        }
+
+        var pred = getPredictConfig(spec, mode);
+        var options = predictionOptions(pred);
+        if (options.length) {
+          var index = options.findIndex(function (o) { return o.correct === true || o.valid === true; });
+          var correct = Math.max(0, index);
+          var prediction = start();
+          add('predict:answered', prediction.answerPredict(predictionId(options[0], 0)));
+          prediction.answerPredict(pred.answerId ?? pred.answer ?? predictionId(options[correct], correct));
+          add('predict:verified', prediction.verifyPredict());
+        }
+
+        if (getModeArchetype(spec, mode) !== 'workbench') return;
+        function probeWorkbench(work, prefix) {
+          var wb = resolveWorkbench(spec, mode, work.getState(), ml);
+          if (!wb) return;
+          add(prefix + 'workbench:slots:init', work.getState());
+          var ready = validSlotsMap(wb);
+          Object.keys(ready).forEach(function (id) { work.setSlot(id, ready[id]); });
+          add(prefix + 'workbench:slots:ready', work.getState());
+          var slots = (wb.setupSlots && wb.setupSlots.slots) || [];
+          slots.forEach(function (slot) {
+            (slot.options || []).forEach(function (option) {
+              var kind = option.valid === false ? 'invalid' : 'valid';
+              add(prefix + 'workbench:slot:' + slot.id + ':' + kind + ':' + option.id, work.setSlot(slot.id, option.id));
+            });
+            work.setSlot(slot.id, ready[slot.id]);
+          });
+
+          var progress = work.getState();
+          while (!progress.workbenchCompleted) {
+            var i = progress.workbenchStep;
+            var current = resolveWorkbench(spec, mode, progress, ml);
+            var step = current && current.decisionSteps && current.decisionSteps[i];
+            if (!step) break;
+            var choices = step.choices || [];
+            choices.forEach(function (choice) {
+              if (choice.valid === false) {
+                add(prefix + 'workbench:step:' + (step.id ?? i) + ':conflict:' + choice.id, work.pickChoice(i, choice.id));
+              }
+            });
+            var good = choices.find(function (choice) { return choice.valid === true; });
+            if (!good) break;
+            progress = work.pickChoice(i, good.id);
+            if (progress.workbenchStep <= i) break;
+            add(prefix + 'workbench:step:' + (step.id ?? i) + ':accepted:' + good.id, progress);
+          }
+          if (work.getState().workbenchCompleted) add(prefix + 'workbench:complete', work.getState());
+        }
+
+        var initial = start();
+        var initialCase = initial.getState();
+        probeWorkbench(initial, '');
+        active(spec.cases).forEach(function (item, index) {
+          var id = caseKeyOf(item, index);
+          var work = start();
+          var selected = work.selectCase(id);
+          // A declared case can already be the initial state.
+          if (id !== initialCase.caseId || JSON.stringify(selected) !== JSON.stringify(initialCase)) {
+            probeWorkbench(work, 'case:' + id + ':');
+          }
+        });
+      });
+      return probes;
+    }
+
+    function applyProbeState(input) {
+      var patch = (input && input.state && typeof input.state === 'object') ? input.state : input;
+      if (!patch || typeof patch !== 'object') return getState();
+
+      var targetMode = patch.mode || state.mode;
+      var fresh = createInitialState(spec, targetMode, ml);
+
+      if (patch.params && typeof patch.params === 'object') {
+        Object.assign(fresh.params, cloneVal(patch.params));
+      }
+      if (patch.conds && typeof patch.conds === 'object') {
+        Object.assign(fresh.conds, cloneVal(patch.conds));
+      }
+      if (patch.toggles && typeof patch.toggles === 'object') {
+        Object.assign(fresh.toggles, cloneVal(patch.toggles));
+      }
+      if (patch.stepIndex !== undefined) fresh.stepIndex = patch.stepIndex;
+      if (patch.traceIndex !== undefined) {
+        fresh.traceIndex = normalizeTraceIndex(spec, fresh.mode, patch.traceIndex);
+      }
+      if (patch.caseId !== undefined) fresh.caseId = patch.caseId;
+      else if (patch.caseKey !== undefined) fresh.caseId = patch.caseKey;
+      else fresh.caseId = matchCaseId(spec, fresh.mode, fresh);
+
+      var wb = resetScenarioWorkbench(spec, fresh, ml);
+      var slotSrc = patch.slotChoices || patch.workbenchSlots;
+      if (slotSrc && typeof slotSrc === 'object') {
+        fresh.slotChoices = cloneVal(slotSrc);
+      }
+      if (patch.workbenchChoices && typeof patch.workbenchChoices === 'object') {
+        fresh.workbenchChoices = cloneVal(patch.workbenchChoices);
+      }
+      fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
+      var requestedStep = Number.isInteger(patch.workbenchStep) ? Math.max(0, patch.workbenchStep) : 0;
+      var initialCount = (wb && wb.decisionSteps || []).length;
+      var acceptedCount = Object.keys(fresh.workbenchChoices).length;
+      fresh.workbenchStep = Math.min(requestedStep, Math.max(initialCount, acceptedCount));
+      var conflictSrc = patch.openConflict !== undefined ? patch.openConflict : patch.workbenchConflict;
+      fresh.openConflict = conflictSrc ? cloneVal(conflictSrc) : null;
+      fresh.workbenchCompleted = Boolean(patch.workbenchCompleted);
+      syncLegacyAliases(fresh);
+      wb = resolveWorkbench(spec, getModeObj(spec, fresh.mode), fresh, ml);
+      fresh.slotsReady = computeSlotsReady(wb, fresh.slotChoices);
+      var maxSteps = (wb && Array.isArray(wb.decisionSteps)) ? wb.decisionSteps.length : 0;
+      // A completed view may hide decisions that the learner already accepted.
+      var replayLimit = fresh.workbenchCompleted ? Math.max(maxSteps, acceptedCount) : maxSteps;
+      fresh.workbenchStep = Math.min(requestedStep, replayLimit);
+      if (patch.workbenchCompleted === undefined) {
+        fresh.workbenchCompleted = maxSteps > 0 && fresh.workbenchStep >= maxSteps;
+      }
+
+      if (patch.predict && typeof patch.predict === 'object') {
+        fresh.predict = Object.assign({}, fresh.predict, cloneVal(patch.predict));
+      }
+      if (patch.focusCell !== undefined) {
+        fresh.focusCell = cloneVal(patch.focusCell);
+      }
+      if (patch.theme === 'dark' || patch.theme === 'light') {
+        fresh.theme = patch.theme;
+      } else {
+        fresh.theme = state.theme;
+      }
+      fresh.panels = cloneVal(state.panels);
+      fresh.drawer = state.drawer;
+
+      syncLegacyAliases(fresh);
+      state = fresh;
+      notify();
+      return getState();
+    }
+
+    function subscribe(fn) {
+      if (typeof fn === 'function') listeners.push(fn);
+      return function () {
+        var idx = listeners.indexOf(fn);
+        if (idx !== -1) listeners.splice(idx, 1);
+      };
+    }
+
+    return {
+      getState: getState,
+      getViewModel: getViewModel,
+      setMode: setMode,
+      selectCase: selectCase,
+      setParam: setParam,
+      toggleCond: toggleCond,
+      setTraceIndex: setTraceIndex,
+      setSlot: setSlot,
+      pickChoice: pickChoice,
+      resetWorkbench: resetWorkbench,
+      answerPredict: answerPredict,
+      verifyPredict: verifyPredict,
+      dismissPredict: dismissPredict,
+      focusMatrixCell: focusMatrixCell,
+      setTheme: setTheme,
+      togglePanel: togglePanel,
+      closeDrawer: closeDrawer,
+      setToggle: setToggle,
+      listProbeStates: listProbeStates,
+      applyProbeState: applyProbeState,
+      subscribe: subscribe,
+    };
+  }
+
+  // --- Browser DOM Mounting ---
+
+  function safeStorageGet(key) {
+    try {
+      return globalThis.localStorage ? globalThis.localStorage.getItem(key) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      if (globalThis.localStorage) globalThis.localStorage.setItem(key, val);
+    } catch (_) {
+      // Ignore blocked storage
+    }
+  }
+
+  function detectInitialTheme() {
+    var saved = safeStorageGet('od-theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    try {
+      if (globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+    } catch (_) {
+      // Ignore
+    }
+    return 'light';
+  }
+
+  function texSpan(tex, display) {
+    if (!tex) return '';
+    return '<span class="tex-slot" data-tex="' + escapeHtml(tex) + '"' + (display ? ' data-display="1"' : '') + '></span>';
+  }
+
+  function renderPredictHtml(vm) {
+    var pred = vm.predictConfig;
+    var pst = vm.state.predict;
+    if (!pred || pst.dismissed) return '';
+    var opts = predictionOptions(pred);
+    var html = ['<section class="card predict-card" aria-label="예측하기">'];
+    html.push('<h2 class="card-title predict-prompt">' + escapeHtml(pred.prompt || '예측') + '</h2>');
+    html.push('<div class="predict-options">');
+    for (var i = 0; i < opts.length; i++) {
+      var o = opts[i];
+      var oid = String(predictionId(o, i));
+      var sel = pst.choice != null && String(pst.choice) === oid;
+      html.push(
+        '<button type="button" class="predict-opt' + (sel ? ' is-selected' : '') +
+        '" aria-pressed="' + sel + '" data-action="answer-predict" data-choice="' + escapeHtml(oid) + '">' +
+        escapeHtml(o.label || oid) + '</button>'
+      );
+    }
+    html.push('</div>');
+    html.push('<div class="predict-actions">');
+    html.push('<button type="button" class="btn-primary" data-action="verify-predict"' + (pst.choice == null ? ' disabled' : '') + '>실험에서 확인</button>');
+    html.push('<button type="button" class="btn-ghost" data-action="dismiss-predict">바로 실험하기</button>');
+    html.push('</div>');
+
+    if (pst.verified) {
+      if (Array.isArray(pst.comparison) && pst.comparison.length > 0) {
+        html.push('<div class="predict-compare">');
+        for (var j = 0; j < pst.comparison.length; j++) {
+          var row = pst.comparison[j];
+          html.push(
+            '<div class="predict-compare-row"><span>' + escapeHtml(row.label) +
+            '</span><span>' + escapeHtml(row.before) + ' → ' + escapeHtml(row.after) + '</span></div>'
+          );
+        }
+        html.push('</div>');
+      }
+      if (pred.explain) {
+        html.push('<p style="margin:10px 0 0 0;font-size:14px;">' + escapeHtml(pred.explain) + '</p>');
+      }
+    }
+    html.push('</section>');
+    return html.join('');
+  }
+
+  function renderWorkbenchHtml(vm) {
+    var wb = vm.workbench;
+    if (!wb) return '';
+    var st = vm.state;
+    var html = ['<section class="card workbench-card" aria-label="수식 유도">'];
+    html.push('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">');
+    html.push('<h2 class="card-title" style="margin:0;">' + (wb.setupSlots && wb.setupSlots.slots && wb.setupSlots.slots.length ? '출발식' : '수식 유도') + '</h2>');
+    html.push('<button type="button" class="btn-ghost" data-action="reset-wb">처음부터 다시</button>');
+    html.push('</div>');
+
+    // 0단계 setupSlots
+    if (wb.setupSlots && Array.isArray(wb.setupSlots.slots) && wb.setupSlots.slots.length > 0) {
+      html.push('<div class="wb-slots">');
+      if (wb.setupSlots.templateTex) {
+        var filledTex = wb.setupSlots.templateTex;
+        for (var si = 0; si < wb.setupSlots.slots.length; si++) {
+          var slotObj = wb.setupSlots.slots[si];
+          var chosenId = st.slotChoices[slotObj.id];
+          var chosenOpt = null;
+          var sOpts = Array.isArray(slotObj.options) ? slotObj.options : [];
+          for (var soi = 0; soi < sOpts.length; soi++) {
+            if (sOpts[soi] && sOpts[soi].id === chosenId) {
+              chosenOpt = sOpts[soi];
+              break;
+            }
+          }
+          var rep = chosenOpt && chosenOpt.tex ? chosenOpt.tex : '\\square';
+          filledTex = filledTex.split('\\slot{' + si + '}').join(rep);
+        }
+        html.push('<div class="katex-display">' + texSpan(filledTex, true) + '</div>');
+      }
+
+      for (var sj = 0; sj < wb.setupSlots.slots.length; sj++) {
+        var sl = wb.setupSlots.slots[sj];
+        var conflict = st.openConflict && st.openConflict.slotId === sl.id ? st.openConflict : null;
+        var opts = Array.isArray(sl.options) ? sl.options : [];
+        html.push('<div class="wb-slot-row">');
+        html.push('<span style="font-size:13px;font-weight:600;color:var(--muted);">' + escapeHtml(sl.label || sl.id) + '</span>');
+        for (var ok = 0; ok < opts.length; ok++) {
+          var op = opts[ok];
+          var isSel = st.slotChoices[sl.id] === op.id;
+          var isBad = isSel && op.valid === false;
+          html.push(
+            '<button type="button" class="chip' + (isSel ? ' is-selected' : '') + (isBad ? ' is-invalid' : '') +
+            '" aria-pressed="' + isSel + '"' + (isBad && conflict ? ' aria-describedby="ml-slot-feedback"' : '') +
+            ' data-action="set-slot" data-slot="' + escapeHtml(sl.id) + '" data-opt="' + escapeHtml(op.id) + '">' +
+            escapeHtml(op.label || op.id) + (op.dimLabel ? ' (' + escapeHtml(op.dimLabel) + ')' : '') +
+            '</button>'
+          );
+        }
+        html.push('</div>');
+        if (conflict) {
+          html.push('<div class="conflict-box" id="ml-slot-feedback" role="status">');
+          if (conflict.conflictTex) html.push('<div>' + texSpan(conflict.conflictTex, true) + '</div>');
+          html.push('<div>' + escapeHtml(conflict.reason || '') + '</div></div>');
+        }
+      }
+
+      if (st.slotsReady && wb.setupSlots.readyNote) {
+        html.push('<div style="font-size:13px;color:var(--ok);font-weight:600;">' + escapeHtml(wb.setupSlots.readyNote) + '</div>');
+      }
+      html.push('</div>');
+    }
+
+    // Cumulative derivation for completed steps
+    var dSteps = Array.isArray(wb.decisionSteps) ? wb.decisionSteps : [];
+    if (st.workbenchStep > 0) {
+      html.push('<div class="derivation-list">');
+      for (var di = 0; di < Math.min(st.workbenchStep, dSteps.length); di++) {
+        var prevStep = dSteps[di];
+        var chosenChoiceId = st.workbenchChoices[prevStep.id != null ? prevStep.id : String(di)];
+        var chosenChoice = null;
+        var pChoices = Array.isArray(prevStep.choices) ? prevStep.choices : [];
+        for (var pci = 0; pci < pChoices.length; pci++) {
+          if (pChoices[pci] && (pChoices[pci].id === chosenChoiceId || pChoices[pci].valid === true)) {
+            chosenChoice = pChoices[pci];
+            if (pChoices[pci].id === chosenChoiceId) break;
+          }
+        }
+        html.push('<div class="derivation-item">');
+        html.push('<div style="font-size:12px;font-weight:700;color:var(--ok);">' + escapeHtml(prevStep.goal || ('단계 ' + (di + 1))) + '</div>');
+        if (chosenChoice && chosenChoice.resultTex) {
+          html.push('<div>' + texSpan(chosenChoice.resultTex, true) + '</div>');
+        }
+        if (chosenChoice && chosenChoice.why) {
+          html.push('<div style="font-size:13px;color:var(--muted);">' + escapeHtml(chosenChoice.why) + '</div>');
+        }
+        html.push('</div>');
+      }
+      html.push('</div>');
+    }
+
+    // Active decision step
+    if (st.slotsReady && st.workbenchStep < dSteps.length) {
+      var curStep = dSteps[st.workbenchStep];
+      html.push('<div style="margin-top:8px;">');
+      html.push('<div style="font-size:13px;font-weight:700;color:var(--accent);">' + escapeHtml(curStep.goal || ('단계 ' + (st.workbenchStep + 1))) + '</div>');
+      if (curStep.prompt) html.push('<p style="margin:4px 0 8px 0;">' + escapeHtml(curStep.prompt) + '</p>');
+      html.push('<div class="wb-choices">');
+      var curChoices = Array.isArray(curStep.choices) ? curStep.choices : [];
+      for (var ci = 0; ci < curChoices.length; ci++) {
+        var ch = curChoices[ci];
+        html.push(
+          '<button type="button" class="choice-card" data-action="pick-choice" data-step="' + st.workbenchStep +
+          '" data-choice="' + escapeHtml(ch.id) + '">' + escapeHtml(ch.label || ch.id) + '</button>'
+        );
+      }
+      html.push('</div>');
+      if (st.openConflict && !st.openConflict.slotId) {
+        html.push('<div class="conflict-box" role="status">');
+        if (st.openConflict.conflictTex) html.push('<div>' + texSpan(st.openConflict.conflictTex, true) + '</div>');
+        html.push('<div>' + escapeHtml(st.openConflict.reason || '') + '</div></div>');
+      }
+      html.push('</div>');
+    } else if (st.slotsReady && st.workbenchStep >= dSteps.length && wb.verifyNote) {
+      html.push('<div class="verify-box"><div style="font-size:13px;font-weight:700;color:var(--ok);margin-bottom:4px;">검산 완료</div>');
+      html.push('<div>' + texSpan(wb.verifyNote, true) + '</div></div>');
+    }
+
+    html.push('</section>');
+    return html.join('');
+  }
+
+  function renderBreakerHtml(vm) {
+    var res = vm.result || {};
+    var html = [];
+    if (Array.isArray(res.eqChain) && res.eqChain.length > 0) {
+      html.push('<section class="card" aria-label="조건 연동 등호 체인">');
+      html.push('<h2 class="card-title">등호 사슬 점검</h2>');
+      html.push('<div class="eq-chain">');
+      for (var i = 0; i < res.eqChain.length; i++) {
+        var row = res.eqChain[i];
+        var broken = row && row.valid === false;
+        var rel = broken ? (row.brokenRel || '\\neq') : (row.rel || '=');
+        var expr = (row.lhs || '') + ' ' + rel + ' ' + (row.rhs || '');
+        html.push('<div class="eq-row' + (broken ? ' is-broken' : '') + '">');
+        if (broken) {
+          html.push('<div class="broken-equation">' + texSpan(row.lhs) + '<span class="broken-relation">' +
+            texSpan(rel) + '</span>' + texSpan(row.rhs) + '</div>');
+        } else {
+          html.push('<div>' + texSpan(expr, true) + '</div>');
+        }
+        if (broken && row.brokenReason) {
+          html.push('<div class="eq-broken-reason">' + escapeHtml(row.brokenReason) + '</div>');
+        }
+        html.push('</div>');
+      }
+      html.push('</div></section>');
+    }
+
+    if (res.counterexample && typeof res.counterexample === 'object') {
+      var ce = res.counterexample;
+      html.push('<section class="card counterexample-card" aria-label="최소 반례">');
+      html.push('<h2 class="card-title" style="color:var(--danger);">' + escapeHtml(ce.title || '최소 반례') + '</h2>');
+      if (ce.matrixTex) html.push('<div>' + texSpan(ce.matrixTex, true) + '</div>');
+      if (ce.checkTex) html.push('<div>' + texSpan(ce.checkTex, true) + '</div>');
+      if (ce.takeaway) html.push('<p style="margin:6px 0 0 0;font-size:14px;">' + escapeHtml(ce.takeaway) + '</p>');
+      html.push('</section>');
+    }
+
+    if (Array.isArray(res.branchTree) && res.branchTree.length > 0) {
+      html.push('<section class="card" aria-label="판정 분기">');
+      html.push('<h2 class="card-title">판정 분기</h2>');
+      html.push('<div class="branch-tree">');
+      for (var b = 0; b < res.branchTree.length; b++) {
+        var node = res.branchTree[b];
+        html.push(
+          '<div class="branch-node' + (node.active ? ' is-active' : '') + '">' +
+          '<strong>' + escapeHtml(node.label || '') + '</strong>' +
+          (node.detail ? '<div style="font-size:13px;color:var(--muted);">' + escapeHtml(node.detail) + '</div>' : '') +
+          '</div>'
+        );
+      }
+      html.push('</div></section>');
+    }
+    return html.join('');
+  }
+
+  function renderTunerHtml(vm) {
+    var res = vm.result || {};
+    var invs = Array.isArray(res.invariants) ? res.invariants : [];
+    var tgts = Array.isArray(res.targets) ? res.targets : [];
+    if (invs.length === 0 && tgts.length === 0) return '';
+
+    var html = ['<section class="tuner-split" aria-label="불변량과 목표">'];
+    if (invs.length) html.push('<div class="card"><h2 class="card-title">불변량</h2>');
+    for (var i = 0; i < invs.length; i++) {
+      var inv = invs[i];
+      var ok = inv && inv.ok !== false;
+      html.push(
+        '<div class="status-item"><span>' + escapeHtml(inv.label || inv.id || '') +
+        '</span><span class="status-pill ' + (ok ? 'is-ok' : 'is-bad') + '">' +
+        (ok ? '유지됨' : '깨짐') + '</span></div>'
+      );
+    }
+    if (invs.length) html.push('</div>');
+
+    if (tgts.length) html.push('<div class="card"><h2 class="card-title">조율 목표</h2>');
+    for (var j = 0; j < tgts.length; j++) {
+      var tgt = tgts[j];
+      var ach = tgt && tgt.achieved === true;
+      html.push(
+        '<div class="status-item"><span>' + escapeHtml(tgt.label || tgt.id || '') +
+        '</span><span class="status-pill ' + (ach ? 'is-ok' : 'is-pending') + '">' +
+        (ach ? '달성' : '미달성') + '</span></div>'
+      );
+    }
+    if (tgts.length) html.push('</div>');
+    html.push('</section>');
+    return html.join('');
+  }
+
+  function renderTraceStepsHtml(vm) {
+    var steps = vm.traceSteps || [];
+    if (steps.length === 0) return '';
+    var idx = vm.state.traceIndex;
+    var html = ['<section class="card"><h2 class="card-title">단계</h2><div class="trace-steps">'];
+    for (var i = 0; i < steps.length; i++) {
+      html.push(
+        '<button type="button" class="trace-step' + (i === idx ? ' is-active' : '') +
+        '" aria-current="' + (i === idx ? 'step' : 'false') + '" data-action="trace-step" data-idx="' + i +
+        '"><span class="step-number">' + (i + 1) + '</span><span class="step-label">' + escapeHtml(steps[i].label || '단계 ' + (i + 1)) + '</span></button>'
+      );
+    }
+    html.push('</div></section>');
+    return html.join('');
+  }
+
+  function renderTraceBarHtml(vm) {
+    var steps = vm.traceSteps || [];
+    if (!steps.length) return '';
+    var idx = vm.state.traceIndex;
+    return '<nav class="trace-bar" aria-label="반복 단계 이동">' +
+      '<button type="button" class="trace-prev" data-action="trace-prev" aria-label="이전 단계"' + (idx === 0 ? ' disabled' : '') +
+      '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>' +
+      '<span class="trace-position" aria-live="polite">' + (idx + 1) + '/' + steps.length + ' · ' + escapeHtml(steps[idx].label || '단계 ' + (idx + 1)) + '</span>' +
+      '<button type="button" class="trace-next" data-action="trace-next" aria-label="다음 단계"' + (idx === steps.length - 1 ? ' disabled' : '') +
+      '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></nav>';
+  }
+
+  function renderMatrixViewHtml(matrixView, state) {
+    if (!matrixView || !Array.isArray(matrixView.data) || matrixView.data.length === 0) return '';
+    var rows = matrixView.data.length;
+    var cols = Array.isArray(matrixView.data[0]) ? matrixView.data[0].length : 0;
+    var mid = matrixView.id || 'main';
+    var showDim = state.toggles && state.toggles.dimBadge !== false;
+    var focus = state.focusCell;
+
+    var html = ['<section class="card matrix-card" aria-label="행렬 보기">'];
+    html.push('<div class="matrix-head">');
+    html.push('<h2 class="card-title" style="margin:0;">' + escapeHtml(matrixView.title || '행렬') + '</h2>');
+    if (showDim) {
+      html.push('<span class="dim-chip">' + rows + ' × ' + cols + '</span>');
+    }
+    html.push('</div>');
+    html.push('<div class="matrix-scroll"><table class="matrix-table"><tbody>');
+    for (var r = 0; r < rows; r++) {
+      html.push('<tr>');
+      var rowArr = matrixView.data[r] || [];
+      for (var c = 0; c < rowArr.length; c++) {
+        var val = rowArr[c];
+        var text = typeof val === 'number' && Number.isFinite(val) ? fmtTick(val) : String(val == null ? '' : val);
+        var isFocus = focus && focus.row === r && focus.col === c && focus.matrixId === mid;
+        html.push(
+          '<td><button type="button" class="matrix-cell' + (isFocus ? ' is-focus' : '') +
+          '" data-action="focus-cell" data-row="' + r + '" data-col="' + c + '" data-mid="' + escapeHtml(mid) + '">' +
+          escapeHtml(text) + '</button></td>'
+        );
+      }
+      html.push('</tr>');
+    }
+    html.push('</tbody></table></div></section>');
+    return html.join('');
+  }
+
+  function renderChangesHtml(vm) {
+    var changes = vm.result && Array.isArray(vm.result.changes) ? vm.result.changes : [];
+    if (changes.length === 0) return '';
+    var html = ['<section class="card" aria-label="변수 변화">'];
+    html.push('<h2 class="card-title">변수 변화</h2>');
+    for (var i = 0; i < changes.length; i++) {
+      var ch = changes[i];
+      var isFrozen = ch && ch.frozen === true;
+      html.push('<div class="change-row' + (isFrozen ? '' : ' is-updated') + '">');
+      html.push(
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+        '<strong>' + escapeHtml(ch.label || ch.id || '') + '</strong>' +
+        '<span class="status-pill ' + (isFrozen ? 'is-pending' : 'is-ok') + '">' + (isFrozen ? '고정' : '갱신') + '</span></div>'
+      );
+      if (isFrozen) {
+        html.push('<div class="change-val">' + escapeHtml(ch.after != null ? ch.after : ch.before) + '</div>');
+      } else {
+        html.push('<div class="change-val">' + escapeHtml(ch.before) + ' → ' + escapeHtml(ch.after) + '</div>');
+      }
+      html.push('</div>');
+    }
+    html.push('</section>');
+    return html.join('');
+  }
+
+  function mountMLLab(spec, rootEl, opts) {
+    var container = rootEl || (typeof document !== 'undefined' ? document.getElementById('ml-lab-root') : null);
+    if (!container) throw new Error('mountMLLab requires a valid rootEl');
+
+    var initialTheme = (opts && opts.theme) || detectInitialTheme();
+    var ctrl = createLabController(spec, Object.assign({}, opts || {}, { theme: initialTheme, isDesktop: isDesktopViewport }));
+
+    function applyThemeDom(theme) {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+      safeStorageSet('od-theme', theme);
+    }
+
+    applyThemeDom(initialTheme);
+
+    function isDesktopViewport() {
+      try {
+        return typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+      } catch (_) {
+        return true;
+      }
+    }
+
+    function renderMath(el) {
+      if (typeof globalThis.katex !== 'undefined' && globalThis.katex && typeof globalThis.katex.render === 'function') {
+        var slots = el.querySelectorAll('[data-tex]');
+        for (var i = 0; i < slots.length; i++) {
+          var node = slots[i];
+          var tex = node.getAttribute('data-tex') || '';
+          var display = node.getAttribute('data-display') === '1';
+          try {
+            globalThis.katex.render(tex, node, { displayMode: display, throwOnError: false });
+          } catch (_) {
+            node.textContent = tex;
+          }
+        }
+      }
+      if (typeof globalThis.renderMathInElement === 'function') {
+        try {
+          globalThis.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+            ],
+            throwOnError: false,
+          });
+        } catch (_) {
+          // Ignore
+        }
+      }
+    }
+
+    var liveSlider = null;
+    var app, header, stage, panels = {}, handles = {};
+    var sides = ['left', 'right'];
+    var previousMarkup = {};
+    var desktop = isDesktopViewport();
+    var activeDrawer = 'none';
+    var limits = {left: [220, 480], right: [280, 720]};
+    var widthKey = 'ml-interactive-panel-widths';
+    var widths = {};
+    var drag = null;
+    try {
+      var saved = JSON.parse(safeStorageGet(widthKey));
+      sides.forEach(function (side) {
+        var width = saved && saved[side];
+        if (Number.isFinite(width) && width >= limits[side][0] && width <= limits[side][1]) widths[side] = width;
+      });
+    } catch (_) { /* Storage can contain older or incomplete preferences. */ }
+
+    function panelMarkup(side) {
+      var label = side === 'left' ? '조작' : '설명';
+      return '<aside class="panel-' + side + '" id="ml-panel-' + side + '" aria-label="' + label + '">' +
+        '<div class="panel-resize" data-side="' + side + '" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="ml-panel-' + side +
+        '" aria-label="' + label + ' 패널 너비 조절" title="좌우 화살표로 조절 · Home 또는 두 번 클릭으로 기본 너비"></div>' +
+        '<div class="panel-inner"><div class="drawer-close-row"><strong>' + label + '</strong>' +
+        '<button type="button" data-action="close-drawer" data-side="' + side + '">닫기</button></div>' +
+        '<div class="panel-content"></div></div></aside>';
+    }
+
+    container.innerHTML = '<div class="lab-app"><header class="lab-header"></header><div class="lab-shell">' +
+      panelMarkup('left') + '<main class="stage" id="ml-stage" tabindex="-1"></main>' + panelMarkup('right') +
+      '</div><div class="drawer-backdrop" data-action="close-drawer" aria-hidden="true"></div></div>';
+    app = container.querySelector('.lab-app');
+    header = app.querySelector('.lab-header');
+    stage = app.querySelector('.stage');
+    sides.forEach(function (side) {
+      panels[side] = app.querySelector('.panel-' + side);
+      handles[side] = panels[side].querySelector('.panel-resize');
+    });
+
+    function panelButton(side, st) {
+      var left = side === 'left', label = left ? '조작' : '설명';
+      var open = desktop ? st.panels[side] : st.drawer === side;
+      var x = left ? 3 : 15, edge = left ? 9 : 15;
+      return '<button type="button" class="drawer-toggle" data-action="toggle-panel" data-side="' + side +
+        '" aria-label="' + label + ' 패널" aria-controls="ml-panel-' + side + '" aria-expanded="' + open + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="' + x + '" y="4" width="6" height="16" rx="1"/>' +
+        '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M' + edge + ' 4v16"/></svg><span>' + label + '</span></button>';
+    }
+
+    function sizePanels(changingSide) {
+      if (!desktop) return;
+      var available = app.clientWidth;
+      var preferred = {
+        left: widths.left ?? Math.min(320, Math.max(260, window.innerWidth * .2)),
+        right: widths.right ?? Math.min(400, Math.max(320, window.innerWidth * .24)),
+      };
+      var open = ctrl.getState().panels;
+      var fitted = Object.assign({}, preferred);
+      // Shrink the changed side first. On a narrow desktop both defaults can fit.
+      var first = changingSide || (widths.left == null ? 'right' : 'left');
+      var other = first === 'left' ? 'right' : 'left';
+      [first, other].forEach(function (side) {
+        var opposite = side === 'left' ? 'right' : 'left';
+        var remaining = available - 400 - (open[opposite] ? fitted[opposite] : 0);
+        fitted[side] = Math.round(Math.max(limits[side][0], Math.min(fitted[side], remaining)));
+      });
+      sides.forEach(function (side) {
+        var opposite = side === 'left' ? 'right' : 'left';
+        var max = Math.min(limits[side][1], available - 400 - (open[opposite] ? fitted[opposite] : 0));
+        var property = side === 'left' ? '--pl-user' : '--pr-user';
+        if (widths[side] != null || fitted[side] !== Math.round(preferred[side])) app.style.setProperty(property, fitted[side] + 'px');
+        else app.style.removeProperty(property);
+        var handle = handles[side];
+        handle.setAttribute('aria-valuemin', limits[side][0]);
+        handle.setAttribute('aria-valuemax', Math.max(limits[side][0], Math.floor(max)));
+        handle.setAttribute('aria-valuenow', fitted[side]);
+      });
+    }
+
+    function changeWidth(side, value, save) {
+      if (value == null) delete widths[side];
+      else widths[side] = Math.round(Math.max(limits[side][0], Math.min(value, Number(handles[side].getAttribute('aria-valuemax')))));
+      sizePanels(side);
+      if (save) safeStorageSet(widthKey, JSON.stringify(widths));
+    }
+
+    function writeRegion(name, el, html) {
+      if (previousMarkup[name] === html) return;
+      previousMarkup[name] = html;
+      if (name === 'left' && liveSlider && el.contains(liveSlider)) {
+        // A range must stay connected while the pointer is captured. Its case can still change.
+        var next = document.createElement('template');
+        next.innerHTML = html;
+        var select = el.querySelector('.case-select');
+        if (select) select.replaceWith(next.content.querySelector('.case-select'));
+        liveSlider.parentElement.querySelector('.param-val').textContent = fmtTick(liveSlider.valueAsNumber);
+        return;
+      }
+      var scroller = el.closest('.panel-inner') || el;
+      var top = scroller.scrollTop, left = scroller.scrollLeft;
+      el.innerHTML = html;
+      renderMath(el);
+      scroller.scrollTop = top;
+      scroller.scrollLeft = left;
+    }
+
+    function render() {
+      var vm = ctrl.getViewModel();
+      var st = vm.state;
+      var res = vm.result || {};
+      applyThemeDom(st.theme);
+
+      var previous = document.activeElement;
+      var focused = previous && container.contains(previous) && previous.matches('[data-action]');
+      var wasDrawer = activeDrawer;
+      activeDrawer = desktop ? 'none' : st.drawer;
+      app.dataset.drawer = activeDrawer;
+      header.inert = stage.inert = activeDrawer !== 'none';
+      sides.forEach(function (side) {
+        app.classList.toggle('is-' + side + '-closed', !st.panels[side]);
+        panels[side].inert = desktop ? !st.panels[side] : activeDrawer !== side;
+        if (activeDrawer === side) {
+          panels[side].setAttribute('role', 'dialog');
+          panels[side].setAttribute('aria-modal', 'true');
+        } else {
+          panels[side].removeAttribute('role');
+          panels[side].removeAttribute('aria-modal');
+        }
+      });
+      var out = [];
+      out.push(panelButton('left', st));
+      out.push('<h1 class="lab-title">' + escapeHtml(spec.title || '') + '</h1>');
+
+      if (vm.modes.length > 1) {
+        out.push('<div class="mode-seg" role="tablist" aria-label="모드 선택">');
+        for (var mi = 0; mi < vm.modes.length; mi++) {
+          var m = vm.modes[mi];
+          var active = m.key === st.mode;
+          out.push(
+            '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') +
+            '" class="seg-btn' + (active ? ' is-active' : '') +
+            '" tabindex="' + (active ? '0' : '-1') + '" aria-controls="ml-stage" data-action="set-mode" data-mode="' + escapeHtml(m.key) + '">' + escapeHtml(m.label) + '</button>'
+          );
+        }
+        out.push('</div>');
+      }
+
+      var themeLabel = st.theme === 'dark' ? '밝은 테마로 전환' : '어두운 테마로 전환';
+      var themeIcon = st.theme === 'dark'
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
+        : '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+      out.push('<button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="' + themeLabel +
+        '" title="' + themeLabel + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + themeIcon + '</svg></button>');
+      out.push(panelButton('right', st));
+      writeRegion('header', header, out.join(''));
+      out = [];
+
+      if (vm.cases.length > 0) {
+        out.push('<section class="card"><h2 class="card-title"><label for="ml-lab-case">사례</label></h2>');
+        out.push('<select id="ml-lab-case" class="case-select" data-action="select-case">');
+        for (var ci = 0; ci < vm.cases.length; ci++) {
+          var c = vm.cases[ci];
+          var cid = caseKeyOf(c, ci);
+          out.push(
+            '<option value="' + escapeHtml(cid) + '"' + (vm.selectedCaseId === cid ? ' selected' : '') + '>' +
+            escapeHtml(c.label || cid) + '</option>'
+          );
+        }
+        if (vm.selectedCaseId === CUSTOM_CASE_ID) {
+          out.push('<option value="' + CUSTOM_CASE_ID + '" selected>' + CUSTOM_CASE_LABEL + '</option>');
+        }
+        out.push('</select></section>');
+      }
+
+      if (vm.params.length > 0) {
+        out.push('<section class="card"><h2 class="card-title">파라미터</h2>');
+        for (var pi = 0; pi < vm.params.length; pi++) {
+          var p = vm.params[pi];
+          var val = st.params[p.key];
+          out.push('<div class="param-row">');
+          out.push('<div class="param-head"><label for="param-' + escapeHtml(p.key) + '">' + escapeHtml(p.label || p.key) + '</label><span class="param-val">' + escapeHtml(fmtTick(val)) + '</span></div>');
+          out.push(
+            '<input id="param-' + escapeHtml(p.key) + '" class="param-slider" type="range" data-action="set-param" data-key="' +
+            escapeHtml(p.key) + '" min="' + escapeHtml(p.min != null ? p.min : 0) +
+            '" max="' + escapeHtml(p.max != null ? p.max : 10) +
+            '" step="' + escapeHtml(p.step != null ? p.step : 0.1) +
+            '" value="' + escapeHtml(val) + '">'
+          );
+          out.push('</div>');
+        }
+        out.push('</section>');
+      }
+
+      if (vm.conds.length > 0) {
+        out.push('<section class="card"><h2 class="card-title">전제 조건</h2><div style="display:flex;flex-direction:column;gap:8px;">');
+        for (var coi = 0; coi < vm.conds.length; coi++) {
+          var cond = vm.conds[coi];
+          var on = Boolean(st.conds[cond.key]);
+          out.push(
+            '<button type="button" class="cond-toggle" aria-pressed="' + (on ? 'true' : 'false') +
+            '" data-action="toggle-cond" data-key="' + escapeHtml(cond.key) + '">' +
+            '<span>' + escapeHtml(cond.label || cond.key) + '</span>' +
+            '<span class="cond-badge ' + (on ? 'is-on' : 'is-off') + '">' + (on ? '유지' : '깨짐') + '</span></button>'
+          );
+        }
+        out.push('</div></section>');
+      }
+
+      if (vm.archetype === 'trace') out.push(renderTraceStepsHtml(vm));
+      writeRegion('left', panels.left.querySelector('.panel-content'), out.join(''));
+      out = [];
+
+      if (vm.archetype === 'workbench') out.push(renderWorkbenchHtml(vm));
+      if (vm.archetype === 'breaker') out.push(renderBreakerHtml(vm));
+
+      // Shared stage visuals (plot2d + matrixView)
+      var stageObj = res.stage || {};
+      var hasPlot = Boolean(stageObj.plot2d || stageObj.svg);
+      var hasMatrix = Boolean(stageObj.matrixView && Array.isArray(stageObj.matrixView.data) && stageObj.matrixView.data.length > 0);
+      if (hasPlot || hasMatrix) {
+        out.push('<div class="stage-visuals' + (hasPlot && hasMatrix ? ' has-both' : '') + '">');
+        if (hasPlot) {
+          out.push('<section class="card plot2d-wrap" aria-label="시각화">');
+          out.push(stageObj.plot2d ? renderPlot2dSvg(stageObj.plot2d) : stageObj.svg);
+          out.push('</section>');
+        }
+        if (hasMatrix) {
+          out.push(renderMatrixViewHtml(stageObj.matrixView, st));
+        }
+        out.push('</div>');
+      }
+
+      if (vm.archetype === 'tuner') out.push(renderTunerHtml(vm));
+      if (vm.archetype === 'trace') out.push(renderTraceBarHtml(vm));
+      writeRegion('stage', stage, out.join(''));
+      out = [];
+      if (Array.isArray(res.tiles) && res.tiles.length > 0) {
+        out.push('<div class="tiles-grid" aria-label="결과">');
+        for (var ti = 0; ti < res.tiles.length; ti++) {
+          var tile = res.tiles[ti];
+          var tVal = typeof tile.val === 'number' && Number.isFinite(tile.val) ? fmtTick(tile.val) : String(tile.val == null ? '' : tile.val);
+          out.push('<div class="tile"><div class="tile-val">' + escapeHtml(tVal) + '</div><div class="tile-label">' + escapeHtml(tile.label || tile.id || '') + '</div></div>');
+        }
+        out.push('</div>');
+      }
+      if (res.formula) {
+        out.push('<section class="card lab-formula" aria-label="현재 단계의 식">' + texSpan(res.formula, true) + '</section>');
+      }
+      if (vm.archetype === 'workbench' && vm.workbench && vm.workbench.problemCue) {
+        out.push('<p class="card lab-explanation">' + escapeHtml(vm.workbench.problemCue) + '</p>');
+      }
+      if (res.summary) out.push('<p class="card lab-explanation">' + escapeHtml(res.summary) + '</p>');
+      out.push(renderChangesHtml(vm));
+      out.push(renderPredictHtml(vm));
+      writeRegion('right', panels.right.querySelector('.panel-content'), out.join(''));
+      sizePanels();
+      if (activeDrawer !== wasDrawer) {
+        var destination = activeDrawer === 'none'
+          ? header.querySelector('[data-action="toggle-panel"][data-side="' + wasDrawer + '"]')
+          : panels[activeDrawer].querySelector('[data-action="close-drawer"]');
+        destination.focus({preventScroll: true});
+      } else if (focused && !previous.isConnected) {
+        var selector = Array.from(previous.attributes)
+          .filter(function (attr) { return attr.name.startsWith('data-'); })
+          .map(function (attr) { return '[' + attr.name + '=' + CSS.escape(attr.value) + ']'; })
+          .join('');
+        var replacement = container.querySelector(selector);
+        if (!replacement && previous.dataset.action === 'pick-choice') {
+          replacement = container.querySelector('[data-action="pick-choice"]') || container.querySelector('[data-action="reset-wb"]');
+        }
+        if ((!replacement || replacement.disabled) && previous.closest('.trace-bar')) replacement = stage.querySelector('.trace-bar button:not(:disabled)');
+        if (!replacement && previous.dataset.action === 'dismiss-predict') replacement = activeDrawer === 'right' ? panels.right.querySelector('[data-action="close-drawer"]') : header.querySelector('[data-side="right"]');
+        if (replacement && !replacement.disabled && !replacement.closest('[inert]')) replacement.focus({ preventScroll: true });
+      }
+    }
+
+    function onClick(ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+      if (!target) return;
+      var action = target.getAttribute('data-action');
+      if (action === 'set-mode') {
+        ctrl.setMode(target.getAttribute('data-mode'));
+      } else if (action === 'toggle-cond') {
+        ctrl.toggleCond(target.getAttribute('data-key'));
+      } else if (action === 'set-slot') {
+        ctrl.setSlot(target.getAttribute('data-slot'), target.getAttribute('data-opt'));
+      } else if (action === 'pick-choice') {
+        ctrl.pickChoice(Number(target.getAttribute('data-step')), target.getAttribute('data-choice'));
+      } else if (action === 'reset-wb') {
+        ctrl.resetWorkbench();
+      } else if (action === 'answer-predict') {
+        ctrl.answerPredict(target.getAttribute('data-choice'));
+      } else if (action === 'verify-predict') {
+        ctrl.verifyPredict();
+      } else if (action === 'dismiss-predict') {
+        ctrl.dismissPredict();
+      } else if (action === 'trace-step') {
+        ctrl.setTraceIndex(Number(target.getAttribute('data-idx')));
+      } else if (action === 'trace-prev') {
+        ctrl.setTraceIndex(ctrl.getState().traceIndex - 1);
+      } else if (action === 'trace-next') {
+        ctrl.setTraceIndex(ctrl.getState().traceIndex + 1);
+      } else if (action === 'focus-cell') {
+        ctrl.focusMatrixCell(
+          Number(target.getAttribute('data-row')),
+          Number(target.getAttribute('data-col')),
+          target.getAttribute('data-mid')
+        );
+      } else if (action === 'toggle-theme') {
+        ctrl.setTheme(ctrl.getState().theme === 'dark' ? 'light' : 'dark');
+      } else if (action === 'toggle-panel') {
+        ctrl.togglePanel(target.getAttribute('data-side'));
+      } else if (action === 'close-drawer') {
+        ctrl.closeDrawer();
+      }
+    }
+
+    function onChange(ev) {
+      var target = ev.target;
+      if (!target || !target.getAttribute) return;
+      var action = target.getAttribute('data-action');
+      if (action === 'select-case') {
+        ctrl.selectCase(target.value);
+      }
+    }
+
+    function onInput(ev) {
+      var target = ev.target;
+      if (!target || !target.getAttribute) return;
+      if (target.getAttribute('data-action') === 'set-param') {
+        liveSlider = target;
+        try {
+          ctrl.setParam(target.getAttribute('data-key'), Number(target.value));
+        } finally {
+          liveSlider = null;
+        }
+      }
+    }
+
+    function onPointerDown(ev) {
+      var handle = ev.target.closest('.panel-resize');
+      if (!desktop || !handle || ev.button !== 0 || drag) return;
+      var side = handle.dataset.side;
+      ev.preventDefault();
+      handle.focus({preventScroll: true});
+      drag = {side: side, x: ev.clientX, width: panels[side].getBoundingClientRect().width, pointer: ev.pointerId};
+      app.classList.add('is-resizing');
+      handle.setPointerCapture(ev.pointerId);
+    }
+
+    function onPointerMove(ev) {
+      if (!drag || drag.pointer !== ev.pointerId) return;
+      var delta = (ev.clientX - drag.x) * (drag.side === 'left' ? 1 : -1);
+      changeWidth(drag.side, drag.width + delta, false);
+    }
+
+    function endDrag(ev) {
+      if (!drag || (ev && ev.pointerId !== drag.pointer)) return;
+      var handle = handles[drag.side], pointer = drag.pointer;
+      drag = null;
+      app.classList.remove('is-resizing');
+      if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
+      safeStorageSet(widthKey, JSON.stringify(widths));
+    }
+
+    function onDoubleClick(ev) {
+      var handle = ev.target.closest('.panel-resize');
+      if (desktop && handle) changeWidth(handle.dataset.side, null, true);
+    }
+
+    function onKeyDown(ev) {
+      if (activeDrawer !== 'none') {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          ctrl.closeDrawer();
+        } else if (ev.key === 'Tab') {
+          var stops = Array.from(panels[activeDrawer].querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]'))
+            .filter(function (el) { return el.getClientRects().length && el.tabIndex >= 0; });
+          var first = stops[0], last = stops[stops.length - 1];
+          if (first && ((ev.shiftKey && document.activeElement === first) || (!ev.shiftKey && document.activeElement === last))) {
+            ev.preventDefault();
+            (ev.shiftKey ? last : first).focus();
+          }
+        }
+      }
+      if (!ev.target.closest || !container.contains(ev.target)) return;
+      var tab = ev.target.closest('[role="tab"]');
+      if (tab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) {
+        var tabs = Array.from(tab.parentElement.querySelectorAll('[role="tab"]'));
+        var index = tabs.indexOf(tab);
+        if (ev.key === 'Home') index = 0;
+        else if (ev.key === 'End') index = tabs.length - 1;
+        else index = (index + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        ev.preventDefault();
+        ctrl.setMode(tabs[index].dataset.mode);
+        header.querySelector('[aria-selected="true"]').focus();
+        return;
+      }
+      var handle = ev.target.closest('.panel-resize');
+      if (!desktop || !handle) return;
+      var side = handle.dataset.side;
+      if (ev.key === 'Home') {
+        ev.preventDefault();
+        changeWidth(side, null, true);
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        var step = ev.shiftKey ? 64 : 16;
+        var direction = (ev.key === 'ArrowRight' ? 1 : -1) * (side === 'left' ? 1 : -1);
+        changeWidth(side, Number(handle.getAttribute('aria-valuenow')) + step * direction, true);
+      }
+    }
+
+    function onResize() {
+      var next = isDesktopViewport();
+      if (desktop === next) { sizePanels(); return; }
+      endDrag();
+      desktop = next;
+      ctrl.closeDrawer();
+    }
+
+    var unsub = ctrl.subscribe(render);
+    container.addEventListener('click', onClick);
+    container.addEventListener('change', onChange);
+    container.addEventListener('input', onInput);
+    container.addEventListener('pointerdown', onPointerDown);
+    container.addEventListener('pointermove', onPointerMove);
+    container.addEventListener('pointerup', endDrag);
+    container.addEventListener('pointercancel', endDrag);
+    container.addEventListener('lostpointercapture', endDrag);
+    container.addEventListener('dblclick', onDoubleClick);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('resize', onResize);
+    }
+
+    render();
+
+    function destroy() {
+      unsub();
+      container.removeEventListener('click', onClick);
+      container.removeEventListener('change', onChange);
+      container.removeEventListener('input', onInput);
+      endDrag();
+      container.removeEventListener('pointerdown', onPointerDown);
+      container.removeEventListener('pointermove', onPointerMove);
+      container.removeEventListener('pointerup', endDrag);
+      container.removeEventListener('pointercancel', endDrag);
+      container.removeEventListener('lostpointercapture', endDrag);
+      container.removeEventListener('dblclick', onDoubleClick);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('resize', onResize);
+        if (window.__ML_LAB__ === api) {
+          delete window.__ML_LAB__;
+        }
+      }
+      container.innerHTML = '';
+    }
+
+    var api = {
+      getState: ctrl.getState,
+      setMode: ctrl.setMode,
+      selectCase: ctrl.selectCase,
+      setParam: ctrl.setParam,
+      toggleCond: ctrl.toggleCond,
+      setTraceIndex: ctrl.setTraceIndex,
+      setSlot: ctrl.setSlot,
+      pickChoice: ctrl.pickChoice,
+      resetWorkbench: ctrl.resetWorkbench,
+      answerPredict: ctrl.answerPredict,
+      verifyPredict: ctrl.verifyPredict,
+      dismissPredict: ctrl.dismissPredict,
+      focusMatrixCell: ctrl.focusMatrixCell,
+      setTheme: ctrl.setTheme,
+      togglePanel: ctrl.togglePanel,
+      closeDrawer: ctrl.closeDrawer,
+      listProbeStates: ctrl.listProbeStates,
+      applyProbeState: ctrl.applyProbeState,
+      destroy: destroy,
+    };
+
+    if (typeof window !== 'undefined') {
+      window.__ML_LAB__ = api;
+    }
+
+    return api;
+  }
+
+  return {
+    createLabController: createLabController,
+    resolveWorkbench: resolveWorkbench,
+    getPredictConfig: getPredictConfig,
+    renderPlot2dSvg: renderPlot2dSvg,
+    mountMLLab: mountMLLab,
+  };
+});
+
+(function () {
+  const lab = { exports: {} };
+  const load = new Function("exports", "module", "// 1207 TA Practice PCA Drill #2 (pp. 13-17) & Drill #3 (pp. 20-21):\n// MNIST Encoder & Decoder, Why No S2 Standardization, M Tradeoff (J_M = sum discarded lambdas), and 2D Digit 0/1 Separation.\n\n// Exact TA slide 20 monotonic J_M checkpoints (M = 0, 10, ..., 200) matching M=10,30,50,70,90 to 4 decimals\nconst MNIST_J_BY_10 = {\n  0: 52.717, 10: 26.9873, 20: 20.5652, 30: 14.2071, 40: 11.7139, 50: 9.2455,\n  60: 7.9386, 70: 6.6447, 80: 5.8543, 90: 5.0717, 100: 4.7687, 110: 4.4688,\n  120: 4.1718, 130: 3.8778, 140: 3.5867, 150: 3.2985, 160: 3.0132, 170: 2.7307,\n  180: 2.451, 190: 2.1741, 200: 1.9,\n};\n\n// Exact mental-math 10x10 patch block spectrum (D=100, 20 border pixels always 0 => rank \u003c= 80, tr(S) = 10.0)\n// Block sums per 10 dims: [4.0, 2.0, 1.5, 1.0, 0.5, 0.4, 0.3, 0.3, 0, 0]\nconst PATCH_J_BY_10 = {\n  0: 10.0, 10: 6.0, 20: 4.0, 30: 2.5, 40: 1.5, 50: 1.0,\n  60: 0.6, 70: 0.3, 80: 0.0, 90: 0.0, 100: 0.0,\n};\n\n// Representative 2D (z1, z2) clouds for Digits 0 vs 1 (matching Slide 21 separation along z1)\nconst PATCH_2D_0 = [\n  [-2.6, 0.8], [-2.2, 0.2], [-2.4, -0.5], [-1.9, 1.1], [-1.7, -0.9], [-2.0, 0.6], [-2.5, -0.1], [-1.6, 0.3],\n];\nconst PATCH_2D_1 = [\n  [1.8, 0.6], [2.1, -0.4], [2.4, 0.1], [1.9, -1.0], [2.3, 0.9], [2.0, -0.2], [2.5, -0.7], [1.7, 0.2],\n];\n\nconst MNIST_2D_0 = [\n  [-6.2, 0.6], [-5.4, -0.4], [-4.8, 1.2], [-4.3, -1.1], [-3.8, 0.3], [-5.1, -1.8],\n  [-3.2, 1.5], [-4.6, -0.2], [-5.9, 1.0], [-2.8, -0.9], [-4.0, 0.8], [-3.5, -1.5],\n];\nconst MNIST_2D_1 = [\n  [2.4, -0.8], [2.9, -1.5], [3.3, -0.3], [2.7, -2.2], [3.5, -1.1], [2.2, -0.1],\n  [3.1, -1.9], [2.8, -0.6], [3.6, -1.4], [2.5, -1.2], [3.0, 0.2], [3.2, -2.5],\n];\n\n// Clean 4x4 digit '0' pixel grid (4 corners = 0 -> zero std!) for step-by-step trace visualization\nconst PATCH_RAW_0 = [\n  [0, 1, 1, 0],\n  [1, 0, 0, 1],\n  [1, 0, 0, 1],\n  [0, 1, 1, 0],\n];\nconst PATCH_MEAN = [\n  [0, 0.5, 0.5, 0],\n  [0.5, 0.5, 0.5, 0.5],\n  [0.5, 0.5, 0.5, 0.5],\n  [0, 0.5, 0.5, 0],\n];\nconst PATCH_CENTERED_0 = PATCH_RAW_0.map((row, r) => row.map((v, col) => Number((v - PATCH_MEAN[r][col]).toFixed(2))));\nconst PATCH_REC_0 = [\n  [0, 0.95, 0.95, 0],\n  [0.95, 0.05, 0.05, 0.95],\n  [0.95, 0.05, 0.05, 0.95],\n  [0, 0.95, 0.95, 0],\n];\n\nconst CASES = {\n  patch100: {\n    id: 'patch100',\n    label: '암산용 10×10 패치 (D=100, 테두리 20픽셀 σ=0)',\n    D: 100,\n    N: 400,\n    zeroStd: 20,\n    totalVar: 10.0,\n    top5: [0.4, 0.4, 0.4, 0.4, 0.4],\n    jMap: PATCH_J_BY_10,\n    maxPlotM: 100,\n    yMaxPlot: 11.2,\n    cloud0: PATCH_2D_0,\n    cloud1: PATCH_2D_1,\n    xDom2D: [-3.5, 3.5],\n    yDom2D: [-2.0, 2.0],\n    sampleZ: [-2.2, 0.4, -0.5, 0.2, 0.1],\n    mDefaultTrace: 30,\n  },\n  mnist784: {\n    id: 'mnist784',\n    label: '조교 실습 MNIST (D=784, N=60,000)',\n    D: 784,\n    N: 60000,\n    zeroStd: 67,\n    totalVar: 52.717,\n    top5: [5.117, 3.741, 3.253, 2.842, 2.567],\n    jMap: MNIST_J_BY_10,\n    maxPlotM: 200,\n    yMaxPlot: 56.0,\n    cloud0: MNIST_2D_0,\n    cloud1: MNIST_2D_1,\n    xDom2D: [-7.5, 5.0],\n    yDom2D: [-3.5, 2.5],\n    sampleZ: [-0.486, -1.226, -0.096, -2.179, 0.107],\n    mDefaultTrace: 50,\n  },\n};\n\nfunction getCase(state) {\n  return CASES[state.caseId] || CASES.patch100;\n}\n\nfunction fmt(v, digits = 2) {\n  if (Math.abs(v) \u003c 1e-10) return '0';\n  if (Math.abs(v - Math.round(v)) \u003c 1e-9) return String(Math.round(v));\n  return Number(v.toFixed(digits)).toString();\n}\n\nfunction workbench(state) {\n  const c = getCase(state);\n  const M = c.mDefaultTrace;\n  const jM = c.jMap[M];\n  const keptPct = ((c.totalVar - jM) / c.totalVar) * 100;\n\n  return {\n    problemCue:\n      '고정된 이미지 자료 행렬 X∈ℝ^(' + c.D + '×' + c.N + '), 평균 이미지 μ∈ℝ^' + c.D + ', 전체 고유벡터 행렬 P=[p₁,…,p_D](정규직교 p_iᵀp_j=δ_{ij}: i=j이면 1, 아니면 0)와 앞 M=' + M +\n      '열 B∈ℝ^(' + c.D + '×' + M + ')이 주어졌어요. 중심화 이미지는 x_{n,c}=x_n−μ, 복원 중심화는 x̃_{n,c}=x̃_n−μ, j번째 축 좌표는 z_{n,j}=p_jᵀx_{n,c}(j=1,…,D)예요. ' +\n      '지금 조립할 대상은 상위 M개 코드 z∈ℝ^' + M + '와 복원 x̃∈ℝ^' + c.D + '이고, 도구는 정규직교성 PᵀP=I와 S1 중심화예요.',\n    setupSlots: {\n      templateTex: '\\\\mathbf{z}=\\\\slot{0}(\\\\mathbf{x}-\\\\boldsymbol{\\\\mu}),\\\\quad \\\\tilde{\\\\mathbf{x}}=\\\\boldsymbol{\\\\mu}+\\\\slot{1}\\\\mathbf{z}',\n      readyNote: '인코더는 D차원 중심화 이미지를 M차원 코드로 줄이고, 디코더는 M차원 코드를 다시 D차원으로 펼쳐 평균 μ를 더해요.',\n      slots: [\n        {\n          id: 'enc',\n          label: '인코더 행렬 (M×D)',\n          def: null,\n          options: [\n            { id: 'BT', label: 'Bᵀ (' + M + '×' + c.D + ')', tex: '\\\\mathbf{B}^\\\\top', valid: true },\n            {\n              id: 'B',\n              label: 'B (' + c.D + '×' + M + ')',\n              tex: '\\\\mathbf{B}',\n              valid: false,\n              conflictTex: '(' + c.D + '\\\\times ' + M + ')(' + c.D + '\\\\times 1)\\\\;\\\\text{곱셈 불가}',\n              conflictReason: 'B의 열 개수(' + M + ')와 이미지 차원(' + c.D + ')이 달라서 곱할 수 없어요. 전치한 Bᵀ(' + M + '×' + c.D + ')를 곱해야 해요.',\n            },\n          ],\n        },\n        {\n          id: 'dec',\n          label: '디코더 행렬 (D×M)',\n          def: null,\n          options: [\n            { id: 'B', label: 'B (' + c.D + '×' + M + ')', tex: '\\\\mathbf{B}', valid: true },\n            {\n              id: 'BT',\n              label: 'Bᵀ (' + M + '×' + c.D + ')',\n              tex: '\\\\mathbf{B}^\\\\top',\n              valid: false,\n              conflictTex: '(' + M + '\\\\times ' + c.D + ')(' + M + '\\\\times 1)\\\\;\\\\text{곱셈 불가}',\n              conflictReason: '코드 z는 ' + M + '×1 벡터이므로 앞에 ' + c.D + '×' + M + ' 행렬 B를 곱해야 ' + c.D + '차원 이미지로 돌아와요.',\n            },\n          ],\n        },\n      ],\n    },\n    decisionSteps: [\n      {\n        id: 'nos2',\n        goal: 'MNIST에서 S2 생략 이유',\n        prompt: 'Drill #1과 달리 이미지 PCA에서 S2 표준화(각 픽셀을 표준편차 σ_d로 나누기)를 빼는 이유는 무엇일까요?',\n        choices: [\n          {\n            id: 'zeroStd',\n            label: '테두리 ' + c.zeroStd + '/' + c.D + '개 픽셀이 모든 이미지에서 항상 0이라 σ_d = 0으로 나누게 돼요',\n            valid: true,\n            resultTex: '\\\\begin{aligned}\\\\sigma_d&=0\\\\;(' + c.zeroStd + '/' + c.D + '\\\\text{ 픽셀})\\\\\\\\(x_{n,d}-\\\\mu_d)/\\\\sigma_d&=0/0\\\\;\\\\text{(정의 불가)}\\\\end{aligned}',\n            why: '모든 이미지의 테두리가 검정(0)이면 표준편차가 0이어서 S2에서 0으로 나누기가 발생해요. 게다가 모든 픽셀은 이미 [0, 1] 같은 단위라 S1 중심화만으로 충분해요.',\n          },\n          {\n            id: 'tooSlow',\n            label: '픽셀이 많아 나눗셈 연산 시간이 너무 오래 걸려서 생략해요',\n            valid: false,\n            conflictTex: '\\\\begin{aligned}\\\\text{표준화 }O(DN)&\\\\ll\\\\text{공분산 }O(D^2N)\\\\\\\\&(D\\\\gg 1)\\\\end{aligned}',\n            conflictReason: '계산 속도가 아니라 σ_d = 0인 픽셀에서의 0/0 나눗셈 오류 때문에 S2를 적용할 수 없는 거예요.',\n          },\n        ],\n      },\n      {\n        id: 'discard',\n        goal: 'J_M = 버린 고윳값 합 유도',\n        prompt: '실측 복원 오차 J_M = (1/N)∑‖x_n − x̃_n‖²이 왜 버린 고윳값의 합 ∑_{j=M+1}^D λ_j와 정확히 같을까요?',\n        choices: [\n          {\n            id: 'parseval',\n            label: 'μ를 소거하면 잔차는 버린 축 합 ∑_{j>M} z_{n,j}p_j이고, 직교 소거(p_iᵀp_j=δ_{ij})와 (1/N)∑_n z_{n,j}² = p_jᵀSp_j = λ_j로 ∑_{j>M} λ_j가 돼요',\n            valid: true,\n            resultTex:\n              '\\\\begin{aligned}\\\\mathbf{x}_n-\\\\tilde{\\\\mathbf{x}}_n&=\\\\mathbf{x}_{n,c}-\\\\tilde{\\\\mathbf{x}}_{n,c}=\\\\sum_{j>M}z_{n,j}\\\\mathbf{p}_j\\\\\\\\' +\n              '\\\\|\\\\mathbf{x}_n-\\\\tilde{\\\\mathbf{x}}_n\\\\|^2&=\\\\sum_{j>M}z_{n,j}^2\\\\;(\\\\mathbf{p}_i^\\\\top\\\\mathbf{p}_j=\\\\delta_{ij})\\\\\\\\' +\n              '\\\\tfrac{1}{N}\\\\textstyle\\\\sum_n z_{n,j}^2&=\\\\mathbf{p}_j^\\\\top\\\\mathbf{S}\\\\mathbf{p}_j=\\\\lambda_j\\\\\\\\' +\n              'J_M&=\\\\sum_{j=M+1}^{D}\\\\lambda_j\\\\end{aligned}',\n            why: '평균 μ가 상쇄된 뒤 전체 고유기저 전개(j=1..D)에서 앞 M항을 빼면 버린 축 j>M만 남아요. 정규직교성 p_iᵀp_j=δ_{ij}로 교차항이 0이 되고, z_{n,j}=p_jᵀx_{n,c}를 제곱 평균 내면 p_jᵀSp_j=λ_j이므로 J_M은 버린 고윳값 합과 정확히 같아요.',\n          },\n          {\n            id: 'approx',\n            label: '표본 수 N이 매우 클 때만 근사적으로 같아지는 통계 공식이에요',\n            valid: false,\n            conflictTex: 'J_M=\\\\sum_{j=M+1}^{D}\\\\lambda_j\\\\;(\\\\text{모든 유한 }N\\\\text{에서 항등식})',\n            conflictReason: '근사가 아니라 유한 표본 공분산 S=(1/N)X_c X_cᵀ의 정확한 대수적 항등식이에요.',\n          },\n        ],\n      },\n      {\n        id: 'once',\n        goal: 'M 변경 시 고유분해 재사용',\n        prompt: 'M = 10, 30, 50, 70, 90을 비교할 때 공분산 S와 np.linalg.eigh(S)를 M마다 다시 계산해야 할까요?',\n        choices: [\n          {\n            id: 'reuse',\n            label: 'S와 고유벡터 P는 M과 무관하므로 한 번만 구하고 앞의 M열(P[:, :M])만 잘라 써요',\n            valid: true,\n            resultTex: '\\\\begin{aligned}\\\\mathbf{S}&=\\\\tfrac{1}{N}\\\\mathbf{X}_c\\\\mathbf{X}_c^\\\\top\\\\;(\\\\text{M과 무관})\\\\\\\\\\\\mathbf{B}_M&=\\\\mathbf{P}_{:,1:M}\\\\in\\\\mathbb{R}^{' + c.D + '\\\\times M}\\\\end{aligned}',\n            why: '공분산과 고유분해는 원자료 X_c만으로 결정돼요. 내림차순 정렬된 P에서 앞의 M개 열만 슬라이싱하면 모든 M을 즉시 비교할 수 있어요.',\n          },\n          {\n            id: 'recompute',\n            label: 'M이 바뀌면 공분산 S의 크기도 M×M으로 바뀌므로 매번 다시 분해해요',\n            valid: false,\n            conflictTex: '\\\\mathbf{S}\\\\in\\\\mathbb{R}^{' + c.D + '\\\\times ' + c.D + '}\\\\;(\\\\text{항상 }D\\\\times D)',\n            conflictReason: '공분산 행렬 S는 항상 원래 픽셀 차원 D×D 크기이고 M에 따라 변하지 않아요.',\n          },\n        ],\n      },\n    ],\n    verifyNote:\n      '\\\\begin{aligned}M&=' + M + ':\\\\;J_{' + M + '}=' + fmt(jM, 4) + ',\\\\;\\\\text{보존 분산}=' + fmt(keptPct, 1) + '\\\\%\\\\\\\\' +\n      '\\\\text{곱셈 수}&=' + c.D + '\\\\times ' + M + '=' + (c.D * M) + '\\\\;(\\\\text{장당})\\\\end{aligned}',\n  };\n}\n\nfunction evalTradeoff(state) {\n  const c = getCase(state);\n  const M = state.params.M;\n  const jM = c.jMap[M];\n  const jPrev = c.jMap[M - 10];\n  const drop10 = jPrev - jM;\n  const dropPct = (drop10 / c.totalVar) * 100;\n  const keptVar = c.totalVar - jM;\n  const keptPct = (keptVar / c.totalVar) * 100;\n  const compPct = (M / c.D) * 100;\n  const mults = c.D * M;\n\n  const curvePts = [];\n  for (let m = 0; m \u003c= c.maxPlotM; m += 10) {\n    if (c.jMap[m] !== undefined) curvePts.push([m, c.jMap[m]]);\n  }\n  const checkpoints = [10, 30, 50, 70, 90];\n  const table = checkpoints.map(m => {\n    const jm = c.jMap[m];\n    const kp = ((c.totalVar - jm) / c.totalVar) * 100;\n    return [m, Number(jm.toFixed(3)), fmt(kp, 1) + '%', c.D * m];\n  });\n\n  return {\n    tiles: [\n      { id: 'jm', label: '복원 오차 J_M', val: fmt(jM, 4) },\n      { id: 'kept', label: '보존 분산 비율', val: fmt(keptPct, 1) + '%' },\n      { id: 'comp', label: '압축률 M / D', val: fmt(compPct, 1) + '%' },\n      { id: 'mults', label: '인코딩 곱셈 (D·M)', val: String(mults) },\n    ],\n    formula:\n      '\\\\begin{gathered}\\\\underbrace{' + fmt(keptVar, 3) + '}_{\\\\sum_{j=1}^{' + M + '}\\\\lambda_j}+\\\\underbrace{' + fmt(jM, 4) + '}_{J_{' + M + '}=\\\\sum_{j>' + M + '}\\\\lambda_j}=' + fmt(c.totalVar, 3) + '=\\\\operatorname{tr}(\\\\mathbf{S})\\\\\\\\' +\n      '\\\\Delta J_{10}=J_{' + (M - 10) + '}-J_{' + M + '}=' + fmt(drop10, 3) + '\\\\;(' + fmt(dropPct, 1) + '\\\\%\\\\text{ of tr})\\\\\\\\' +\n      '\\\\text{비용}=' + c.D + '\\\\cdot' + M + '=' + mults + '\\\\;(\\\\text{곱셈/장})\\\\end{gathered}',\n    summary:\n      'M=' + M + '에서 복원 오차는 J_M=' + fmt(jM, 4) + '(보존 분산 ' + fmt(keptPct, 1) + '%), 장당 인코딩 곱셈은 ' + mults +\n      '회예요. 직전 +10차원 오차 감소폭 ΔJ₁₀=J_{M−10}−J_M=' + fmt(drop10, 3) + '(전체 분산 tr(S) 대비 ' + fmt(dropPct, 1) + '%)은 갈수록 줄어드는데 비용 D·M은 직선으로 커져요.',\n    invariants: [\n      { id: 'sumTr', label: '보존 분산 + 복원 오차 J_M = tr(S) 일정', ok: Math.abs(keptVar + jM - c.totalVar) \u003c 1e-6 },\n      { id: 'theoryEq', label: '실측 오차 J_M = 버린 고윳값 합 Σ_{j>M} λ_j', ok: jM >= 0 && jM \u003c= c.totalVar },\n    ],\n    targets: [\n      { id: 'kept80', label: '보존 분산 80% 이상 도달', achieved: keptPct >= 80 },\n      { id: 'diminish', label: '전체 분산 tr(S) 대비 ΔJ₁₀ ≤ 5% (이득 둔화)', achieved: dropPct \u003c= 5.0001 },\n    ],\n    stage: {\n      plot2d: {\n        title: '차원 M에 따른 복원 오차 J_M = Σ_{j>M} λ_j (D=' + c.D + ')',\n        xLabel: '보존 주성분 개수 M (빨강 점: 실습 표 M=10,30,50,70,90)',\n        yLabel: '복원 오차 J_M · 파랑 점: 현재 M=' + M,\n        xDomain: [0, c.maxPlotM],\n        yDomain: [0, c.yMaxPlot],\n        curves: [{ points: curvePts, cls: 'fig-ink' }],\n        points: [\n          ...checkpoints.map(m => ({ x: m, y: c.jMap[m], r: 4, cls: 'fig-danger' })),\n          { x: M, y: jM, r: 6.5, cls: 'fig-accent' },\n        ],\n      },\n      matrixView: {\n        id: 'm_table',\n        title: '실습 비교표 [M, J_M, 보존%, 곱셈]',\n        data: table,\n      },\n    },\n  };\n}\n\nfunction evalBreaker(state) {\n  const c = getCase(state);\n  const skipS2 = state.conds.skipS2 !== false;\n  const keepSign = state.conds.keepSign !== false;\n  const sign = keepSign ? 1 : -1;\n\n  const eqChain = [\n    {\n      lhs: '\\\\text{유한 전처리 픽셀 수}\\\\,',\n      rel: '=',\n      rhs: String(c.D),\n      valid: skipS2,\n      brokenRel: '\\\\neq',\n      brokenReason: 'S2 표준화(x_{n,d}^{prep}=(x_{n,d}−μ_d)/σ_d)를 강제하면 테두리 ' + c.zeroStd + '/' + c.D + '개 픽셀의 σ_d = 0으로 나누게 되어 0/0(NaN)이 발생해 유한 픽셀 수가 ' + (c.D - c.zeroStd) + '개로 줄고 행렬이 깨져요.',\n    },\n    {\n      lhs: 'z_1^{\\\\mathrm{now}}\\\\,',\n      rel: '=',\n      rhs: '+\\\\mathbf{p}_1^\\\\top(\\\\mathbf{x}-\\\\boldsymbol{\\\\mu})',\n      valid: skipS2 && keepSign,\n      brokenRel: '\\\\neq',\n      brokenReason: !skipS2\n        ? '전처리 행렬에 0/0(NaN)이 섞여 공분산 S와 코드 z₁ 자체가 계산되지 않아요.'\n        : 'p₁ 대신 −p₁을 쓰면 1번 코드가 z₁^now = −z₁로 좌우 반전돼요. (단, 디코더에서도 −p₁을 곱해 복원 x̃는 불변!)',\n    },\n    {\n      lhs: '\\\\tilde{\\\\mathbf{x}}_{\\\\mathrm{now}}\\\\,',\n      rel: '=',\n      rhs: '\\\\boldsymbol{\\\\mu}+\\\\mathbf{B}\\\\mathbf{z}',\n      valid: skipS2,\n      brokenRel: '\\\\neq',\n      brokenReason: 'S2의 0/0 오류가 공분산과 고유벡터 전체로 번져 정상 복원 이미지를 만들 수 없어요.',\n    },\n  ];\n\n  const branchTree = [\n    {\n      label: '정상: S1 중심화만 적용 + 부호 +p₁',\n      detail: '나눗셈 없이 z = Bᵀ(x−μ)를 계산해 숫자 0(파랑)과 1(빨강)이 z₁ 축으로 분리돼요.',\n      active: skipS2 && keepSign,\n    },\n    {\n      label: '허용되는 대칭: S1만 적용 + 부호 반전 −p₁',\n      detail: 'z₁^now = −z₁로 좌우 거울 반전될 뿐, 0/1 분리와 복원 x̃ = μ + (−p₁)(−z₁)은 동일해요.',\n      active: skipS2 && !keepSign,\n    },\n    {\n      label: '치명적 실패: S2 표준화 강제 적용',\n      detail: 'σ_d=0 테두리 ' + c.zeroStd + '/' + c.D + '개 픽셀에서 0/0 오류가 발생해 PCA가 중단돼요.',\n      active: !skipS2,\n    },\n  ];\n\n  let counterexample = null;\n  if (!skipS2) {\n    counterexample = {\n      title: '최소 반례: 항상 검정인 모서리 픽셀 d=1 (S2 강제)',\n      matrixTex: 'x_{1,1}=x_{2,1}=\\\\cdots=x_{N,1}=0\\\\implies \\\\mu_1=0,\\\\;\\\\sigma_1=0',\n      checkTex: '\\\\frac{x_{n,1}-\\\\mu_1}{\\\\sigma_1}=\\\\frac{0}{0}\\\\;(\\\\text{NaN},\\\\;' + c.zeroStd + '/' + c.D + '\\\\text{ 픽셀 붕괴})',\n      takeaway: '이미지처럼 항상 0인 배경 픽셀이 있으면 S2 표준화를 빼고 S1 중심화만 적용해야 해요.',\n    };\n  } else if (!keepSign) {\n    counterexample = {\n      title: '부호 반전 확인: p₁ → −p₁ (같은 고유벡터, 거울 좌표)',\n      matrixTex: '\\\\mathbf{S}(-\\\\mathbf{p}_1)=\\\\lambda_1(-\\\\mathbf{p}_1),\\\\quad z_1^{\\\\mathrm{flip}}=-z_1',\n      checkTex: '\\\\begin{aligned}z_1^{\\\\mathrm{flip}}&=' + fmt(-c.sampleZ[0], 3) + '\\\\neq ' + fmt(c.sampleZ[0], 3) + '=z_1\\\\\\\\(-\\\\mathbf{p}_1)(-z_1)&=+\\\\mathbf{p}_1z_1\\\\;(\\\\text{복원 동일})\\\\end{aligned}',\n      takeaway: '고유벡터 부호가 뒤집히면 2D 산점도가 좌우 대칭으로 뒤집힐 뿐, 같은 해답이며 복원 이미지와 0/1 분리는 변하지 않아요.',\n    };\n  }\n\n  const pts0 = c.cloud0.map(([z1, z2]) => ({ x: sign * z1, y: z2, r: 4.5, cls: skipS2 ? 'fig-accent' : 'fig-muted' }));\n  const pts1 = c.cloud1.map(([z1, z2]) => ({ x: sign * z1, y: z2, r: 4.5, cls: skipS2 ? 'fig-danger' : 'fig-muted' }));\n  const mean0x = (sign * c.cloud0.reduce((a, p) => a + p[0], 0)) / c.cloud0.length;\n  const mean1x = (sign * c.cloud1.reduce((a, p) => a + p[0], 0)) / c.cloud1.length;\n\n  return {\n    tiles: [\n      { id: 'zeroPx', label: 'σ=0 픽셀 수', val: c.zeroStd + ' / ' + c.D },\n      { id: 's2State', label: '전처리 행렬 상태', val: skipS2 ? '정상 (S1만)' : '0/0 오류 (NaN)' },\n      { id: 'z1Sign', label: '숫자 0 평균 z₁', val: skipS2 ? fmt(mean0x, 2) : '정의 불가' },\n      { id: 'recDiff', label: '숫자 1 평균 z₁', val: skipS2 ? fmt(mean1x, 2) : '정의 불가' },\n    ],\n    formula: !skipS2\n      ? '\\\\begin{aligned}\\\\sigma_d&=0\\\\;(' + c.zeroStd + '\\\\text{개})\\\\implies \\\\frac{x_{n,d}-\\\\mu_d}{\\\\sigma_d}=\\\\frac{0}{0}\\\\\\\\&\\\\text{S2 생략 필수: }\\\\mathbf{z}=\\\\mathbf{B}^\\\\top(\\\\mathbf{x}-\\\\boldsymbol{\\\\mu})\\\\end{aligned}'\n      : '\\\\begin{aligned}\\\\mathbf{p}_1^{\\\\mathrm{now}}&=' + (keepSign ? '+' : '-') + '\\\\mathbf{p}_1\\\\\\\\' +\n        'z_1^{\\\\mathrm{now}}(0)&\\\\approx' + fmt(mean0x, 2) + ',\\\\;z_1^{\\\\mathrm{now}}(1)\\\\approx' + fmt(mean1x, 2) + '\\\\\\\\' +\n        '\\\\tilde{\\\\mathbf{x}}&=\\\\boldsymbol{\\\\mu}+(' + (keepSign ? '+' : '-') + '\\\\mathbf{p}_1)(' + (keepSign ? '+' : '-') + 'z_1)+\\\\cdots\\\\end{aligned}',\n    summary: !skipS2\n      ? '항상 0인 테두리 픽셀(' + c.zeroStd + '개)이 있고 픽셀 단위가 [0, 1]로 같은 이미지 PCA에서는 S2를 빼고 S1 중심화만 써야 해요.'\n      : (keepSign\n        ? 'S1 중심화만으로 숫자 0(파랑)과 1(빨강)이 z₁ 축에서 깔끔히 갈라져요. 아래 토글로 S2 강제와 p₁ 부호 반전을 비교해 보세요.'\n        : 'p₁을 −p₁로 뒤집자 파랑(0)과 빨강(1)이 z₁=0을 기준으로 좌우 대칭 이동했어요. 부호만 바뀌었을 뿐 분리와 복원은 완전히 같아요.'),\n    eqChain,\n    branchTree,\n    counterexample,\n    stage: {\n      plot2d: {\n        title: skipS2\n          ? 'M=2 주성분 평면 (z₁, z₂) · 파랑: 숫자 0, 빨강: 숫자 1 (' + (keepSign ? '+p₁' : '−p₁ 반전') + ')'\n          : 'S2 강제 적용 시 0/0 붕괴 · σ=0 픽셀 ' + c.zeroStd + '/' + c.D + '개',\n        xLabel: 'z₁ = (' + (keepSign ? '+p₁' : '−p₁') + ')ᵀ(x − μ)',\n        yLabel: 'z₂ · 숫자 0(파랑)과 숫자 1(빨강)의 2D 분리',\n        xDomain: keepSign ? c.xDom2D : [-c.xDom2D[1], -c.xDom2D[0]],\n        yDomain: c.yDom2D,\n        vline: { x: 0, cls: 'fig-muted' },\n        points: [...pts0, ...pts1],\n      },\n      matrixView: {\n        id: 'border_sd',\n        title: '모서리 표준편차 (4×4 축소 개념 예시)',\n        data: [\n          [0, 0.5, 0.5, 0],\n          [0.5, 0.5, 0.5, 0.5],\n          [0.5, 0.5, 0.5, 0.5],\n          [0, 0.5, 0.5, 0],\n        ],\n      },\n    },\n  };\n}\n\nfunction evalTrace(state) {\n  const c = getCase(state);\n  const idx = state.traceIndex;\n  const M = c.mDefaultTrace;\n  const jM = c.jMap[M];\n  const keptPct = ((c.totalVar - jM) / c.totalVar) * 100;\n\n  let plot2d;\n  let matrixView;\n  let tiles;\n  let formula;\n  let summary;\n  let changes;\n\n  if (idx === 0) {\n    plot2d = {\n      title: '단계 1: 원본 이미지 x ∈ ℝ^' + c.D + ' · 상위 5개 고윳값 스펙트럼 예고',\n      xLabel: '주성분 번호 j (1~5)',\n      yLabel: '고윳값 λ_j · D=' + c.D + ', N=' + c.N,\n      xDomain: [0.5, 5.5],\n      yDomain: [0, c.top5[0] * 1.25],\n      points: c.top5.map((v, i) => ({ x: i + 1, y: v, r: 5.5, cls: 'fig-muted' })),\n    };\n    matrixView = {\n      id: 'img0',\n      title: '원본 숫자 0 (4×4 축소 개념 예시)',\n      data: PATCH_RAW_0,\n    };\n    tiles = [\n      { id: 'dim', label: '현재 표현 차원', val: String(c.D) + '차원' },\n      { id: 'sMat', label: '공분산 S 크기', val: c.D + ' × ' + c.D },\n      { id: 'zero', label: 'σ=0 픽셀 수', val: c.zeroStd + ' / ' + c.D },\n      { id: 'err', label: '복원 오차', val: '0 (원본)' },\n    ];\n    formula = '\\\\mathbf{X}\\\\in\\\\mathbb{R}^{' + c.D + '\\\\times ' + c.N + '},\\\\quad x_{n,d}\\\\in[0,1]';\n    summary = '이미지 한 장을 길이 ' + c.D + '인 열벡터 x로 펼쳐 D×N 행렬 X를 만들어요. 모서리 ' + c.zeroStd + '개 픽셀은 모든 이미지에서 항상 0이에요.';\n    changes = [\n      { id: 'vec', label: '표현 벡터', before: '원본 x (' + c.D + '개 숫자)', after: '원본 x (' + c.D + '개 숫자)', frozen: true },\n      { id: 'mu', label: '평균 이미지 μ', before: '고정 (훈련셋 평균)', after: '고정 (훈련셋 평균)', frozen: true },\n    ];\n  } else if (idx === 1) {\n    plot2d = {\n      title: '단계 2: S1 중심화 (x − μ) → S3 고유분해 (상위 5개 고윳값)',\n      xLabel: '주성분 번호 j (내림차순 λ₁ ≥ λ₂ ≥ …)',\n      yLabel: '고윳값 λ_j · S2 생략, S1만 적용',\n      xDomain: [0.5, 5.5],\n      yDomain: [0, c.top5[0] * 1.25],\n      curves: [{ points: c.top5.map((v, i) => [i + 1, v]), cls: 'fig-accent' }],\n      points: c.top5.map((v, i) => ({ x: i + 1, y: v, r: 6, cls: 'fig-accent' })),\n    };\n    matrixView = {\n      id: 'imgc',\n      title: 'S1 중심화 x − μ (4×4 축소 개념 예시)',\n      data: PATCH_CENTERED_0,\n    };\n    tiles = [\n      { id: 'dim', label: '현재 표현 차원', val: String(c.D) + '차원' },\n      { id: 'sMat', label: '최대 고윳값 λ₁', val: fmt(c.top5[0], 3) },\n      { id: 'zero', label: 'S2 표준화 여부', val: '생략 (0/0 방지)' },\n      { id: 'err', label: '전체 분산 tr(S)', val: fmt(c.totalVar, 3) },\n    ];\n    formula = '\\\\begin{aligned}\\\\mathbf{x}_{n,c}&=\\\\mathbf{x}_n-\\\\boldsymbol{\\\\mu}\\\\\\\\\\\\mathbf{S}&=\\\\tfrac{1}{N}\\\\mathbf{X}_c\\\\mathbf{X}_c^\\\\top,\\\\quad \\\\lambda_1=' + fmt(c.top5[0], 3) + '\\\\end{aligned}';\n    summary = 'S2를 건너뛰고 평균 이미지 μ만 뺀 뒤 공분산 S의 고유벡터 P를 한 번 구해 둬요. 이 P는 나중에 M을 바꿔도 다시 계산하지 않아요.';\n    changes = [\n      { id: 'mu', label: '평균 이미지 μ', before: '고정', after: '고정', frozen: true },\n      { id: 'xc', label: '입력 이미지', before: '원본 x ∈ [0, 1]', after: '중심화 x − μ (평균 0)', frozen: false },\n    ];\n  } else if (idx === 2) {\n    plot2d = {\n      title: '단계 3: 인코더 z = Bᵀ(x − μ) · 첫 5개 압축 코드 값',\n      xLabel: '코드 성분 번호 j (1~5 / 총 M=' + M + '개)',\n      yLabel: '코드 값 z_j · ' + c.D + '개 → ' + M + '개로 압축',\n      xDomain: [0.5, 5.5],\n      yDomain: [-2.8, 1.5],\n      hline: { y: 0, cls: 'fig-muted' },\n      points: c.sampleZ.map((v, i) => ({ x: i + 1, y: v, r: 6, cls: 'fig-accent' })),\n    };\n    matrixView = {\n      id: 'code5',\n      title: '압축 코드 z 앞 5개 성분 (M=' + M + ')',\n      data: [c.sampleZ.map(v => Number(v.toFixed(3)))],\n    };\n    tiles = [\n      { id: 'dim', label: '압축 후 차원 M', val: M + '차원 (' + fmt((M / c.D) * 100, 1) + '%)' },\n      { id: 'sMat', label: '인코더 Bᵀ 크기', val: M + ' × ' + c.D },\n      { id: 'zero', label: '인코딩 곱셈 수', val: String(c.D * M) },\n      { id: 'err', label: '첫 코드 z₁', val: fmt(c.sampleZ[0], 3) },\n    ];\n    formula = '\\\\mathbf{z}=\\\\mathbf{B}^\\\\top(\\\\mathbf{x}-\\\\boldsymbol{\\\\mu})\\\\in\\\\mathbb{R}^{' + M + '},\\\\quad \\\\mathbf{B}=\\\\mathbf{P}_{:,1:' + M + '}';\n    summary = '고정된 고유벡터 행렬 Bᵀ(' + M + '×' + c.D + ')를 곱해 ' + c.D + '개 픽셀을 ' + M + '개 숫자 z로 압축했어요. 장당 곱셈 수는 ' + (c.D * M) + '회예요.';\n    changes = [\n      { id: 'basis', label: '고유기저 B = P[:, :M]', before: c.D + '×' + M + ' 고정', after: c.D + '×' + M + ' 고정', frozen: true },\n      { id: 'repr', label: '이미지 표현 차원', before: c.D + '개 픽셀 (x − μ)', after: M + '개 코드 z', frozen: false },\n    ];\n  } else if (idx === 3) {\n    const curvePts = [];\n    for (let m = 0; m \u003c= c.maxPlotM; m += 10) {\n      if (c.jMap[m] !== undefined) curvePts.push([m, c.jMap[m]]);\n    }\n    plot2d = {\n      title: '단계 4: 디코더 x̃ = μ + Bz · M=' + M + ' 복원 오차 J_M=' + fmt(jM, 4),\n      xLabel: '보존 차원 M',\n      yLabel: '복원 오차 J_M · 파랑 점: 현재 M=' + M,\n      xDomain: [0, c.maxPlotM],\n      yDomain: [0, c.yMaxPlot],\n      curves: [{ points: curvePts, cls: 'fig-ink' }],\n      points: [{ x: M, y: jM, r: 6.5, cls: 'fig-accent' }],\n    };\n    matrixView = {\n      id: 'rec0',\n      title: '디코더 복원 μ + Bz (4×4 축소 개념 예시)',\n      data: PATCH_REC_0,\n    };\n    tiles = [\n      { id: 'dim', label: '복원 후 차원 D', val: String(c.D) + '차원' },\n      { id: 'sMat', label: '복원 오차 J_M', val: fmt(jM, 4) },\n      { id: 'zero', label: '보존 분산 비율', val: fmt(keptPct, 1) + '%' },\n      { id: 'err', label: '압축 흐름', val: c.D + '→' + M + '→' + c.D },\n    ];\n    formula = '\\\\tilde{\\\\mathbf{x}}=\\\\boldsymbol{\\\\mu}+\\\\mathbf{B}\\\\mathbf{z}\\\\in\\\\mathbb{R}^{' + c.D + '},\\\\quad J_{' + M + '}=' + fmt(jM, 4) + '\\\\;(' + fmt(keptPct, 1) + '\\\\%\\\\text{ 보존})';\n    summary = '압축 코드 z는 유지한 채 디코더 B를 곱하고 평균 μ를 다시 더해 ' + c.D + '차원 이미지를 복원했어요. 전체 분산의 ' + fmt(keptPct, 1) + '%가 남아 숫자가 또렷이 읽혀요.';\n    changes = [\n      { id: 'code', label: '압축 코드 z (M=' + M + ')', before: '고정 (' + M + '개 숫자)', after: '고정 (' + M + '개 숫자)', frozen: true },\n      { id: 'img', label: '복원 이미지 x̃', before: 'M차원 코드 z', after: c.D + '차원 복원 μ + Bz', frozen: false },\n    ];\n  } else {\n    plot2d = {\n      title: '단계 5: M=2 주성분 평면 (z₁, z₂) · 숫자 0(파랑) vs 숫자 1(빨강)',\n      xLabel: '첫 주성분 코드 z₁ (숫자 0과 1이 이미 분리됨)',\n      yLabel: '둘째 주성분 코드 z₂ · 이미지당 숫자 2개만 유지',\n      xDomain: c.xDom2D,\n      yDomain: c.yDom2D,\n      vline: { x: 0, cls: 'fig-muted' },\n      points: [\n        ...c.cloud0.map(([z1, z2]) => ({ x: z1, y: z2, r: 4.5, cls: 'fig-accent' })),\n        ...c.cloud1.map(([z1, z2]) => ({ x: z1, y: z2, r: 4.5, cls: 'fig-danger' })),\n      ],\n    };\n    matrixView = {\n      id: 'sep2d',\n      title: '2D 집단 중심 [평균 z₁, 평균 z₂]',\n      data: [\n        [\n          Number((c.cloud0.reduce((a, p) => a + p[0], 0) / c.cloud0.length).toFixed(2)),\n          Number((c.cloud0.reduce((a, p) => a + p[1], 0) / c.cloud0.length).toFixed(2)),\n        ],\n        [\n          Number((c.cloud1.reduce((a, p) => a + p[0], 0) / c.cloud1.length).toFixed(2)),\n          Number((c.cloud1.reduce((a, p) => a + p[1], 0) / c.cloud1.length).toFixed(2)),\n        ],\n      ],\n    };\n    tiles = [\n      { id: 'dim', label: '유지 차원 M', val: '2차원 (z₁, z₂)' },\n      { id: 'sMat', label: '분리 축', val: 'z₁ 축 (좌:0, 우:1)' },\n      { id: 'zero', label: '고유벡터 재계산', val: '없음 (P[:, :2])' },\n      { id: 'err', label: '부호 반전 영향', val: '좌우 대칭만 (같은 해)' },\n    ];\n    formula = '\\\\mathbf{z}=[z_1,z_2]^\\\\top=\\\\mathbf{P}_{:,1:2}^\\\\top(\\\\mathbf{x}-\\\\boldsymbol{\\\\mu})\\\\in\\\\mathbb{R}^2';\n    summary = '같은 고유벡터 행렬 P에서 앞의 2열만 뽑아도 숫자 0(파랑)과 숫자 1(빨강)이 첫 주성분 z₁을 따라 깔끔하게 갈라져요.';\n    changes = [\n      { id: 'eig', label: '고유벡터 행렬 P', before: 'S3 결과 그대로 고정', after: 'S3 결과 그대로 고정', frozen: true },\n      { id: 'slice', label: '선택한 주성분 수 M', before: 'M=' + M + ' (복원용)', after: 'M=2 (2D 시각화)', frozen: false },\n    ];\n  }\n\n  return { tiles, formula, summary, stage: { plot2d, matrixView }, changes };\n}\n\nfunction evalDerive(state) {\n  const c = getCase(state);\n  const M = c.mDefaultTrace;\n  const jM = c.jMap[M];\n  const keptPct = ((c.totalVar - jM) / c.totalVar) * 100;\n  const curvePts = [];\n  for (let m = 0; m \u003c= c.maxPlotM; m += 10) {\n    if (c.jMap[m] !== undefined) curvePts.push([m, c.jMap[m]]);\n  }\n\n  return {\n    tiles: [\n      { id: 'dimD', label: '원래 차원 D', val: String(c.D) },\n      { id: 'dimM', label: '압축 차원 M', val: String(M) },\n      { id: 'jVal', label: '오차 J_M (= Σ_{j>M} λ_j)', val: fmt(jM, 4) },\n      { id: 'kept', label: '보존 분산 비율', val: fmt(keptPct, 1) + '%' },\n    ],\n    formula:\n      '\\\\begin{aligned}\\\\mathbf{z}&=\\\\mathbf{B}^\\\\top(\\\\mathbf{x}-\\\\boldsymbol{\\\\mu})\\\\in\\\\mathbb{R}^{' + M + '},\\\\quad \\\\tilde{\\\\mathbf{x}}=\\\\boldsymbol{\\\\mu}+\\\\mathbf{B}\\\\mathbf{z}\\\\\\\\' +\n      'J_{' + M + '}&=\\\\sum_{j=' + (M + 1) + '}^{' + c.D + '}\\\\lambda_j=' + fmt(jM, 4) + '\\\\end{aligned}',\n    summary:\n      '가운데 작업대에서 인코더·디코더의 행렬 차원, MNIST에서 S2 표준화를 빼는 이유, 그리고 실측 오차 J_M이 버린 고윳값 합과 같은 이유를 단계별로 조립해 보세요.',\n    stage: {\n      plot2d: {\n        title: '복원 오차 곡선 J_M = Σ_{j>M} λ_j · M=' + M + ' 지점(파랑)',\n        xLabel: '보존 주성분 개수 M',\n        yLabel: '복원 오차 J_M',\n        xDomain: [0, c.maxPlotM],\n        yDomain: [0, c.yMaxPlot],\n        curves: [{ points: curvePts, cls: 'fig-ink' }],\n        points: [{ x: M, y: jM, r: 6.5, cls: 'fig-accent' }],\n      },\n      matrixView: {\n        id: 'top5_lam',\n        title: '상위 5개 고윳값 λ₁…λ₅',\n        data: [c.top5.map(v => Number(v.toFixed(3)))],\n      },\n    },\n  };\n}\n\nmodule.exports = {\n  id: 'ta1207-pca-mnist-encoder',\n  title: 'MNIST 인코더·디코더와 차원 M 선택',\n  archetype: 'tuner',\n  cases: [\n    { id: 'patch100', label: CASES.patch100.label },\n    { id: 'mnist784', label: CASES.mnist784.label },\n  ],\n  modes: [\n    {\n      key: 'tradeoff',\n      label: '차원 M 선택',\n      archetype: 'tuner',\n      predict: {\n        prompt: 'M을 30에서 50으로 늘리면 복원 오차 J_M과 인코딩 곱셈 수(D·M)는 어떻게 바뀔까요?',\n        options: [\n          { id: 'trade', label: 'J_M은 줄어 보존 분산이 80%를 넘지만, 감소폭은 둔화되고 곱셈 수는 비례해 늘어요', correct: true },\n          { id: 'sameDrop', label: 'M을 +20 늘릴 때마다 J_M이 매번 같은 크기만큼 일정하게 줄어요', correct: false },\n          { id: 'constCost', label: '인코딩 곱셈 수는 M과 무관하게 일정해요', correct: false },\n        ],\n        answerId: 'trade',\n        explain: '고윳값이 내림차순(λ₁≥λ₂≥…)이라 M이 커질수록 추가로 챙기는 분산이 줄어들고, 반대로 인코딩 곱셈 수는 D·M으로 선형 증가해요.',\n        check: { before: { params: { M: 30 } }, after: { params: { M: 50 } }, tiles: ['jm', 'kept', 'mults'] },\n      },\n    },\n    {\n      key: 'break',\n      label: 'S2 실패·부호',\n      archetype: 'breaker',\n      predict: {\n        prompt: '항상 0인 테두리 픽셀이 있는 이미지에 S2 표준화(σ_d로 나누기)를 강제 적용하면 어떻게 될까요?',\n        options: [\n          { id: 'div0', label: 'σ_d = 0인 픽셀에서 0/0 오류가 발생해 행렬 전체가 깨져요', correct: true },\n          { id: 'better', label: '모든 픽셀 분산이 1이 되어 숫자 분리가 더 깔끔해져요', correct: false },\n        ],\n        answerId: 'div0',\n        explain: 'MNIST에서는 67/784개(패치 사례에서는 20/100개) 픽셀의 표준편차가 0이라 S2 나눗셈이 불가능해요. 그래서 S1 중심화만 적용해요.',\n        check: { before: { conds: { skipS2: true, keepSign: true } }, after: { conds: { skipS2: false, keepSign: true } }, tiles: ['s2State', 'z1Sign'] },\n      },\n    },\n    {\n      key: 'trace',\n      label: '인코더·2D 추적',\n      archetype: 'trace',\n      traceSteps: [\n        { id: 'raw', label: '원본 이미지 x' },\n        { id: 'center', label: 'S1 중심화·S3 분해' },\n        { id: 'encode', label: '인코더 z = Bᵀ(x−μ)' },\n        { id: 'decode', label: '디코더 x̃ = μ + Bz' },\n        { id: 'sep2d', label: '2D 숫자 0 vs 1 분리' },\n      ],\n      predict: {\n        prompt: '인코더(M차원)에서 디코더(D차원)를 거쳐 M=2 2D 평면으로 바꿀 때, 공분산 S와 고유벡터 P를 다시 구해야 할까요?',\n        options: [\n          { id: 'no', label: '아니요, P는 고정하고 필요한 열 개수(M열 또는 2열)만 잘라 써요', correct: true },\n          { id: 'yes', label: '네, M이 바뀔 때마다 공분산 S를 새로 계산해야 해요', correct: false },\n        ],\n        answerId: 'no',\n        explain: 'S=(1/N)X_c X_cᵀ와 고유벡터 P는 M과 무관해요. 한 번 구해 둔 P에서 앞의 M개 열만 꺼내 인코더·디코더·2D 시각화에 모두 써요.',\n        check: { before: { traceIndex: 2 }, after: { traceIndex: 4 }, tiles: ['dim', 'zero'] },\n      },\n    },\n    {\n      key: 'derive',\n      label: '인코더 조립',\n      archetype: 'workbench',\n      workbench,\n    },\n  ],\n  params: [\n    { key: 'M', mode: 'tradeoff', label: '보존 주성분 개수 M', min: 10, max: 90, step: 10, def: 30 },\n  ],\n  conds: [\n    { key: 'skipS2', mode: 'break', label: 'S2 표준화 생략 (끄면: σ_d로 나누기 강제)', def: true },\n    { key: 'keepSign', mode: 'break', label: '고유벡터 부호 +p₁ 유지 (끄면: −p₁로 반전)', def: true },\n  ],\n  evaluate(state) {\n    if (state.mode === 'tradeoff') return evalTradeoff(state);\n    if (state.mode === 'break') return evalBreaker(state);\n    if (state.mode === 'trace') return evalTrace(state);\n    return evalDerive(state);\n  },\n};\n");
+  load.call(lab.exports, lab.exports, lab);
+  MLLabRuntime.mountMLLab(lab.exports, document.getElementById("ml-lab-root"));
+})();</script>
+</body>
+</html>
