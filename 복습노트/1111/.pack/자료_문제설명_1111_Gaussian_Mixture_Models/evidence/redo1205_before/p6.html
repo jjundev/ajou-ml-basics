@@ -1,0 +1,79 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>표의 세 1차원 정규분포를 각각 $\pi_k=\frac{1}{3}$ 가중치로 섞은 모델에서, (a) 혼합 밀도 $p(x)$의 식과 $p(0)$의 근삿값(소수점 아래 넷째 자리)을 구하고 (b) $x=0$에서 가중 성분 밀도가 가장 큰 성분을 고르세요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>가우시안 혼합 밀도는 각 성분의 정규밀도 $\mathcal{N}(x\mid\mu_k,\sigma_k^2)=\frac{1}{\sqrt{2\pi\sigma_k^2}}\exp\bigl(-\frac{(x-\mu_k)^2}{2\sigma_k^2}\bigr)$에 가중치 $\pi_k=\frac{1}{3}$을 곱해 더한 볼록 결합이에요. $q_k(x)=\frac{1}{3}\mathcal{N}(x\mid\mu_k,\sigma_k^2)$를 구해 합하고 비교해요.</p>
+  <p><a href="정리노트_1111_Gaussian_Mixture_Models.html#s1-mixture">가우시안 혼합 밀도</a></p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  $$p(x)=\frac{1}{3}\bigl(\mathcal{N}(x\mid -4,1)+\mathcal{N}(x\mid 0,0.2)+\mathcal{N}(x\mid 8,3)\bigr)$$
+  <p>여기에 $x=0$을 넣어 세 가중 성분 $q_1(0), q_2(0), q_3(0)$을 각각 계산해요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 혼합 밀도 식과 $p(0)$ 계산</h4>
+    <p>성분 2는 $\mu_2=0$이므로 지수가 $0$이 되어 $q_2(0)=\frac{1}{3\sqrt{2\pi\cdot 0.2}}=\frac{1}{3\sqrt{0.4\pi}}\approx 0.297354019$예요. 세 성분의 계산을 표로 모아요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">성분 $k$</th> <th scope="col">$(\mu_k,\sigma_k^2)$</th> <th scope="col">지수 $\exp\bigl(-\frac{\mu_k^2}{2\sigma_k^2}\bigr)$</th> <th scope="col">가중 밀도 $q_k(0)$</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1</th> <td>$(-4,1)$</td> <td>$e^{-8}\approx 3.3546\times 10^{-4}$</td> <td>$0.000044610$</td></tr>
+          <tr><th scope="row">2</th> <td>$(0,0.2)$</td> <td>$e^{0}=1$</td> <td>$0.297354019$</td></tr>
+          <tr><th scope="row">3</th> <td>$(8,3)$</td> <td>$e^{-32/3}\approx 2.3309\times 10^{-5}$</td> <td>$0.000001790$</td></tr>
+          <tr><th scope="row">합계 $p(0)$</th> <td>—</td> <td>—</td> <td><b>$0.297400419\approx 0.2974$</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>세 가중 밀도를 먼저 정밀하게 더한 뒤 소수점 아래 넷째 자리로 반올림하면 $p(0)\approx 0.2974$예요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 최대 가중 성분 판정</h4>
+    <p>$x=0$에서 $q_2(0)\approx 0.297354$가 $q_1(0)\approx 0.000045$와 $q_3(0)\approx 0.000002$보다 압도적으로 크므로 성분 2예요. 같은 가중치 $\frac{1}{3}$ 아래에서 $x=0$이 성분 2의 평균 $\mu_2=0$에 있고 분산 $\sigma_2^2=0.2$도 가장 작아 최고 높이가 가장 커요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $p(x)=\frac{1}{3}\sum_{k=1}^3\mathcal{N}(x\mid\mu_k,\sigma_k^2)$ (순서대로 $(-4,1),(0,0.2),(8,3)$)이고, $p(0)\approx 0.2974$예요.</p>
+    <p>(b) $x=0$에서 가중 성분 밀도가 가장 큰 성분은 성분 2예요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 검산</h4>
+    <p>성분 1·3은 $x=0$에서 각 평균과의 거리가 각각 $4\sigma_1$, 약 $4.62\sigma_3$로 모두 $4\sigma_k$ 이상이라 꼬리 값이 $10^{-4}$ 이하로 작고, 성분 2의 $\frac{1}{3\sqrt{0.4\pi}}\approx 0.297354$에 합쳐 넷째 자리 $0.2974$가 돼요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 검산</h4>
+    <p>$q_2(0)$ 혼자 전체 $p(0)$의 약 $99.98\%$를 차지해 성분 2가 가장 커요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>정규밀도 분모의 제곱근 안에는 표준편차가 아니라 분산 $\sigma_k^2$($\sigma_2^2=0.2$)을 넣어요. 또 각 $q_k(0)$을 미리 넷째 자리로 반올림하고 더하지 말고 합산 후 반올림해요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>혼합 밀도는 세 정규밀도 $\mathcal{N}(x\mid\mu_k,\sigma_k^2)$에 가중치 $\frac{1}{3}$을 곱해 더해요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$p(x)=\frac{1}{3}\sum_{k=1}^3\mathcal{N}(x\mid\mu_k,\sigma_k^2)$에 $x=0$을 대입해요.</p></div>
+  <div class="summary-group"><h4>핵심 답</h4><p>(a) $p(0)\approx 0.2974$예요. (b) $x=0$에서 가장 큰 가중 성분은 성분 2예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$q_2(0)\approx 0.297354$이고 꼬리 성분 1·3 합이 $4.64\times 10^{-5}$라 반올림하면 $0.2974$예요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>분모 $\sqrt{2\pi\sigma_k^2}$에 분산 $\sigma_k^2$을 쓰고, 합산 후 마지막에 반올림해요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>MML Example 11.1 · 책 pp. 350–351 · Figure 11.3 · 관련 정리노트: <a href="정리노트_1111_Gaussian_Mixture_Models.html#s1-mixture">여러 가우시안을 섞는 법</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>가우시안 혼합 모델(Gaussian mixture model, GMM)</dt>
+    <dd>여러 정규밀도에 음이 아니고 합이 $1$인 혼합 가중치를 곱해 더한 확률밀도 모델이에요.</dd>
+    <dt>가중 성분 밀도(weighted component density)</dt>
+    <dd>성분 $k$의 정규밀도에 사전 가중치 $\pi_k$를 곱한 $q_k(x)=\pi_k\mathcal{N}(x\mid\mu_k,\sigma_k^2)$예요.</dd>
+  </dl>
+</section>

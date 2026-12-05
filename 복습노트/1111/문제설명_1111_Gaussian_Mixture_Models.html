@@ -614,7 +614,7 @@
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>‘뽑은 동전을 다시 넣고’에서 두 뽑기의 독립성을 읽어요. 첫 뽑기 사건 $A_1$, 둘째 뽑기 사건 $A_2$에 대해 $P(A_1\cap A_2)=P(A_1)P(A_2)$이고, 같은 $X$를 만드는 배타적 순서의 확률을 더해요.</p>
+  <p>‘뽑은 동전을 다시 넣고’에서 두 뽑기의 독립성을 읽어요. 첫 뽑기 사건 $A_1$, 둘째 뽑기 사건 $A_2$에 대해 $P(A_1\cap A_2)=P(A_1)P(A_2)$이고, 같은 $X$를 만드는 배타적 순서의 확률을 더해요. (b)는 확인 판정이라, 세 확률이 모두 $0$ 이상이고 합이 $1$이면 유효한 확률질량함수로 끝내고, 합이 $1$이 아니면 순서를 빠뜨리거나 중복 셌다는 뜻이므로 네 순서 표로 돌아가 다시 점검해요.</p>
   <p><a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1111_Gaussian_Mixture_Models.html#s0-convex">이산확률과 가중치</a></p>
 </div>
 <div class="layer formal" data-explanation="start">
@@ -664,14 +664,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$X=1$은 첫째만 미국 동전인 $(U,B)$와 둘째만 미국 동전인 $(B,U)$ 두 순서를 모두 더해야 해요. 한 순서의 $0.21$만 쓰면 합이 $1$이 안 돼요.</p>
+  <p>$X=1$은 첫째만 미국 동전인 $(U,B)$와 둘째만 미국 동전인 $(B,U)$ 두 순서를 모두 더해야 해요. 한 순서의 $0.21$만 쓰면 $0.49+0.21+0.09=0.79\neq1$이 되어 확률질량함수가 되지 않아요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>복원추출은 두 뽑기가 독립이라 순서 확률을 곱하고, 같은 $X$의 배타적 순서는 더해요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>네 순서 $(B,B), (U,B), (B,U), (U,U)$의 곱을 구해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $P(X=0,1,2)=(0.49,0.42,0.09)$예요. (b) 합은 $1$이에요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$(0.7+0.3)^2=0.49+0.42+0.09=1$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$X=1$에서 $(U,B)$와 $(B,U)$ 두 순서를 빠뜨리지 않아요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$X=1$에서 $(U,B)$와 $(B,U)$ 두 순서를 빠뜨리지 않아요(한 순서만 쓰면 합 $0.79$). 합이 $1$이 아니면 순서 표를 다시 점검해요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
@@ -701,11 +701,11 @@
         </tbody>
       </table></div><details class="original" data-original-problem="p2"><summary>원문 보기</summary><p>“The conditional probability is the fraction of a row or column in a particular cell.” — Example 6.2</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>전체 관측의 빈도표에서 무작위로 한 건을 뽑을 때, (a) 주변확률 $P(X=x_3)$, $P(Y=y_2)$와 (b) 두 방향의 조건부확률 $P(Y=y_2\mid X=x_3)$, $P(X=x_3\mid Y=y_2)$를 기약분수로 구해요.</p>
+  <p>전체 관측의 빈도표에서 무작위로 한 건을 뽑을 때, (a) 주변확률 $P(X=x_3)$, $P(Y=y_2)$와 (b) 두 방향의 조건부확률 $P(Y=y_2\mid X=x_3)$, $P(X=x_3\mid Y=y_2)$를 기약분수로 구해요. 조건을 건다는 것은 표에서 조건에 맞는 열(또는 행)만 잘라 남기고 그 안에서 다시 비율을 재는 일이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>$n(y_j,x_k)$를 $y_j$행과 $x_k$열 교차 칸의 빈도, $N$을 전체 빈도라 하면 주변확률은 행·열 합을 $N$으로 나눈 값이에요. 조건부확률은 교차 칸의 결합확률 $n(y_2,x_3)/N$을 조건 사건의 주변확률로 나눠요.</p>
+  <p>$n(y_j,x_k)$를 $y_j$행과 $x_k$열 교차 칸의 빈도, $N$을 전체 빈도라 하면 주변확률은 행·열 합을 $N$으로 나눈 값이에요. 조건부확률은 교차 칸의 결합확률 $n(y_2,x_3)/N$을 조건 사건의 주변확률로 나눠요. 기호 배역은 표의 빈도가 고정값, 네 확률이 구할 미지수, $n(\cdot,\cdot)$과 $N$은 비율을 세는 계산 도구예요.</p>
   <p><a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1111_Gaussian_Mixture_Models.html#s2-responsibility">조건부확률과 베이즈 정리</a></p>
 </div>
 <div class="layer formal" data-explanation="start">
@@ -743,14 +743,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>조건부확률의 분모는 $\mid$ 오른쪽 사건의 확률이에요. $P(Y=y_2\mid X=x_3)$는 $x_3$열 합 $18$로, $P(X=x_3\mid Y=y_2)$는 $y_2$행 합 $30$으로 나누며 두 분모를 바꾸지 않아요.</p>
+  <p>조건부확률의 분모는 $\mid$ 오른쪽 사건의 확률이에요. $P(Y=y_2\mid X=x_3)$는 $x_3$열 합 $18$로, $P(X=x_3\mid Y=y_2)$는 $y_2$행 합 $30$으로 나누며 두 분모를 바꾸지 않아요. 바꾸면 $P(Y=y_2\mid X=x_3)$가 $\frac{6}{30}=\frac{1}{5}$로 나와 정답 $\frac{1}{3}$과 달라져요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>주변확률은 행·열 합을 전체 $N$으로 나누고, 조건부확률은 결합확률을 조건의 주변확률로 나눠요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>전체 $N=90$, $x_3$열 합 $18$, $y_2$행 합 $30$을 구해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $\frac{1}{5}, \frac{1}{3}$이고, (b) 교차 빈도 $6$을 각 조건 빈도($18, 30$)로 나눈 값은 $\frac{1}{3}, \frac{1}{5}$예요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$\frac{1}{5}\cdot\frac{1}{3}=\frac{1}{3}\cdot\frac{1}{5}=\frac{6}{90}$으로 결합확률이 일치해요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$\mid$ 오른쪽이 조건이므로 분모($18$ vs $30$)를 서로 바꾸지 않아요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\mid$ 오른쪽이 조건이므로 분모($18$ vs $30$)를 서로 바꾸지 않아요(바꾸면 $\frac{1}{5}$로 틀림).</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
@@ -773,11 +773,11 @@
       <li>(b) $X_1$과 $X_2$의 주변 밀도에서 각각 봉우리 개수를 세고, 결합 밀도의 봉우리 개수와 같은지 판단해 보세요.</li>
     </ol></div><figure class="figure"><img src=".pack/figures_문제설명_1111_Gaussian_Mixture_Models/527d1546329b0762-mml-fig-6-4.png" width="280" alt="결합 밀도의 등고선과 위쪽 X1, 오른쪽 X2의 주변 밀도 곡선"><figcaption>결합 밀도와 두 좌표의 주변 밀도</figcaption></figure></div><details class="original" data-original-problem="p3"><summary>원문 보기</summary><p>“Consider the two-dimensional distribution illustrated in Figure 6.4” — Example 6.4</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>주어진 2차원 혼합 밀도 그림에서 (a) 결합 밀도의 봉우리 개수와 (b) $X_1$, $X_2$ 주변 밀도의 봉우리 개수를 읽어 결합 밀도와 같은지 판정해요.</p>
+  <p>주어진 2차원 혼합 밀도 그림에서 (a) 결합 밀도의 봉우리 개수와 (b) $X_1$, $X_2$ 주변 밀도의 봉우리 개수를 읽어 결합 밀도와 같은지 판정해요. 결합 밀도를 두 봉우리가 있는 산맥이라 하면, 주변 밀도는 그 산맥을 한 축 방향으로 눌러 모은(적분한) 옆모습이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>봉우리는 밀도가 국소적으로 극대인 최빈값(mode)이에요. 결합 밀도는 안쪽으로 닫힌 등고선이 모이는 중심 수로, 주변 밀도는 1차원 곡선이 솟았다 내려가는 극댓점 수로 세어요.</p>
+  <p>봉우리는 밀도가 국소적으로 극대인 최빈값(mode)이에요. 결합 밀도는 안쪽으로 닫힌 등고선이 모이는 중심 수로, 주변 밀도는 1차원 곡선이 솟았다 내려가는 극댓점 수로 세어요. (b)의 판정은 두 갈래예요. 두 봉우리가 그 축 위에서 퍼짐에 비해 충분히 떨어진 위치에 놓이면 옆모습에도 봉우리가 그대로 2개 남아 결합 밀도와 같고, 그 축 위에서 위치가 겹치거나 가까우면 눌러 모을 때 하나로 합쳐져 1개가 되어 달라요. 그래서 일반 절차는 “각 곡선에서 올라갔다 내려가는 지점을 직접 센 뒤 결합 밀도의 개수와 비교”예요.</p>
   <p><a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1111_Gaussian_Mixture_Models.html#s1-mixture">혼합 밀도의 봉우리</a></p>
 </div>
 <div class="layer formal" data-explanation="start">
@@ -813,14 +813,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>범례에서 봉우리(Modes)는 검은 별($*$)이에요. 보라색 원(Mean, 평균)이나 빨간 사각형(Median, 중앙값)을 봉우리로 세면 개수가 틀려요.</p>
+  <p>“주변 밀도의 봉우리 수는 결합 밀도와 늘 같다”고 넘겨짚으면 안 돼요. 예를 들어 폭이 좁은 두 봉우리가 $(-3,0)$과 $(3,0)$에 있으면 $X_1$ 옆모습은 봉우리 2개지만, 두 봉우리의 $X_2$ 좌표가 모두 $0$이라 $X_2$ 옆모습은 봉우리 1개예요. 또 범례에서 봉우리(Modes)는 검은 별($*$)이에요. 보라색 원(Mean, 평균)이나 빨간 사각형(Median, 중앙값)을 봉우리로 세면 개수가 틀려요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>결합 밀도는 닫힌 등고선 중심 수, 주변 밀도는 1차원 곡선의 극댓점 수로 봉우리를 읽어요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>가운데 등고선 중심과 위($X_1$)·오른쪽($X_2$) 곡선의 돌출부를 세어요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) 결합 밀도 2개. (b) $X_1$ 2개(같음), $X_2$ 1개(다름).</p></div>
   <div class="summary-group"><h4>검산</h4><p>범례의 검은 별($*$)이 가운데 2개, $X_1$ 2개, $X_2$ 1개예요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>보라색 원(평균)과 빨간 사각형(중앙값)은 봉우리가 아니에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>주변 밀도는 한 축으로 눌러 모은 옆모습이라 봉우리가 합쳐질 수 있어요. 보라색 원(평균)과 빨간 사각형(중앙값)은 봉우리가 아니에요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
@@ -845,7 +845,7 @@
       <li>(b) (a)의 확률을 가중치로 써서 $E[X]$를 구해 보세요.</li>
     </ol></div></div><details class="original" data-original-problem="p4"><summary>원문 보기</summary><p>“The Bernoulli distribution is a distribution for a single binary random variable X with state x ∈ {0, 1}.” — Example 6.8</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>$x\in\{0,1\}$인 베르누이 분포에서 $\mu=0.7$일 때, (a) 두 상태 확률 $p(0\mid\mu)$, $p(1\mid\mu)$와 (b) 기댓값 $E[X]$를 구해요.</p>
+  <p>$x\in\{0,1\}$인 베르누이 분포에서 $\mu=0.7$일 때, (a) 두 상태 확률 $p(0\mid\mu)$, $p(1\mid\mu)$와 (b) 기댓값 $E[X]$를 구해요. 기댓값은 수직선의 $0$과 $1$ 위에 무게 $0.3$, $0.7$을 올렸을 때 균형이 잡히는 받침점 위치예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
@@ -887,14 +887,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$E[X]$를 상태값 $0$과 $1$의 단순 평균 $0.5$로 계산하면 안 돼요. 각 상태의 확률 $0.3$과 $0.7$을 가중치로 곱해야 해요.</p>
+  <p>$E[X]$를 상태값 $0$과 $1$의 단순 평균 $0.5$로 계산하면 안 돼요. 각 상태의 확률 $0.3$과 $0.7$을 가중치로 곱해야 해요. 단순 평균은 두 확률이 같은 $\mu=0.5$일 때만 기댓값과 일치해요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>질량함수 $p(x\mid\mu)=\mu^x(1-\mu)^{1-x}$와 기댓값 $E[X]=\sum_x x\,p(x\mid\mu)$를 써요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\mu=0.7$에서 $x=0,1$을 대입해 두 확률을 먼저 구해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $p(0\mid\mu)=0.3$, $p(1\mid\mu)=0.7$이에요. (b) $E[X]=0.7$이에요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>확률 합은 $0.3+0.7=1$이고 $E[X]=\mu=0.7$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>두 상태의 확률이 다르므로 단순 평균 $0.5$가 아니에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>두 상태의 확률이 다르므로 단순 평균 $0.5$가 아니에요. 단순 평균은 $\mu=0.5$일 때만 맞아요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
@@ -916,15 +916,16 @@
       <li>(b) (a)의 결과에 $t=\frac{1}{2}$를 대입해 $P(X\le\frac{1}{2})$를 구해 보세요.</li>
     </ol></div></div><details class="original" data-original-problem="p5"><summary>원문 보기</summary><p>“Let X be a continuous random variable with probability density function on 0 ⩽ x ⩽ 1” — Example 6.16, 식 (6.128)–(6.129f)</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>$0\le x\le 1$에서 $f_X(x)=3x^2$, 그 밖에서 $0$인 확률밀도함수로부터 (a) $0\le t\le 1$ 구간의 누적분포함수 $F_X(t)$와 (b) $P(X\le \frac{1}{2})$를 구해요.</p>
+  <p>$0\le x\le 1$에서 $f_X(x)=3x^2$, 그 밖에서 $0$인 확률밀도함수로부터 (a) $0\le t\le 1$ 구간의 누적분포함수 $F_X(t)$와 (b) $P(X\le \frac{1}{2})$를 구해요. $F_X(t)$는 밀도 곡선 아래 면적을 왼쪽 끝에서 경계 $t$까지 쌓은 양이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>누적분포함수는 $F_X(t)=P(X\le t)=\int_{-\infty}^t f_X(u)\,du$예요. $u\lt 0$에서 $f_X(u)=0$이므로 적분 하한이 $0$으로 줄어들고, $3u^2$의 원시함수로 $u^3$을 써요.</p>
+  <p>누적분포함수는 $F_X(t)=P(X\le t)=\int_{-\infty}^t f_X(u)\,du$예요. $u\lt 0$에서 $f_X(u)=0$이므로 적분 하한이 $0$으로 줄어들고, $3u^2$의 원시함수로 $u^3$을 써요. 경계 $t$는 질문이 정하는 고정 상한, $u$는 면적을 훑는 적분용 도구 변수, 구할 미지수는 $t$의 함수 $F_X(t)$예요.</p>
   <p><a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1111_Gaussian_Mixture_Models.html#s0-pdf">밀도의 적분과 구간 확률</a></p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
+  <p>정의식 $F_X(t)=\int_{-\infty}^t f_X(u)\,du$에서 출발하고, $u\lt 0$ 구간은 밀도가 $0$이라 하한만 $0$으로 줄여요.</p>
   $$F_X(t)=\int_0^t 3u^2\,du,\qquad 0\le t\le 1$$
 </div>
 <div class="layer formal" data-explanation="solve">
@@ -975,7 +976,7 @@
   <p>$P(X\le \frac{1}{2})$에 밀도 높이 $f_X(\frac{1}{2})=3(\frac{1}{2})^2=\frac{3}{4}$를 바로 대입하면 틀려요. 연속 확률은 밀도값이 아니라 적분 면적으로 구해요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$F_X(t)=\int_{-\infty}^t f_X(u)\,du$이며 $u\lt 0$에서 밀도가 $0$이라 하한이 $0$이에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$F_X(t)=\int_{-\infty}^t f_X(u)\,du$이며 $u\lt 0$에서 밀도가 $0$이라 하한이 $0$이에요. $t$는 고정 상한, $u$는 적분 변수예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$0\le t\le 1$에서 $F_X(t)=\int_0^t 3u^2\,du$를 적어요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $F_X(t)=t^3$ ($0\le t\le 1$), (b) $P(X\le\frac{1}{2})=\frac{1}{8}$이에요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$F_X'(t)=3t^2$, $F_X(0)=0$, $F_X(1)=1$이고 남은 구간 $\frac{7}{8}$과 합이 $1$이에요.</p></div>
@@ -1009,11 +1010,13 @@
         </tbody>
       </table></div><details class="original" data-original-problem="p6"><summary>원문 보기</summary><p>“The corresponding model (and the data points) are shown in Figure 11.3.” — Example 11.1</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>표의 세 1차원 정규분포를 각각 $\pi_k=\frac{1}{3}$ 가중치로 섞은 모델에서, (a) 혼합 밀도 $p(x)$의 식과 $p(0)$의 근삿값(소수점 아래 넷째 자리)을 구하고 (b) $x=0$에서 가중 성분 밀도가 가장 큰 성분을 고르세요.</p>
+  <p>표의 세 1차원 정규분포를 각각 $\pi_k=\frac{1}{3}$ 가중치로 섞은 모델에서, (a) 혼합 밀도 $p(x)$의 식과 $p(0)$의 근삿값(소수점 아래 넷째 자리)을 구하고 (b) $x=0$에서 가중 성분 밀도가 가장 큰 성분을 고르세요. 그림으로는 세 언덕을 각각 $\frac{1}{3}$ 높이로 줄여 한 바닥에 겹쳐 쌓은 지형이고, $p(0)$은 $x=0$ 지점에서 세 언덕 높이를 더한 값이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>가우시안 혼합 밀도는 각 성분의 정규밀도 $\mathcal{N}(x\mid\mu_k,\sigma_k^2)=\frac{1}{\sqrt{2\pi\sigma_k^2}}\exp\bigl(-\frac{(x-\mu_k)^2}{2\sigma_k^2}\bigr)$에 가중치 $\pi_k=\frac{1}{3}$을 곱해 더한 볼록 결합이에요. $q_k(x)=\frac{1}{3}\mathcal{N}(x\mid\mu_k,\sigma_k^2)$를 구해 합하고 비교해요.</p>
+  <p>기호 배역은 표의 $\pi_k,\mu_k,\sigma_k^2$와 평가 위치 $x=0$이 고정값, $p(0)$과 (b)의 성분 번호가 구할 미지수, $q_k$는 항별로 계산해 두는 도구예요. 분산 $\sigma_k^2$는 두 자리에서 다른 일을 해요. 지수의 $2\sigma_k^2$는 평균과의 거리를 퍼짐 단위로 재는 자이고, 앞의 $\frac{1}{\sqrt{2\pi\sigma_k^2}}$은 면적을 $1$로 맞추는 높이 보정이라 분산이 작을수록 봉우리가 높아요.</p>
+  <p>(b)는 선택 문항이라, 세 가중치가 모두 $\frac{1}{3}$로 같으면 $q_k(0)$ 대신 $\mathcal{N}(0\mid\mu_k,\sigma_k^2)$끼리만 비교해도 되고, 가중치가 다르면 반드시 가중치를 곱한 $q_k(0)$을 비교해요. 일반 절차는 “모든 $k$의 $q_k(0)$을 구한 뒤 가장 큰 $k$를 고르기”예요.</p>
   <p><a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1111_Gaussian_Mixture_Models.html#s1-mixture">가우시안 혼합 밀도</a></p>
 </div>
 <div class="layer formal" data-explanation="start">
@@ -1055,7 +1058,7 @@
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 검산</h4>
-    <p>성분 1·3은 $x=0$에서 각 평균과의 거리가 각각 $4\sigma_1$, 약 $4.62\sigma_3$로 모두 $4\sigma_k$ 이상이라 꼬리 값이 $10^{-4}$ 이하로 작고, 성분 2의 $\frac{1}{3\sqrt{0.4\pi}}\approx 0.297354$에 합쳐 넷째 자리 $0.2974$가 돼요.</p>
+    <p>성분 1·3은 $x=0$에서 각 평균과의 거리가 각각 $4\sigma_1$, 약 $4.62\sigma_3$로 모두 $4\sigma_k$ 이상이라 꼬리 값이 $10^{-4}$ 이하로 작고, 성분 2의 $\frac{1}{3\sqrt{0.4\pi}}\approx 0.297354$에 합쳐 넷째 자리 $0.2974$가 돼요. 가중치 합이 $\frac{1}{3}\cdot3=1$이라 $p(x)$는 면적이 $1$인 유효한 밀도예요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 검산</h4>
@@ -1064,14 +1067,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>정규밀도 분모의 제곱근 안에는 표준편차가 아니라 분산 $\sigma_k^2$($\sigma_2^2=0.2$)을 넣어요. 또 각 $q_k(0)$을 미리 넷째 자리로 반올림하고 더하지 말고 합산 후 반올림해요.</p>
+  <p>정규밀도 분모의 제곱근 안에는 표준편차가 아니라 분산 $\sigma_k^2$($\sigma_2^2=0.2$)을 넣어요. 분모에 표준편차 $\sqrt{0.2}\approx0.447$을 넣으면 $q_2(0)=\frac{1}{3\sqrt{2\pi\cdot0.447}}\approx0.1989$가 되어 $p(0)\approx0.1989$로 틀린 값이 나와요. 또 각 $q_k(0)$을 미리 넷째 자리로 반올림하고 더하지 말고 합산 후 반올림해요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>혼합 밀도는 세 정규밀도 $\mathcal{N}(x\mid\mu_k,\sigma_k^2)$에 가중치 $\frac{1}{3}$을 곱해 더해요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$p(x)=\frac{1}{3}\sum_{k=1}^3\mathcal{N}(x\mid\mu_k,\sigma_k^2)$에 $x=0$을 대입해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $p(0)\approx 0.2974$예요. (b) $x=0$에서 가장 큰 가중 성분은 성분 2예요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$q_2(0)\approx 0.297354$이고 꼬리 성분 1·3 합이 $4.64\times 10^{-5}$라 반올림하면 $0.2974$예요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>분모 $\sqrt{2\pi\sigma_k^2}$에 분산 $\sigma_k^2$을 쓰고, 합산 후 마지막에 반올림해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>분모 $\sqrt{2\pi\sigma_k^2}$에 분산 $\sigma_k^2$을 쓰고(표준편차를 넣으면 $p(0)\approx0.1989$로 틀림), 합산 후 마지막에 반올림해요. 가중치가 같을 때만 성분 밀도끼리 바로 비교해요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
@@ -1102,18 +1105,20 @@
         </tbody>
       </table></div><details class="original" data-original-problem="p7"><summary>원문 보기</summary><p>“Here the nth row tells us the responsibilities of all mixture components for xn.” — Example 11.2</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>사전확률이 모두 $\pi_k=\frac{1}{3}$이고 표의 $(\mu_k,\sigma_k^2)$가 $(-4,1),(0,0.2),(8,3)$인 세 성분에서 관측값 $x=-1, 2$마다 (a) 책임도 $(r_1(x),r_2(x),r_3(x))$를 소수점 아래 셋째 자리까지 구하고 (b) 책임도가 가장 큰 성분을 고르세요.</p>
+  <p>사전확률이 모두 $\pi_k=\frac{1}{3}$이고 표의 $(\mu_k,\sigma_k^2)$가 $(-4,1),(0,0.2),(8,3)$인 세 성분에서 관측값 $x=-1, 2$마다 (a) 책임도 $(r_1(x),r_2(x),r_3(x))$를 소수점 아래 셋째 자리까지 구하고 (b) 책임도가 가장 큰 성분을 고르세요. 책임도는 관측점 하나를 한 성분에 통째로 주지 않고, 세 성분이 그 점을 얼마씩 나눠 가질지 정하는 몫(소프트 할당, soft assignment)이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>책임도는 $x$를 관측한 뒤 성분 $k$에서 나왔을 사후확률이에요. 가중 밀도 $q_k(x)=\frac{1}{3}\mathcal{N}(x\mid\mu_k,\sigma_k^2)$를 구해 같은 $x$의 전체 혼합 밀도 $p(x)=\sum_{j=1}^3 q_j(x)$로 정규화해요.</p>
   $$q_k(x)=\frac{1}{3\sqrt{2\pi\sigma_k^2}}\exp\left(-\frac{(x-\mu_k)^2}{2\sigma_k^2}\right)$$
   $$r_k(x)=\frac{q_k(x)}{q_1(x)+q_2(x)+q_3(x)}$$
+  <p>기호 배역은 표의 $\pi_k,\mu_k,\sigma_k^2$와 관측값 $x$가 고정값, $r_k(x)$가 구할 미지수, $q_k(x)$와 $p(x)$는 분자·분모를 나눠 계산하는 도구예요. (b)의 선택은 두 갈래예요. 같은 $x$에서는 분모 $p(x)$가 공통이라 $q_k(x)$가 가장 큰 성분이 곧 책임도가 가장 큰 성분이에요. 세 성분의 가중치와 분산까지 모두 같을 때에만 평균이 가장 가까운 성분을 고르는 지름길이 보장되고, 분산이 다르면 거리만으로 고르지 말고 $q_k(x)$를 직접 비교해요.</p>
   <p><a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1111_Gaussian_Mixture_Models.html#s2-responsibility">책임도의 분자와 분모</a></p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>관측값 $x=-1$과 $x=2$ 각각에 대해 세 성분의 가중 밀도 $q_k(x)$와 합 $p(x)$를 구한 뒤 $p(x)$로 나눠요.</p>
+  <p>관측값 $x=-1$과 $x=2$ 각각에 대해 세 성분의 가중 밀도 $q_k(x)$와 합 $p(x)$를 구한 뒤 $p(x)$로 나눠요. 예를 들어 $x=-1$의 첫 식은 아래와 같아요.</p>
+  $$r_k(-1)=\frac{q_k(-1)}{q_1(-1)+q_2(-1)+q_3(-1)},\qquad k=1,2,3$$
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
@@ -1152,7 +1157,7 @@
   </div>
   <div data-subpart="b">
     <h4>(b) 최대 책임도 성분</h4>
-    <p>$x=-1$에서는 성분 2($0.943$), $x=2$에서는 성분 3($0.934$)의 책임도가 가장 커요. $x=2$는 평균 거리로 성분 2($\mu_2=0$)에 더 가깝지만, 분산이 큰 성분 3($\sigma_3^2=3$)의 꼬리 밀도가 더 높아 책임도가 커져요.</p>
+    <p>$x=-1$에서는 성분 2($0.943$), $x=2$에서는 성분 3($0.934$)의 책임도가 가장 커요. $x=2$는 평균 거리로 성분 2($\mu_2=0$)에 더 가깝지만, 분산이 큰 성분 3($\sigma_3^2=3$)의 꼬리 밀도가 더 높아 책임도가 커져요. 지수의 크기를 비교하면 성분 2는 $\frac{(2-0)^2}{2\cdot0.2}=10$, 성분 3은 $\frac{(2-8)^2}{2\cdot3}=6$이라, 거리는 성분 3이 세 배 멀어도 퍼짐 단위로 잰 거리는 성분 3이 더 가까워요. 높이 보정 $\frac{1}{\sqrt{2\pi\sigma_k^2}}$은 성분 2가 $\sqrt{3/0.2}\approx3.9$배 유리하지만, 지수 차이 $e^{10-6}\approx55$배가 더 커서 $q_3(2)\approx14\,q_2(2)$예요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
@@ -1173,14 +1178,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>책임도의 분모는 해당 관측값 $x$ 하나에서의 혼합 밀도 $p(x)$예요. 다른 관측값의 밀도까지 합치면 합 $1$이 깨져요.</p>
+  <p>책임도의 분모는 해당 관측값 $x$ 하나에서의 혼합 밀도 $p(x)$예요. 다른 관측값의 밀도까지 합치면 합 $1$이 깨져요. 또 “평균이 가장 가까운 성분이 책임도도 가장 크다”는 단순화는 분산이 다르면 깨져요. $x=2$는 평균 거리가 성분 2($2$)가 성분 3($6$)보다 가깝지만 책임도는 $r_2=0.066\lt r_3=0.934$예요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>책임도 $r_k(x)=\frac{q_k(x)}{\sum_{j=1}^3 q_j(x)}$는 가중 밀도를 같은 $x$의 혼합 밀도 $p(x)$로 나눈 사후확률이에요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$x=-1, 2$별로 세 가중 밀도 $q_k(x)$와 합 $p(x)$를 구해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $-1$: $(0.057,0.943,0.000)$, $2$: $(0.000,0.066,0.934)$. (b) 차례로 성분 2, 성분 3이에요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>두 관측값 모두 반올림 합이 $1.000$이고 가중 밀도 $q_k$ 순위와 일치해요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>분모는 같은 관측값의 합만 쓰고, 평균 거리만 보지 말고 분산도 함께 반영해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>분모는 같은 관측값의 합만 쓰고, 평균 거리만 보지 말고 분산도 함께 반영해요($x=2$는 평균이 가까운 성분 2가 아니라 성분 3).</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
@@ -1203,16 +1208,17 @@
       <li>(b) (a)에서 전체 관측에 대한 총 책임도가 가장 큰 성분을 찾아보세요.</li>
     </ol></div></div><details class="original" data-original-problem="p8"><summary>원문 보기</summary><p>“The sum of all entries of a column gives us the values Nk, i.e., the total responsibility of the kth mixture component.” — Example 11.2</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>주어진 $7\times 3$ 책임도 행렬 $R=[r_{nk}]$에 적힌 반올림 값으로 (a) 세 성분의 총 책임도 $N_k=\sum_{n=1}^7 r_{nk}$를 구하고 (b) 가장 큰 성분을 찾아요.</p>
+  <p>주어진 $7\times 3$ 책임도 행렬 $R=[r_{nk}]$에 적힌 반올림 값으로 (a) 세 성분의 총 책임도 $N_k=\sum_{n=1}^7 r_{nk}$를 구하고 (b) 가장 큰 성분을 찾아요. 관측점 하나하나를 세 성분이 몫으로 나눠 가졌다면, $N_k$는 성분 $k$가 받아 간 몫을 모두 모은 “유효 관측 수”예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>총 책임도 $N_k$는 $R$의 $k$번째 열을 관측 $n=1,\ldots,7$에 대해 세로로 더한 값이에요. 각 행의 표시값 합이 $1$이므로 세 열 합 $N_1+N_2+N_3$은 전체 관측 수 $7$과 같아요.</p>
+  <p>총 책임도 $N_k$는 $R$의 $k$번째 열을 관측 $n=1,\ldots,7$에 대해 세로로 더한 값이에요. 각 행의 표시값 합이 $1$이므로 세 열 합 $N_1+N_2+N_3$은 전체 관측 수 $7$과 같아요. 표의 $r_{nk}$가 고정값, $N_k$가 구할 미지수이고, 열 번호 $k$를 고정한 채 행 번호 $n$을 움직이는 것이 계산 방향이에요. (b)는 세 $N_k$ 중 가장 큰 $k$를 고르며, 행마다 가장 큰 성분의 개수를 세는 방식이 아니라 몫을 모두 더한 열 합으로 비교해요.</p>
   <p><a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1111_Gaussian_Mixture_Models.html#s2-matrix">책임도 표의 행과 열</a></p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>$R$의 1열에서 $0$이 아닌 항을 세로로 모아 $N_1=1.0+1.0+0.057+0.001$을 적어요.</p>
+  <p>정의대로 $R$의 1열 일곱 항을 세로로 모두 적고, $0$인 항은 합에 영향이 없으므로 떼어 내요.</p>
+  $$N_1=\sum_{n=1}^7 r_{n1}=1.0+1.0+0.057+0.001+0.0+0.0+0.0$$
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
@@ -1247,7 +1253,8 @@
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 검산</h4>
-    <p>$N_1+N_2+N_3=2.058+2.008+2.934=7.000$으로, 행 합 $1$을 7행 더한 전체 관측 수 $7$과 같아요.</p>
+    <p>$N_1+N_2+N_3=2.058+2.008+2.934=7.000$으로, 행 합 $1$을 7행 더한 전체 관측 수 $7$과 같아요. 같은 원소를 열 방향 대신 행 방향으로 묶어 더한 것이에요.</p>
+    $$\sum_{k=1}^3N_k=\sum_{n=1}^7(r_{n1}+r_{n2}+r_{n3})=\sum_{n=1}^7 1=7$$
   </div>
   <div data-subpart="b">
     <h4>(b) 검산</h4>
@@ -1256,14 +1263,14 @@
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>행 합은 한 관측값의 성분별 확률 합이라 $1$이지만, 열 합 $N_k$는 여러 관측값을 모은 유효 점 수라서 $1$을 넘을 수 있어요(최대 $N=7$).</p>
+  <p>행 합은 한 관측값의 성분별 확률 합이라 $1$이지만, 열 합 $N_k$는 여러 관측값을 모은 유효 점 수라서 $1$을 넘을 수 있어요(최대 $N=7$, 실제로 $N_3=2.934$). 또 행마다 가장 큰 성분만 세는 하드 카운트로 바꾸면 성분 1과 2가 둘 다 $2$개로 같아지지만, 몫을 모두 더한 $N_1=2.058\gt N_2=2.008$은 둘을 구별해요.</p>
 </div>
 <div class="sum" hidden="">
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$N_k=\sum_{n=1}^7 r_{nk}$는 책임도 행렬의 열 합이고, 총합은 전체 관측 수 $7$이에요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>1열의 비영 항을 더해 $N_1=1.0+1.0+0.057+0.001$을 적어요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>정의 $N_1=\sum_{n=1}^7 r_{n1}$대로 1열 일곱 항을 적고 $0$인 항을 떼어 $1.0+1.0+0.057+0.001$을 더해요.</p></div>
   <div class="summary-group"><h4>핵심 답</h4><p>(a) $(N_1,N_2,N_3)=(2.058,2.008,2.934)$예요. (b) 성분 3이 가장 커요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>$2.058+2.008+2.934=7.000$으로 전체 관측 수 $7$과 일치해요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>행 합은 $1$이지만 열 합 $N_k$는 관측 수를 세므로 $1$보다 클 수 있어요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>행 합은 $1$이지만 열 합 $N_k$는 관측 수를 세므로 $1$보다 클 수 있어요. 하드 카운트(성분 1·2 모두 $2$개)와 달리 $N_k$는 몫까지 더해요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>

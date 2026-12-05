@@ -1,0 +1,66 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>전체 관측의 빈도표에서 무작위로 한 건을 뽑을 때, (a) 주변확률 $P(X=x_3)$, $P(Y=y_2)$와 (b) 두 방향의 조건부확률 $P(Y=y_2\mid X=x_3)$, $P(X=x_3\mid Y=y_2)$를 기약분수로 구해요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>$n(y_j,x_k)$를 $y_j$행과 $x_k$열 교차 칸의 빈도, $N$을 전체 빈도라 하면 주변확률은 행·열 합을 $N$으로 나눈 값이에요. 조건부확률은 교차 칸의 결합확률 $n(y_2,x_3)/N$을 조건 사건의 주변확률로 나눠요.</p>
+  <p><a href="정리노트_1111_Gaussian_Mixture_Models.html#s2-responsibility">조건부확률과 베이즈 정리</a></p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>표에서 세 행의 합 $15, 30, 45$를 더해 전체 빈도 $N=90$을 잡고, $x_3$열 합과 $y_2$행 합을 먼저 구해요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 주변확률</h4>
+    <p>$x_3$열의 합은 $3+6+9=18$, $y_2$행의 합은 $2+4+6+8+10=30$이므로 전체 $N=90$으로 나눠 약분해요.</p>
+    $$P(X=x_3)=\frac{18}{90}=\frac{1}{5},\qquad P(Y=y_2)=\frac{30}{90}=\frac{1}{3}$$
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 조건부확률</h4>
+    <p>교차 칸은 $n(y_2,x_3)=6$이므로 결합확률은 $\frac{6}{90}$이에요. (a)의 주변확률로 나누면 공통 분모 $90$이 약분돼요.</p>
+    $$P(Y=y_2\mid X=x_3)=\frac{6/90}{18/90}=\frac{6}{18}=\frac{1}{3},\qquad P(X=x_3\mid Y=y_2)=\frac{6/90}{30/90}=\frac{6}{30}=\frac{1}{5}$$
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $P(X=x_3)=\frac{1}{5}$, $P(Y=y_2)=\frac{1}{3}$이에요.</p>
+    <p>(b) $P(Y=y_2\mid X=x_3)=\frac{1}{3}$, $P(X=x_3\mid Y=y_2)=\frac{1}{5}$이에요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 검산</h4>
+    <p>모든 행에서 $x_3$ 칸이 행 합의 $\frac{1}{5}$($3/15, 6/30, 9/45$)이고, 모든 열에서 $y_2$ 칸이 열 합의 $\frac{1}{3}$이에요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 검산</h4>
+    <p>곱셈정리로 계산하면 $\frac{1}{5}\cdot\frac{1}{3}=\frac{1}{3}\cdot\frac{1}{5}=\frac{1}{15}=\frac{6}{90}$으로 교차 칸 결합확률과 같아요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>조건부확률의 분모는 $\mid$ 오른쪽 사건의 확률이에요. $P(Y=y_2\mid X=x_3)$는 $x_3$열 합 $18$로, $P(X=x_3\mid Y=y_2)$는 $y_2$행 합 $30$으로 나누며 두 분모를 바꾸지 않아요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>주변확률은 행·열 합을 전체 $N$으로 나누고, 조건부확률은 결합확률을 조건의 주변확률로 나눠요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>전체 $N=90$, $x_3$열 합 $18$, $y_2$행 합 $30$을 구해요.</p></div>
+  <div class="summary-group"><h4>핵심 답</h4><p>(a) $\frac{1}{5}, \frac{1}{3}$이고, (b) 교차 빈도 $6$을 각 조건 빈도($18, 30$)로 나눈 값은 $\frac{1}{3}, \frac{1}{5}$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\frac{1}{5}\cdot\frac{1}{3}=\frac{1}{3}\cdot\frac{1}{5}=\frac{6}{90}$으로 결합확률이 일치해요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\mid$ 오른쪽이 조건이므로 분모($18$ vs $30$)를 서로 바꾸지 않아요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>MML Example 6.2 · 책 pp. 179–180 · 관련 정리노트: <a href="정리노트_1111_Gaussian_Mixture_Models.html#s2-responsibility">어느 성분에서 왔을 확률인가</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>주변확률(marginal probability)</dt>
+    <dd>다른 변수 값을 모두 합산해 구한 한 변수만의 확률이에요.</dd>
+    <dt>조건부확률(conditional probability)</dt>
+    <dd>주어진 사건으로 표본공간을 제한했을 때 다른 사건이 일어날 확률이에요.</dd>
+  </dl>
+</section>

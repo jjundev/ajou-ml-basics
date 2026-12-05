@@ -1,0 +1,80 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>$0\le x\le 1$에서 $f_X(x)=3x^2$, 그 밖에서 $0$인 확률밀도함수로부터 (a) $0\le t\le 1$ 구간의 누적분포함수 $F_X(t)$와 (b) $P(X\le \frac{1}{2})$를 구해요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>누적분포함수는 $F_X(t)=P(X\le t)=\int_{-\infty}^t f_X(u)\,du$예요. $u\lt 0$에서 $f_X(u)=0$이므로 적분 하한이 $0$으로 줄어들고, $3u^2$의 원시함수로 $u^3$을 써요.</p>
+  <p><a href="정리노트_1111_Gaussian_Mixture_Models.html#s0-pdf">밀도의 적분과 구간 확률</a></p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  $$F_X(t)=\int_0^t 3u^2\,du,\qquad 0\le t\le 1$$
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 누적분포함수 유도</h4>
+    <div class="deriv-body">
+      <ol class="deriv">
+        <li>
+          <div class="deriv-eq">$$F_X(t)=\int_{-\infty}^t f_X(u)\,du=\int_0^t 3u^2\,du$$</div>
+          <div class="deriv-why"><p>$u\lt 0$은 밀도 $0$이라 하한이 $0$이에요.</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\hphantom{F_X(t)}=[u^3]_0^t$$</div>
+          <div class="deriv-why"><p>$3u^2$의 원시함수 $u^3$을 적어요.</p></div>
+        </li>
+        <li class="deriv-gen">
+          <div class="deriv-eq">$$\hphantom{F_X(t)}=t^3-0^3=t^3$$</div>
+          <div class="deriv-why"><p>위끝 $t$와 아래끝 $0$을 대입해요.</p></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) $t=\frac{1}{2}$ 대입</h4>
+    <p>$t=\frac{1}{2}$은 구간 $0\le t\le 1$에 들어가므로 (a)의 식에 바로 대입해요.</p>
+    $$P\left(X\le\frac{1}{2}\right)=F_X\left(\frac{1}{2}\right)=\left(\frac{1}{2}\right)^3=\frac{1}{8}$$
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $0\le t\le 1$에서 $F_X(t)=t^3$이에요.</p>
+    <p>(b) $P\left(X\le\frac{1}{2}\right)=\frac{1}{8}$이에요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 검산</h4>
+    <p>$0\lt t\lt 1$에서 $F_X'(t)=3t^2=f_X(t)$로 밀도가 복원되고, 경계값 $F_X(0)=0$, $F_X(1)=1$이 맞아요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 검산</h4>
+    <p>나머지 구간 확률 $\int_{1/2}^1 3u^2\,du=1-\frac{1}{8}=\frac{7}{8}$과 더하면 $1$이에요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>$P(X\le \frac{1}{2})$에 밀도 높이 $f_X(\frac{1}{2})=3(\frac{1}{2})^2=\frac{3}{4}$를 바로 대입하면 틀려요. 연속 확률은 밀도값이 아니라 적분 면적으로 구해요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$F_X(t)=\int_{-\infty}^t f_X(u)\,du$이며 $u\lt 0$에서 밀도가 $0$이라 하한이 $0$이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$0\le t\le 1$에서 $F_X(t)=\int_0^t 3u^2\,du$를 적어요.</p></div>
+  <div class="summary-group"><h4>핵심 답</h4><p>(a) $F_X(t)=t^3$ ($0\le t\le 1$), (b) $P(X\le\frac{1}{2})=\frac{1}{8}$이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$F_X'(t)=3t^2$, $F_X(0)=0$, $F_X(1)=1$이고 남은 구간 $\frac{7}{8}$과 합이 $1$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>밀도 높이 $f_X(\frac{1}{2})=\frac{3}{4}$가 아니라 적분 면적 $F_X(\frac{1}{2})=\frac{1}{8}$이 확률이에요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>MML Example 6.16 · 책 p. 216 · 식 (6.128)–(6.129f) · 관련 정리노트: <a href="정리노트_1111_Gaussian_Mixture_Models.html#s0-pdf">확률밀도를 읽는 법</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>확률밀도함수(probability density function, PDF)</dt>
+    <dd>연속확률변수가 특정 구간에 들어갈 확률을 정적분 면적으로 주는 비음수 함수예요.</dd>
+    <dt>누적분포함수(cumulative distribution function, CDF)</dt>
+    <dd>$F_X(t)=P(X\le t)$로, $-\infty$부터 $t$까지 밀도를 적분한 누적확률 함수예요.</dd>
+  </dl>
+</section>
