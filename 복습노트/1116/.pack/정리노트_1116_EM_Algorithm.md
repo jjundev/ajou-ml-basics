@@ -151,7 +151,14 @@ $$
 
 ↳ $\boldsymbol{\mu}_k$($D\times 1$) 미분은 $1\times D$ 행벡터, $\Sigma_k$ 미분은 $D\times D$ 영행렬
 
-**주의.** 기울기 0은 내부 최적점의 **필요조건**일 뿐이에요. 비볼록(non-convex) 문제라 안장점이나 국소 최적점(local optimum)에도 멈출 수 있어요.
+**주의.** 기울기 0은 내부 최적점의 **필요조건**일 뿐이라 역은 성립하지 않아요. ‘내부 최대점 $\Rightarrow$ 기울기 $0$’은 맞지만 ‘기울기 $0$ $\Rightarrow$ 최대점’은 아니에요. 비볼록(non-convex) 문제라 기울기가 $0$인 점은 로그우도 지형에서 네 모양으로 갈라지고, EM은 국소 최적점(local optimum)이나 안장점에도 멈출 수 있어요.
+
+| 기울기 $0$인 점 | 지형 모양 | EM에서 |
+|---|---|---|
+| 전역 최대 | 가장 높은 봉우리 꼭대기 | 목표 지점 |
+| 국소 최대 | 더 낮은 봉우리 꼭대기 | 출발점에 따라 여기서 멈춰요 |
+| 안장점 | 한 방향은 오르막, 다른 방향은 내리막인 고갯마루 | 드물지만 멈출 수 있어요 |
+| 국소 최소 | 두 봉우리 사이 골짜기 바닥 | 정확히 거기서 출발할 때만 머물고 조금 벗어나면 떠나요 |
 
 <a id="s0-why-iterate-single"></a>
 
@@ -454,6 +461,8 @@ $$
 
 ↳ 정규화된 가중치 합이 $1$ ($N_k\gt 0$)
 
+**$N$으로 나누면 안 되는 이유.** 위젯 $r=0.50$에서 $N=5$로 나누면 가중치 합이 $4.50/5=0.90$이라 평균이 $15/5=3.00$으로 원점 쪽에 끌려요. 다섯 점을 모두 $+100$ 옮기면 평균은 $103.33$이어야 하는데 $N$으로 나누면 $465/5=93.0$이 나와요. $N_k$로 나누면 가중치 합이 $1$이라 데이터를 옮긴 만큼 평균도 그대로 따라와요.
+
 <details><summary>[검산] 위젯 $r=0.50$ 대입 확인 ($N_k=4.50$)</summary>
 
 $N_k=1+1+1+1+0.50=4.50$, $\mu_k^{\text{new}}=(1+2+3+4+0.50\cdot 10)/4.50=10/3\approx 3.33$, 먼 점 가중치 $0.50/4.50\approx 0.11$.
@@ -618,6 +627,8 @@ M-step은 합이 1인 가중치 $r_{nk}/N_k$로 평균과 편차 외적(공분�
 
 **미분 관례.** $\boldsymbol{\mu}_k$는 $D\times 1$ 열벡터, 스칼라 $\mathcal{L}$의 미분 $\partial\mathcal{L}/\partial\boldsymbol{\mu}_k$는 $1\times D$ 행벡터예요.
 
+**기호 배역.** 관측 $\mathbf{x}_n$은 고정된 데이터이고 $\boldsymbol{\mu}_k$가 지금 찾는 미지수 후보예요. $\pi_j$, $\Sigma_j$(모든 $j$)와 다른 성분의 평균 $\boldsymbol{\mu}_j$($j\neq k$)는 이 미분에서 상수로 두고, 유도 중 나타나는 책임도 $r_{nk}$는 계산을 묶어 주는 도구예요.
+
 $$
 \mathcal{L}(\boldsymbol{\theta})=\sum_{n=1}^N\log p(\mathbf{x}_n\mid\boldsymbol{\theta}),\qquad p(\mathbf{x}_n\mid\boldsymbol{\theta})=\sum_{j=1}^K\pi_j\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_j,\Sigma_j)
 $$
@@ -738,6 +749,12 @@ $$
 $$
 
 ↳ 앞 두 항은 $\boldsymbol{\mu}_k$와 무관해 미분 시 $\mathbf{0}^\top$
+
+<details><summary>[표기] $2\pi$의 $\pi$와 혼합비 $\pi_k$</summary>
+
+$(2\pi)^{D/2}$의 $\pi$는 원주율 $3.14\ldots$인 상수이고, 아래첨자가 붙은 $\pi_k$는 성분 $k$의 혼합비(파라미터)예요. 그래서 $\log(2\pi)$ 항은 어떤 파라미터로 미분해도 $0$이에요.
+
+</details>
 
 <a id="s2-log-gauss-quad"></a>
 
@@ -947,7 +964,7 @@ $$
 
 #### 2 / 3 영 행벡터에서 열벡터 식으로
 
-현재 $r_{nk}$를 고정해 $\mathbf{0}^\top$으로 놓고, $\Sigma_k^{-1}$을 지운 뒤 양변 전치로 열벡터 식을 만들어요.
+E-step에서 옛 파라미터로 계산한 $r_{nk}$는 숫자로 고정하고, 괄호 $(\mathbf{x}_n-\boldsymbol{\mu}_k)$ 안의 $\boldsymbol{\mu}_k$만 미지수로 남겨 그 해를 $\boldsymbol{\mu}_k^{\text{new}}$로 불러요. 기울기를 $\mathbf{0}^\top$으로 놓고 $\Sigma_k^{-1}$을 지운 뒤 양변 전치로 열벡터 식을 만들어요.
 
 $$
 \Big(\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})^\top\Big)\Sigma_k^{-1}=\mathbf{0}^\top
@@ -1205,7 +1222,7 @@ $$
 
 **공통 기울기 식에 $\partial\log\mathcal{N}/\partial\Sigma_k$를 넣고 영행렬로 둔 뒤, 양변 오른쪽과 왼쪽에 $\Sigma_k$를 한 번씩 곱하면 가중 표본 공분산이 나와요.**
 
-**임시 기호.** 이 유도에서만 점 $n$의 편차 외적을 ${S_n=(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\in\mathbb{R}^{D\times D}}$로 줄여 써요.
+**임시 기호.** ${S_n=(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\in\mathbb{R}^{D\times D}}$은 점 $n$ 하나의 편차 외적으로, 1102의 데이터 공분산 $\mathbf{S}$와 다른 기호예요.
 
 <a id="s3-sigma-gradient"></a>
 
@@ -1229,7 +1246,7 @@ $$
 
 #### 2 / 3 영행렬로 놓고 묶기
 
-기울기를 $D\times D$ 영행렬로 놓고 $n$과 무관한 $\Sigma_k^{-1}$을 합 밖으로 꺼내요(이미 $D\times D$라 전치 불필요).
+기울기를 $D\times D$ 영행렬로 놓고 $n$과 무관한 $\Sigma_k^{-1}$을 합 밖으로 꺼내요(이미 $D\times D$라 전치 불필요). $r_{nk}$·$N_k$와 $S_n$ 속 평균(방금 구한 $\boldsymbol{\mu}_k^{\text{new}}$)은 고정값이고, 남은 미지수는 $\Sigma_k$ 하나예요.
 
 $$
 \sum_{n=1}^N r_{nk}\left(-\Sigma_k^{-1}+\Sigma_k^{-1}S_n\Sigma_k^{-1}\right)=\mathbf{0}
@@ -1289,15 +1306,33 @@ $$
 N_k\Sigma_k^{\text{new}}=\sum_{n=1}^N r_{nk}S_n
 $$
 
-↳ $\Sigma_k\mathbf{I}=\Sigma_k$, $\Sigma_k\Sigma_k^{-1}=\mathbf{I}$ 정리 후 이항
+↳ $\Sigma_k\mathbf{I}=\Sigma_k$, $\Sigma_k\Sigma_k^{-1}=\mathbf{I}$ 정리 후 이항, 미지수 $\Sigma_k$의 해를 $\Sigma_k^{\text{new}}$로 표기
 
 $$
-\Sigma_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top
+\Sigma_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\textcolor{#3182f6}{\boldsymbol{\mu}_k^{\text{new}}})(\mathbf{x}_n-\textcolor{#3182f6}{\boldsymbol{\mu}_k^{\text{new}}})^\top
 $$
 
-↳ $N_k\gt 0$으로 나누고 $S_n$ 복원
+↳ $N_k\gt 0$으로 나누고 $S_n$ 복원(평균은 고정한 $\boldsymbol{\mu}_k^{\text{new}}$)
 
-**주의.** 식의 $\boldsymbol{\mu}_k$ 자리에는 방금 갱신한 새 평균 $\boldsymbol{\mu}_k^{\text{new}}$를 넣어요. 평균 해에는 $\Sigma_k$가 없으므로 평균을 먼저 구한 뒤 공분산에 대입해요.
+**주의.** $S_n$ 속 평균은 방금 갱신한 새 평균 $\boldsymbol{\mu}_k^{\text{new}}$예요. 평균 해에는 $\Sigma_k$가 없으므로 평균을 먼저 구한 뒤 공분산에 대입해요. 옛 평균을 그대로 쓰면 [다섯 점 예시](#s1-em-steps)의 성분 1 분산이 $5.177$ 대신 $5.385$로 커지는데, 옛 평균은 평균의 정지 조건 $\sum_n r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k)=\mathbf{0}$을 만족하지 않아 M-step 해가 아니에요.
+
+<details><summary>[왜?] 다른 중심 $c$로 재면 가중 분산이 커지는 이유(1차원)</summary>
+
+편차를 $x_n-c=(x_n-\mu_k^{\text{new}})+(\mu_k^{\text{new}}-c)$로 쪼개 제곱하면 세 항이 나와요.
+
+$$
+\sum_{n=1}^N r_{nk}(x_n-c)^2=\sum_{n=1}^N r_{nk}(x_n-\mu_k^{\text{new}})^2+2(\mu_k^{\text{new}}-c)\sum_{n=1}^N r_{nk}(x_n-\mu_k^{\text{new}})+N_k(\mu_k^{\text{new}}-c)^2
+$$
+
+가운데 교차항은 평균 조건 $\sum_n r_{nk}(x_n-\mu_k^{\text{new}})=0$([전치 후 열벡터 식](#s2-mu-proof-transpose))이라 사라져요. 양변을 $N_k$로 나누면
+
+$$
+\frac{1}{N_k}\sum_{n=1}^N r_{nk}(x_n-c)^2=(\sigma_k^{\text{new}})^2+(\mu_k^{\text{new}}-c)^2\ \ge\ (\sigma_k^{\text{new}})^2
+$$
+
+등호는 $c=\mu_k^{\text{new}}$일 때만 성립해요. 다섯 점 예시에서 $c=2.5$이면 $5.1771+(2.9556-2.5)^2\approx 5.385$예요.
+
+</details>
 
 <details><summary>[검산] 1차원($D=1$) 가중 분산 일치 확인</summary>
 
@@ -1319,7 +1354,7 @@ $D=1$이면 $S_n=(x_n-\mu_k)^2$이므로 $(\sigma_k^{\text{new}})^2=\frac{1}{N_k
 
 *용어*
 
-- **외적 $S_n$** — $(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top$ ($D\times D$ 임시 이름)
+- **외적 $S_n$** — 점 하나의 $(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top$ ($D\times D$ 임시 이름)
 - **양쪽 $\Sigma_k$ 곱** — 오른쪽 곱은 오른쪽 $\Sigma_k^{-1}$, 왼쪽 곱은 왼쪽 $\Sigma_k^{-1}$ 소거
 
 *핵심 식*

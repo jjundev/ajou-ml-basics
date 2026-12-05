@@ -70,7 +70,7 @@
 
 **독립·공통 분산 가우시안 잡음에서 최대우도(ML) 직선은 잔차제곱합(RSS)을 최소화하는 최소제곱 해예요.**
 
-**필수 조건.** 설계행렬 $\Phi$의 두 열($1$과 $x_n$)이 선형독립일 때 정규방정식 $\Phi^\top\Phi\boldsymbol{\theta}=\Phi^\top\mathbf y$가 유일한 해 $\hat{\boldsymbol{\theta}}_{\mathrm{ML}}=(\Phi^\top\Phi)^{-1}\Phi^\top\mathbf y$를 가져요.
+**필수 조건.** 설계행렬 $\Phi$의 두 열($1$과 $x_n$)이 선형독립일 때(그리고 그때만) 정규방정식 $\Phi^\top\Phi\boldsymbol{\theta}=\Phi^\top\mathbf y$가 유일한 해 $\hat{\boldsymbol{\theta}}_{\mathrm{ML}}=(\Phi^\top\Phi)^{-1}\Phi^\top\mathbf y$를 가져요.
 
 **관찰.** 관측점 10개($x\in[-5,5]$ 균등, 가우시안 잡음 $\sigma=0.2$, 시드 19)에 임의 직선과 ML 직선을 각각 맞추면, 잔차제곱합이 25.62에서 1.62로 줄어요.
 
@@ -92,7 +92,7 @@ $$
 
 </details>
 
-**설계행렬(design matrix).** 각 관측의 $(1,x_n)$을 행으로 쌓아 $\Phi$($10\times2$)를 만들고, 계수 $\boldsymbol{\theta}=(b,a)^\top$($2\times1$)와 관측 $\mathbf y$($10\times1$)로 묶어요. 첫 행 곱은 $1\cdot b+(-4.170)\cdot a$이고, 전체 예측값은 $\Phi\boldsymbol{\theta}$예요.
+**설계행렬(design matrix).** 각 관측의 $(1,x_n)$을 행으로 쌓아 $\Phi$($10\times2$)를 만들고, 계수 $\boldsymbol{\theta}=(b,a)^\top$($2\times1$)와 관측 $\mathbf y$($10\times1$)로 묶어요. 첫 행 곱은 $1\cdot b+(-4.170)\cdot a$이고, 전체 예측값은 $\Phi\boldsymbol{\theta}$예요. 이 식에서 $\Phi$와 $\mathbf y$는 관측으로 고정된 값이고, 찾을 미지수 후보는 $\boldsymbol{\theta}$ 하나예요.
 
 $$
 Q(\boldsymbol{\theta})=\|\mathbf y-\Phi\boldsymbol{\theta}\|^2
@@ -136,6 +136,34 @@ $$
 
 ↳ $\Phi$의 두 열이 선형독립이면 역행렬 존재
 
+행 미분이 $0$이라는 것만으로는 평평한 점이라는 뜻이라, 하한 부등식으로 닫아요. $\hat{\boldsymbol{\theta}}$를 위 셋째 줄 정규방정식을 만족하는 해(역행렬 불필요)로 두고, 아무 후보 $\boldsymbol{\theta}$를 $\hat{\boldsymbol{\theta}}$에서 $\mathbf d=\boldsymbol{\theta}-\hat{\boldsymbol{\theta}}$만큼 옮긴 점으로 보고 $Q$를 펼쳐요.
+
+$$
+Q(\boldsymbol{\theta})=\|(\mathbf y-\Phi\hat{\boldsymbol{\theta}})-\textcolor{#3182f6}{\Phi\mathbf d}\|^2
+$$
+
+↳ $\boldsymbol{\theta}=\hat{\boldsymbol{\theta}}+\mathbf d$ 대입
+
+$$
+\hphantom{Q(\boldsymbol{\theta})}=Q(\hat{\boldsymbol{\theta}})-2\textcolor{#3182f6}{(\mathbf y-\Phi\hat{\boldsymbol{\theta}})^\top\Phi}\,\mathbf d+\|\Phi\mathbf d\|^2
+$$
+
+↳ 차의 제곱 전개, 두 교차항은 같은 스칼라
+
+$$
+\hphantom{Q(\boldsymbol{\theta})}=Q(\hat{\boldsymbol{\theta}})+\|\Phi\mathbf d\|^2
+$$
+
+↳ 행 미분 $=0_{1\times2}$이라 교차항 소거
+
+$$
+Q(\boldsymbol{\theta})\ge Q(\hat{\boldsymbol{\theta}})
+$$
+
+↳ 등호는 $\Phi\mathbf d=\mathbf 0$, 열 독립이면 $\boldsymbol{\theta}=\hat{\boldsymbol{\theta}}$뿐
+
+**열이 종속이면.** $\Phi\mathbf d=\mathbf 0$인 $\mathbf d\neq\mathbf 0$이 있어 $\hat{\boldsymbol{\theta}}+t\mathbf d$가 모두 같은 RSS를 가지므로, RSS가 같은 해가 무수히 많아요(해 없음은 아님).
+
 <details><summary>[검산] ML 직선 계수와 NumPy 구현 순서</summary>
 
 서로 다른 $x_n$이 있어 두 열이 독립이에요. 해는 $(\hat b,\hat a)\approx(-0.5324,-0.1281)$, RSS $\approx 1.62$예요. `np.column_stack((np.ones(N), x))`는 $[b,a]$ 순서이고, `np.polyfit(x, y, 1)`과 `np.polyval`은 높은 차수부터 $[a,b]$ 순서예요.
@@ -154,7 +182,7 @@ $$
 
 - **설계행렬(design matrix)** — 관측마다 $(1,x_n)$을 한 행에 담아 $\Phi\boldsymbol{\theta}$로 예측값을 구해요.
 - **최소제곱(least squares)** — 관측값과 예측값의 차이를 제곱해 더한 잔차제곱합을 최소화해요.
-- **정규방정식(normal equation)** — 잔차제곱합의 행 미분을 $0$으로 놓고 양변을 전치해 얻어요.
+- **정규방정식(normal equation)** — 잔차제곱합의 행 미분을 $0$으로 놓고 양변을 전치해 얻어요. $\Phi$의 열이 독립일 때만 해가 하나이고, 종속이면 최소 RSS를 주는 해가 무수히 많아요.
 
 *핵심 식*
 
@@ -168,7 +196,6 @@ $$
   $$
   \Phi^\top\Phi\boldsymbol{\theta}=\Phi^\top\mathbf y
   $$
-
 ---
 
 <a id="s0-degree"></a>
@@ -270,6 +297,8 @@ $$
 
 </details>
 
+**기호 배역.** $\Phi$·$\mathbf y$는 관측으로 고정되고 $\boldsymbol{\theta}$가 찾을 미지수 후보이며, $\sigma$·$\gamma$·$\lambda$는 계산 전에 미리 정해 두는 값이에요. 여기서 $\lambda$는 우리가 고르는 정규화 강도라 PCA(1102)에서 분산을 뜻하던 고윳값 $\lambda_i$와 다른 기호예요. 사전 표준편차 $\gamma$는 0928·1014 정리노트의 $b$와 같은 역할이고, 이 노트의 $b$는 직선의 절편이에요.
+
 <a id="s1-ridge-objective"></a>
 
 #### 1 / 2 가우시안 사전분포에서 비용 읽기
@@ -349,6 +378,14 @@ $$
 0이 아닌 임의의 열벡터 $\mathbf u$에 대해 $\mathbf u^\top(\Phi^\top\Phi+\lambda I)\mathbf u=\|\Phi\mathbf u\|^2+\lambda\|\mathbf u\|^2\gt 0$이므로 양의 정부호예요.
 
 </details>
+
+**최솟값과 유일성.** 후보를 $\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d$로 옮기면 비용 항이 $\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d\|^2=\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}\|^2+2\lambda\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}^\top\mathbf d+\lambda\|\mathbf d\|^2$로 펼쳐져요. 잔차 쪽 교차항과 합친 $-2\bigl((\mathbf y-\Phi\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})^\top\Phi-\lambda\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}^\top\bigr)\mathbf d$는 위 둘째 줄(행 미분 $=0$)로 지워지고, $\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}\|^2$은 $J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})$에 들어가요.
+
+$$
+J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d)=J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})+\|\Phi\mathbf d\|^2+\lambda\|\mathbf d\|^2
+$$
+
+$\lambda\gt0$이면 $\mathbf d\neq\mathbf 0$일 때 늘어나는 양이 항상 양수라, $\Phi$의 열이 종속이어도 MAP 최소점은 하나예요.
 
 **주의.** 이 실습의 $\lambda I$는 상수항 $\theta_0$에도 비용을 붙여요($k=0$부터 합산). 또 $z=x/5$ 스케일링은 거듭제곱 크기를 줄여 수치 계산을 안정화하지만, $x$ 기저와 $z$ 기저에서 같은 $\lambda$를 쓰면 같은 곡선에 매기는 비용이 달라져요.
 
@@ -468,6 +505,8 @@ MAP은 계수 한 벌만 고르는데, 같은 가우시안 가정에서 계수�
 
 *실선 다섯 개는 사전분포에서 뽑은 곡선이에요. 점과 점선은 비교용 관측값과 생성 함수예요.*
 
+**배역 전환.** ML·MAP에서 $\boldsymbol{\theta}$는 값 하나를 찾을 미지수였지만, 여기서는 관측 전후로 분포를 갖는 확률변수예요. $\Phi$·$\mathbf y$는 관측으로 고정되고 $\sigma$·$\mathbf m_0$·$S_0$는 관측 전에 미리 정해 두는 값이며, 이번에 계산할 대상은 사후분포의 평균 $\mathbf m_N$과 공분산 $S_N$이에요.
+
 <a id="s2-posterior-fit"></a>
 
 #### 1 / 2 관측값의 우도와 사전분포 곱하기
@@ -566,15 +605,41 @@ $$
 
 **관찰.** 관측 10개를 고정하고 $x_*=0$에서 비교하면 $f_*$와 $y_*$의 평균은 둘 다 약 $0.078$이지만, 분산은 $f_*$가 약 $0.027$, $y_*$가 새 잡음 분산 $0.04$를 더한 약 $0.067$이에요.
 
-**선형결합의 평균과 분산.** 고정 특성 벡터 $\boldsymbol{\phi}_*=\boldsymbol{\phi}(x_*)$($5\times 1$)로 만든 $f_*=\boldsymbol{\phi}_*^\top\boldsymbol{\theta}$도 가우시안이에요. 스칼라 분산 $\operatorname{Var}(aX)=a^2\operatorname{Var}(X)$를 계수 여러 개로 넓히면 가중치 곱 $\phi_{*,i}\phi_{*,j}$가 공분산 $(S_N)_{ij}$마다 붙어 $(1\times 5)(5\times 5)(5\times 1)$ 스칼라가 돼요.
+**선형결합의 평균과 분산.** 고정 특성 벡터 $\boldsymbol{\phi}_*=\boldsymbol{\phi}(x_*)$($5\times 1$)로 만든 $f_*=\boldsymbol{\phi}_*^\top\boldsymbol{\theta}$도 가우시안이에요. 스칼라 분산 $\operatorname{Var}(aX)=a^2\operatorname{Var}(X)$를 계수 여러 개로 넓히면 가중치 곱 $\phi_{*,i}\phi_{*,j}$가 공분산 $(S_N)_{ij}$마다 붙어요. 계수 2개로 네 항을 먼저 펼친 뒤 5개로 일반화해요.
 
 $$
 \mu_*=\boldsymbol{\phi}_*^\top\mathbf m_N
 $$
 
 $$
+\operatorname{Var}(\phi_{*,0}\theta_0+\phi_{*,1}\theta_1)=\mathbb E\bigl[(\phi_{*,0}\delta_0+\phi_{*,1}\delta_1)^2\bigr]
+$$
+
+↳ 계수 2개 축소판, 편차 $\delta_i=\theta_i-(\mathbf m_N)_i$
+
+$$
+\hphantom{\operatorname{Var}(\cdot)}=\textcolor{#3182f6}{\phi_{*,0}^2(S_N)_{00}+\phi_{*,0}\phi_{*,1}(S_N)_{01}+\phi_{*,1}\phi_{*,0}(S_N)_{10}+\phi_{*,1}^2(S_N)_{11}}
+$$
+
+↳ 제곱을 네 항으로, $\mathbb E[\delta_i\delta_j]=(S_N)_{ij}$
+
+<details><summary>[왜?] 교차항이 0으로 지워지지 않는 이유</summary>
+
+사후분포에서 계수끼리 상관이 있으면 $(S_N)_{01}\neq 0$이에요. PCA 고유기저 전개에서는 축끼리 내적이 $0$이라 교차항이 지워졌지만, 여기의 $(S_N)_{01}$은 내적이 아니라 공분산이라 그대로 남아요.
+
+</details>
+
+$$
+\hphantom{\operatorname{Var}(\cdot)}=\textcolor{#3182f6}{\sum_{i,j=0}^{1}}\phi_{*,i}\phi_{*,j}(S_N)_{ij}
+$$
+
+↳ 네 항 = 두 첨자 $i,j$의 모든 짝
+
+$$
 v_f=\sum_{i,j=0}^4\phi_{*,i}\phi_{*,j}(S_N)_{ij}=\boldsymbol{\phi}_*^\top S_N\boldsymbol{\phi}_*
 $$
+
+↳ 계수 5개로 일반화, $(1\times 5)(5\times 5)(5\times 1)$ 스칼라
 
 **관측 잡음 추가와 주변화(marginalization).** 새 관측 $y_*=f_*+\varepsilon_*$의 잡음 $\varepsilon_*\sim\mathcal N(0,\sigma^2)$는 계수 및 기존 잡음과 독립이므로 평균은 그대로, 분산에 $\sigma^2$만 더해져요. 이는 계수 후보별 우도를 사후밀도로 가중 적분하는 주변화와 같아요.
 
@@ -587,6 +652,8 @@ p(y_*\mid x_*,\mathcal D_N)=\int p(y_*\mid x_*,\boldsymbol{\theta})\,p(\boldsymb
 $$
 
 **중앙 약 95% 예측구간.** 새 관측의 표준편차 $s_*=\sqrt{v_f+\sigma^2}$에 대해 $\mu_*\pm 1.96s_*$로 구해요.
+
+**평균 계수 하나만 대입하면.** $\mathbf m_N$ 곡선에 관측 잡음 $\sigma$만 붙이면 구간 폭이 모든 입력에서 $3.92\sigma\approx 0.78$로 같아요. 실제 폭은 $x_*=0$에서 약 $1.01$, 관측 구간 끝인 $x_*=-5$에서 약 $1.95$로, $v_f$가 관측이 드문 곳의 계수 불확실성을 더해 줘요. 그래서 구간이 넓은 입력이 다음 관측을 모으면 효과가 큰 곳을 알려 줘요.
 
 <details><summary>[검산] $x_*=0$에서의 $v_f$와 95% 예측구간 계산</summary>
 

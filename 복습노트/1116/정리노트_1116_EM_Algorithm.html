@@ -511,7 +511,15 @@
 <li><div class="deriv-eq">$$\frac{\partial\mathcal{L}}{\partial\boldsymbol{\mu}_k}=\mathbf{0}^\top,\qquad \frac{\partial\mathcal{L}}{\partial\Sigma_k}=\mathbf{0}$$</div>
 <div class="deriv-why"><p>$\boldsymbol{\mu}_k$($D\times 1$) 미분은 $1\times D$ 행벡터, $\Sigma_k$ 미분은 $D\times D$ 영행렬</p></div></li>
 </ol>
-<p class="check-trap"><b>주의.</b> 기울기 0은 내부 최적점의 <b>필요조건</b>일 뿐이에요. 비볼록(non-convex) 문제라 안장점이나 국소 최적점(local optimum)에도 멈출 수 있어요.</p>
+<p class="check-trap"><b>주의.</b> 기울기 0은 내부 최적점의 <b>필요조건</b>일 뿐이라 역은 성립하지 않아요. ‘내부 최대점 $\Rightarrow$ 기울기 $0$’은 맞지만 ‘기울기 $0$ $\Rightarrow$ 최대점’은 아니에요. 비볼록(non-convex) 문제라 기울기가 $0$인 점은 로그우도 지형에서 네 모양으로 갈라지고, EM은 국소 최적점(local optimum)이나 안장점에도 멈출 수 있어요.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">기울기 $0$인 점</th><th scope="col">지형 모양</th><th scope="col">EM에서</th></tr></thead>
+<tbody>
+<tr><th scope="row">전역 최대</th><td>가장 높은 봉우리 꼭대기</td><td>목표 지점</td></tr>
+<tr><th scope="row">국소 최대</th><td>더 낮은 봉우리 꼭대기</td><td>출발점에 따라 여기서 멈춰요</td></tr>
+<tr><th scope="row">안장점</th><td>한 방향은 오르막, 다른 방향은 내리막인 고갯마루</td><td>드물지만 멈출 수 있어요</td></tr>
+<tr><th scope="row">국소 최소</th><td>두 봉우리 사이 골짜기 바닥</td><td>정확히 거기서 출발할 때만 머물고 조금 벗어나면 떠나요</td></tr>
+</tbody></table></div>
 </div>
 </div>
 
@@ -739,6 +747,7 @@
           <li class="deriv-gen"><div class="deriv-eq">$$\sum_{n=1}^N\frac{r_{nk}}{N_k}=\frac{N_k}{N_k}=1$$</div>
             <div class="deriv-why"><p>정규화된 가중치 합이 $1$ ($N_k\gt 0$)</p></div></li>
         </ol>
+        <p><b>$N$으로 나누면 안 되는 이유.</b> 위젯 $r=0.50$에서 $N=5$로 나누면 가중치 합이 $4.50/5=0.90$이라 평균이 $15/5=3.00$으로 원점 쪽에 끌려요. 다섯 점을 모두 $+100$ 옮기면 평균은 $103.33$이어야 하는데 $N$으로 나누면 $465/5=93.0$이 나와요. $N_k$로 나누면 가중치 합이 $1$이라 데이터를 옮긴 만큼 평균도 그대로 따라와요.</p>
         <details class="check-num"><summary>[검산] 위젯 $r=0.50$ 대입 확인 ($N_k=4.50$)</summary><p>$N_k=1+1+1+1+0.50=4.50$, $\mu_k^{\text{new}}=(1+2+3+4+0.50\cdot 10)/4.50=10/3\approx 3.33$, 먼 점 가중치 $0.50/4.50\approx 0.11$.</p></details>
       </div>
     </div>
@@ -832,6 +841,7 @@
       <p><b>혼합 로그우도를 $\boldsymbol{\mu}_k$로 미분하면 로그 연쇄법칙으로 $1/p$가 나오고, 혼합 합에서는 $k$번째 항만 남아요.</b></p>
       <p><b>미분 관례.</b> $\boldsymbol{\mu}_k$는 $D\times 1$ 열벡터, 스칼라 $\mathcal{L}$의 미분 $\partial\mathcal{L}/\partial\boldsymbol{\mu}_k$는 $1\times D$ 행벡터예요.</p>
     </div>
+    <p><b>기호 배역.</b> 관측 $\mathbf{x}_n$은 고정된 데이터이고 $\boldsymbol{\mu}_k$가 지금 찾는 미지수 후보예요. $\pi_j$, $\Sigma_j$(모든 $j$)와 다른 성분의 평균 $\boldsymbol{\mu}_j$($j\neq k$)는 이 미분에서 상수로 두고, 유도 중 나타나는 책임도 $r_{nk}$는 계산을 묶어 주는 도구예요.</p>
     <div>$$\mathcal{L}(\boldsymbol{\theta})=\sum_{n=1}^N\log p(\mathbf{x}_n\mid\boldsymbol{\theta}),\qquad p(\mathbf{x}_n\mid\boldsymbol{\theta})=\sum_{j=1}^K\pi_j\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_j,\Sigma_j)$$</div>
     <div class="table-wrap"><table>
       <thead><tr><th>파라미터</th><th>원래 모양</th><th>기울기 모양과 정지 조건</th></tr></thead>
@@ -912,7 +922,8 @@
           <li><div class="deriv-eq">$$\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)=\frac{1}{(2\pi)^{D/2}|\Sigma_k|^{1/2}}\exp\!\Big(-\frac12(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}(\mathbf{x}_n-\boldsymbol{\mu}_k)\Big)$$</div>
             <div class="deriv-why"><p>$D$차원 가우시안 밀도</p></div></li>
           <li class="deriv-gen"><div class="deriv-eq">$$\log\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)=\textcolor{#3182f6}{-\frac D2\log(2\pi)-\frac12\log|\Sigma_k|}-\frac12(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}(\mathbf{x}_n-\boldsymbol{\mu}_k)$$</div>
-            <div class="deriv-why"><p>앞 두 항은 $\boldsymbol{\mu}_k$와 무관해 미분 시 $\mathbf{0}^\top$</p></div></li>
+            <div class="deriv-why"><p>앞 두 항은 $\boldsymbol{\mu}_k$와 무관해 미분 시 $\mathbf{0}^\top$</p>
+              <details><summary>[표기] $2\pi$의 $\pi$와 혼합비 $\pi_k$</summary><p>$(2\pi)^{D/2}$의 $\pi$는 원주율 $3.14\ldots$인 상수이고, 아래첨자가 붙은 $\pi_k$는 성분 $k$의 혼합비(파라미터)예요. 그래서 $\log(2\pi)$ 항은 어떤 파라미터로 미분해도 $0$이에요.</p></details></div></li>
         </ol>
       </div>
     </div>
@@ -1029,7 +1040,7 @@
     </div>
     <div class="note-stage">
       <h4 class="note-stage-title" id="s2-mu-proof-transpose"><span class="note-stage-number">2 / 3</span> <span>영 행벡터에서 열벡터 식으로</span></h4>
-      <p class="note-stage-goal">현재 $r_{nk}$를 고정해 $\mathbf{0}^\top$으로 놓고, $\Sigma_k^{-1}$을 지운 뒤 양변 전치로 열벡터 식을 만들어요.</p>
+      <p class="note-stage-goal">E-step에서 옛 파라미터로 계산한 $r_{nk}$는 숫자로 고정하고, 괄호 $(\mathbf{x}_n-\boldsymbol{\mu}_k)$ 안의 $\boldsymbol{\mu}_k$만 미지수로 남겨 그 해를 $\boldsymbol{\mu}_k^{\text{new}}$로 불러요. 기울기를 $\mathbf{0}^\top$으로 놓고 $\Sigma_k^{-1}$을 지운 뒤 양변 전치로 열벡터 식을 만들어요.</p>
       <div class="deriv-body">
         <ol class="deriv">
           <li><div class="deriv-eq">$$\Big(\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})^\top\Big)\Sigma_k^{-1}=\mathbf{0}^\top$$</div>
@@ -1196,7 +1207,7 @@
     <span class="layer-title">정확히 말하면</span>
     <div class="topic-takeaway">
       <p><b>공통 기울기 식에 $\partial\log\mathcal{N}/\partial\Sigma_k$를 넣고 영행렬로 둔 뒤, 양변 오른쪽과 왼쪽에 $\Sigma_k$를 한 번씩 곱하면 가중 표본 공분산이 나와요.</b></p>
-      <p><b>임시 기호.</b> 이 유도에서만 점 $n$의 편차 외적을 ${S_n=(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\in\mathbb{R}^{D\times D}}$로 줄여 써요.</p>
+      <p><b>임시 기호.</b> ${S_n=(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\in\mathbb{R}^{D\times D}}$은 점 $n$ 하나의 편차 외적으로, 1102의 데이터 공분산 $\mathbf{S}$와 다른 기호예요.</p>
     </div>
     <nav class="note-stage-nav" aria-label="공분산 갱신식 유도 단계">
       <a href="#s3-sigma-gradient" aria-current="step">1. 로그우도의 기울기</a>
@@ -1217,7 +1228,7 @@
     </div>
     <div class="note-stage">
       <h4 class="note-stage-title" id="s3-sigma-tidy"><span class="note-stage-number">2 / 3</span> <span>영행렬로 놓고 묶기</span></h4>
-      <p class="note-stage-goal">기울기를 $D\times D$ 영행렬로 놓고 $n$과 무관한 $\Sigma_k^{-1}$을 합 밖으로 꺼내요(이미 $D\times D$라 전치 불필요).</p>
+      <p class="note-stage-goal">기울기를 $D\times D$ 영행렬로 놓고 $n$과 무관한 $\Sigma_k^{-1}$을 합 밖으로 꺼내요(이미 $D\times D$라 전치 불필요). $r_{nk}$·$N_k$와 $S_n$ 속 평균(방금 구한 $\boldsymbol{\mu}_k^{\text{new}}$)은 고정값이고, 남은 미지수는 $\Sigma_k$ 하나예요.</p>
       <div class="deriv-body">
         <ol class="deriv">
           <li><div class="deriv-eq">$$\sum_{n=1}^N r_{nk}\left(-\Sigma_k^{-1}+\Sigma_k^{-1}S_n\Sigma_k^{-1}\right)=\mathbf{0}$$</div>
@@ -1243,11 +1254,18 @@
           <li><div class="deriv-eq">$$\textcolor{#3182f6}{\Sigma_k}\left(-N_k\mathbf{I}\right)+\textcolor{#3182f6}{\Sigma_k}\Sigma_k^{-1}\left(\sum_{n=1}^N r_{nk}S_n\right)=\textcolor{#3182f6}{\Sigma_k}\,\mathbf{0}$$</div>
             <div class="deriv-why"><p>양변 왼쪽에 $\Sigma_k$ 곱함</p></div></li>
           <li><div class="deriv-eq">$$N_k\Sigma_k^{\text{new}}=\sum_{n=1}^N r_{nk}S_n$$</div>
-            <div class="deriv-why"><p>$\Sigma_k\mathbf{I}=\Sigma_k$, $\Sigma_k\Sigma_k^{-1}=\mathbf{I}$ 정리 후 이항</p></div></li>
-          <li class="deriv-gen"><div class="deriv-eq">$$\Sigma_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top$$</div>
-            <div class="deriv-why"><p>$N_k\gt 0$으로 나누고 $S_n$ 복원</p></div></li>
+            <div class="deriv-why"><p>$\Sigma_k\mathbf{I}=\Sigma_k$, $\Sigma_k\Sigma_k^{-1}=\mathbf{I}$ 정리 후 이항, 미지수 $\Sigma_k$의 해를 $\Sigma_k^{\text{new}}$로 표기</p></div></li>
+          <li class="deriv-gen"><div class="deriv-eq">$$\Sigma_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\textcolor{#3182f6}{\boldsymbol{\mu}_k^{\text{new}}})(\mathbf{x}_n-\textcolor{#3182f6}{\boldsymbol{\mu}_k^{\text{new}}})^\top$$</div>
+            <div class="deriv-why"><p>$N_k\gt 0$으로 나누고 $S_n$ 복원(평균은 고정한 $\boldsymbol{\mu}_k^{\text{new}}$)</p></div></li>
         </ol>
-        <p class="check-trap"><b>주의.</b> 식의 $\boldsymbol{\mu}_k$ 자리에는 방금 갱신한 새 평균 $\boldsymbol{\mu}_k^{\text{new}}$를 넣어요. 평균 해에는 $\Sigma_k$가 없으므로 평균을 먼저 구한 뒤 공분산에 대입해요.</p>
+        <p class="check-trap"><b>주의.</b> $S_n$ 속 평균은 방금 갱신한 새 평균 $\boldsymbol{\mu}_k^{\text{new}}$예요. 평균 해에는 $\Sigma_k$가 없으므로 평균을 먼저 구한 뒤 공분산에 대입해요. 옛 평균을 그대로 쓰면 <a href="#s1-em-steps">다섯 점 예시</a>의 성분 1 분산이 $5.177$ 대신 $5.385$로 커지는데, 옛 평균은 평균의 정지 조건 $\sum_n r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k)=\mathbf{0}$을 만족하지 않아 M-step 해가 아니에요.</p>
+        <details><summary>[왜?] 다른 중심 $c$로 재면 가중 분산이 커지는 이유(1차원)</summary>
+          <p>편차를 $x_n-c=(x_n-\mu_k^{\text{new}})+(\mu_k^{\text{new}}-c)$로 쪼개 제곱하면 세 항이 나와요.</p>
+          $$\sum_{n=1}^N r_{nk}(x_n-c)^2=\sum_{n=1}^N r_{nk}(x_n-\mu_k^{\text{new}})^2+2(\mu_k^{\text{new}}-c)\sum_{n=1}^N r_{nk}(x_n-\mu_k^{\text{new}})+N_k(\mu_k^{\text{new}}-c)^2$$
+          <p>가운데 교차항은 평균 조건 $\sum_n r_{nk}(x_n-\mu_k^{\text{new}})=0$(<a href="#s2-mu-proof-transpose">전치 후 열벡터 식</a>)이라 사라져요. 양변을 $N_k$로 나누면</p>
+          $$\frac{1}{N_k}\sum_{n=1}^N r_{nk}(x_n-c)^2=(\sigma_k^{\text{new}})^2+(\mu_k^{\text{new}}-c)^2\ \ge\ (\sigma_k^{\text{new}})^2$$
+          <p>등호는 $c=\mu_k^{\text{new}}$일 때만 성립해요. 다섯 점 예시에서 $c=2.5$이면 $5.1771+(2.9556-2.5)^2\approx 5.385$예요.</p>
+        </details>
         <details class="check-num"><summary>[검산] 1차원($D=1$) 가중 분산 일치 확인</summary><p>$D=1$이면 $S_n=(x_n-\mu_k)^2$이므로 $(\sigma_k^{\text{new}})^2=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(x_n-\mu_k)^2$로 <a href="#s1-meaning-cov">1차원 가중 분산</a>과 같아요.</p></details>
       </div>
     </div>
@@ -1262,7 +1280,7 @@
     <p class="sum-lead">기울기를 영행렬로 놓고 오른쪽·왼쪽에 $\Sigma_k$를 곱해 역행렬을 지우면, 새 평균 기준 편차 외적의 가중 평균이 나와요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
-      <dt>외적 $S_n$</dt><dd>$(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top$ ($D\times D$ 임시 이름)</dd>
+      <dt>외적 $S_n$</dt><dd>점 하나의 $(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top$ ($D\times D$ 임시 이름)</dd>
       <dt>양쪽 $\Sigma_k$ 곱</dt><dd>오른쪽 곱은 오른쪽 $\Sigma_k^{-1}$, 왼쪽 곱은 왼쪽 $\Sigma_k^{-1}$ 소거</dd>
     </dl>
     <p class="panel-label">핵심 식</p>

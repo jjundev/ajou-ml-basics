@@ -485,7 +485,7 @@ $$
 \mathbf{x}_1^*=\textcolor{#3182f6}{\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|^2}\mathbf{w}}\implies \|\mathbf{x}_1^*-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|}
 $$
 
-↳ 법선 방향($\cos\theta=1$)으로 이동한 점 $\mathbf{x}_1^*\in H_{b+r}$에서 등호 달성
+↳ 법선 방향($\cos\theta=1$)으로 이동한 점 $\mathbf{x}_1^*\in H_{b+r}$에서 등호 달성. 이동량은 길이 $\frac{r}{\|\mathbf{w}\|}$ × 단위 방향 $\frac{\mathbf{w}}{\|\mathbf{w}\|}$라 $\|\mathbf{w}\|$로 두 번 나눠 분모가 $\|\mathbf{w}\|^2$이에요
 
 <details><summary>[검산] $\mathbf{x}_1^*$가 $H_{b+r}$ 위에 놓이고 거리가 $\frac{r}{\|\mathbf{w}\|}$인지 확인</summary>
 
@@ -597,32 +597,64 @@ $$
 | $0.60$ (최적) | $(0.60, 0.800)^\top$ | $-0.600$ | $5.000$ | $\mathbf{x}_1, \mathbf{x}_3$ (연결선에 직교) |
 | $0.00$ | $(0.00, 1.000)^\top$ | $0.000$ | $4.000$ | $\mathbf{x}_1, \mathbf{x}_3$ (수평 경계) |
 
-**모든 훈련 점을 마진 경계 바깥에 두고 단위 법선 아래 $r$을 최대화하는 식이 Formulation 1이에요.** 수직·수평 방향보다 경계가 두 최단점 $\mathbf{x}_1$과 $\mathbf{x}_3$을 잇는 방향 $(6,8)^\top$과 정확히 수직을 이루는 $w_1=0.60$ ($w_2=0.800$, $b=-0.600$)에서 마진이 최대값 $r=5.000$이 돼요(인접한 $w_1=0.55$에서는 $r\approx 4.991$, $w_1=0.65$에서는 $r\approx 4.990$). 이 조건을 일반 데이터셋 $\{(\mathbf{x}_n,y_n)\}_{n=1}^N$에 대해 모으면 Hard-Margin SVM의 **Formulation 1**을 얻어요.
+**모든 훈련 점을 마진 경계 바깥에 두고 단위 법선 아래 $r$을 최대화하는 식이 Formulation 1이에요.** 수직·수평 방향보다 경계가 두 최단점 $\mathbf{x}_1$과 $\mathbf{x}_3$을 잇는 방향 $(6,8)^\top$과 정확히 수직을 이루는 $w_1=0.60$ ($w_2=0.800$, $b=-0.600$)에서 마진이 가장 커 보여요(양옆 $w_1=0.55$, $0.65$에서는 $5$보다 조금 작아요). 이 조건을 일반 데이터셋 $\{(\mathbf{x}_n,y_n)\}_{n=1}^N$에 대해 모으면 Hard-Margin SVM의 **Formulation 1**을 얻어요.
 
 $$
 \max_{\mathbf{w},b,r}\; r \quad\text{subject to}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r\;\;(\forall n=1,\dots,N),\quad \|\mathbf{w}\|=1,\quad r\gt 0
 $$
 
-최적 설정 $\mathbf{w}=(0.60,0.80)^\top$, $b=-0.60$을 최단점 $\mathbf{x}_1=(4,4)^\top$ ($y_1=+1$)에 대입하면 마진 경계 위에 정확히 걸려요.
+**재구성** **왜 $5$보다 넓은 띠는 없을까요?** 위젯에서 몇 설정만 비교해서는 다른 방향에 더 넓은 띠가 숨어 있는지 장담할 수 없어요. 여기서 네 점과 라벨 $(\mathbf{x}_n,y_n)$은 고정된 데이터, $(\mathbf{w},b,r)$은 찾을 미지수이고, 반대 클래스 두 점의 차벡터는 천장을 재려고 빌려 온 도구예요. 제약이 모든 $n$에 걸리므로 $+1$ 점 하나와 $-1$ 점 하나를 아무렇게나 골라도 천장이 나오고, 네 쌍의 거리 $10,\sqrt{145},\sqrt{145},\sqrt{200}$ 중 가장 짧은 $\mathbf{x}_1,\mathbf{x}_3$ 쌍이 가장 낮은 천장을 줘요.
 
 $$
-(+1)(0.60\cdot 4+0.80\cdot 4-0.60)=5.000=r
+r\le \mathbf{w}^\top\mathbf{x}_1+b,\qquad r\le -(\mathbf{w}^\top\mathbf{x}_3+b)
 $$
+
+↳ 제약 중 $n=1$($y_1=+1$), $n=3$($y_3=-1$) 두 줄만 사용
+
+$$
+2r\le \textcolor{#3182f6}{\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_3)}
+$$
+
+↳ 두 부등식을 더하면 $+b$와 $-b$가 지워져요
+
+$$
+\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_3)\le\|\mathbf{w}\|\,\|\mathbf{x}_1-\mathbf{x}_3\|=\textcolor{#3182f6}{10}
+$$
+
+↳ $\cos\theta\le 1$([평행 초평면 거리](#s2-parallel-distance)의 하한과 같은 근거), $\|\mathbf{w}\|=1$, $\|(6,8)^\top\|=10$
+
+$$
+\textcolor{#3182f6}{r\le 5}
+$$
+
+↳ 2·3행을 이어 $2$로 나눈 천장: 어떤 단위 법선·편향으로도 못 넘어요
+
+$$
+\mathbf{w}=\frac{\mathbf{x}_1-\mathbf{x}_3}{\|\mathbf{x}_1-\mathbf{x}_3\|}=\textcolor{#3182f6}{\left(\tfrac{3}{5},\tfrac{4}{5}\right)^\top}
+$$
+
+↳ 3행 등호 조건 $\cos\theta=1$: $\mathbf{w}$가 $\mathbf{x}_1-\mathbf{x}_3$ 방향
+
+$$
+5.6+b=4.4-b\implies \textcolor{#3182f6}{b=-0.6}
+$$
+
+↳ 2행 등호 조건: 1행 두 제약이 같은 값 $r$로 걸림($\mathbf{w}^\top\mathbf{x}_1=5.6$, $-\mathbf{w}^\top\mathbf{x}_3=4.4$), 이때 $r=5.6-0.6=5$
+
+$$
+(\mathbf{w},b,r)=\left((0.6,0.8)^\top,\,-0.6,\,5\right)
+$$
+
+↳ 원래 미지수로 역대입: 천장 $5$에 닿고 $\mathbf{x}_2,\mathbf{x}_4$도 $7\ge 5$라 최댓값 확정
+
+**주의.** 반대 클래스 최단 쌍의 절반 거리는 언제나 천장이지만, 다른 점이 그 띠 안으로 들어와 있으면 천장에 닿지 못해요. 그래서 등호 조건으로 얻은 $(\mathbf{w},b)$를 모든 제약에 역대입해 확인하는 마지막 줄이 필요해요.
 
 <details><summary>[검산] 네 훈련 점 모두 Formulation 1 제약을 만족하는지 확인</summary>
 
-단위 노름 조건과 네 점의 부호 점수를 각각 계산하면 모두 $r=5$ 이상이에요.
+$\|\mathbf{w}\|=\sqrt{0.36+0.64}=1$이고, 최단점 $\mathbf{x}_1,\mathbf{x}_3$의 부호 점수는 위 유도대로 $5$예요. 나머지 두 점도 $5$ 이상이에요.
 
 $$
-\|\mathbf{w}\|=\sqrt{0.60^2+0.80^2}=\sqrt{0.36+0.64}=1
-$$
-
-$$
-y_1(\mathbf{w}^\top\mathbf{x}_1+b)=(+1)(2.4+3.2-0.6)=5\ge 5,\qquad y_2(\mathbf{w}^\top\mathbf{x}_2+b)=(+1)(3.6+4.0-0.6)=7\ge 5
-$$
-
-$$
-y_3(\mathbf{w}^\top\mathbf{x}_3+b)=(-1)(-1.2-3.2-0.6)=5\ge 5,\qquad y_4(\mathbf{w}^\top\mathbf{x}_4+b)=(-1)(-2.4-4.0-0.6)=7\ge 5
+y_2(\mathbf{w}^\top\mathbf{x}_2+b)=(+1)(3.6+4.0-0.6)=7\ge 5,\qquad y_4(\mathbf{w}^\top\mathbf{x}_4+b)=(-1)(-2.4-4.0-0.6)=7\ge 5
 $$
 
 </details>
@@ -659,6 +691,8 @@ $$
 **법선 벡터의 길이를 $1$로 묶는 대신 마진 경계의 부호 점수 우변을 $1$로 맞추면, 등식 제약 없이 $\frac{1}{2}\|\mathbf{w}\|^2$을 최소화하는 이차 계획법(QP) 주문제(Formulation 2)를 얻어요.** 두 클래스 데이터가 선형 분리 가능하여 실행가능해가 존재할 때, 선형 부등식 제약 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$ 아래 아래로 유계인 볼록 이차함수($\frac{1}{2}\|\mathbf{w}\|^2\ge 0$)를 최소화하므로 전역 최적해 존재가 보장돼요.
 
 **왜 Formulation 1을 그대로 풀지 않고 식을 다시 바꿀까요?** 단위 구 등식 제약 $\|\mathbf{w}\|=1$은 속이 빈 원(구면)만 허용하므로, 두 단위벡터 $\mathbf{u}$와 $-\mathbf{u}$의 중점 $\mathbf{0}$이 집합 밖으로 빠지는 비볼록(non-convex) 제약이라 직접 풀기 까다로워요. 대신 초평면 방정식 $(\mathbf{w},b)$에 양수 배율을 곱해도 결정 경계는 변하지 않는 성질을 이용해, $\|\mathbf{w}\|=1$ 대신 **마진 경계의 부호 점수 우변을 $1$로 재스케일링**하면 단위벡터 제약이 자연스럽게 사라져요.
+
+**기호의 배역.** 아래 유도에서 고정된 것은 훈련 데이터 $(\mathbf{x}_n,y_n)$뿐이고, 찾을 미지수는 처음부터 끝까지 $(\mathbf{w},b,r)$ 한 묶음이에요. $\mathbf{w}'$, $\mathbf{w}''$, $b''$는 새 개념이 아니라 같은 결정 경계를 양수 배율만 바꿔 다시 둔 변수이고, $r$은 $\|\mathbf{w}''\|=\frac{1}{r}$로 $\mathbf{w}''$ 안에 흡수되어 미지수 목록에서 사라져요. 마지막 줄의 $\mathbf{w}$는 이 $\mathbf{w}''$를 다시 부른 이름이라, 앞 토픽의 단위 법선 $\mathbf{w}_{\text{F1}}$($\|\mathbf{w}_{\text{F1}}\|=1$)과 방향은 같고 길이는 $\frac{1}{r}$이에요.
 
 $$
 \max_{\mathbf{w},b,r}\; r \quad\text{s.t.}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r,\quad \|\mathbf{w}\|=1,\quad r\gt 0
@@ -731,6 +765,14 @@ $$
 </details>
 
 **두 클래스 데이터가 선형 분리 가능하여 실행가능해가 존재할 때, Formulation 2는 전역 최적해(global solution) 존재가 보장되는 이차 계획법(Quadratic Programming, QP) 문제예요.** 목적함수 $\frac{1}{2}\|\mathbf{w}\|^2=\frac{1}{2}\mathbf{w}^\top\mathbf{w}\ge 0$이 아래로 유계인 볼록 이차함수(convex function)이고, $N$개의 제약식 $1-y_n(\mathbf{w}^\top\mathbf{x}_n+b)\le 0$이 모두 $(\mathbf{w},b)$에 대한 아핀 함수(선형 부등식)라 실행가능 영역이 닫힌 볼록 집합을 이루기 때문이에요. 한 줄짜리 닫힌 해 공식은 없더라도 국소 최적해가 곧 전역 최적해가 되어 반복(iteration) 수치 해법으로 최적의 $(\mathbf{w},b)$를 빠르게 구할 수 있어요.
+
+**재구성** **전제가 깨지면 어떻게 갈라질까요?** 두 클래스가 모두 있을 때, 선형 분리 가능하면 위 재스케일링으로 실행가능해가 생기고, 거꾸로 제약 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$을 만족하는 $(\mathbf{w},b)$가 하나라도 있으면($\mathbf{w}=\mathbf{0}$이면 $+1$ 점의 $b\ge 1$과 $-1$ 점의 $-b\ge 1$이 동시에 성립할 수 없어 $\mathbf{w}\neq\mathbf{0}$) 그 경계가 모든 점을 $t_n\ge 1\gt 0$으로 가르므로 선형 분리 가능이에요. 즉 **선형 분리 가능 $\iff$ Formulation 2의 실행가능해 존재**예요. 전제가 깨지는 방식은 한 가지가 아니라서 결과도 갈라져요.
+
+| 데이터 상태 | 실행가능 영역 | 최적해 | 기하 의미 |
+|---|---|---|---|
+| 두 클래스, 선형 분리 가능 | 비어 있지 않은 볼록 집합 | 존재, $\mathbf{w}\neq\mathbf{0}$ (주 예시 $\mathbf{w}=(0.12,0.16)^\top$) | 두 무리 사이에 점이 없는 띠 중 가장 넓은 띠 |
+| 두 클래스, 선형 분리 불가 | 빈 집합 | 없음 (풀 문제 자체가 없어 Soft SVM으로 넘어감) | 어떤 초평면을 그어도 반대편으로 넘어간 점이 남음 |
+| 한 클래스만 (예: 전부 $+1$) | 비어 있지 않음 ($\mathbf{w}=\mathbf{0}$, $b\ge 1$ 포함) | $\mathbf{w}=\mathbf{0}$, 목적값 $0$ | 경계 없이 모두 $+1$로 찍는 상수 판정 (가를 상대가 없음) |
 
 **복원 순서.** 단위벡터를 $\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}$로 둔 뒤 제약 양변을 $r\gt 0$으로 나눠 우변을 $1$로 맞추면 $\|\mathbf{w}''\|=\frac{1}{r}$($\|\mathbf{w}''\|\gt 0$)이 나오고, $\max r \iff \min \frac{1}{2}\|\mathbf{w}\|^2$으로 연결돼요.
 

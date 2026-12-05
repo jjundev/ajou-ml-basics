@@ -562,7 +562,7 @@
 
     $$\{\mathbf{x}\mid\mathbf{a}^\top\mathbf{x}=c\}=\{\mathbf{x}\mid\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0\} \qquad (\mathbf{a}\neq\mathbf{0},\; \mathbf{a}^\top\mathbf{x}_0=c)$$
 
-    <p>초평면 위 임의의 점 $\mathbf{x}$와 기준점 $\mathbf{x}_0$의 차벡터 $\mathbf{x}-\mathbf{x}_0$은 평면 위에 놓인 방향 벡터인데, $\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0$이므로 계수 벡터 $\mathbf{a}$(즉 $\mathbf{w}$)는 초평면 위의 모든 방향과 수직인 <b>법선 벡터(normal vector)</b>예요(이 노트에서는 이후 $\mathbf{w}^\top\mathbf{x}+b=0$으로 표기를 통일해요).</p>
+    <p>초평면 위 임의의 점 $\mathbf{x}$와 기준점 $\mathbf{x}_0$의 차벡터 $\mathbf{x}-\mathbf{x}_0$은 평면 위에 놓인 방향 벡터인데, $\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0$이므로 계수 벡터 $\mathbf{a}$(즉 $\mathbf{w}$)는 초평면 위의 모든 방향과 수직인 <b>법선 벡터(normal vector)</b>예요(이 노트에서는 이후 $\mathbf{w}^\top\mathbf{x}+b=0$으로 표기를 통일해요). PCA에서 굵은 $\mathbf{b}$는 사영할 방향 벡터였지만, 여기서 굵지 않은 $b$는 경계를 평행이동하는 스칼라 편향이고 방향 역할은 $\mathbf{w}$가 맡아요.</p>
 
     <p><b>기준 직선으로 확인해요.</b> 2차원 직선 $H_0:\; x_1+2x_2-2=0$은 법선 벡터 $\mathbf{w}_0=(1,2)^\top$, 편향 $b_0=-2$인 초평면이에요(우변 상수 표기 $\mathbf{a}^\top\mathbf{x}=2$와 같아요).</p>
 
@@ -902,6 +902,7 @@
     <div class="deriv-body">
       <h5 class="note-subheading">일반 $D$차원 벡터 내적 증명</h5>
       <p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
+      <p class="deriv-lead">$\mathbf{w}$, $b$, $r$은 두 초평면을 정하는 고정값이고, $\mathbf{x}_0\in H_0$와 $\mathbf{x}_1\in H_r$은 거리를 재려고 아무렇게나 집은 도구 점이에요. 찾는 것은 두 점을 어떻게 골라도 내려갈 수 없는 거리 하한과 그 하한에 닿는 점이에요.</p>
       <ol class="deriv">
         <li>
           <div class="deriv-eq">$$\mathbf{w}^\top\mathbf{x}_1+b=r,\qquad \mathbf{w}^\top\mathbf{x}_0+b=0$$</div>
@@ -999,7 +1000,7 @@
     $$\max_{\mathbf{w},b,r}\; r$$
     $$\text{subject to}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r\quad(n=1,\dots,N)$$
     $$\|\mathbf{w}\|=1,\qquad r\gt 0$$
-    <p><b>결정 변수는 단위 법선 방향 $\mathbf{w}\in\mathbb{R}^D$, 평행이동 편향 $b\in\mathbb{R}$, 마진 하한 $r\in\mathbb{R}$ 세 개예요.</b> 유한한 데이터셋이 선형 분리 가능하면 $r\gt 0$인 실행가능해가 최소 하나 존재해요. 모든 훈련 점이 제약을 지키도록 유지하며 $r$을 서서히 키우다가, 어느 한 점이라도 제약을 위반(violation)하기 직전에 멈추는 지점이 최대 마진 해가 되며 가장 가까운 점들이 부등식의 등호($=r$)에 닿아요.</p>
+    <p><b>결정 변수는 단위 법선 방향 $\mathbf{w}\in\mathbb{R}^D$, 평행이동 편향 $b\in\mathbb{R}$, 마진 하한 $r\in\mathbb{R}$ 세 개예요.</b> 훈련 데이터 $(\mathbf{x}_n, y_n)$은 고정값이에요. <a href="#s2-distance-proof">거리 증명</a>에서 $r$은 주어진 두 초평면의 상수항 차이(고정값)였고 $\mathbf{x}_1$은 $H_r$ 위에서 아무렇게나 집은 도구 점이었지만, 여기서 $r$은 최적화가 고를 미지수이고 $\mathbf{x}_1=(1,3)^\top$은 고정된 훈련 점이에요. 유한한 데이터셋이 선형 분리 가능하면 $r\gt 0$인 실행가능해가 최소 하나 존재해요. 모든 훈련 점이 제약을 지키도록 유지하며 $r$을 서서히 키우다가, 어느 한 점이라도 제약을 위반(violation)하기 직전에 멈추는 지점이 최대 마진 해가 되며 가장 가까운 점들이 부등식의 등호($=r$)에 닿아요.</p>
     <p>이제 $\|\mathbf{w}\|=1$로 크기를 고정한 상태에서 주 예시 4점에 대해 단위 법선 방향을 바꿔 보며 중앙 경계가 얻는 마진 $r$을 비교해요.</p>
     <div class="table-wrap">
       <table>
@@ -1014,10 +1015,43 @@
         </tbody>
       </table>
     </div>
-    <p><b>양쪽 최단점 $\mathbf{x}_1=(1,3)^\top$과 $\mathbf{x}_3=(-1,-1)^\top$을 잇는 방향 $\mathbf{x}_1-\mathbf{x}_3=(2,4)^\top$에 나란한 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$, $b^*=-\frac{2}{\sqrt{5}}$에서 마진이 $r^*=\sqrt{5}$로 최대예요.</b> 최단점 $\mathbf{x}_1$을 마진 제약에 대입하면 등호가 정확히 성립해요.</p>
-    $$y_1({\mathbf{w}^*}^\top\mathbf{x}_1+b^*) = (+1)\!\left(\frac{1\cdot 1 + 2\cdot 3 - 2}{\sqrt{5}}\right) = \frac{5}{\sqrt{5}} = \sqrt{5} = r^*$$
+    <p><b>네 후보 모두 오류 $0$인데 왜 마진이 큰 경계를 골라야 할까요?</b> <span class="badge">재구성</span> 새 $+1$ 점 $\mathbf{q}=(-0.2,\,3)^\top$은 훈련 점 $\mathbf{x}_1$에서 $1.2$만 옮긴 점이에요. 마진 $1$인 수직 경계는 점수 $-0.2\lt 0$으로 이 점을 틀리지만, 아래에서 구할 경계는 점수 $\frac{3.8}{\sqrt{5}}\gt 0$으로 맞혀요. 마진이 $r$이면 훈련 점에서 $r$보다 덜 흔들린 새 점은 언제나 같은 쪽에 남으므로, 마진이 클수록 새 데이터의 잡음을 더 넓게 견뎌요.</p>
+    <p><span class="badge">재구성</span> <b>표의 네 후보만 비교해서는 $\sqrt{5}$보다 큰 마진이 없다고 단정할 수 없어요.</b> 답을 모르는 상태에서는 $+1$ 점 $\mathbf{x}_i$ 하나와 $-1$ 점 $\mathbf{x}_j$ 하나의 제약을 함께 써서, 어떤 단위 법선으로도 넘을 수 없는 상한부터 세워요.</p>
+    <div class="deriv-body">
+      <ol class="deriv">
+        <li>
+          <div class="deriv-eq">$$\mathbf{w}^\top\mathbf{x}_i+b\ge r,\qquad -(\mathbf{w}^\top\mathbf{x}_j+b)\ge r$$</div>
+          <div class="deriv-why"><p>$y_i=+1$, $y_j=-1$을 마진 제약에 넣어요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\textcolor{#3182f6}{\mathbf{w}^\top(\mathbf{x}_i-\mathbf{x}_j)}\ge \textcolor{#3182f6}{2r}$$</div>
+          <div class="deriv-why"><p>같은 방향 부등식 두 개를 더하면 $b$가 소거돼요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$2r\le\mathbf{w}^\top(\mathbf{x}_i-\mathbf{x}_j)\le\textcolor{#3182f6}{\|\mathbf{w}\|\|\mathbf{x}_i-\mathbf{x}_j\|}=\textcolor{#3182f6}{\|\mathbf{x}_i-\mathbf{x}_j\|}$$</div>
+          <div class="deriv-why"><p>$\mathbf{w}$와 $\mathbf{x}_i-\mathbf{x}_j$의 사잇각 $\theta$에 대해 $\cos\theta\le 1$, 그리고 $\|\mathbf{w}\|=1$ (<a href="#s2-distance-proof">거리 증명</a>과 같은 부등식)</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$r\le\frac{1}{2}\min_{i,j}\|\mathbf{x}_i-\mathbf{x}_j\|=\frac{1}{2}\|\mathbf{x}_1-\mathbf{x}_3\|=\frac{1}{2}\cdot 2\sqrt{5}=\sqrt{5}$$</div>
+          <div class="deriv-why"><p>네 쌍 거리 $2\sqrt{5}$, $4\sqrt{2}$, $4\sqrt{2}$, $2\sqrt{13}$의 절반이 모두 $r$의 상한이라 가장 가까운 쌍이 가장 빡빡해요</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\mathbf{w}=\frac{\mathbf{x}_1-\mathbf{x}_3}{\|\mathbf{x}_1-\mathbf{x}_3\|}=\frac{(2,4)^\top}{2\sqrt{5}}=\textcolor{#3182f6}{\frac{1}{\sqrt{5}}(1,2)^\top}$$</div>
+          <div class="deriv-why"><p>등호 조건 ①: $\cos\theta=1$, 즉 $\mathbf{w}$가 $\mathbf{x}_1-\mathbf{x}_3$과 같은 방향</p></div>
+        </li>
+        <li>
+          <div class="deriv-eq">$$\frac{1\cdot 1+2\cdot 3}{\sqrt{5}}+b=\sqrt{5}\;\Rightarrow\;\textcolor{#3182f6}{b=-\frac{2}{\sqrt{5}}}$$</div>
+          <div class="deriv-why"><p>등호 조건 ②: 둘째 줄 등호에는 두 제약이 모두 등호여야 하므로 $\mathbf{x}_1$ 제약을 $=\sqrt{5}$로 놓아 $b$를 역대입해요</p></div>
+        </li>
+        <li class="deriv-gen">
+          <div class="deriv-eq">$$(\mathbf{w}^*,\,b^*,\,r^*)=\left(\frac{1}{\sqrt{5}}(1,2)^\top,\;-\frac{2}{\sqrt{5}},\;\sqrt{5}\right)$$</div>
+          <div class="deriv-why"><p>상한 $\sqrt{5}$에 닿는 유일한 후보예요</p></div>
+        </li>
+      </ol>
+    </div>
+    <p><b>판정은 두 갈래예요.</b> 상한을 세울 때 $\mathbf{x}_1$, $\mathbf{x}_3$의 제약만 썼으므로, 이 후보가 나머지 점 $\mathbf{x}_2$, $\mathbf{x}_4$의 제약도 지키면 최댓값 $r^*=\sqrt{5}$로 확정돼요. 하나라도 어기면 어떤 경계도 상한 $\sqrt{5}$에 닿지 못하므로, 최댓값을 직접 구하려면 다음 토픽의 QP solver가 필요해요. 이 예에서는 두 점 모두 $\frac{7}{\sqrt{5}}\gt\sqrt{5}$라 첫째 갈래예요.</p>
     <details class="check-num">
-      <summary>[검산] 나머지 3개 점의 마진 제약과 최적성 확인</summary>
+      <summary>[검산] 나머지 3개 점의 마진 제약 확인</summary>
       <p>최적해 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$, $b^*=-\frac{2}{\sqrt{5}}$를 나머지 세 점에 대입해요.</p>
       <ul>
         <li>$\mathbf{x}_2=(3,3)^\top$, $y_2=+1$:
@@ -1027,9 +1061,9 @@
         <li>$\mathbf{x}_4=(-3,-1)^\top$, $y_4=-1$:
           $$(-1)\!\left(\frac{1(-3)+2(-1)-2}{\sqrt{5}}\right)=\frac{7}{\sqrt{5}}\approx 3.1305\gt \sqrt{5}$$</li>
       </ul>
-      <p>두 최단점 사이의 거리가 ${\|\mathbf{x}_1-\mathbf{x}_3\|=\sqrt{2^2+4^2}=2\sqrt{5}}$이므로 어떤 경계를 세워도 양쪽 마진의 합 $2r$은 $2\sqrt{5}$를 넘을 수 없고, 따라서 $r^*=\sqrt{5}$가 최댓값이에요.</p>
+      <p>네 쌍 거리는 ${\|\mathbf{x}_1-\mathbf{x}_3\|=\sqrt{2^2+4^2}=2\sqrt{5}}$, ${\|\mathbf{x}_1-\mathbf{x}_4\|=\|\mathbf{x}_2-\mathbf{x}_3\|=\sqrt{4^2+4^2}=4\sqrt{2}}$, ${\|\mathbf{x}_2-\mathbf{x}_4\|=\sqrt{6^2+4^2}=2\sqrt{13}}$이에요.</p>
     </details>
-    <p class="restore-tip"><b>복원 순서.</b> 점-경계 거리 제약 ${\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}\ge\frac{r}{\|\mathbf{w}\|}}$에서 양수 $\|\mathbf{w}\|$를 소거하고, 스케일 발산을 막기 위해 $\|\mathbf{w}\|=1$을 고정하면 $r\gt 0$ 최대화 문제(Formulation 1)가 완성돼요.</p>
+    <p class="restore-tip"><b>복원 순서.</b> 점-경계 거리 제약 ${\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}\ge\frac{r}{\|\mathbf{w}\|}}$에서 양수 $\|\mathbf{w}\|$를 소거하고, 스케일 발산을 막기 위해 $\|\mathbf{w}\|=1$을 고정하면 $r\gt 0$ 최대화 문제(Formulation 1)가 완성돼요. 최댓값은 이종 클래스 두 점의 제약을 더한 상한 $2r\le\|\mathbf{x}_i-\mathbf{x}_j\|$에서 등호 조건을 $(\mathbf{w}, b)$에 역대입하고 나머지 제약을 확인해 확정해요.</p>
   </div>
   <div class="layer warn"><span class="layer-title">꼭 기억해요</span>
     <blockquote>“이 수식을 딱 눈에 봤을 때 이게 뭔 뜻이야?”</blockquote>
@@ -1037,7 +1071,7 @@
   </div>
   <p class="stage-bridge">비선형·비볼록 등식 제약 $\|\mathbf{w}\|=1$을 없애고 표준 최적화기가 전역 최적해를 바로 찾을 수 있는 볼록 문제로 어떻게 바꿀 수 있을까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">법선 길이를 $\|\mathbf{w}\|=1$로 고정해 스케일 발산을 막으면 부호 점수 하한 $r$이 실제 유클리드 마진이 되지만, $\|\mathbf{w}\|=1$은 비볼록 등식 제약이라 표준 LP로 바로 풀 수 없어요.</p>
+    <p class="sum-lead">법선 길이를 $\|\mathbf{w}\|=1$로 고정해 스케일 발산을 막으면 부호 점수 하한 $r$이 실제 유클리드 마진이 되지만, $\|\mathbf{w}\|=1$은 비볼록 등식 제약이라 표준 LP로 바로 풀 수 없어요. 마진이 클수록 훈련 점 근처의 흔들린 새 점을 더 넓게 견디며, 최댓값은 이종 클래스 쌍의 상한과 등호 조건 역대입으로 확정해요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
       <dt>Hard SVM Formulation 1</dt><dd>단위 법선 제약 $\|\mathbf{w}\|=1$ 아래 모든 훈련 점의 마진 하한 $r\gt 0$을 직접 최대화하는 정식화</dd>
@@ -1048,6 +1082,7 @@
     <ul class="eq-list">
       <li><span class="eq-name">마진 거리 제약</span>$$\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}\ge\frac{r}{\|\mathbf{w}\|} \iff y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r$$</li>
       <li><span class="eq-name">Hard SVM Formulation 1</span>$$\max_{\mathbf{w},b,r}\; r\quad\text{s.t.}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r,\;\|\mathbf{w}\|=1,\;r\gt 0$$</li>
+      <li><span class="eq-name">이종 클래스 쌍의 마진 상한 ($y_i=+1$, $y_j=-1$)</span>$$2r\le\mathbf{w}^\top(\mathbf{x}_i-\mathbf{x}_j)\le\|\mathbf{x}_i-\mathbf{x}_j\|$$</li>
       <li><span class="eq-name">단위벡터 제약의 비볼록성 반례</span>$$\left\|\frac{(1,0)^\top+(0,1)^\top}{2}\right\|=\frac{1}{\sqrt{2}}\neq 1$$</li>
     </ul>
   </div>
@@ -1108,7 +1143,20 @@
         </li>
       </ol>
     </div>
-    <p class="check-trap"><b>기호 뜻 변화 주의.</b> 최종 식의 $\mathbf{w}$는 앞 토픽의 단위벡터($\|\mathbf{w}\|=1$)가 아니라, 단위 법선을 $r$로 나눈 재스케일 법선 벡터예요. 따라서 Formulation 2의 최적해 $(\mathbf{w}, b)$에서 실제 최대 마진을 읽을 때는 반드시 $r=\frac{1}{\|\mathbf{w}\|}$로 역수를 취해야 해요. 또한 훈련 데이터에 $+1$과 $-1$ 두 클래스가 모두 있으면 $\mathbf{w}=\mathbf{0}$일 때 $b\ge 1$과 $-b\ge 1$이 모순이므로 모든 실행가능해에서 $\|\mathbf{w}\|\gt 0$이 보장되며, 데이터가 선형 분리 가능해야 실행가능해가 존재해요.</p>
+    <p class="check-trap"><b>기호 뜻 변화 주의.</b> 최종 식의 $\mathbf{w}$는 앞 토픽의 단위벡터($\|\mathbf{w}\|=1$)가 아니라, 단위 법선을 $r$로 나눈 재스케일 법선 벡터예요. 따라서 Formulation 2의 최적해 $(\mathbf{w}, b)$에서 실제 최대 마진을 읽을 때는 반드시 $r=\frac{1}{\|\mathbf{w}\|}$로 역수를 취해야 해요.</p>
+    <p><span class="badge">재구성</span> <b>QP가 최대 마진 경계를 내놓으려면 두 클래스가 모두 있고 선형 분리 가능해야 해요.</b> 두 조건 중 하나가 깨지면 한 가지로 실패하지 않고 아래처럼 갈라져요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>데이터 조건</th><th>실행가능해</th><th>QP 결과</th><th>기하 의미</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>두 클래스 + 선형 분리 가능</td><td>있음</td><td>$\|\mathbf{w}\|\gt 0$인 최적해, 마진 $r=\frac{1}{\|\mathbf{w}\|}$ ($\mathbf{w}=\mathbf{0}$이면 $b\ge 1$과 $-b\ge 1$이 모순)</td><td>두 클래스 사이 빈 띠의 한가운데 경계</td></tr>
+          <tr><td>두 클래스 + 선형 분리 불가능</td><td>없음 (infeasible)</td><td>해가 없어 Soft SVM이 필요</td><td>어떤 초평면을 그어도 반대쪽으로 넘어간 점이 남음</td></tr>
+          <tr><td>한 클래스만 (예: 모두 $+1$)</td><td>있음 ($\mathbf{w}=\mathbf{0}$, $b\ge 1$)</td><td>최솟값 $0$이 $\mathbf{w}=\mathbf{0}$에서 나와 퇴화</td><td>가를 상대가 없어 경계 초평면이 정의되지 않음</td></tr>
+        </tbody>
+      </table>
+    </div>
     <p><b>Formulation 2는 볼록 이차 계획법(Quadratic Programming, QP)이라 전역 최적해를 안정적으로 구할 수 있어요.</b> 목적함수 ${\frac{1}{2}\|\mathbf{w}\|^2=\frac{1}{2}\sum_{d=1}^D w_d^2}$는 미분 가능하고 아래로 볼록한(convex, 그릇 모양) 이차함수이며, 모든 제약식 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$은 변수 $(\mathbf{w},b)$에 관한 아핀(affine) 선형 부등식이에요. 비볼록 제약이 사라졌으므로 표준 QP solver에 넣으면 Formulation 1과 완벽히 같은 최적 경계를 구할 수 있어요.</p>
     <p><b>주 예시의 Formulation 1 최적해를 $r^*=\sqrt{5}$로 나누면 Formulation 2의 최적해와 경계 $H_0$가 그대로 맞물려요.</b> 변환한 해는 ${\mathbf{w}''=\left(\frac{1}{5},\frac{2}{5}\right)^\top}$, $b''=-\frac{2}{5}$이며 노름 ${\|\mathbf{w}''\|=\frac{1}{\sqrt{5}}=\frac{1}{r^*}}$, 목적함수 최솟값은 ${\frac{1}{2}\|\mathbf{w}''\|^2=\frac{1}{10}}$이고, 양변에 $5$를 곱하면 ${5(\mathbf{w}''^\top\mathbf{x}+b'')=x_1+2x_2-2=0}$으로 원래 경계 $H_0$와 완전히 같아요.</p>
     <details class="check-num">
@@ -1135,6 +1183,7 @@
       <dt>재스케일링(rescaling)</dt><dd>제약 양변을 $r\gt 0$으로 나눠 ${\mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r}}$, $b''=\frac{b}{r}$로 정의해 우변을 상수 $1$로 고정하는 치환</dd>
       <dt>이차 계획법(Quadratic Programming, QP)</dt><dd>볼록 이차 목적함수 $\frac{1}{2}\|\mathbf{w}\|^2$와 아핀 선형 부등식 제약으로 이루어져 전역 최적해를 구할 수 있는 최적화 표준형</dd>
       <dt>아핀 제약(affine constraint)</dt><dd>$y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$처럼 결정 변수에 대해 1차 선형식과 상수로 이루어진 부등식 제약</dd>
+      <dt>실행 불가능(infeasible)</dt><dd>두 클래스가 선형 분리 불가능해 모든 제약을 지키는 $(\mathbf{w}, b)$가 없는 상태로, Soft SVM이 필요해요. 한 클래스만 있으면 반대로 $\mathbf{w}=\mathbf{0}$이 최솟값 $0$을 내는 퇴화 해가 돼요.</dd>
     </dl>
     <p class="panel-label">핵심 식</p>
     <ul class="eq-list">
@@ -1174,12 +1223,12 @@
       <tr>
         <td>Hard SVM<br>Formulation 2<br>(표준 QP)</td>
         <td>$\min_{\mathbf{w},b}\;\frac{1}{2}\|\mathbf{w}\|^2$<br>제약: $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$<br>($\forall n=1,\dots,N$)</td>
-        <td>$\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}$ 대입 후 $r\gt 0$으로 나눠 $\mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r}$, $b''=\frac{b}{r}$ 재스케일링($\|\mathbf{w}''\|=\frac{1}{r}$, 최종 $\mathbf{w}$는 단위벡터 아님); 두 클래스($+1,-1$) 모두 존재하면 $\|\mathbf{w}\|\gt 0$ 보장; 선형 분리 가능할 때 볼록 이차 목적함수와 아핀 부등식 제약의 표준 QP로 전역 최적해 계산</td>
+        <td>$\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}$ 대입 후 $r\gt 0$으로 나눠 $\mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r}$, $b''=\frac{b}{r}$ 재스케일링($\|\mathbf{w}''\|=\frac{1}{r}$, 최종 $\mathbf{w}$는 단위벡터 아님); 두 클래스($+1,-1$) 모두 존재하면 $\|\mathbf{w}\|\gt 0$ 보장; 선형 분리 가능할 때 볼록 이차 목적함수와 아핀 부등식 제약의 표준 QP로 전역 최적해 계산; 분리 불가능이면 실행가능해 없음(infeasible), 한 클래스뿐이면 $\mathbf{w}=\mathbf{0}$ 퇴화</td>
       </tr>
       <tr>
         <td>주 예시 수치<br>($H_0$ · $H_2$ · 4점)</td>
         <td>$H_0:x_1+2x_2-2=0$ ($\|\mathbf{w}_0\|=\sqrt{5}$)<br>$H_2:x_1+2x_2-2=2$ ($r=2$, 거리 $\frac{2}{\sqrt{5}}\approx 0.8944$)<br>4점 <span class="badge">재구성</span>:<br>$+1$: $(1,3)^\top$, $(3,3)^\top$<br>$-1$: $(-1,-1)^\top$, $(-3,-1)^\top$<br>F1 해: $\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top$, $b^*=-\frac{2}{\sqrt{5}}$, $r^*=\sqrt{5}$<br>F2 해: $\mathbf{w}''=(\frac{1}{5},\frac{2}{5})^\top$, $b''=-\frac{2}{5}$, $\frac{1}{2}\|\mathbf{w}''\|^2=\frac{1}{10}$</td>
-        <td>$H_0$와 $H_2$의 $x_2$절편 차 $1$은 빗변이고 수선의 발 $\mathbf{x}_1^*=(\frac{2}{5},\frac{9}{5})^\top$까지 수직 거리가 $\frac{2}{\sqrt{5}}$; 4점 F1·F2 해는 $5(\mathbf{w}''^\top\mathbf{x}+b'')=x_1+2x_2-2=0$으로 $H_0$와 완전 동일한 경계이며 $\|\mathbf{w}''\|=\frac{1}{\sqrt{5}}=\frac{1}{r^*}$; 마진 위 $\mathbf{x}_1,\mathbf{x}_3$에서 F2 제약 $=1$ 타이트 달성, 안쪽 $\mathbf{x}_2,\mathbf{x}_4$에서 $\frac{7}{5}=1.4\gt 1$</td>
+        <td>$H_0$와 $H_2$의 $x_2$절편 차 $1$은 빗변이고 수선의 발 $\mathbf{x}_1^*=(\frac{2}{5},\frac{9}{5})^\top$까지 수직 거리가 $\frac{2}{\sqrt{5}}$; F1 최댓값은 상한 $r\le\frac{1}{2}\|\mathbf{x}_1-\mathbf{x}_3\|=\sqrt{5}$의 등호 역대입;4점 F1·F2 해는 $5(\mathbf{w}''^\top\mathbf{x}+b'')=x_1+2x_2-2=0$으로 $H_0$와 완전 동일한 경계이며 $\|\mathbf{w}''\|=\frac{1}{\sqrt{5}}=\frac{1}{r^*}$; 마진 위 $\mathbf{x}_1,\mathbf{x}_3$에서 F2 제약 $=1$ 타이트 달성, 안쪽 $\mathbf{x}_2,\mathbf{x}_4$에서 $\frac{7}{5}=1.4\gt 1$</td>
       </tr>
     </tbody>
   </table></div>

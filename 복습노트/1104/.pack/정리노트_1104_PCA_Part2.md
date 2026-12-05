@@ -161,7 +161,7 @@ $$
 
 #### 2 / 3 방향을 고유벡터로 다시 쓰기
 
-$\mathbf b^\top\mathbf S\mathbf b$의 행렬 곱이 숫자 곱으로 바뀌는 고유벡터 축을 골라 $\mathbf b$를 표현해요.
+$\mathbf b^\top\mathbf S\mathbf b$의 행렬 곱이 숫자 곱으로 바뀌는 고유벡터 축을 골라 $\mathbf b$를 표현해요. 여기서 $\mathbf S$는 데이터로 이미 정해진 **고정 행렬**, $\mathbf b$는 아직 답을 모르는 **후보 방향(미지수)**, $\mathbf p_i$는 $\mathbf b$를 계산하기 쉽게 적으려고 빌려 온 **기준축(도구)**이에요.
 
 $$
 \mathbf S\mathbf p_i=\lambda_i\mathbf p_i
@@ -224,10 +224,22 @@ $$
 ↳ 양변에 $\mathbf p_i^\top$를 곱하면 수직인 항은 0
 
 $$
+\|\mathbf b\|^2=\mathbf b^\top\mathbf b=(c_1\mathbf p_1^\top+c_2\mathbf p_2^\top)(c_1\mathbf p_1+c_2\mathbf p_2)
+$$
+
+↳ $D=2$로 $\mathbf b=c_1\mathbf p_1+c_2\mathbf p_2$ 대입
+
+$$
+\hphantom{\|\mathbf b\|^2}=c_1^2\underbrace{\mathbf p_1^\top\mathbf p_1}_{1}+c_1c_2\underbrace{\mathbf p_1^\top\mathbf p_2}_{0}+c_2c_1\underbrace{\mathbf p_2^\top\mathbf p_1}_{0}+c_2^2\underbrace{\mathbf p_2^\top\mathbf p_2}_{1}
+$$
+
+↳ 네 항 전개: 같은 축 내적 1, 다른 축 0
+
+$$
 \|\mathbf b\|^2=\sum_{i=1}^D c_i^2=1
 $$
 
-↳ 교차항이 사라지고 $\|\mathbf b\|=1$
+↳ $D$개 축에서도 같은 소거, $\|\mathbf b\|=1$
 
 <details><summary>[검산] 가로 방향의 계수 제곱합</summary>
 
@@ -412,12 +424,18 @@ $$
 ↳ 무게의 합은 1
 
 $$
-V(\mathbf p_1)=\lambda_1
+c_1=\pm1,\qquad c_2=\cdots=c_D=0
 $$
 
-↳ $c_1=1$, 나머지 0이면 상한을 실제로 만들어요
+↳ 등호 조건: 무게를 $\lambda_1$에만 실어요($\lambda_1\gt\lambda_2$)
 
-**상한을 실제로 만드는 방향이 있으니 $\lambda_1$이 최댓값이고, 첫 축은 $\mathbf b_1=\mathbf p_1$이에요.**
+$$
+\mathbf b_1=\sum_{i=1}^D c_i\mathbf p_i=\pm\mathbf p_1,\qquad V(\mathbf b_1)=\lambda_1
+$$
+
+↳ 원래 미지수 식 $\mathbf b=\sum_i c_i\mathbf p_i$에 역대입
+
+**상한을 실제로 만드는 방향이 있으니 $\lambda_1$이 최댓값이고, 후보 방향 $\mathbf b_1$은 이때부터 첫 고유벡터 $\pm\mathbf p_1$(같은 축)로 확정돼요.**
 
 **주의.** $-\mathbf p_1$도 같은 축이에요. 최대 고윳값이 중복되면 그 고유공간의 어떤 단위벡터도 같은 최댓값을 얻어요.
 
@@ -425,7 +443,7 @@ $$
 
 #### 2 / 2 직교하는 다음 방향 고르기
 
-중복 선택을 막기 위해 이미 고른 축과 수직인 단위벡터 중에서 남은 방향의 최댓값을 구해요.
+제약 없이 최댓값을 다시 찾으면 또 $\mathbf p_1$(예에서 분산 3)이 나와 같은 정보를 두 번 담으므로, 이미 고른 축과 수직인 단위벡터 중에서 남은 방향의 최댓값을 구하고, 덕분에 새 축은 앞 축에 없던 분산만 보태요.
 
 $$
 \mathbf b\perp\mathbf p_1\iff c_1=\mathbf p_1^\top\mathbf b=0
@@ -437,7 +455,7 @@ $$
 V(\mathbf b)=\sum_{i=\textcolor{#3182f6}{2}}^D\lambda_i c_i^2\le\lambda_2
 $$
 
-↳ $\lambda_1$에 무게를 못 실어 $\mathbf b_2=\mathbf p_2$
+↳ 남은 $\lambda_i\le\lambda_2$라 상한 $\lambda_2$, 등호 $c_2=\pm1$을 역대입해 $\mathbf b_2=\pm\mathbf p_2$($\lambda_2\gt\lambda_3$)
 
 $$
 V(\mathbf b)=\sum_{i=\textcolor{#3182f6}{k}}^D\lambda_i c_i^2\le\lambda_k
@@ -586,7 +604,7 @@ $$
 
 #### 1 / 4 복원오차와 변수 정하기
 
-고정할 기저와 구할 좌표를 구분하고, 최소화할 평균 제곱 복원오차를 식으로 세워요.
+고정할 기저와 구할 좌표를 구분하고, 최소화할 평균 제곱 복원오차를 식으로 세워요. 앞 토픽에서 찾던 후보 방향 $\mathbf b$가 여기서는 이미 정한 **고정 축** $\mathbf b_m$이 되고, 새 미지수는 표본별 좌표 $\mathbf z_n$이에요.
 
 $$
 \mathbf x_n\in\mathbb R^D
@@ -716,6 +734,8 @@ $(\mathbf B^\top\mathbf B)_{ij}=\mathbf b_i^\top\mathbf b_j$라 대각은 $1$, �
 
 </details>
 
+**1028과의 기호 대응.** $M=1$이면 일반식은 [1028 직교사영](../../1028/정리노트_1028_PCA.html#s4-projection-recall)의 $\lambda^*=\frac{\mathbf b^\top\mathbf x_n}{\mathbf b^\top\mathbf b}$와 같은 식이고, 단위벡터라 분모가 1이 되어 $z_n=\mathbf b^\top\mathbf x_n$이에요. 1028의 계수 $\lambda^*$(여러 축이면 $\boldsymbol\lambda$)가 여기서는 $z_n$이고, 이 노트의 $\lambda_i$는 고윳값(축의 분산)이에요. 직교 정규가 아니면 $(\mathbf B^\top\mathbf B)^{-1}$ 보정이 필요하고(직교이기만 하면 축마다 $\|\mathbf b_i\|^2$로 나눔), 열이 종속이면 좌표는 유일하지 않지만 사영점은 하나예요.
+
 <a id="s1-projection-residual"></a>
 
 #### 4 / 4 복원과 잔차 확인하기
@@ -800,7 +820,7 @@ $$
   \tilde{\mathbf x}_n=\mathbf B\mathbf B^\top\mathbf x_n
   $$
 
-$\mathbf B^\top\mathbf B=\mathbf I_M$이지만, $M\lt D$일 때 $\mathbf B\mathbf B^\top$는 사영행렬이지 항등행렬이 아니에요.
+$\mathbf B^\top\mathbf B=\mathbf I_M$이지만, $M\lt D$일 때 $\mathbf B\mathbf B^\top$는 사영행렬이지 항등행렬이 아니에요. 열이 종속이면 좌표는 유일하지 않지만 사영점은 하나예요.
 
 ---
 
@@ -884,28 +904,34 @@ $$
 ↳ 잔차와 버린 좌표의 임시 표기
 
 $$
-\|\mathbf r_n\|^2=\mathbf r_n^\top\mathbf r_n=\left(\sum_{i=M+1}^D a_{in}\mathbf b_i^\top\right)\left(\sum_{j=M+1}^D a_{jn}\mathbf b_j\right)
+\|\mathbf r_n\|^2=\mathbf r_n^\top\mathbf r_n=\textcolor{#3182f6}{(a_{M+1}\mathbf b_{M+1}^\top+a_{M+2}\mathbf b_{M+2}^\top)(a_{M+1}\mathbf b_{M+1}+a_{M+2}\mathbf b_{M+2})}
 $$
 
-↳ 길이 제곱은 자기 자신과의 내적
+↳ 자기 내적, 버린 축이 2개라 두고 한 표본 안이라 $n$ 생략
 
 $$
-\hphantom{\|\mathbf r_n\|^2}=\sum_{i=M+1}^D\sum_{j=M+1}^D a_{in}a_{jn}\textcolor{#3182f6}{(\mathbf b_i^\top\mathbf b_j)}
+\hphantom{\|\mathbf r_n\|^2}=a_{M+1}^2\underbrace{\mathbf b_{M+1}^\top\mathbf b_{M+1}}_{1}+a_{M+1}a_{M+2}\underbrace{\mathbf b_{M+1}^\top\mathbf b_{M+2}}_{0}+a_{M+2}a_{M+1}\underbrace{\mathbf b_{M+2}^\top\mathbf b_{M+1}}_{0}+a_{M+2}^2\underbrace{\mathbf b_{M+2}^\top\mathbf b_{M+2}}_{1}
 $$
 
-↳ 곱해 펼치면 축 번호의 모든 조합
-
-$$
-\hphantom{\|\mathbf r_n\|^2}=\sum_{j=M+1}^D\textcolor{#3182f6}{a_{jn}^2}=\sum_{j=M+1}^D(\mathbf b_j^\top\mathbf x_n)^2
-$$
-
-↳ 다른 축의 내적은 0, 같은 축은 1
+↳ 네 항 전개: 다른 축 내적 0, 같은 축 1
 
 <details><summary>[왜?] 교차항이 사라지는 근거</summary>
 
-[방향 분산 계산](#s0-spectral-weights) 3단계와 마찬가지로 직교 정규 기저라 $i\ne j$ 항이 0이 돼요.
+[방향 분산 계산](#s0-spectral-weights) 3단계와 마찬가지로 직교 정규 기저라 번호가 다른 축끼리의 내적이 0이 돼요.
 
 </details>
+
+$$
+\hphantom{\|\mathbf r_n\|^2}=\textcolor{#3182f6}{a_{M+1}^2+a_{M+2}^2}
+$$
+
+↳ 교차항 두 개가 사라져요
+
+$$
+\|\mathbf r_n\|^2=\sum_{j=M+1}^D a_{jn}^2=\sum_{j=M+1}^D(\mathbf b_j^\top\mathbf x_n)^2
+$$
+
+↳ 버린 축이 $D-M$개일 때 일반화
 
 $$
 J_M=\frac1N\sum_{n=1}^N\sum_{j=M+1}^D(\mathbf b_j^\top\mathbf x_n)^2
@@ -1333,7 +1359,13 @@ $n$번째 표본의 $i$번째 좌표는 $\sigma_iv_{ni}$예요. $\sigma_i\mathbf
 
 버린 겹끼리의 직교성으로 하트와 데이터 행렬의 제곱오차가 버린 특잇값 제곱합임을 확인해요.
 
-**하트 이미지의 직교 분해.** 원본에서 남긴 $M$겹을 빼면 $\mathbf A-\tilde{\mathbf A}_M=\sum_{i\gt M}\sigma_i\mathbf u_i\mathbf v_i^\top$만 남아요. 두 겹의 픽셀 곱 합(Frobenius 내적)은 $\langle\mathbf u_i\mathbf v_i^\top,\mathbf u_j\mathbf v_j^\top\rangle_F=(\mathbf u_i^\top\mathbf u_j)(\mathbf v_i^\top\mathbf v_j)$이므로 다른 겹끼리는 $0$, 같은 겹은 $1$이 되어 교차항이 모두 사라져요.
+**하트 이미지의 직교 분해.** 원본에서 남긴 $M$겹을 빼면 $\mathbf A-\tilde{\mathbf A}_M=\sum_{i\gt M}\sigma_i\mathbf u_i\mathbf v_i^\top$만 남아요. 두 겹의 픽셀 곱 합(Frobenius 내적)은 $\langle\mathbf u_i\mathbf v_i^\top,\mathbf u_j\mathbf v_j^\top\rangle_F=(\mathbf u_i^\top\mathbf u_j)(\mathbf v_i^\top\mathbf v_j)$이므로 다른 겹끼리는 $0$, 같은 겹은 $1$이에요. 버린 겹이 둘($M=2$, 겹을 $\mathbf L_i=\mathbf u_i\mathbf v_i^\top$로 짧게 적음)일 때 네 항을 먼저 펼치면 교차항 두 개가 사라져요.
+
+$$
+\|\sigma_3\mathbf L_3+\sigma_4\mathbf L_4\|_F^2=\sigma_3^2\underbrace{\langle\mathbf L_3,\mathbf L_3\rangle_F}_{1}+\sigma_3\sigma_4\underbrace{\langle\mathbf L_3,\mathbf L_4\rangle_F}_{0}+\sigma_4\sigma_3\underbrace{\langle\mathbf L_4,\mathbf L_3\rangle_F}_{0}+\sigma_4^2\underbrace{\langle\mathbf L_4,\mathbf L_4\rangle_F}_{1}=\sigma_3^2+\sigma_4^2
+$$
+
+버린 겹이 몇 개든 같은 소거로 제곱 특잇값만 남아요.
 
 $$
 \|\mathbf A-\tilde{\mathbf A}_M\|_F^2=\sum_{i\gt M}\sigma_i^2.

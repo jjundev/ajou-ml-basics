@@ -132,7 +132,9 @@ $$
 
 평균·공분산을 고정하고, 열벡터 $\boldsymbol{\pi}=(\pi_1,\ldots,\pi_K)^\top$($\pi_k\gt 0$, $\sum_j\pi_j=1$)의 내부 정상점 조건을 세워요.
 
-독립 관측 $N$개의 혼합 밀도 $f_n(\boldsymbol{\pi})=\sum_j\pi_j\phi_{nj}$에 로그를 취한 $L(\boldsymbol{\pi})=\sum_{n=1}^N\log f_n(\boldsymbol{\pi})$에 공통 라그랑주 승수 $\lambda$로 합 제약을 붙여요. $\pi_k$로 미분하면 $\frac{\partial f_n}{\partial\pi_k}=\phi_{nk}$예요.
+**기호의 배역.** 관측 $x_n$과 평균·공분산이 고정이라 성분 밀도 $\phi_{nk}$는 이미 정해진 숫자이고, 찾을 미지수는 혼합비 $\pi_k$뿐이에요. $\lambda$는 합 제약을 목적식에 붙이려고 빌려 온 도구라 끝에서 값이 정해져 소거돼요. 1102 PCA에서 고윳값(분산)을 뜻하던 $\lambda_i$와는 이름만 같아요.
+
+독립 관측 $N$개의 혼합 밀도 $f_n(\boldsymbol{\pi})=\sum_j\pi_j\phi_{nj}$에 로그를 취한 $L(\boldsymbol{\pi})=\sum_{n=1}^N\log f_n(\boldsymbol{\pi})$에 공통 라그랑주 승수 $\lambda$로 합 제약을 붙여요. $K=2$이면 $f_n=\pi_1\phi_{n1}+\pi_2\phi_{n2}$를 $\pi_1$로 미분할 때 $\pi_2\phi_{n2}$는 상수라 사라지고 $\phi_{n1}$만 남아요. 일반적으로 $\frac{\partial f_n}{\partial\pi_k}=\phi_{nk}$예요.
 
 $$
 \widetilde L=L(\boldsymbol{\pi})+\lambda\left(\sum_j\pi_j-1\right)
@@ -160,6 +162,8 @@ $$
 
 **행벡터 미분.** 편미분 $K$개를 모은 행벡터 $\frac{\partial\widetilde L}{\partial\boldsymbol{\pi}}=(\partial_{\pi_1}\widetilde L,\ldots,\partial_{\pi_K}\widetilde L)$는 내부 정상점에서 $\mathbf{0}^\top$이에요.
 
+**제약 없이 풀면?** $\lambda$ 항이 없으면 $\sum_n\phi_{nk}/f_n$은 밀도가 양수라 항상 $0$보다 커서 정상점이 없어요. 모든 $\pi_j$를 $2$배 하면 $f_n$이 모두 $2$배가 되어 $L$이 $N\log 2$만큼 커지므로, $\pi$를 키울수록 $L$이 끝없이 커져 최댓값이 없어요. 합을 $1$로 묶어야 $\lambda$가 정해지고 새 혼합비가 유효 관측 수의 비율로 읽혀요.
+
 <a id="s1-weight-constraint-sum"></a>
 
 #### 2 / 2책임도를 찾아 성분별 식을 더하기
@@ -176,7 +180,7 @@ $$
 \sum_n\frac{\textcolor{#3182f6}{\pi_k}\phi_{nk}}{f_n}+\lambda\textcolor{#3182f6}{\pi_k}=0
 $$
 
-↳ 양변에 $\pi_k$ 곱함
+↳ 양변에 $\pi_k\gt 0$ 곱함(해는 그대로)
 
 $$
 \textcolor{#3182f6}{N_k(\boldsymbol{\theta})}+\lambda\pi_k=0
@@ -261,7 +265,7 @@ $$
 
 </details>
 
-GMM은 점 $x_n$을 만들 때 기록되지 않는 **잠재변수** $z_n$을 먼저 고른 뒤 값을 뽑아요.
+GMM은 점 $x_n$을 만들 때 기록되지 않는 **잠재변수** $z_n$을 먼저 고른 뒤 값을 뽑아요. 1102 PCA의 $\mathbf z_n=\mathbf B^\top\mathbf x_n$은 $\mathbf x_n$에서 계산하는 연속 좌표였지만, 여기 $z_n$은 $x_n$보다 먼저 정해지고 기록되지 않는 이산 성분 번호예요.
 
 1. **성분 번호 선택.** $z_n\in\{1,\ldots,K\}$에서 $\Pr(z_n=k\mid\boldsymbol{\theta})=\pi_k$로 골라요($\pi_k\ge 0$, $\sum_k\pi_k=1$).
 2. **선택된 성분에서 점 생성.** $z_n=k$이면 $k$번째 가우시안에서 $x_n$을 뽑아요.
@@ -315,7 +319,7 @@ GMM은 혼합비 $\pi_k$로 숨은 잠재변수 $z_n$을 고른 뒤 해당 가�
 
 </details>
 
-$c=\sqrt{2\pi}$로 두고 $x_1=0$에서 점만 기록했을 때와 성분 2까지 기록했을 때의 밀도를 비교해요.
+원주율 $\pi$를 혼합비 $\pi_k$와 헷갈리지 않게 $c=\sqrt{2\pi}$로 묶고, $x_1=0$에서 점만 기록했을 때와 성분 2까지 기록했을 때의 밀도를 비교해요.
 
 | 기록 | 성분 1의 기여 | 성분 2의 기여 | 밀도 |
 |---|---|---|---|
@@ -386,6 +390,8 @@ $$
 $$
 \log p(\mathbf X\mid\boldsymbol{\theta})=\sum_{n=1}^N\log\!\left(\sum_{k=1}^K\pi_k\phi_{nk}\right)
 $$
+
+완전 데이터에서는 $z_n$이 주어진 값이라, 결합 밀도 $\pi_k\phi_{nk}$의 일반 번호 $k$ 자리에 그 점의 실제 번호 $z_n$이 들어가 $\pi_{z_n}\phi_{n,z_n}$이 돼요(예: $z_1=2$이면 $\pi_2\phi_{12}$).
 
 $$
 \log p(\mathbf X,\mathbf z\mid\boldsymbol{\theta})=\log\prod_{n=1}^N\pi_{z_n}\phi_{n,z_n}

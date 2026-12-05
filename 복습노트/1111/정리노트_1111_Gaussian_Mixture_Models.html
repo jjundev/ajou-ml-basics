@@ -498,6 +498,7 @@ $$P(a\le X\le b)=\int_a^b f_X(x)\,dx,\qquad P(X=x)=0$$
 $$p(\mathbf{x})=\sum_{k=1}^{K}\pi_k p_k(\mathbf{x}),\qquad \pi_k\ge 0,\quad \sum_{k=1}^{K}\pi_k=1$$
 <p><b>밀도 조건과 생성 과정.</b> 비음수 합이라 $p(\mathbf{x})\ge 0$이고 항별 적분은 $1$이에요. 이산 변수 $Z$를 $P(Z=k)=\pi_k$로 뽑은 뒤 $p_k$에서 표본을 뽑으면, $Z$를 모를 때의 밀도는 기댓값 $\mathbb{E}[p_Z(\mathbf{x})]$와 같아요.</p>
 $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k=1$$
+<p class="check-trap"><b>주의.</b> 두 조건은 깨질 때 다르게 무너져요. 합이 $1$이 아니면 면적이 $\sum_k\pi_k$로 바뀌고(그대로 더하면 $2$), 어떤 $\pi_k\lt 0$이면 면적은 $1$이어도 음수인 곳이 생길 수 있어요. 예를 들어 $p_1=\mathcal{N}(0,1)$, $p_2=\mathcal{N}(3,1)$로 만든 $1.5p_1-0.5p_2$는 면적이 $1$이지만 $x=3$에서 약 $-0.19$예요.</p>
 </div>
 <p class="stage-bridge">이제 이 틀에 넣을 가우시안 성분 하나는 위치와 퍼짐을 어떤 수식으로 정할까요?</p>
 <div class="sum" hidden>
@@ -533,10 +534,12 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
     <div class="topic-takeaway">
       <p><b>다변량 가우시안은 평균 $\boldsymbol{\mu}_k\in\mathbb{R}^D$로 중심을, 대칭·양의 정부호 공분산 $\Sigma_k\in\mathbb{R}^{D\times D}$로 퍼짐을 정하며 봉우리가 하나뿐이에요.</b></p>
     </div>
-    <p><b>공분산과 제곱 거리.</b> $\Sigma_k$의 $(i,j)$ 칸은 $\operatorname{Cov}(X_i,X_j)$라 대칭이고 대각은 $\operatorname{Var}(X_i)$예요. 관측 열벡터 $\mathbf{x}\in\mathbb{R}^D$의 편차에 $\Sigma_k^{-1}$를 끼워 $(1\times D)(D\times D)(D\times 1)$ 스칼라 제곱 거리 $d_k^2(\mathbf{x})$를 재요.</p>
+    <p><b>공분산과 제곱 거리.</b> $\Sigma_k$의 $(i,j)$ 칸은 $\operatorname{Cov}(X_i,X_j)$라 대칭이고 대각은 $\operatorname{Var}(X_i)$예요. 관측 열벡터 $\mathbf{x}\in\mathbb{R}^D$의 편차에 $\Sigma_k^{-1}$를 끼워 $(1\times D)(D\times D)(D\times 1)$ 스칼라 제곱 거리 $d_k^2(\mathbf{x})$를 재요. 이 식에서 $\mathbf{x}$는 밀도를 잴 위치이고, $\boldsymbol{\mu}_k,\Sigma_k$는 성분 $k$에 정해 둔 파라미터예요. $\Sigma_k$는 합 기호 $\sum$와 모양만 같은 공분산 행렬이에요.</p>
     $$d_k^2(\mathbf{x})=(\mathbf{x}-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}(\mathbf{x}-\boldsymbol{\mu}_k)$$
     <details class="check-num"><summary>[검산] 대각 공분산 $\operatorname{diag}(4,1)$에서 편차 $(1,1)^\top$의 제곱 거리</summary>
-      <p>$\Sigma_k^{-1}=\operatorname{diag}(1/4,1)$이므로 $d_k^2=(1,1)(1/4,1)^\top=5/4$예요. 더 넓게 퍼진 첫 좌표 편차가 작게 반영돼요.</p>
+      <p>$\Sigma_k^{-1}=\operatorname{diag}(1/4,1)$이에요. $2\times 2$ 곱을 네 항(편차 $i$ × 행렬 $(i,j)$ 칸 × 편차 $j$)으로 펼치면 대각 밖 칸이 $0$이라 교차항 두 개가 지워져요.</p>
+      $$d_k^2=\begin{bmatrix}1&amp;1\end{bmatrix}\begin{bmatrix}1/4&amp;0\\0&amp;1\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=1\cdot\tfrac14\cdot1+1\cdot0\cdot1+1\cdot0\cdot1+1\cdot1\cdot1=\tfrac54$$
+      <p>더 넓게 퍼진 첫 좌표 편차가 작게 반영돼요. 대각 밖 칸이 $0$이 아닌 일반 $\Sigma_k$에서는 교차항이 남아요.</p>
     </details>
     <p><b>양의 정부호와 밀도식.</b> $\Sigma_k$가 양의 정부호여야 역행렬과 $|\Sigma_k|\gt 0$이 존재하고, 중심 밖에서 $d_k^2\gt 0$이라 지수항이 감소해요(1차원에서는 $\sigma_k^2\gt 0$). $c_k$는 전체 적분을 $1$로 맞추는 정규화 상수예요.</p>
     $$c_k=(2\pi)^{-D/2}|\Sigma_k|^{-1/2},\qquad \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_k,\Sigma_k)=c_k\exp(-d_k^2(\mathbf{x})/2)$$
@@ -640,7 +643,7 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
       <p><b>$D$차원·$K$성분 GMM의 독립 파라미터 수는 성분당 평균 $D$개, 대칭 공분산 $D(D+1)/2$개, 자유 혼합비 $K-1$개의 합이에요.</b></p>
       <p><b>제약.</b> 앞 $K-1$개 가중치는 비음수·합 $\le 1$($\pi_K=1-\sum_{k=1}^{K-1}\pi_k$), 각 $\Sigma_k$는 양의 정부호예요.</p>
     </div>
-    <p><b>대칭 공분산 원소 수.</b> 대각 $D$개와 위쪽 삼각형 $D(D-1)/2$개만 정하면 아래쪽이 결정돼요.</p>
+    <p><b>대칭 공분산 원소 수.</b> $D^2$칸을 모두 세면 $D=2$에서 $4$개지만, $\Sigma_{12}=\Sigma_{21}$이라 한쪽을 정하면 다른 쪽이 정해져 $3$개만 독립이에요. 일반적으로 대각 $D$개와 위쪽 삼각형 $D(D-1)/2$개만 정하면 아래쪽이 결정돼요.</p>
     $$D+\frac{D(D-1)}{2}=\frac{D(D+1)}{2}$$
     <div class="table-wrap">
       <table>
@@ -697,7 +700,7 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
       <h4 class="note-stage-title" id="s2-likelihood-product"><span class="note-stage-number">1 / 2</span> <span>표본별 밀도의 곱</span></h4>
       <p class="note-stage-goal">독립 표본 $\mathcal{X}=(x_1,x_2)$의 점별 밀도를 곱해 결합 밀도를 비교해요.</p>
       <div>$$p(\mathcal{X}\mid\boldsymbol{\theta}_A)=0.36\cdot 0.44=0.1584,\qquad p(\mathcal{X}\mid\boldsymbol{\theta}_B)=0.28\cdot 0.52=0.1456$$</div>
-      <p><b>우도(likelihood).</b> $\mathcal{X}$를 고정하고 $\boldsymbol{\theta}$의 함수로 보면 A가 더 커요. 일반적으로 i.i.d. 관측 열벡터 $\mathbf{x}_n$($n=1,\ldots,N$)의 우도는 개별 혼합 밀도의 곱이에요.</p>
+      <p><b>우도(likelihood).</b> $\mathcal{X}$를 고정하고 $\boldsymbol{\theta}$의 함수로 보면, 점별로 이긴 횟수(1대 1)로는 가리지 못하던 두 모형이 곱에서는 A가 더 커요. 일반적으로 i.i.d. 관측 열벡터 $\mathbf{x}_n$($n=1,\ldots,N$)의 우도는 개별 혼합 밀도의 곱이에요.</p>
       <div>$$p(\mathbf{x}_n\mid\boldsymbol{\theta})=\sum_{k=1}^K\pi_k\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k),\qquad p(\mathcal{X}\mid\boldsymbol{\theta})=\prod_{n=1}^N p(\mathbf{x}_n\mid\boldsymbol{\theta})$$</div>
     </div>
     <div class="note-stage">
@@ -718,7 +721,7 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
             <div class="deriv-why"><p>한 표본의 혼합 밀도 대입, $p_k$는 성분 $k$의 밀도</p>
               <details><summary>[표기] 성분 밀도 $p_k$와 안쪽·바깥쪽 합의 역할</summary><p>$p_k(\mathbf{x}_n)=\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)$예요. 안쪽 $k$ 합은 한 관측의 성분 높이를, 바깥 $n$ 합은 관측별 로그를 모아요.</p></details></div></li>
         </ol>
-        <p class="check-trap"><b>주의.</b> 단일 가우시안($K=1$)은 로그가 지수항을 바로 벗기지만, 혼합 모델($K\ge 2$)은 로그 안의 성분 합 때문에 성분별 파라미터를 따로 풀기 어려워요.</p>
+        <p class="check-trap"><b>주의.</b> 단일 가우시안($K=1$)은 로그가 지수항을 바로 벗기지만, 혼합 모델($K\ge 2$)은 로그 안의 성분 합 때문에 성분별 파라미터를 따로 풀기 어려워요. 로그를 안쪽 합에 나눠 넣을 수도 없어요. 모형 A의 첫째 점에서 $\log(0.12+0.24)=\log 0.36\approx -1.02$이지만 $\log 0.12+\log 0.24\approx -3.55$예요.</p>
       </div>
     </div>
     <p class="restore-tip"><b>복원 순서.</b> 한 관측의 가중 밀도를 먼저 더한 뒤, 각 관측의 합에 로그를 취해 모두 더해요.</p>
@@ -802,6 +805,7 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
       <p><b>책임도 $r_{nk}=P(Z_n=k\mid\mathbf{x}_n,\boldsymbol{\theta})$는 모델 $\boldsymbol{\theta}$와 관측 $\mathbf{x}_n$이 고정됐을 때 성분 $k$의 사후확률(소프트 할당)이에요.</b></p>
       <p><b>조건.</b> 분모(전체 혼합 밀도)가 양수일 때 $0\le r_{nk}\le 1$, $\sum_{k=1}^K r_{nk}=1$이에요($Z_n\in\{1,\ldots,K\}$: 숨은 성분 번호).</p>
     </div>
+    <p><b>기호의 배역.</b> 미지수는 숨은 성분 번호 $Z_n$이고 베이즈 정리는 계산 도구예요. 1014의 사후분포와 달리 $\boldsymbol{\theta}$는 고정값이에요.</p>
     <nav class="note-stage-nav" aria-label="책임도 계산 단계">
       <a href="#s2-responsibility-bayes" aria-current="step">1. 베이즈 식의 분자와 분모</a>
       <a href="#s2-responsibility-example">2. 책임도 계산과 해석</a>
@@ -827,6 +831,7 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
       <p class="note-stage-goal">혼합비 60% 모형 A에서 첫째 점의 책임도를 구해 관측 전·후 순위 역전을 확인해요.</p>
       <div>$$r_{n1}=\frac{0.12}{0.12+0.24}=\frac13,\qquad r_{n2}=\frac{0.24}{0.12+0.24}=\frac23$$</div>
       <p><b>소프트 할당(soft assignment).</b> 관측 전엔 첫째($0.6$)가 앞섰지만 관측 후엔 둘째($2/3$)가 앞서며, 모든 성분의 확률을 함께 남겨요.</p>
+      <p><b>단순한 배정과의 비교.</b> 성분 밀도만 보면 높이 $0.6$인 둘째를 고르지만(1차원에서 두 분산이 같거나 두 성분이 같은 등방 공분산 $\sigma^2\mathbf{I}$일 때는 가까운 중심에 배정하는 판단과 같아요), 80% 설정에서는 가중 밀도가 $0.16$ 대 $0.12$라 책임도는 첫째가 $4/7$로 앞서요. 책임도는 이 역전과 둘째의 몫 $3/7$을 모두 남겨, 각 성분이 관측을 그 비율만큼 나눠 갖게 해요.</p>
     </div>
   </div>
   <p class="stage-bridge">한 점의 책임도를 줄로 적고 나면, 여러 관측치의 책임도를 한 표에 모았을 때 행과 열은 각각 무엇을 뜻할까요?</p>

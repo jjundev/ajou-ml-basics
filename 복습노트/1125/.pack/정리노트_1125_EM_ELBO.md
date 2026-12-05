@@ -535,7 +535,29 @@ $\log\pi_k$는 $n$과 무관하므로 합 밖으로 나오고, 남은 $\sum_n r_
 
 </details>
 
-**첫 묶음은 $\pi_k$만, 둘째 묶음은 $k$별 $\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k$만 담겨요.** 그래서 $\boldsymbol{\mu}_1$로 미분하면 $\boldsymbol{\mu}_1$ 항만 남고 나머지는 0이 돼요.
+**첫 묶음은 $\pi_k$만, 둘째 묶음은 $k$별 $\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k$만 담겨요.**
+
+**네 항으로 확인.** 주 예시의 점 하나($x_1$, $r_{11}^{(t)}=\frac23$, $r_{12}^{(t)}=\frac13$)만 두면 이중합이 네 항으로 펼쳐져요. 점 하나짜리 Q를 앞처럼 $Q_1$이라 불러요(평균·분산을 고정하면 앞의 $Q_1$).
+
+$$
+Q_1=\tfrac23\log\pi_1+\tfrac13\log\pi_2+\tfrac23\log\mathcal{N}(x_1\mid\boldsymbol{\mu}_1,\boldsymbol{\Sigma}_1)+\tfrac13\log\mathcal{N}(x_1\mid\boldsymbol{\mu}_2,\boldsymbol{\Sigma}_2)
+$$
+
+↳ $N=1$, $K=2$의 네 항
+
+$$
+\frac{\partial Q_1}{\partial\boldsymbol{\mu}_1}=\tfrac23\,\frac{\partial}{\partial\boldsymbol{\mu}_1}\log\mathcal{N}(x_1\mid\boldsymbol{\mu}_1,\boldsymbol{\Sigma}_1)
+$$
+
+↳ $\boldsymbol{\mu}_1$이 없는 세 항은 미분하면 0
+
+$$
+\frac{\partial Q}{\partial\boldsymbol{\mu}_k}=\sum_{n=1}^{N}r_{nk}^{(t)}\,\frac{\partial}{\partial\boldsymbol{\mu}_k}\log\mathcal{N}(x_n\mid\boldsymbol{\mu}_k,\boldsymbol{\Sigma}_k)
+$$
+
+↳ 점 $N$개, 성분 $K$개일 때
+
+그래서 $\boldsymbol{\mu}_k$로 미분하면 성분 $k$의 항만 남고 나머지는 0이 돼요.
 
 주 예시($N_1=\frac23+\frac12=\frac76$, $N_2=\frac13+\frac12=\frac56$, $x_2$ 항은 두 밀도가 같아 $\pi_1+\pi_2=1$일 때 상수)에서 혼합비 부분의 차이를 비교해요.
 
@@ -576,7 +598,33 @@ $$
 
 ↳ $\lambda=-N$을 성분식에 대입
 
-주 예시($N=2$, $N_1=\frac76$, $N_2=\frac56$)에 대입하면 새 혼합비는 다음과 같아요.
+**정지점이 최댓값인지 확인.** 라그랑주 조건은 정지점만 알려 줘요. 여기서 $N_k\gt0$과 $N$은 E-step이 정한 고정값, 합이 1인 $\pi_k$가 찾을 미지수이고, [KL 보충](#s2-kl-gap)의 부등식 $\ln u\le u-1$($u\gt0$, 등호는 $u=1$뿐)을 도구로 빌려 상한을 세워요.
+
+$$
+\sum_kN_k\log\pi_k-\sum_kN_k\log\frac{N_k}{N}=\sum_kN_k\log\frac{N\pi_k}{N_k}
+$$
+
+↳ 로그의 차 = 비의 로그
+
+$$
+\hphantom{\sum_kN_k\log\pi_k-\sum_kN_k\log\frac{N_k}{N}}\le\sum_kN_k\Big(\frac{N\pi_k}{N_k}-1\Big)
+$$
+
+↳ 항마다 $u=N\pi_k/N_k$로 $\ln u\le u-1$
+
+$$
+\hphantom{\sum_kN_k\log\pi_k-\sum_kN_k\log\frac{N_k}{N}}=N\sum_k\pi_k-\sum_kN_k=N-N=0
+$$
+
+↳ $\sum_k\pi_k=1$, $\sum_kN_k=N$
+
+$$
+\sum_kN_k\log\pi_k\le\sum_kN_k\log\frac{N_k}{N}
+$$
+
+↳ 등호는 모든 $k$에서 $u=1$, 곧 $\pi_k=N_k/N$
+
+등호 조건을 원래 미지수 $\pi_k$에 돌려 넣으면 상한에 닿는 후보는 $\pi_k=N_k/N$ 하나뿐이라, 정지점이 곧 최댓점이에요. 주 예시($N=2$, $N_1=\frac76$, $N_2=\frac56$)에 대입하면 새 혼합비는 다음과 같아요.
 
 $$
 \pi_1^{(t+1)}=\frac{7/6}{2}=\frac7{12},\qquad\pi_2^{(t+1)}=\frac{5/6}{2}=\frac5{12}
@@ -584,7 +632,7 @@ $$
 
 <details><summary>[검산] 혼합비 갱신으로 인한 Q 증가량</summary>
 
-$\frac76\log\pi_1+\frac56\log\pi_2$는 $(\frac12,\frac12)$에서 $2\log\frac12\approx-1.3863$, $(\frac7{12},\frac5{12})$에서 $\approx-1.3584$로 $0.0279$만큼 커져요(평균·분산 고정이므로 Q 전체 증가량도 $0.0279$).
+$\frac76\log\pi_1+\frac56\log\pi_2$는 $(\frac12,\frac12)$에서 $2\log\frac12\approx-1.3863$, $(\frac7{12},\frac5{12})$에서 $\approx-1.3584$로 $0.0279$만큼 커져요(평균·분산 고정이므로 Q 전체 증가량도 $0.0279$). $-1.3584$가 상한값이라 $(0.7,0.3)$처럼 다른 후보는 $\approx-1.4194$로 더 낮아요.
 
 </details>
 
@@ -689,6 +737,8 @@ $$
 \log p(x\mid\boldsymbol{\theta})=\mathrm{ELBO}(q,\boldsymbol{\theta})+D_{\mathrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big)
 $$
 
+**기호 배역.** 이 유도에서 관측 $x$와 파라미터 $\boldsymbol{\theta}$는 고정값이고, $q(z)$는 우리가 마음대로 고르는 도구 분포이며, 사후분포 $p(z\mid x,\boldsymbol{\theta})$는 $x$와 $\boldsymbol{\theta}$가 정해 두는 비교 기준이에요.
+
 **기호 정의.** $q(z)$는 값마다 0 이상이고 합이 1인 아무 분포예요(사후분포일 필요 없음). $\mathbb E_q[f(z)]=\sum_z q(z)f(z)$($z$가 연속이면 적분)로 두고, 두 항을 다음처럼 정의해요. ELBO(evidence lower bound)의 evidence는 로그우도, KL 발산(KL divergence)은 $q$와 사후분포의 차이예요.
 
 $$
@@ -751,7 +801,7 @@ $$
 
 **근사가 아닌 정확한 항등식이에요.** $q$를 바꾸면 로그우도는 그대로이고, 두 항으로 나뉘는 몫만 달라져요.
 
-**Q 함수와의 다리.** $q(z)=p(z\mid x,\boldsymbol{\theta}^{(t)})$로 고르면 ELBO의 첫 항 $\mathbb E_q[\log p(x,z\mid\boldsymbol{\theta})]$가 바로 [Q 함수](#s1-q-function)와 같아요.
+**Q 함수와의 다리.** $q(z)=p(z\mid x,\boldsymbol{\theta}^{(t)})$로 고르면 ELBO의 첫 항 $\mathbb E_q[\log p(x,z\mid\boldsymbol{\theta})]$가 바로 [Q 함수](#s1-q-function)와 같아요. 같은 글자라도 대문자 $Q$는 $\boldsymbol{\theta}$를 넣으면 로그우도들의 가중평균(숫자)을 내는 함수이고, 소문자 $q$는 $z$ 값마다 확률을 매기는 분포예요. Q의 가중치였던 사후분포를 아무 분포로 넓힌 것이 $q$예요.
 
 <details><summary>[검산] 주 예시(x₁=0)에서 항등식 수치 확인</summary>
 
@@ -781,7 +831,8 @@ $q(z)$를 바꿀 때 ELBO와 KL의 몫은 어떻게 달라지고, 어느 $q$에�
 
 *용어*
 
-- **$q(z)$** — $z$에 대한 아무 분포(0 이상, 합 1)
+- **$q(z)$** — $z$에 대한 아무 분포(0 이상, 합 1), 우리가 고르는 도구
+- **$Q$ vs $q$** — $Q$는 $\boldsymbol{\theta}$의 함수(로그우도 가중평균), $q$는 $z$에 대한 분포
 - **ELBO(evidence lower bound)** — $\mathbb E_q[\log(p(x,z\mid\boldsymbol{\theta})/q(z))]$ (evidence = 로그우도)
 - **KL 발산(KL divergence)** — $q(z)$가 사후분포 $p(z\mid x,\boldsymbol{\theta})$와 얼마나 다른지 재는 양
 
@@ -903,6 +954,8 @@ D_{\mathrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big)\ge0,\qquad \ma
 $$
 
 **보장과 선택의 구분.** $D_{\mathrm{KL}}\ge 0$과 사후분포에서만 0이라는 사실은 $q$와 무관한 수학적 **보장**이에요. 반면 E-step은 $q(z)=p(z\mid x,\boldsymbol{\theta}^{(t)})$를 직접 **선택**해 틈을 0으로 만들어 하한을 로그우도에 딱 붙여요(tight).
+
+**단순 대안과 비교.** 사후분포 대신 상식적인 두 $q$를 쓰면 $x_1=0$에서 틈이 남아요. 혼합비를 그대로 쓰는 $q=(\frac12,\frac12)$는 위에서 구한 KL만큼 틈이 남고, 가장 그럴듯한 성분 하나에 몰아주는 $q=(1,0)$은 ELBO가 $\log\frac1{2c}\approx-1.6121$이라 KL이 $\log\frac32\approx0.4055$예요. 사후분포 $(\frac23,\frac13)$만 틈이 0이라, M-step이 올린 ELBO가 출발 로그우도 위에 그대로 쌓여요.
 
 **교수님 말씀**
 
@@ -1040,7 +1093,7 @@ $$
 \boldsymbol{\theta}^{(t+1)}=\arg\max_{\boldsymbol{\theta}}Q(\boldsymbol{\theta}\mid\boldsymbol{\theta}^{(t)})=\arg\max_{\boldsymbol{\theta}}\mathrm{ELBO}(q^{(t)},\boldsymbol{\theta})
 $$
 
-**단조 증가 증명.** 항등식과 위 최대점 일치로 세 고리를 세워요.
+**단조 증가 증명.** 항등식과 위 최대점 일치로 세 고리를 세워요. 사슬 내내 $q^{(t)}$는 E-step에서 정해 고정한 분포이고, 바뀌는 것은 $\boldsymbol{\theta}^{(t)}\to\boldsymbol{\theta}^{(t+1)}$뿐이에요.
 
 $$
 \log p(x\mid\boldsymbol{\theta}^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol{\theta}^{(t)})+D_{\mathrm{KL}}\big(q^{(t)}\,\|\,p(z\mid x,\boldsymbol{\theta}^{(t)})\big)
@@ -1098,6 +1151,16 @@ $$
 
 **주의.** 단조 증가는 전역 최대(MLE) 수렴을 보장하지 않아요. 목적함수가 비볼록(non-convex)해 출발점에 따라 국소 최댓값(local maximum)에 멈출 수 있어요.
 
+**재구성** **고리가 깨지면?** 사슬이 실제로 쓴 조건은 E-step의 등호와 사슬의 첫 $\le$(M-step) 두 가지예요($D_{\mathrm{KL}}\ge0$은 언제나 성립). 어느 쪽이 약해지느냐에 따라 결과가 갈려요.
+
+| 조건 | 사슬의 첫 두 고리 | 로그우도 | 하한의 모양 |
+|---|---|---|---|
+| E-step 정확 + M-step 최대화(EM) | $=$, $\le$ | 줄지 않음 | 현재 $\boldsymbol{\theta}^{(t)}$에서 로그우도에 닿은 하한을 최대한 올림 |
+| E-step 정확 + M-step은 증가만 | $=$, $\le$ (옛 값 이상이면 충분) | 줄지 않음 | 닿은 하한을 조금만 올림 |
+| E-step 부정확($q\ne$ 사후분포) | 첫 등호가 $\gt$로 깨짐 | 내려갈 수 있음 | 하한이 현재 점에서 떠 있어, 올린 몫 + 새 틈이 출발 틈보다 작으면 내려감 |
+
+주 예시에서 $x_1$의 책임도를 뒤바꾼 $q=(\frac13,\frac23)$으로 M-step을 하면 혼합비가 $(\frac5{12},\frac7{12})$가 돼요. 출발 틈은 $0.23105$, M-step이 올린 ELBO는 $0.02791$, 새 $\boldsymbol{\theta}$에서 다시 생긴 KL은 $0.14598$이라, 로그우도 변화는 $0.02791+0.14598-0.23105=-0.05716$, 곧 $\log\frac{17}{18}\approx-0.0572$만큼 내려가요.
+
 **복원 순서.** $\log p(x\mid\boldsymbol{\theta})=\mathrm{ELBO}+D_{\mathrm{KL}}$에서 출발해, E-step($D_{\mathrm{KL}}=0$) → M-step($\mathrm{ELBO}$ 증가) → $D_{\mathrm{KL}}\ge 0$ 추가 순으로 세 고리를 이어요.
 
 [ELBO 부등식 사슬과 EM 한 바퀴](../%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_01_ELBO_%EB%B6%80%EB%93%B1%EC%8B%9D_%EC%82%AC%EC%8A%AC%EA%B3%BC_EM_%ED%95%9C%EB%B0%94%ED%80%B4.html)에서 부등식 세 줄을 완성하고, 각 단계에서 혼합비와 하한이 어떻게 바뀌는지 확인해 보세요.
@@ -1128,6 +1191,7 @@ E-step($D_{\mathrm{KL}}=0$), M-step($\mathrm{ELBO}$ 최대화), $D_{\mathrm{KL}}
 
 - **단조 증가(monotone improvement)** — 반복마다 로그우도가 줄지 않는 성질
 - **국소 최댓값(local maximum)** — 주변보다는 높지만 전역 최대는 아닐 수 있는 봉우리
+- **보장에 필요한 조건** — E-step의 $q^{(t)}$가 정확한 사후분포여야 해요(아니면 로그우도가 내려갈 수 있음)
 
 *핵심 식*
 
