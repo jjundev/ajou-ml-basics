@@ -1,7 +1,7 @@
-"""1202 forecast problems: independent recomputation of every numeric answer."""
+"""1202 forecast problems (midterm-level revision): independent recomputation of every numeric answer."""
 from fractions import Fraction as F
 from itertools import product
-from math import isclose, sqrt
+from math import cos, isclose, pi, sin, sqrt
 
 ok = []
 
@@ -27,43 +27,42 @@ def norm2(a):
 w, b = (2, -1, 2), -3
 g = lambda x: dot(w, x) + b
 a, c = (1, 1, 1), (0, -3, 0)
-check('P1 a,c on H', g(a) == 0 and g(c) == 0)
-check('P1 diff', sub(a, c) == (1, 4, 1) and dot(w, sub(a, c)) == 0)
-check('P1 w^T a = 3', dot(w, a) == 3)
-check('P1 halfspaces', (g((3, 0, 0)), g((0, 0, 0)), g((2, 1, 0))) == (3, -3, 0))
+check('P1(a) a,c on H', g(a) == 0 and g(c) == 0)
+check('P1(a) diff and orthogonality', sub(a, c) == (1, 4, 1) and dot(w, sub(a, c)) == 0)
+check('P1(b) values 3,-3,0', (g((3, 0, 0)), g((0, 0, 0)), g((2, 1, 0))) == (3, -3, 0))
 
-# P2: signed score
+# P2: signed score with tie -> +1
 g2 = lambda x: x[0] - 2 * x[1] + 1
 pts = [((3, 1), 1), ((1, 2), -1), ((1, 1), -1), ((0, 2), 1)]
+pred = lambda s: 1 if s >= 0 else -1
 gs = [g2(x) for x, _ in pts]
 ts = [y * g2(x) for x, y in pts]
-check('P2 g', gs == [2, -2, 0, -3])
-check('P2 t', ts == [2, 2, 0, -3])
-check('P2 flipped t', [-t for t in ts] == [-2, -2, 0, 3])
-pred3 = 1 if gs[2] >= 0 else -1
-check('P2 tie -> +1 is wrong although t=0>=0', pred3 != pts[2][1] and ts[2] >= 0)
+check('P2(a) g', gs == [2, -2, 0, -3])
+check('P2(a) t', ts == [2, 2, 0, -3])
+check('P2(a) correct = x1,x2', [pred(s) == y for s, (_, y) in zip(gs, pts)] == [True, True, False, False])
+check('P2(b) only x3 has t>=0 and is wrong', [n + 1 for n, (s, (_, y)) in enumerate(zip(gs, pts)) if y * s >= 0 and pred(s) != y] == [3])
+check('P2(b) flipped t', [y * -g2(x) for x, y in pts] == [-2, -2, 0, 3])
+check('P2(b) flipped: only x4 correct', [pred(-s) == y for s, (_, y) in zip(gs, pts)] == [False, False, False, True])
 
 # P3: parallel lines 5x1+12x2-12=0 and =13
 w3, b3, r3 = (5, 12), -12, 13
-check('P3 norm', norm2(w3) == 169)
-i2_0, i2_r = F(12, 12), F(25, 12)
-i1_0, i1_r = F(12, 5), F(25, 5)
-check('P3 intercept gaps', i2_r - i2_0 == F(13, 12) and i1_r - i1_0 == F(13, 5))
-x0 = (F(0), F(1))
-foot = tuple(p + F(r3, 169) * q for p, q in zip(x0, w3))
-check('P3 foot', foot == (F(5, 13), F(25, 13)) and dot(w3, foot) + b3 == 13)
-check('P3 distance 1', norm2(sub(foot, x0)) == 1)
-check('P3 cos', F(13, 12) * F(12, 13) == 1 and F(13, 5) * F(5, 13) == 1)
+check('P3(a) r, norm, distance', r3 == 13 - 0 and norm2(w3) == 169 and F(r3, 13) == 1)
+i2_0 = F(0 - b3, 12)
+i2_r = F(13 - b3, 12)
+check('P3(b) x2 intercepts 1 and 25/12', i2_0 == 1 and i2_r == F(25, 12))
+check('P3(b) gap 13/12 > 1', i2_r - i2_0 == F(13, 12) and F(13, 12) > 1)
+check('P3(b) x2 axis not parallel to normal', 0 * 12 - 1 * 5 != 0)
+check('P3(b) gap times cos = shortest', F(13, 12) * F(12, 13) == 1)
 
-# P4: numeric instance of the proof
+# P4: numeric parallel hyperplanes in R^3
 w4, b4, r4 = (2, -1, 2), -3, 6
 x0 = (F(1), F(1), F(1))
+check('P4(a) x0 on H0', dot(w4, x0) + b4 == 0)
+check('P4(a) norm 3, distance 2', norm2(w4) == 9 and F(r4, 3) == 2)
 x1s = tuple(p + F(r4, norm2(w4)) * q for p, q in zip(x0, w4))
-check('P4 x1*', x1s == (F(7, 3), F(1, 3), F(7, 3)) and dot(w4, x1s) + b4 == 6)
-check('P4 distance 2', norm2(sub(x1s, x0)) == 4)
-other = (F(3), F(0), F(0))  # another point on H_6: 6-3=3? no -> use (4,-1,0): 8+1-3=6
-other = (F(4), F(-1), F(0))
-check('P4 other point longer', dot(w4, other) + b4 == 6 and norm2(sub(other, x0)) == 14 and 14 > 4)
+check('P4(b) x1*', x1s == (F(7, 3), F(1, 3), F(7, 3)))
+check('P4(b) x1* on Hr', dot(w4, x1s) + b4 == 6)
+check('P4(b) diff and length 2', sub(x1s, x0) == (F(4, 3), F(-2, 3), F(4, 3)) and norm2(sub(x1s, x0)) == 4)
 
 # data for P5-P7
 X = [(3, 1), (2, 4), (-1, -2), (-4, -3)]
@@ -72,40 +71,42 @@ Y = [1, 1, -1, -1]
 # P5: boundary 3x1+4x2-1
 w5, b5 = (3, 4), -1
 t5 = [y * (dot(w5, x) + b5) for x, y in zip(X, Y)]
-check('P5 t', t5 == [12, 21, 12, 25])
-check('P5 dist', [F(t, 5) for t in t5] == [F(12, 5), F(21, 5), F(12, 5), F(5)])
-for cc, mt, nw in ((2, 24, 10), (F(1, 5), F(12, 5), 1)):
-    tt = [y * (dot([cc * v for v in w5], x) + cc * b5) for x, y in zip(X, Y)]
-    check(f'P5 scale {cc}', min(tt) == mt and F(mt) / nw == F(12, 5))
+check('P5(a) t', t5 == [12, 21, 12, 25])
+check('P5(a) min t 12, min dist 12/5', min(t5) == 12 and norm2(w5) == 25 and min(F(t, 5) for t in t5) == F(12, 5))
+t5b = [y * (dot((6, 8), x) - 2) for x, y in zip(X, Y)]
+check('P5(b) scaled t', t5b == [24, 42, 24, 50] and min(t5b) == 24)
+check('P5(b) scaled norm 10, min dist 12/5', norm2((6, 8)) == 100 and F(min(t5b), 10) == F(12, 5))
 
-# P6: F1 upper bound and optimum
-d2 = {(i, j): norm2(sub(X[i], X[j])) for i in (0, 1) for j in (2, 3)}
-check('P6 pair dist^2', d2 == {(0, 2): 25, (0, 3): 65, (1, 2): 45, (1, 3): 85})
-ws, bs, rs = (F(4, 5), F(3, 5)), F(-1, 2), F(5, 2)
-check('P6 unit', norm2(ws) == 1)
-t6 = [y * (dot(ws, x) + bs) for x, y in zip(X, Y)]
-check('P6 margins', t6 == [F(5, 2), F(7, 2), F(5, 2), F(11, 2)] and min(t6) == rs)
-# brute-force: no unit normal on a fine grid beats 5/2
+# P6: two unit-normal candidates for Formulation 1
+wA, bA = (F(3, 5), F(4, 5)), F(-1, 5)
+wB, bB = (F(4, 5), F(3, 5)), F(-1, 2)
+check('P6(a) both unit', norm2(wA) == 1 and norm2(wB) == 1)
+tA = [y * (dot(wA, x) + bA) for x, y in zip(X, Y)]
+tB = [y * (dot(wB, x) + bB) for x, y in zip(X, Y)]
+check('P6(a) A scores and margin', tA == [F(12, 5), F(21, 5), F(12, 5), F(5)] and min(tA) == F(12, 5))
+check('P6(b) B scores and margin', tB == [F(5, 2), F(7, 2), F(5, 2), F(11, 2)] and min(tB) == F(5, 2))
+check('P6(b) B better', min(tB) > min(tA) and F(25, 10) > F(24, 10))
+# brute force: no unit normal beats 5/2, so the optimum quoted in P7 is right
 best = 0.0
 for k in range(36000):
-    from math import cos, sin, pi
     th = 2 * pi * k / 36000
     u = (cos(th), sin(th))
     pos = min(dot(u, x) for x, y in zip(X, Y) if y == 1)
     neg = max(dot(u, x) for x, y in zip(X, Y) if y == -1)
     best = max(best, (pos - neg) / 2)
-check('P6 brute-force max margin 5/2', isclose(best, 2.5, abs_tol=1e-6))
+check('P6/P7 brute-force max margin 5/2', isclose(best, 2.5, abs_tol=1e-6))
 
-# P7: F2 solution
+# P7: move the F1 optimum to F2
+ws, bs, rs = wB, bB, F(5, 2)
 w7 = tuple(v / rs for v in ws)
 b7 = bs / rs
-check('P7 w,b', w7 == (F(8, 25), F(6, 25)) and b7 == F(-1, 5))
-check('P7 norm', norm2(w7) == F(4, 25) and F(1, 2) * norm2(w7) == F(2, 25))
+check('P7(a) w,b', w7 == (F(8, 25), F(6, 25)) and b7 == F(-1, 5))
+check('P7(a) norm 2/5 and objective 2/25', norm2(w7) == F(4, 25) and F(2, 5) ** 2 == norm2(w7) and F(1, 2) * norm2(w7) == F(2, 25))
 t7 = [y * (dot(w7, x) + b7) for x, y in zip(X, Y)]
-check('P7 constraints', t7 == [1, F(7, 5), 1, F(11, 5)])
-check('P7 margin back', isclose(1 / sqrt(norm2(w7)), 2.5))
-check('P7 same line', tuple(25 * v for v in w7) == (8, 6) and 25 * b7 == -5)
-check('P7 nonconvex midpoint', isclose(sqrt(0.5 ** 2 + 0.5 ** 2), 1 / sqrt(2)))
+check('P7(b) constraints', t7 == [1, F(7, 5), 1, F(11, 5)] and all(t >= 1 for t in t7))
+check('P7(b) tight points x1,x3', [n + 1 for n, t in enumerate(t7) if t == 1] == [1, 3])
+check('P7(b) 1/norm = r*', 1 / F(2, 5) == rs)
+check('P7 distance of tight points is 1/norm', isclose(1 / sqrt(norm2(w7)), 2.5))
 # F2 optimality sanity: any feasible (w,b) on a grid has objective >= 2/25
 bestobj = None
 for i, j, k in product(range(-40, 41), repeat=3):
@@ -116,20 +117,20 @@ for i, j, k in product(range(-40, 41), repeat=3):
 check('P7 grid objective >= 2/25', bestobj is not None and bestobj >= F(2, 25))
 
 # auxiliary numbers used in the explanations
-check('aux P1 verify', dot(w, sub((2, 1, 0), a)) == 0 and dot(w, sub((3, 0, 0), a)) == 3 and dot(w, sub((0, 0, 0), a)) == -3)
-check('aux P5/P6 midpoint on both boundaries', 3 * 1 + 4 * F(-1, 2) - 1 == 0 and dot(ws, (1, F(-1, 2))) + bs == 0)
-pr = [F(dot((3, 4), x), 5) for x in X]
-check('aux P6 margin of normal (3,4)/5', pr == [F(13, 5), F(22, 5), F(-11, 5), F(-24, 5)] and (pr[0] - pr[2]) / 2 == F(12, 5))
-# P6 pitfall: +1 (0,0); -1 (2,0),(0,2)
-Xp, Yp = [(0, 0), (2, 0), (0, 2)], [1, -1, -1]
-wc, bc = (-1, 0), 1
-check('aux P6 pitfall candidate infeasible', Yp[0] * (dot(wc, Xp[0]) + bc) == 1 and Yp[1] * (dot(wc, Xp[1]) + bc) == 1 and Yp[2] * (dot(wc, Xp[2]) + bc) == -1)
-bestp = 0.0
-for k in range(36000):
-    th = 2 * pi * k / 36000
-    u = (cos(th), sin(th))
-    bestp = max(bestp, (min(dot(u, x) for x, y in zip(Xp, Yp) if y == 1) - max(dot(u, x) for x, y in zip(Xp, Yp) if y == -1)) / 2)
-check('aux P6 pitfall true margin 1/sqrt2', isclose(bestp, 1 / sqrt(2), abs_tol=1e-6))
-check('aux P7 same line', tuple(10 * v for v in ws) == (8, 6) and 10 * bs == -5)
+check('aux P1 other point on H', g((1, -1, 0)) == 0 and dot(w, sub((1, -1, 0), a)) == 0)
+check('aux P1 pitfall: b sign', dot(w, (3, 0, 0)) == 6 and dot(w, (0, 0, 0)) == 0)
+check('aux P3 x1 intercept gap 13/5', F(25, 5) - F(12, 5) == F(13, 5) and F(13, 5) * F(5, 13) == 1)
+check('aux P4 other point on Hr is farther', dot(w4, (4, -1, 0)) + b4 == 6 and norm2(sub((4, -1, 0), x0)) == 14 and 14 > 4)
+check('aux P4 pitfall coefficient r/|w| gives 12', dot(w4, tuple(p + F(6, 3) * q for p, q in zip(x0, w4))) + b4 == 18)
+check('aux P5 scale 1/5 gives unit normal and t=distance', norm2((F(3, 5), F(4, 5))) == 1 and min(tA) == F(12, 5))
+check('aux P6 midpoints on boundaries', dot(wA, (1, F(-1, 2))) + bA == 0 and dot(wB, (1, F(-1, 2))) + bB == 0)
+check('aux P7 same line as F1', tuple(25 * v for v in w7) == (8, 6) and 25 * b7 == -5 and tuple(10 * v for v in ws) == (8, 6) and 10 * bs == -5)
+check('aux P1 verify: w.a = w.c = 3 and s-a orthogonal', dot(w, a) == 3 and dot(w, c) == 3 and sub((2, 1, 0), a) == (1, 0, -1) and dot(w, (1, 0, -1)) == 0)
+foot3 = (F(0) + F(5, 13), F(1) + F(12, 13))
+check('aux P3 verify: unit-normal step lands on Hr', foot3 == (F(5, 13), F(25, 13)) and dot(w3, foot3) + b3 == 13 and norm2(sub(foot3, (0, 1))) == 1)
+check('aux P4 verify: diff = (2/3)w, pitfall point (5,-1,5)', sub(x1s, x0) == tuple(F(2, 3) * v for v in w4) and tuple(p + 2 * q for p, q in zip(x0, w4)) == (5, -1, 5))
+check('aux P5 verify: four distances', [F(t, 5) for t in t5] == [F(12, 5), F(21, 5), F(12, 5), F(5)])
+check('aux P6 pitfall: non-unit (3,4),-1 gives 12 > 5/2 but 12/5 < 5/2', min(t5) == 12 and 12 > F(5, 2) and F(12, 5) < F(5, 2))
+check('aux P7 verify: F1 scores times 2/5', [t * F(2, 5) for t in tB] == t7)
 
 print('ALL OK' if all(ok) else 'SOME FAIL')

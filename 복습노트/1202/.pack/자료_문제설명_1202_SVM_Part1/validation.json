@@ -1,230 +1,234 @@
 {
   "review_policy_version": "problem-explain-2026-10-20-row-derivatives",
-  "input_hash": "9ca0ef444d3989d098e14b996797ce45720a94ed11bde161fa8b8d99ad0fcf54",
+  "input_hash": "db29e71e0ea31f661969382df946c1b005d7c2be37fd3b19d28c7194124254b0",
   "references": [
     {
       "path": "복습노트/1202/.pack/복습문제_1202_SVM_Part1.cards.json",
-      "sha256": "e292c4310b7974ba54e1239eed3016660d1e40737d0506882a86fec8ec9ddc8f"
+      "sha256": "3064de01cf587ad779c3d988eacd23f3d2f7a12061bbea9d614536619b8f9651"
     },
     {
       "path": "복습노트/1202/복습문제_1202_SVM_Part1-문제.pdf",
-      "sha256": "b1f0ee89f4273adef381769b6cc2cb15f3764bd59057e97fa09c1884e76ff6c6"
+      "sha256": "3617721eebd9d3cfd3116ce075da021fe7f30ae02d252fa7dd487ed085a51a65"
     },
     {
       "path": "복습노트/1202/정리노트_1202_SVM_Part1.html",
       "sha256": "1d3446d6f2eb0a278a37e31b831cc515eeeb49d90f915c116a9aac1d696e1949"
     },
     {
-      "path": "강의노트/Lecture09_SVM_Part1_rev.pdf",
-      "sha256": "ce73a018466fda53bfa0ea28363b802c7a5f82028b1a67c77af8b7716f4ff81f"
+      "path": "시험결과/중간고사/.pack/transcript.json",
+      "sha256": "ddc1e10f046dabedd27d7670166b22a54aa8467796f9a200fad1ff093e75b956"
+    },
+    {
+      "path": "시험결과/출제명세표.md",
+      "sha256": "a32ca5984c2aa4a79d3d3846e7b1638dd96daed5511b938521d0cb971287b699"
     }
   ],
   "source_visual": {
     "status": "pass",
-    "reviewer": "Claude (메인 세션, 2026-12-06)",
-    "evidence": "자작 문항이라 교재 원문은 없음. 문제지 PDF 7쪽·답안 PDF 8쪽을 PNG로 렌더링해 조건·표·소문항이 카드 원고와 같은지 확인했고(P4·P6·P7의 조건 식 줄바꿈은 고친 뒤 재확인), 1202 정리노트(Lecture09 s6–s16 범위: 초평면·반공간, 부호 점수, 평행 초평면 거리와 증명, Formulation 1·2)의 기호·식과 대조함."
+    "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+    "evidence": "자작 문항이라 교재 원문은 없음. 새 원고로 다시 만든 문제지 PDF 7쪽·답안 PDF 8쪽을 모두 PNG로 렌더링해 조건·표·소문항·식 줄바꿈이 카드 원고와 같은지 확인함(발행본은 검수한 stage 빌드와 쪽별 텍스트가 같고 하단 자막 띠가 흰색임을 확인). 설명 stage의 문제 패널 조건·질문도 같은 원고와 대조했고, 여섯 개념 링크의 anchor가 1202 정리노트에 있음을 확인함."
   },
   "browser": {
     "status": "pass",
-    "reviewer": "Claude (메인 세션, 2026-12-06)",
-    "evidence": "RUN의 browser_check.py(Playwright)로 1280×900·1024×900·375×812, light/dark 6개 조합에서 7문항 확인: 콘솔·KaTeX 오류 0, 누락 자원 0, 외부 요청 0, 문서 가로 넘침 0, 식·표 줄 넘침 0, 구역 순서·최종 답 위치·이전/다음 정상. shots/의 캡처(전체 높이 375px P4, 1024px P6 포함)를 눈으로 확인함."
+    "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+    "evidence": "RUN의 browser_check.py(Playwright)로 1280×900·1024×900·375×812, light/dark 6개 조합에서 7문항 확인: 콘솔·KaTeX 오류 0, 누락 자원 0, 외부 요청 0, 문서 가로 넘침 0, 식·표 넘침 0, 구역 순서·최종 답 위치·요약의 용어 위치·목차 현재 문항·이전/다음 정상(browser_results.json). shots/의 문항별 캡처와 전체 높이 캡처(375px P6·P2, 1024px P4·P7)를 눈으로 확인함."
   },
   "content": {
     "status": "pass",
-    "reviewer": "Claude (메인 세션, 2026-12-06)",
-    "evidence": "7문항 14소문항 조각 전체를 문제문·카드 풀이와 대조. 답 확인·주의할 점의 보조 수치도 answers.py의 aux 항목으로 재계산. check_vector_derivatives.py pass(미분 없음).",
+    "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+    "evidence": "7문항 14소문항 조각 전체를 새 문제문·카드 풀이와 대조. 증명형 요구가 없어 유도 줄(ol.deriv)은 쓰지 않고 표와 짧은 식으로 구성. check_vector_derivatives.py pass(미분 없음). 별도 감사 에이전트(ml-note-audit)는 실행하지 않고 작성자가 직접 검토함.",
     "items": {
       "p1:a": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p1:b": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p2:a": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p2:b": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p3:a": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p3:b": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p4:a": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p4:b": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p5:a": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p5:b": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p6:a": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p6:b": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p7:a": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       },
       "p7:b": {
         "status": "pass",
-        "reviewer": "Claude (메인 세션, 2026-12-06)",
-        "evidence": "조각을 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서→첫 식→중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약과 본문 답 일치."
+        "reviewer": "Claude (1202 난이도 수정 에이전트, 2026-12-06)",
+        "evidence": "조각을 새 문제문·카드 풀이와 대조해 읽음: 구역 순서, 단서(판정 양쪽 분기)→첫 식→표·중간식→최종 답 연결, 소문항별 풀이·확인, 주의할 점의 반례 수치, 우측 요약·MD와 본문 답 일치. 보조 수치는 answers.py의 aux 항목으로 재계산."
       }
     }
   },
   "independent": {
     "status": "pass",
     "reviewer": "블라인드 서브에이전트 + answers.py",
-    "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+    "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
     "items": {
       "p1:a": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
-        "conclusion": "a, c 모두 좌변 0, w^T(a−c)=0, H={x: w^T(x−a)=0}, w는 법선"
+        "conclusion": "a, c 모두 값 0이라 H 위, w^T(a−c)=0이라 수직"
       },
       "p1:b": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
-        "conclusion": "값 3, −3, 0; p·s는 ≥0 쪽, q는 <0 쪽; w=0이면 경계 없음"
+        "conclusion": "값 3, −3, 0; p·s는 ≥0 쪽, q는 <0 쪽"
       },
       "p2:a": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
         "conclusion": "g=(2,−2,0,−3), t=(2,2,0,−3), x1·x2 정분류, x3·x4 오분류"
       },
       "p2:b": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
-        "conclusion": "x3은 t=0인데 오분류, 조건은 t>0, −g의 부호 점수 (−2,−2,0,3), 초평면은 그대로"
+        "conclusion": "x3이 t=0인데 오분류, −g의 부호 점수 (−2,−2,0,3), x4만 정분류"
       },
       "p3:a": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
-        "conclusion": "r=13, ‖w‖=13, 절편 차 13/12와 13/5"
+        "conclusion": "r=13, ‖w‖=13, 최단 거리 1"
       },
       "p3:b": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
-        "method": "exact",
-        "conclusion": "x1*=(5/13,25/13), 최단 거리 1, 축 방향 선분은 수직이 아님"
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
+        "method": "qualitative",
+        "conclusion": "x2절편 사이 길이 13/12 > 1, x2축 방향 선분은 직선에 수직이 아님"
       },
       "p4:a": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
-        "method": "proof",
-        "conclusion": "두 식의 차로 w^T(x1−x0)=r, cos α≤1로 ‖x1−x0‖≥r/‖w‖"
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
+        "method": "exact",
+        "conclusion": "x0는 H_0 위, ‖w‖=3, 최단 거리 2"
       },
       "p4:b": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
-        "method": "proof",
-        "conclusion": "x1*∈H_r, 길이 r/‖w‖, 수치 (7/3,1/3,7/3), 거리 2"
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
+        "method": "exact",
+        "conclusion": "x1*=(7/3,1/3,7/3), H_r 위, 길이 2"
       },
       "p5:a": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
-        "conclusion": "t=(12,21,12,25), 거리 (12/5,21/5,12/5,5), 최소 12와 12/5"
+        "conclusion": "t=(12,21,12,25), 최소 부호 점수 12, 최소 거리 12/5"
       },
       "p5:b": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
-        "conclusion": "c=2: 10, 24, 12/5; c=1/5: 1, 12/5, 12/5; 거리 불변"
+        "conclusion": "최소 부호 점수 24(달라짐), 최소 거리 12/5(같음)"
       },
       "p6:a": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
-        "method": "proof",
-        "conclusion": "2r≤‖xi−xj‖, 거리 5, √65, 3√5, √85, r≤5/2"
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
+        "method": "exact",
+        "conclusion": "두 후보 모두 노름 1, A의 마진 12/5"
       },
       "p6:b": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
-        "conclusion": "w*=(4,3)/5, b*=−1/2, r*=5/2, 나머지 7/2, 11/2"
+        "conclusion": "B의 마진 5/2 > 12/5라 B"
       },
       "p7:a": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
-        "method": "proof",
-        "conclusion": "제약 ≥1, ‖w″‖=1/r, r 최대화 ⇔ ½‖w″‖² 최소화"
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
+        "method": "exact",
+        "conclusion": "w″=(8/25,6/25), b″=−1/5, 목적함수 값 2/25"
       },
       "p7:b": {
         "status": "pass",
         "reviewer": "블라인드 서브에이전트 + answers.py",
-        "evidence": "evidence/independent-blind.md: 답을 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK.",
+        "evidence": "evidence/independent-blind.md: 정답·풀이를 보지 않은 별도 검산자의 풀이가 정답과 일치. evidence/answers.py·answers-result.txt: fractions·math 재계산과 격자 탐색 ALL OK(49항목).",
         "method": "exact",
-        "conclusion": "w″=(8/25,6/25), b″=−1/5, 2/25, 제약값 (1,7/5,1,11/5), 비볼록 등식 제약"
+        "conclusion": "제약값 (1,7/5,1,11/5), x1·x3에서 1, 1/‖w″‖=5/2=r*"
       }
     }
   },
   "artifact_hashes": {
-    ".pack/문제설명_1202_SVM_Part1.md": "d1e5a7d58830e799ebc08759f3904ac3f3029f80f74270d2cc37e86c59e18418",
-    ".pack/자료_문제설명_1202_SVM_Part1/evidence/answers-result.txt": "32d4d313011d465ce40487bae75329e38c387eb88d79b71be132832e31f9261e",
-    ".pack/자료_문제설명_1202_SVM_Part1/evidence/answers.py": "be185813002c181e48a5f447af15cb7c1c00011315e7f5a13941a53f951c8dd5",
-    ".pack/자료_문제설명_1202_SVM_Part1/evidence/independent-blind.md": "b452b1a5bd06111ab16771d9d1a454cd40e8801b81f65bc71c30abf7bc8e9cb7",
-    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p1.html": "a672723320bfdd61d464c0d9cd359c0d1007ea970a06481ba268626e92861231",
-    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p2.html": "831518b7305695b4ebbcddd1582313f7bcffc1914d3303f1d1bd84fd96a9ad20",
-    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p3.html": "bfd843819989789627d45ad91fd4409726f970be316ab13bba8bcaf60f5ffe3e",
-    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p4.html": "0af6fd7d705db36148892a7585859a986b3d1dfd907d61b6c86abf6dc318d9f1",
-    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p5.html": "f541a0186552d21c5790c8d19b5e986bbb421c3da8d12dfd6c783eb9e0a5de1f",
-    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p6.html": "fd7d46ac9a5bad590560f337944313b77880e698e16b1ae9ac6298ee050851dd",
-    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p7.html": "905b1d9b3fbf7150df3ee41aa52c75c48ab2e50fe8770cdfa665b634470892a4",
+    ".pack/문제설명_1202_SVM_Part1.md": "0a15ddcfb325fc8d23c517eddf0009eef05355a6abb51551b06f4e659172f019",
+    ".pack/자료_문제설명_1202_SVM_Part1/evidence/answers-result.txt": "53886d6990a35e652673315aa1ab47783467a82a18e583a0adc6e07e1f4e7196",
+    ".pack/자료_문제설명_1202_SVM_Part1/evidence/answers.py": "8d559f31eaec735f6113abed69ea06d8f451398a2c0456bcdb83aa883602f156",
+    ".pack/자료_문제설명_1202_SVM_Part1/evidence/independent-blind.md": "9bfe4abdbd77d18875b807de737b7f64d6f7c050d125de9f05196fd1ec7c492c",
+    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p1.html": "f442d259b0c2fff2be695b9a27177f60706ec549e8a43c7f5ff7cf1a429846d4",
+    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p2.html": "41dcdd81d6aaa255982225ff18545a5a40493b1b11290bd473438e26d5b742f5",
+    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p3.html": "9bff243de1468974ac7df9c2cb041b8f597f69c436f198358485bfaad1486de6",
+    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p4.html": "a1b163678ce567e88580b2f527a80f381f147af1d2718a4d3ee91b8e90e11b26",
+    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p5.html": "f1d92260ad80cc8835800a2be9e3c6fea200306221a6878752d62f857e4c58c5",
+    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p6.html": "16e246272cd9aca51d291e283f64da295427909004a64e40323f9b9fa2ae7b5a",
+    ".pack/자료_문제설명_1202_SVM_Part1/fragments/p7.html": "0dc5445cddc2cea84be3a9c5671f06fd159f0f1c02a47e99481f1206f2d5af62",
     ".pack/자료_문제설명_1202_SVM_Part1/template-provenance.json": "e64248c5ec7a72739800feabb5e51c6dc6afd73ba2af33fb938ef31035864ab1",
-    "문제설명_1202_SVM_Part1.html": "d6aee9a9fe7be3a899d5bce21c51aaa14c4c60081142e34239356cb752d1a804",
-    ".pack/자료_문제설명_1202_SVM_Part1/manifest.json": "a90107181b23a336166a6f2c6aebfcbd0f7b4d2efb35edd20f79c30705c4951a"
+    "문제설명_1202_SVM_Part1.html": "a2782357f5ddafcd4299baa2c3cd0c8a202304b540989c59b753a00b5109d12e",
+    ".pack/자료_문제설명_1202_SVM_Part1/manifest.json": "8911766524b316829bb4cebdf8206768d30efd7b7845f30e713bd44e711f2c57"
   }
 }

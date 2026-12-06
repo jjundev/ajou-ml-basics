@@ -566,7 +566,7 @@
         </div>
         <p class="panel-meta">읽은 토픽 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
         <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
-        <nav class="toc" aria-label="목차"><ul class="toc-list"><li><a href="#p1"><span class="toc-title">P1. 3차원 초평면의 법선과 반공간 판정하기</span></a></li><li><a href="#p2"><span class="toc-title">P2. 부호 점수로 정분류 판정하고 경계 위의 점 다루기</span></a></li><li><a href="#p3"><span class="toc-title">P3. 평행한 두 직선 사이의 최단 거리 구하기</span></a></li><li><a href="#p4"><span class="toc-title">P4. D차원 평행 초평면 사이의 최단 거리 증명하기</span></a></li><li><a href="#p5"><span class="toc-title">P5. 배율을 바꿔도 변하지 않는 점과 경계 사이 거리</span></a></li><li><a href="#p6"><span class="toc-title">P6. Formulation 1의 마진 상한을 세우고 최적해 확정하기</span></a></li><li><a href="#p7"><span class="toc-title">P7. Formulation 1을 볼록 QP로 바꾸고 해를 옮기기</span></a></li></ul></nav>
+        <nav class="toc" aria-label="목차"><ul class="toc-list"><li><a href="#p1"><span class="toc-title">P1. 3차원 초평면 위의 점과 반공간 판정하기</span></a></li><li><a href="#p2"><span class="toc-title">P2. 부호 점수로 정분류 판정하고 경계 위의 점 다루기</span></a></li><li><a href="#p3"><span class="toc-title">P3. 평행한 두 직선 사이의 최단 거리 구하기</span></a></li><li><a href="#p4"><span class="toc-title">P4. 3차원 평행 초평면 사이의 최단 거리와 건너편 점 구하기</span></a></li><li><a href="#p5"><span class="toc-title">P5. 배율을 바꿀 때 부호 점수와 거리 비교하기</span></a></li><li><a href="#p6"><span class="toc-title">P6. Formulation 1에서 두 후보의 마진 비교하기</span></a></li><li><a href="#p7"><span class="toc-title">P7. Formulation 1의 해를 Formulation 2로 옮기기</span></a></li></ul></nav>
       </div>
     </aside>
     <aside class="panel panel-prob" id="panel-prob" aria-labelledby="panel-prob-title">
@@ -604,45 +604,40 @@
       <h1>머신러닝기초 복습 1202 문제설명</h1>
       <p>주어진 조건을 읽고, 첫 줄을 쓰고, 이유를 따라가며 답을 확인해요.</p>
     </div>
-<section id="problems"><h2>문항별 설명</h2><article class="topic" id="p1"><h3>P1. 3차원 초평면의 법선과 반공간 판정하기</h3><p class="panel-meta">자작 p1 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=1">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p1"><div class="layer formal" data-source-problem="p1"><h4>주어진 조건</h4><div data-source-field="conditions">
+<section id="problems"><h2>문항별 설명</h2><article class="topic" id="p1"><h3>P1. 3차원 초평면 위의 점과 반공간 판정하기</h3><p class="panel-meta">자작 p1 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=1">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p1"><div class="layer formal" data-source-problem="p1"><h4>주어진 조건</h4><div data-source-field="conditions">
       <p>$\mathbb R^3$에서 법선 벡터 $\mathbf w=(2,-1,2)^\top$와 편향 $b=-3$으로 초평면 $H$를 정해요. 다섯 점 $\mathbf a=(1,1,1)^\top$, $\mathbf c=(0,-3,0)^\top$, $\mathbf p=(3,0,0)^\top$, $\mathbf q=(0,0,0)^\top$, $\mathbf s=(2,1,0)^\top$이 주어져 있어요.</p>
-      $$H=\{\mathbf x\in\mathbb R^3\mid\mathbf w^\top\mathbf x+b=0\}$$
+      $${H=\{\mathbf x\in\mathbb R^3\mid\mathbf w^\top\mathbf x+b=0\}}$$
     </div><h4>구할 것</h4><div data-source-field="ask"><ol class="lettered-subparts">
-      <li>(a) $\mathbf a$와 $\mathbf c$가 $H$ 위의 점임을 확인하고 $\mathbf w^\top(\mathbf a-\mathbf c)$를 계산해 보세요. 이 결과를 써서 $H$를 $\mathbf w^\top(\mathbf x-\mathbf a)=0$ 꼴로 쓸 수 있음을 보이고, $\mathbf w$가 $H$와 어떤 관계인지 설명해 보세요.</li>
-      <li>(b) $\mathbf p$, $\mathbf q$, $\mathbf s$에서 $\mathbf w^\top\mathbf x+b$의 값을 구해 각 점이 반공간 $\{\mathbf x\mid\mathbf w^\top\mathbf x+b\ge0\}$과 $\{\mathbf x\mid\mathbf w^\top\mathbf x+b\lt0\}$ 중 어디에 속하는지 판정해 보세요. 초평면의 정의에 $\mathbf w\neq\mathbf 0$ 조건이 필요한 이유를 설명해 보세요.</li>
-    </ol></div></div><details class="original" data-original-problem="p1"><summary>원문 보기</summary><p>중간고사의 "계산 뒤 판정·설명" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s10의 초평면 정의와 반공간 분할, 정리노트의 "직선에서 D차원 초평면과 반공간 분리까지"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
+      <li>(a) $\mathbf a$와 $\mathbf c$에서 $\mathbf w^\top\mathbf x+b$의 값을 구해 두 점이 $H$ 위에 있는지 판정해 보세요. 또 $\mathbf w^\top(\mathbf a-\mathbf c)$를 계산해 $\mathbf w$와 $\mathbf a-\mathbf c$가 수직인지 판정해 보세요.</li>
+      <li>(b) $\mathbf p$, $\mathbf q$, $\mathbf s$에서 $\mathbf w^\top\mathbf x+b$의 값을 구해 각 점이 반공간 ${\{\mathbf x\mid\mathbf w^\top\mathbf x+b\ge0\}}$과 ${\{\mathbf x\mid\mathbf w^\top\mathbf x+b\lt0\}}$ 중 어디에 속하는지 판정해 보세요.</li>
+    </ol></div></div><details class="original" data-original-problem="p1"><summary>원문 보기</summary><p>중간고사의 "값을 계산한 뒤 판정" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s10의 초평면 정의와 반공간 분할, 정리노트의 "직선에서 D차원 초평면과 반공간 분리까지"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 두 점 $\mathbf a$, $\mathbf c$가 초평면 $H$ 위에 있는지 확인하고, 두 점을 이은 차벡터와 $\mathbf w$의 내적을 구해요. 그 결과로 $H$를 $\mathbf w^\top(\mathbf x-\mathbf a)=0$ 꼴로 바꿔 쓰고 $\mathbf w$의 역할을 설명해요.</p>
-  <p>(b) 세 점 $\mathbf p$, $\mathbf q$, $\mathbf s$에서 $\mathbf w^\top\mathbf x+b$의 값을 구해 어느 반공간인지 판정하고, $\mathbf w\neq\mathbf 0$ 조건이 필요한 이유를 설명해요.</p>
-  <p>상황으로 보면, 방 안에 세운 칸막이 하나예요. 칸막이 위에서 어느 쪽으로 걸어도 $\mathbf w$와는 직각이고, 칸막이의 어느 편인지는 숫자 하나의 부호로 정해요.</p>
+  <p>(a) 두 점 $\mathbf a$, $\mathbf c$를 $\mathbf w^\top\mathbf x+b$에 넣어 초평면 $H$ 위에 있는지 판정하고, 두 점을 이은 차벡터가 $\mathbf w$와 수직인지 내적으로 판정해요.</p>
+  <p>(b) 세 점 $\mathbf p$, $\mathbf q$, $\mathbf s$에서 같은 값을 구해 어느 반공간에 속하는지 판정해요.</p>
+  <p>상황으로 보면, 방 안에 세운 칸막이 하나예요. 칸막이 위에 있는지와 어느 편인지를 숫자 하나로 정해요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $\mathbf w=(2,-1,2)^\top$, $b=-3$, <b>넣어 볼 점</b> $\mathbf a$, $\mathbf c$, $\mathbf p$, $\mathbf q$, $\mathbf s$예요. 초평면 위의 점은 $\mathbf w^\top\mathbf x+b=0$, 곧 $\mathbf w^\top\mathbf x=3$을 만족해요.</p>
-  <p>초평면 위의 두 점을 빼면 편향 $b$가 사라져서 $\mathbf w$와 차벡터의 내적이 $0$이 돼요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s1-hyperplane-def">직선에서 D차원 초평면과 반공간 분리까지</a>). 반공간은 $\mathbf w^\top\mathbf x+b$의 부호만으로 나눠요.</p>
+  <p>기호 배역은 <b>고정값</b> $\mathbf w=(2,-1,2)^\top$, $b=-3$, <b>넣어 볼 점</b> $\mathbf a$, $\mathbf c$, $\mathbf p$, $\mathbf q$, $\mathbf s$예요. 판정에 쓰는 값은 모두 $\mathbf w^\top\mathbf x+b=2x_1-x_2+2x_3-3$ 하나예요.</p>
+  <p>값이 $0$이면 $H$ 위의 점이고, $0$이 아니면 부호가 반공간을 정해요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s1-hyperplane-def">직선에서 D차원 초평면과 반공간 분리까지</a>). 두 벡터는 내적이 $0$이면 수직이고, $0$이 아니면 수직이 아니에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>$\mathbf a$를 좌변에 넣어요. $\mathbf w^\top\mathbf a+b=2\cdot1-1\cdot1+2\cdot1-3=0$이에요.</p>
+  <p>$\mathbf a$를 넣어요. $\mathbf w^\top\mathbf a+b=2\cdot1-1\cdot1+2\cdot1-3=0$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 초평면 위의 점과 법선</h4>
-    <p>$\mathbf c$도 좌변에 넣어요.</p>
+    <h4>(a) 초평면 위의 점과 수직 판정</h4>
+    <p>$\mathbf c$도 같은 식에 넣어요.</p>
     $$\mathbf w^\top\mathbf c+b=0+3+0-3=0$$
-    <p>두 점 모두 $H$ 위에 있어요. 차벡터를 만들어 $\mathbf w$와 내적해요.</p>
+    <p>두 값이 모두 $0$이라 $\mathbf a$, $\mathbf c$는 $H$ 위에 있어요. 차벡터를 만들어 $\mathbf w$와 내적해요.</p>
     $$\mathbf a-\mathbf c=(1,4,1)^\top$$
     $$\mathbf w^\top(\mathbf a-\mathbf c)=2-4+2=0$$
-    <p>$\mathbf w^\top\mathbf a=3=-b$이므로 $b$ 자리에 $-\mathbf w^\top\mathbf a$를 넣을 수 있어요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf x+b=\mathbf w^\top\mathbf x-\mathbf w^\top\mathbf a$$</div><div class="deriv-why"><p>$b=-\mathbf w^\top\mathbf a$</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\mathbf w^\top\mathbf x+b}=\mathbf w^\top(\mathbf x-\mathbf a)$$</div><div class="deriv-why"><p>$\mathbf w^\top$로 묶음</p></div></li>
-    </ol></div>
-    <p>그래서 $H=\{\mathbf x\mid\mathbf w^\top(\mathbf x-\mathbf a)=0\}$이에요. 설명: $H$ 위의 어떤 점 $\mathbf x$를 잡아도 $\mathbf x-\mathbf a$는 $H$ 위에 놓인 방향이고 $\mathbf w$와 내적이 $0$이에요. $\mathbf w$는 $H$ 위의 모든 방향과 수직인 법선 벡터예요.</p>
+    <p>내적이 $0$이라 $\mathbf w$와 $\mathbf a-\mathbf c$는 수직이에요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 반공간 판정과 조건의 이유</h4>
+    <h4>(b) 반공간 판정</h4>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">점</th> <th scope="col">$\mathbf w^\top\mathbf x+b$</th> <th scope="col">판정</th></tr></thead>
@@ -654,39 +649,38 @@
       </table>
     </div>
     <p>$\mathbf s$는 값이 $0$이라 $H$ 위에 있고, 집합의 정의에서 등호가 붙은 $\ge0$ 쪽에 속해요.</p>
-    <p>이유: $\mathbf w=\mathbf 0$이면 모든 $\mathbf x$에서 좌변이 상수 $b$예요. $b=0$이면 조건을 만족하는 점이 공간 전체이고, $b\neq0$이면 하나도 없어요. 어느 경우에도 공간을 둘로 가르는 경계가 생기지 않아서 $\mathbf w\neq\mathbf 0$이 필요해요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $\mathbf a$, $\mathbf c$ 모두 좌변이 $0$이고 $\mathbf w^\top(\mathbf a-\mathbf c)=0$이에요. $\mathbf w^\top\mathbf a=-b$라서 $H=\{\mathbf x\mid\mathbf w^\top(\mathbf x-\mathbf a)=0\}$이고, $\mathbf w$는 $H$에 수직인 법선 벡터예요.</p>
-    <p>(b) 값은 $\mathbf p$에서 $3$, $\mathbf q$에서 $-3$, $\mathbf s$에서 $0$이에요. $\mathbf p$와 $\mathbf s$는 $\ge0$ 쪽($\mathbf s$는 경계 위), $\mathbf q$는 $\lt0$ 쪽이에요. $\mathbf w=\mathbf 0$이면 좌변이 상수 $b$라 경계가 생기지 않아요.</p>
+    <p>(a) $\mathbf a$, $\mathbf c$ 모두 값이 $0$이라 $H$ 위에 있어요. $\mathbf w^\top(\mathbf a-\mathbf c)=0$이라 $\mathbf w$와 $\mathbf a-\mathbf c$는 수직이에요.</p>
+    <p>(b) 값은 $\mathbf p$에서 $3$, $\mathbf q$에서 $-3$, $\mathbf s$에서 $0$이에요. $\mathbf p$와 $\mathbf s$는 $\ge0$ 쪽($\mathbf s$는 경계 위), $\mathbf q$는 $\lt0$ 쪽이에요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 다른 점으로 확인</h4>
-    <p>$\mathbf s=(2,1,0)^\top$도 $H$ 위의 점이에요. $\mathbf s-\mathbf a=(1,0,-1)^\top$이고 $\mathbf w$와의 내적은 $2+0-2=0$이에요. 새 꼴 $\mathbf w^\top(\mathbf x-\mathbf a)=0$을 $\mathbf s$가 만족해요.</p>
+    <h4>(a) 두 내적의 차로 확인</h4>
+    <p>$\mathbf w^\top\mathbf a=3$, $\mathbf w^\top\mathbf c=3$이에요. 둘의 차가 $3-3=0$이라 $\mathbf w^\top(\mathbf a-\mathbf c)=0$과 맞아요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 새 꼴로 다시 계산</h4>
-    <p>$\mathbf p-\mathbf a=(2,-1,-1)^\top$이고 $\mathbf w^\top(\mathbf p-\mathbf a)=4+1-2=3$이에요. $\mathbf q-\mathbf a=(-1,-1,-1)^\top$이고 내적은 $-2+1-2=-3$이에요. 표의 값과 같아요.</p>
+    <h4>(b) 경계 위의 점으로 확인</h4>
+    <p>$\mathbf s$는 값이 $0$이라 $H$ 위의 점이에요. (a)처럼 $\mathbf s-\mathbf a=(1,0,-1)^\top$을 $\mathbf w$와 내적하면 $2+0-2=0$이라, $\mathbf s$가 $\mathbf a$와 같은 초평면 위에 있다는 판정과 맞아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$\mathbf w$를 초평면 위에 놓인 방향으로 읽으면 틀려요. $\mathbf w=(2,-1,2)^\top$ 자체를 차벡터 자리에 넣으면 $\mathbf w^\top\mathbf w=9\neq0$이라 $H$ 위의 방향이 아니에요. 또 $3$차원 이상에서는 "위쪽·아래쪽"으로 구분하지 않고 $\mathbf w^\top\mathbf x+b$의 부호로만 두 쪽을 나눠요.</p>
+  <p>편향 $b$를 빼고 $\mathbf w^\top\mathbf x$만 보면 틀려요. $\mathbf q=(0,0,0)^\top$은 $\mathbf w^\top\mathbf q=0$이지만 $b=-3$을 더한 값은 $-3$이라 $H$ 위의 점이 아니에요. 판정은 언제나 $\mathbf w^\top\mathbf x+b$로 해요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>초평면 위의 점은 $\mathbf w^\top\mathbf x+b=0$을 만족하고, 두 점을 빼면 $\mathbf w^\top(\mathbf a-\mathbf c)=0$이에요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf a+b=2-1+2-3=0$을 확인해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\mathbf w^\top(\mathbf a-\mathbf c)=0$, $H=\{\mathbf x\mid\mathbf w^\top(\mathbf x-\mathbf a)=0\}$, $\mathbf w$는 법선 벡터예요.</p><p>(b) 값 $3$, $-3$, $0$이고 $\mathbf p$, $\mathbf s$는 $\ge0$ 쪽, $\mathbf q$는 $\lt0$ 쪽이에요. $\mathbf w=\mathbf 0$이면 경계가 없어요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\mathbf w^\top(\mathbf s-\mathbf a)=2+0-2=0$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$\mathbf w$는 $H$ 위의 방향이 아니라 $H$에 수직인 방향이에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf w^\top\mathbf x+b$가 $0$이면 초평면 위, 부호가 반공간을 정해요. 내적이 $0$이면 수직이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf a+b=2-1+2-3=0$을 계산해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 두 점 모두 $H$ 위에 있고 $\mathbf w^\top(\mathbf a-\mathbf c)=0$이라 수직이에요.</p><p>(b) 값 $3$, $-3$, $0$이고 $\mathbf p$, $\mathbf s$는 $\ge0$ 쪽, $\mathbf q$는 $\lt0$ 쪽이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\mathbf w^\top\mathbf a-\mathbf w^\top\mathbf c=3-3=0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\mathbf w^\top\mathbf x$가 아니라 $b$를 더한 $\mathbf w^\top\mathbf x+b$로 판정해요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(계산 뒤 판정·설명)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s10. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s1-hyperplane-def">직선에서 D차원 초평면과 반공간 분리까지</a></p>
+  <p>중간고사 형식(값을 계산한 뒤 판정)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s10. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s1-hyperplane-def">직선에서 D차원 초평면과 반공간 분리까지</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
@@ -694,7 +688,7 @@
     <dt>초평면(hyperplane)</dt>
     <dd>$\mathbf w^\top\mathbf x+b=0$($\mathbf w\neq\mathbf 0$)을 만족하는 점들의 집합이에요.</dd>
     <dt>법선 벡터(normal vector)</dt>
-    <dd>초평면 위의 모든 방향과 내적이 $0$인 벡터 $\mathbf w$예요.</dd>
+    <dd>초평면 위의 두 점을 이은 차벡터와 내적이 $0$인 벡터 $\mathbf w$예요.</dd>
     <dt>반공간(halfspace)</dt>
     <dd>$\mathbf w^\top\mathbf x+b$의 부호에 따라 나뉘는 두 영역이에요.</dd>
   </dl>
@@ -704,7 +698,7 @@
       <div class="table-wrap"></div>
     </div><h4>구할 것</h4><div data-source-field="ask"><ol class="lettered-subparts">
       <li>(a) 네 점의 $g(\mathbf x_n)$과 $t_n$을 구하고, 예측 규칙에 따라 각 점이 정분류인지 오분류인지 판정해 보세요.</li>
-      <li>(b) (a)의 결과에서 $t_n\ge0$인데도 오분류인 점을 찾아, "$t_n\ge0$이면 정분류"가 성립하지 않는 이유를 설명해 보세요. 또 예측 규칙은 그대로 두고 $(\mathbf w,b)$를 $(-\mathbf w,-b)$로 바꾼 점수 함수 $-g$에서 네 점의 부호 점수를 구하고, 초평면 $g(\mathbf x)=0$과 네 점의 분류 결과가 각각 달라지는지 그대로인지 설명해 보세요.</li>
+      <li>(b) (a)의 결과를 보고 $t_n\ge0$인 점이 모두 정분류인지 판정해 보세요. 또 점수 함수를 $h(\mathbf x)=-g(\mathbf x)$로 바꾸고 같은 예측 규칙($h\gt0$이면 $+1$, $h\lt0$이면 $-1$, $h=0$은 $+1$)을 적용할 때, 네 점의 부호 점수 $y_nh(\mathbf x_n)$을 구하고 정분류되는 점을 모두 찾아보세요.</li>
     </ol></div><table>
         <thead><tr><th scope="col">$n$</th> <th scope="col">$\mathbf x_n$</th> <th scope="col">$y_n$</th></tr></thead>
         <tbody>
@@ -713,20 +707,20 @@
           <tr><th scope="row">$3$</th> <td>$(1,1)^\top$</td> <td>$-1$</td></tr>
           <tr><th scope="row">$4$</th> <td>$(0,2)^\top$</td> <td>$+1$</td></tr>
         </tbody>
-      </table></div><details class="original" data-original-problem="p2"><summary>원문 보기</summary><p>중간고사의 "표의 값을 계산한 뒤 판정·설명" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s6–7, s9–10의 점수 함수와 부호 점수, 정리노트의 "점수 함수와 부호 점수로 정분류 판정하기"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
+      </table></div><details class="original" data-original-problem="p2"><summary>원문 보기</summary><p>중간고사의 "표의 값을 계산한 뒤 판정" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s6–7, s9–10의 점수 함수와 부호 점수, 정리노트의 "점수 함수와 부호 점수로 정분류 판정하기"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 네 점의 점수 $g(\mathbf x_n)$과 부호 점수 $t_n=y_ng(\mathbf x_n)$을 구하고, 예측 규칙에 따라 정분류인지 오분류인지 판정해요.</p>
-  <p>(b) $t_n\ge0$인데 오분류인 점을 찾아 그 이유를 설명하고, 점수 함수를 $-g$로 바꿨을 때 부호 점수, 초평면, 분류 결과가 어떻게 되는지 설명해요.</p>
-  <p>상황으로 보면, 자기 편 구역에 들어간 점에는 가산점을, 반대쪽에 들어간 점에는 감점을 주는 채점이에요. 금 위에 선 점은 $0$점이라 따로 규칙이 필요해요.</p>
+  <p>(a) 네 점의 점수 $g(\mathbf x_n)$과 부호 점수 $t_n=y_ng(\mathbf x_n)$을 구하고, 예측 규칙으로 정분류와 오분류를 판정해요.</p>
+  <p>(b) $t_n\ge0$인 점이 모두 정분류인지 판정해요. 그리고 점수 함수를 $h=-g$로 바꿔 같은 규칙을 적용했을 때의 부호 점수와 정분류되는 점을 구해요.</p>
+  <p>결정적인 조건은 동점 규칙이에요. 점수가 $0$인 점은 라벨과 상관없이 $+1$로 예측해요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $g(\mathbf x)=x_1-2x_2+1$과 표의 네 점, <b>구하는 값</b> $g(\mathbf x_n)$, $t_n$이에요. 점수의 부호가 예측 라벨이고, 정답 라벨 $y_n$을 곱하면 두 클래스의 판정이 한 줄로 합쳐져요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s1-score-signed">점수 함수와 부호 점수로 정분류 판정하기</a>).</p>
-  <p>$g(\mathbf x_n)\neq0$일 때는 $t_n\gt0$이 정분류, $t_n\lt0$이 오분류예요. $g(\mathbf x_n)=0$이면 $t_n=0$이고 판정은 동점 규칙이 정해요.</p>
+  <p>기호 배역은 <b>고정값</b> 점수 함수 $g(\mathbf x)=x_1-2x_2+1$과 표의 네 점, <b>구할 값</b> $g(\mathbf x_n)$, $t_n$, 예측이에요.</p>
+  <p>판정은 두 갈래예요. 점수가 $0$이 아니면 예측은 점수의 부호이고, $t_n\gt0$이면 정분류, $t_n\lt0$이면 오분류예요. 점수가 $0$이면 $t_n=0$이고 예측은 동점 규칙의 $+1$이라, 정답이 $+1$일 때만 정분류예요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s1-score-signed">점수 함수와 부호 점수로 정분류 판정하기</a>).</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>$\mathbf x_1=(3,1)^\top$을 넣어요. $g(\mathbf x_1)=3-2\cdot1+1=2$예요.</p>
+  <p>첫 점을 넣어요. $g(\mathbf x_1)=3-2\cdot1+1=2$이고 $t_1=(+1)(2)=2$예요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
@@ -734,55 +728,65 @@
     <h4>(a) 점수, 부호 점수, 판정</h4>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">점</th> <th scope="col">$y_n$</th> <th scope="col">$g(\mathbf x_n)$</th> <th scope="col">$t_n$</th> <th scope="col">예측</th> <th scope="col">판정</th></tr></thead>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$g(\mathbf x_n)$</th> <th scope="col">$y_n$</th> <th scope="col">$t_n$</th> <th scope="col">예측</th> <th scope="col">판정</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$\mathbf x_1=(3,1)^\top$</th> <td>$+1$</td> <td>$3-2+1=2$</td> <td>$2$</td> <td>$+1$</td> <td>정분류</td></tr>
-          <tr><th scope="row">$\mathbf x_2=(1,2)^\top$</th> <td>$-1$</td> <td>$1-4+1=-2$</td> <td>$2$</td> <td>$-1$</td> <td>정분류</td></tr>
-          <tr><th scope="row">$\mathbf x_3=(1,1)^\top$</th> <td>$-1$</td> <td>$1-2+1=0$</td> <td>$0$</td> <td>$+1$ (동점)</td> <td>오분류</td></tr>
-          <tr><th scope="row">$\mathbf x_4=(0,2)^\top$</th> <td>$+1$</td> <td>$0-4+1=-3$</td> <td>$-3$</td> <td>$-1$</td> <td>오분류</td></tr>
+          <tr><th scope="row">$1$</th> <td>$3-2+1=2$</td> <td>$+1$</td> <td>$2$</td> <td>$+1$</td> <td>정분류</td></tr>
+          <tr><th scope="row">$2$</th> <td>$1-4+1=-2$</td> <td>$-1$</td> <td>$2$</td> <td>$-1$</td> <td>정분류</td></tr>
+          <tr><th scope="row">$3$</th> <td>$1-2+1=0$</td> <td>$-1$</td> <td>$0$</td> <td>$+1$ (동점)</td> <td>오분류</td></tr>
+          <tr><th scope="row">$4$</th> <td>$0-4+1=-3$</td> <td>$+1$</td> <td>$-3$</td> <td>$-1$</td> <td>오분류</td></tr>
         </tbody>
       </table>
     </div>
-    <p>$\mathbf x_3$은 점수가 $0$이라 동점 규칙으로 $+1$이 되는데 정답이 $-1$이에요. $\mathbf x_4$는 점수가 음수라 $-1$로 예측되는데 정답이 $+1$이에요.</p>
+    <p>$\mathbf x_3$은 점수가 $0$이라 동점 규칙으로 $+1$이 되는데 정답이 $-1$이라 오분류예요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 경계 위의 점과 부호를 뒤집은 점수</h4>
-    <p>$t_n\ge0$인데 오분류인 점은 $\mathbf x_3$이에요. 이유: 경계 위에서는 $g=0$이라 라벨이 $+1$이든 $-1$이든 곱이 $0$이에요. 정분류이면 $t_n\ge0$이지만, 거꾸로 $t_n\ge0$이라고 정분류라고 할 수는 없어요. 모든 점을 확실히 정분류하려면 $t_n\gt0$이 필요해요.</p>
-    <p>점수 함수를 $-g$로 바꾸면 부호 점수는 $y_n\bigl(-g(\mathbf x_n)\bigr)=-t_n$이에요.</p>
-    $$(-t_1,-t_2,-t_3,-t_4)=(-2,-2,0,3)$$
-    <p>설명: $-g(\mathbf x)=0$과 $g(\mathbf x)=0$은 같은 점들의 집합이라 초평면은 그대로예요. 달라지는 것은 양쪽 반공간에 붙는 예측 라벨이에요. $\mathbf x_1$, $\mathbf x_2$는 오분류가 되고 $\mathbf x_4$는 정분류가 돼요. $\mathbf x_3$은 여전히 경계 위라 동점 규칙으로 $+1$이 되어 오분류예요.</p>
+    <h4>(b) $t_n\ge0$ 판정과 $h=-g$</h4>
+    <p>$t_n\ge0$인 점은 $\mathbf x_1$, $\mathbf x_2$, $\mathbf x_3$이에요. 이 가운데 $t_3=0$인 $\mathbf x_3$이 오분류라서 모두 정분류인 것은 아니에요.</p>
+    <p>$h=-g$의 부호 점수는 $y_nh(\mathbf x_n)=-t_n$이에요. 예측은 $h$에 같은 규칙을 적용해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$h(\mathbf x_n)$</th> <th scope="col">$y_n$</th> <th scope="col">$y_nh(\mathbf x_n)$</th> <th scope="col">예측</th> <th scope="col">판정</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$1$</th> <td>$-2$</td> <td>$+1$</td> <td>$-2$</td> <td>$-1$</td> <td>오분류</td></tr>
+          <tr><th scope="row">$2$</th> <td>$2$</td> <td>$-1$</td> <td>$-2$</td> <td>$+1$</td> <td>오분류</td></tr>
+          <tr><th scope="row">$3$</th> <td>$0$</td> <td>$-1$</td> <td>$0$</td> <td>$+1$ (동점)</td> <td>오분류</td></tr>
+          <tr><th scope="row">$4$</th> <td>$3$</td> <td>$+1$</td> <td>$3$</td> <td>$+1$</td> <td>정분류</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>정분류되는 점은 $\mathbf x_4$뿐이에요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
     <p>(a) $g=(2,-2,0,-3)$, $t=(2,2,0,-3)$이에요. $\mathbf x_1$, $\mathbf x_2$는 정분류, $\mathbf x_3$, $\mathbf x_4$는 오분류예요.</p>
-    <p>(b) $\mathbf x_3$은 경계 위라 $t_3=0\ge0$이지만 동점 규칙으로 $+1$이 되어 오분류예요. 확실한 정분류 조건은 $t_n\gt0$이에요. $-g$의 부호 점수는 $(-2,-2,0,3)$이고, 초평면은 같지만 두 반공간의 예측 라벨이 뒤바뀌어요.</p>
+    <p>(b) 모두 정분류는 아니에요. $t_3=0$인 $\mathbf x_3$이 오분류예요. $h=-g$의 부호 점수는 $(-2,-2,0,3)$이고 정분류되는 점은 $\mathbf x_4$뿐이에요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 부호 일치로 확인</h4>
-    <p>정분류인 $\mathbf x_1$, $\mathbf x_2$는 $g$의 부호와 $y_n$의 부호가 같아요($+,+$와 $-,-$). $\mathbf x_4$는 $g\lt0$, $y_4=+1$로 부호가 달라요. 표의 $t_n$ 부호와 맞아요.</p>
+    <h4>(a) 부호 점수의 부호로 확인</h4>
+    <p>점수가 $0$이 아닌 세 점에서 $t_n$의 부호와 판정이 맞아요. $t_1=2\gt0$, $t_2=2\gt0$은 정분류, $t_4=-3\lt0$은 오분류예요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 합으로 확인</h4>
-    <p>$g$의 부호 점수 합은 $2+2+0-3=1$이고 $-g$의 부호 점수 합은 $-2-2+0+3=-1$이에요. 모든 값의 부호만 바뀌었어요. $\mathbf x_3$의 $0$은 뒤집어도 $0$이에요.</p>
+    <h4>(b) 부호 뒤집기로 확인</h4>
+    <p>새 부호 점수 $(-2,-2,0,3)$은 (a)의 $t=(2,2,0,-3)$에 $-1$을 곱한 값이에요. 양수인 점은 $\mathbf x_4$ 하나라서 표의 정분류 판정과 맞아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>원점수 $g$의 부호만 보고 "음수면 오분류"라고 판정하면 틀려요. $\mathbf x_2$는 $g=-2\lt0$이지만 정답이 $-1$이라 정분류이고 $t_2=+2$예요. 판정은 $g$가 아니라 라벨을 곱한 $t_n$으로 해요.</p>
+  <p>원점수 $g$의 부호만 보고 "음수면 오분류"라고 판정하면 틀려요. $\mathbf x_2$는 $g=-2\lt0$이지만 정답이 $-1$이라 정분류이고 $t_2=+2$예요. 판정은 $g$가 아니라 라벨을 곱한 $t_n$으로 하고, $t_n=0$인 점은 동점 규칙을 따로 봐요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$t_n=y_ng(\mathbf x_n)$이고, 경계 밖에서는 $t_n\gt0$이 정분류예요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$g(\mathbf x_1)=3-2+1=2$를 구해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $g=(2,-2,0,-3)$, $t=(2,2,0,-3)$, 정분류는 $\mathbf x_1$, $\mathbf x_2$예요.</p><p>(b) $\mathbf x_3$은 $t_3=0$인데 오분류예요. $-g$에서는 $(-2,-2,0,3)$이고 초평면은 같아요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>정분류인 두 점은 $g$와 $y_n$의 부호가 같아요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>판정은 $g$가 아니라 $t_n$의 부호로 해요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$t_n=y_ng(\mathbf x_n)$이에요. $t_n\gt0$이면 정분류, $t_n\lt0$이면 오분류, $t_n=0$이면 동점 규칙으로 정해요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$g(\mathbf x_1)=3-2+1=2$, $t_1=2$예요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $g=(2,-2,0,-3)$, $t=(2,2,0,-3)$이고 $\mathbf x_1$, $\mathbf x_2$만 정분류예요.</p><p>(b) $\mathbf x_3$이 $t_3=0$인데 오분류예요. $h=-g$의 부호 점수는 $(-2,-2,0,3)$이고 $\mathbf x_4$만 정분류예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>새 부호 점수는 $t$에 $-1$을 곱한 값이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$t_n\ge0$은 정분류를 보장하지 않아요. 경계 위의 점은 $t_n=0$이에요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(표의 값을 계산한 뒤 판정·설명)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s6–7, s9–10. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s1-score-signed">점수 함수와 부호 점수로 정분류 판정하기</a></p>
+  <p>중간고사 형식(표의 값을 계산한 뒤 판정)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s6–7, s9–10. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s1-score-signed">점수 함수와 부호 점수로 정분류 판정하기</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
@@ -790,202 +794,191 @@
     <dt>점수 함수(score function)</dt>
     <dd>$g(\mathbf x)=\mathbf w^\top\mathbf x+b$예요. 부호가 예측 라벨이에요.</dd>
     <dt>부호 점수(signed score) $t_n$</dt>
-    <dd>정답 라벨을 곱한 $y_ng(\mathbf x_n)$이에요. 경계 밖에서 양수면 정분류예요.</dd>
+    <dd>정답 라벨을 곱한 $y_ng(\mathbf x_n)$이에요. 양수면 정분류예요.</dd>
     <dt>동점(tie)</dt>
-    <dd>$g(\mathbf x)=0$으로 경계 위에 놓인 경우예요. 배정 규칙을 미리 정해요.</dd>
+    <dd>$g(\mathbf x)=0$으로 경계 위에 놓인 경우예요. 이 문제에서는 $+1$로 배정해요.</dd>
   </dl>
 </section>
 </article><article class="topic" id="p3"><h3>P3. 평행한 두 직선 사이의 최단 거리 구하기</h3><p class="panel-meta">자작 p3 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=3">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p3"><div class="layer formal" data-source-problem="p3"><h4>주어진 조건</h4><div data-source-field="conditions">
-      <p>$\mathbb R^2$에서 법선 벡터 $\mathbf w=(5,12)^\top$를 함께 쓰는 평행한 두 직선이 있어요. 두 식의 우변 차이를 상수항 차이 $r$이라 불러요. $H_0$ 위의 기준점은 $\mathbf x_0=(0,1)^\top$이에요.</p>
+      <p>$\mathbb R^2$에서 법선 벡터 $\mathbf w=(5,12)^\top$를 함께 쓰는 평행한 두 직선이 있어요. $H_r$ 식의 우변에서 $H_0$ 식의 우변을 뺀 값을 $r$이라 해요. 두 직선 사이의 최단 거리는 $\dfrac{r}{\|\mathbf w\|}$이고, 이 식은 증명 없이 써도 돼요.</p>
       $$H_0:\;5x_1+12x_2-12=0$$
       $$H_r:\;5x_1+12x_2-12=13$$
     </div><h4>구할 것</h4><div data-source-field="ask"><ol class="lettered-subparts">
-      <li>(a) 상수항 차이 $r$과 $\|\mathbf w\|$를 구하고, 두 직선의 $x_2$절편 사이 길이와 $x_1$절편 사이 길이를 구해 보세요.</li>
-      <li>(b) $\mathbf x_1^*=\mathbf x_0+\dfrac{r}{\|\mathbf w\|^2}\mathbf w$를 계산해 이 점이 $H_r$ 위에 있음을 확인하고 $\|\mathbf x_1^*-\mathbf x_0\|$를 구해 보세요. (a)의 세 값 $r$, $x_2$절편 차, $x_1$절편 차가 두 직선 사이의 최단 거리가 아닌 이유를 설명해 보세요.</li>
-    </ol></div></div><details class="original" data-original-problem="p3"><summary>원문 보기</summary><p>중간고사의 "계산 뒤 설명" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s8, s11의 평행 초평면 거리, 정리노트의 "2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
+      <li>(a) $r$과 $\|\mathbf w\|$를 구하고, 두 직선 사이의 최단 거리를 구해 보세요.</li>
+      <li>(b) 두 직선이 $x_2$축과 만나는 점의 $x_2$ 값을 $x_2$절편이라 해요. 두 직선의 $x_2$절편 사이의 길이를 구해 (a)의 최단 거리와 비교하고, 두 값이 다른 이유를 한 문장으로 설명해 보세요.</li>
+    </ol></div></div><details class="original" data-original-problem="p3"><summary>원문 보기</summary><p>중간고사의 "공식을 받아 계산한 뒤 비교하고 짧게 설명" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s8, s11의 평행 초평면 거리, 정리노트의 "2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 두 평행 직선의 상수항 차이 $r$, 법선의 길이 $\|\mathbf w\|$, 두 직선의 $x_2$절편 사이 길이와 $x_1$절편 사이 길이를 구해요.</p>
-  <p>(b) 기준점 $\mathbf x_0$에서 법선 방향으로 옮긴 점 $\mathbf x_1^*$을 구해 $H_r$ 위에 있는지 확인하고 그 선분의 길이를 구해요. (a)의 세 값이 최단 거리가 아닌 이유를 설명해요.</p>
-  <p>상황으로 보면, 나란히 기울어진 두 길을 건너는 일이에요. 세로나 가로로 건너면 비스듬해져서 길어지고, 길과 직각으로 건널 때 가장 짧아요.</p>
+  <p>(a) 두 평행 직선의 우변 차이 $r$과 법선의 길이 $\|\mathbf w\|$를 구해 주어진 식 $\frac{r}{\|\mathbf w\|}$로 최단 거리를 구해요.</p>
+  <p>(b) 두 직선의 $x_2$절편 사이 길이를 구해 (a)의 최단 거리와 비교하고, 두 값이 다른 이유를 한 문장으로 설명해요.</p>
+  <p>상황으로 보면, 나란히 기울어진 두 길을 건너는 일이에요. 세로로 건너면 비스듬해져서 길어지고, 길과 직각으로 건널 때 가장 짧아요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $\mathbf w=(5,12)^\top$, 두 직선, 기준점 $\mathbf x_0=(0,1)^\top$, <b>구하는 값</b> 세 길이와 $\mathbf x_1^*$이에요. 절편은 다른 좌표에 $0$을 넣어 구해요.</p>
-  <p>같은 법선을 쓰고 상수항이 $r$만큼 다른 두 직선의 최단 거리는 $\frac{r}{\|\mathbf w\|}$예요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s2-distance-2d">2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖</a>). 비스듬한 선분의 길이에 법선과 이루는 각의 코사인을 곱하면 이 값이 나와요.</p>
+  <p>기호 배역은 <b>고정값</b> $\mathbf w=(5,12)^\top$과 두 직선의 식, <b>구할 값</b> $r$, $\|\mathbf w\|$, 최단 거리, 절편 사이 길이예요.</p>
+  <p>최단 거리 식 $\frac{r}{\|\mathbf w\|}$는 문제가 준 대로 써요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s2-distance-2d">2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖</a>). $x_2$절편은 $x_2$축 위의 점이라 $x_1=0$을 넣어 구해요. 건너는 선분이 법선 방향이면 길이가 최단 거리와 같고, 법선 방향이 아니면 더 길어요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>두 식의 우변을 비교해요. 좌변이 같고 우변이 $0$과 $13$이라 $r=13$이에요.</p>
+  <p>두 식의 우변을 읽어요. $H_r$의 우변 $13$에서 $H_0$의 우변 $0$을 빼면 $r=13$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 상수항 차이, 노름, 절편 차</h4>
+    <h4>(a) 우변 차이, 노름, 최단 거리</h4>
     $$\|\mathbf w\|=\sqrt{25+144}=13$$
-    <p>$H_0$는 $5x_1+12x_2=12$, $H_r$은 $5x_1+12x_2=25$예요. 한 좌표에 $0$을 넣어 절편을 구해요.</p>
+    $$\frac{r}{\|\mathbf w\|}=\frac{13}{13}=1$$
+    <p>최단 거리는 $1$이에요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 절편 사이 길이와 비교</h4>
+    <p>$H_0$는 $5x_1+12x_2=12$, $H_r$은 $5x_1+12x_2=25$예요. 두 식에 $x_1=0$을 넣어요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">절편</th> <th scope="col">$H_0$</th> <th scope="col">$H_r$</th> <th scope="col">사이 길이</th></tr></thead>
+        <thead><tr><th scope="col">직선</th> <th scope="col">$x_1=0$을 넣은 식</th> <th scope="col">$x_2$절편</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$x_2$절편 ($x_1=0$)</th> <td>$1$</td> <td>$\frac{25}{12}$</td> <td>$\frac{13}{12}$</td></tr>
-          <tr><th scope="row">$x_1$절편 ($x_2=0$)</th> <td>$\frac{12}{5}$</td> <td>$5$</td> <td>$\frac{13}{5}$</td></tr>
+          <tr><th scope="row">$H_0$</th> <td>$12x_2=12$</td> <td>$1$</td></tr>
+          <tr><th scope="row">$H_r$</th> <td>$12x_2=25$</td> <td>$\frac{25}{12}$</td></tr>
         </tbody>
       </table>
     </div>
-  </div>
-  <div data-subpart="b">
-    <h4>(b) 법선 방향으로 건너기</h4>
-    <p>계수는 $\frac{r}{\|\mathbf w\|^2}=\frac{13}{169}=\frac1{13}$이에요.</p>
-    $$\mathbf x_1^*=(0,1)^\top+\tfrac1{13}(5,12)^\top=\left(\tfrac5{13},\tfrac{25}{13}\right)^\top$$
-    <p>$H_r$의 좌변에 넣어요.</p>
-    $$5\cdot\tfrac5{13}+12\cdot\tfrac{25}{13}-12=\tfrac{325}{13}-12=13$$
-    <p>좌변이 $13$이라 $\mathbf x_1^*$은 $H_r$ 위의 점이에요. 차벡터가 $\frac1{13}\mathbf w$이므로 길이는 다음과 같아요.</p>
-    $$\|\mathbf x_1^*-\mathbf x_0\|=\tfrac1{13}\|\mathbf w\|=1$$
-    <p>이 값은 $\frac{r}{\|\mathbf w\|}=\frac{13}{13}$과 같아요.</p>
-    <p>이유: $r=13$은 점수의 차이일 뿐 길이가 아니에요. 두 식에 같은 양수를 곱하면 직선은 그대로인데 $r$만 달라져요. 두 절편 선분은 직선에 수직이 아니라 비스듬히 건너는 선분이에요. 세로 선분 $(0,\frac{13}{12})^\top$과 법선이 이루는 각의 코사인은 $\frac{12}{13}$, 가로 선분 $(\frac{13}{5},0)^\top$과는 $\frac5{13}$이에요.</p>
-    $$\tfrac{13}{12}\cdot\tfrac{12}{13}=1,\qquad\tfrac{13}{5}\cdot\tfrac5{13}=1$$
-    <p>길이에 코사인을 곱하면 둘 다 $1$로 돌아와요. 코사인이 $1$보다 작은 만큼 비스듬한 선분이 더 길어요.</p>
+    $$\tfrac{25}{12}-1=\tfrac{13}{12}$$
+    <p>절편 사이 길이는 $\frac{13}{12}$이고 $\frac{13}{12}\gt1$이라 최단 거리보다 길어요.</p>
+    <p>설명: $x_2$축 방향 $(0,1)^\top$은 법선 $(5,12)^\top$과 나란하지 않아서, $x_2$축 위의 선분은 두 직선을 수직으로 건너지 않고 비스듬히 건너요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $r=13$, $\|\mathbf w\|=13$, $x_2$절편 사이 길이 $\frac{13}{12}$, $x_1$절편 사이 길이 $\frac{13}{5}$예요.</p>
-    <p>(b) $\mathbf x_1^*=\left(\frac5{13},\frac{25}{13}\right)^\top$은 $H_r$ 위에 있고 $\|\mathbf x_1^*-\mathbf x_0\|=1=\frac{r}{\|\mathbf w\|}$예요. $r$은 $\mathbf w$의 크기에 따라 달라지는 점수 차이이고, 축 방향 선분은 직선에 수직이 아니라서 $1$보다 길어요.</p>
+    <p>(a) $r=13$, $\|\mathbf w\|=13$, 최단 거리는 $\frac{r}{\|\mathbf w\|}=1$이에요.</p>
+    <p>(b) $x_2$절편은 $1$과 $\frac{25}{12}$이고 그 사이 길이는 $\frac{13}{12}$이에요. $\frac{13}{12}\gt1$이고, $x_2$축 방향 선분은 두 직선에 수직이 아니라 비스듬히 건너서 최단 거리보다 길어요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 절편을 식에 대입</h4>
-    <p>$\left(0,\frac{25}{12}\right)^\top$을 넣으면 $12\cdot\frac{25}{12}-12=13$, $(5,0)^\top$을 넣으면 $25-12=13$이에요. 두 점 모두 $H_r$ 위에 있어요.</p>
+    <h4>(a) 법선 방향으로 건너 보기</h4>
+    <p>$H_0$ 위의 점 $(0,1)^\top$에서 단위 법선 $\frac1{13}(5,12)^\top$만큼 가면 $\left(\frac5{13},\frac{25}{13}\right)^\top$이에요. $H_r$의 좌변에 넣으면 $\frac{25}{13}+\frac{300}{13}-12=25-12=13$이라 $H_r$ 위의 점이에요. 길이 $1$만큼 가서 건너편에 닿았어요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 성분으로 길이 계산</h4>
-    <p>$\mathbf x_1^*-\mathbf x_0=\left(\frac5{13},\frac{12}{13}\right)^\top$이고 길이는 $\sqrt{\frac{25+144}{169}}=1$이에요. 세 값과 비교하면 $1\lt\frac{13}{12}\lt\frac{13}{5}\lt13$으로 $1$이 가장 작아요.</p>
+    <h4>(b) 코사인으로 확인</h4>
+    <p>$x_2$축 방향과 법선이 이루는 각의 코사인은 $\frac{12}{13}$이에요. 절편 사이 길이에 곱하면 $\frac{13}{12}\cdot\frac{12}{13}=1$로 최단 거리가 나와요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>상수항 차이를 그대로 거리로 읽어 "거리 $13$"이라고 답하면 틀려요. 두 식을 $13$으로 나누면 같은 두 직선이 $\frac5{13}x_1+\frac{12}{13}x_2-\frac{12}{13}=0$과 $=1$이 되어 상수항 차이가 $1$로 바뀌어요. 거리는 언제나 $\|\mathbf w\|$로 나눈 $\frac{r}{\|\mathbf w\|}$예요.</p>
+  <p>우변 차이를 그대로 거리로 읽어 "거리 $13$"이라고 답하면 틀려요. 두 식을 $13$으로 나누면 같은 두 직선인데 우변 차이는 $1$로 바뀌어요. 거리는 언제나 $\|\mathbf w\|$로 나눈 $\frac{r}{\|\mathbf w\|}$예요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>평행한 두 초평면의 최단 거리는 $\frac{r}{\|\mathbf w\|}$이고, 달성점은 $\mathbf x_0+\frac{r}{\|\mathbf w\|^2}\mathbf w$예요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>우변의 차이로 $r=13$을 읽어요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $r=13$, $\|\mathbf w\|=13$, 절편 차 $\frac{13}{12}$, $\frac{13}{5}$예요.</p><p>(b) $\mathbf x_1^*=\left(\frac5{13},\frac{25}{13}\right)^\top$, 최단 거리 $1$이에요. 축 방향 선분은 직선에 수직이 아니에요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\frac{13}{12}\cdot\frac{12}{13}=1$, $\frac{13}{5}\cdot\frac5{13}=1$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$r$은 점수 차이, 거리는 $\frac{r}{\|\mathbf w\|}$예요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>평행한 두 직선의 최단 거리는 $\frac{r}{\|\mathbf w\|}$이고, 법선 방향으로 건널 때의 길이예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>우변의 차이로 $r=13-0=13$을 읽어요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $r=13$, $\|\mathbf w\|=13$, 최단 거리 $1$이에요.</p><p>(b) 절편 사이 길이는 $\frac{13}{12}\gt1$이에요. $x_2$축 방향 선분은 두 직선에 수직이 아니에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\frac{13}{12}\cdot\frac{12}{13}=1$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$r$은 우변 차이일 뿐 길이가 아니에요. 거리는 $\frac{r}{\|\mathbf w\|}$예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(계산 뒤 설명)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s8, s11. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s2-distance-2d">2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖</a></p>
+  <p>중간고사 형식(공식을 받아 계산한 뒤 비교하고 짧게 설명)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s8, s11. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s2-distance-2d">2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
     <dt>평행 초평면(parallel hyperplanes)</dt>
-    <dd>같은 법선 벡터를 쓰고 상수항만 다른 두 초평면이에요.</dd>
+    <dd>같은 법선 벡터를 쓰고 우변만 다른 두 초평면이에요. $2$차원에서는 평행한 두 직선이에요.</dd>
     <dt>수직 거리(perpendicular distance)</dt>
-    <dd>법선 방향으로 잰 길이예요. 두 평행 초평면 사이에서 가장 짧아요.</dd>
-    <dt>절편(intercept)</dt>
-    <dd>직선이 좌표축과 만나는 점의 좌표예요.</dd>
+    <dd>법선 방향으로 잰 길이예요. 두 평행 직선 사이에서 가장 짧아요.</dd>
+    <dt>$x_2$절편(intercept)</dt>
+    <dd>직선이 $x_2$축과 만나는 점의 $x_2$ 값이에요.</dd>
   </dl>
 </section>
-</article><article class="topic" id="p4"><h3>P4. D차원 평행 초평면 사이의 최단 거리 증명하기</h3><p class="panel-meta">자작 p4 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=4">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p4"><div class="layer formal" data-source-problem="p4"><h4>주어진 조건</h4><div data-source-field="conditions">
-      <p>$\mathbf w\in\mathbb R^D$, $\mathbf w\neq\mathbf 0$, $b\in\mathbb R$, $r\gt0$이 고정되어 있고, 두 초평면 $H_0$, $H_r$은 아래 식을 만족하는 점 $\mathbf x\in\mathbb R^D$의 집합이에요. $\mathbf x_0$는 $H_0$ 위의 임의의 점, $\mathbf x_1$은 $H_r$ 위의 임의의 점이에요. 두 벡터 $\mathbf u$, $\mathbf v$의 사잇각을 $\alpha$라 하면 $\mathbf u^\top\mathbf v=\|\mathbf u\|\|\mathbf v\|\cos\alpha$이고 $\cos\alpha\le1$이에요.</p>
+</article><article class="topic" id="p4"><h3>P4. 3차원 평행 초평면 사이의 최단 거리와 건너편 점 구하기</h3><p class="panel-meta">자작 p4 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=4">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p4"><div class="layer formal" data-source-problem="p4"><h4>주어진 조건</h4><div data-source-field="conditions">
+      <p>$\mathbb R^3$에서 $\mathbf w=(2,-1,2)^\top$, $b=-3$, $r=6$으로 평행한 두 초평면 $H_0$, $H_r$을 정해요. 점 $\mathbf x_0=(1,1,1)^\top$이 주어져 있어요.</p>
       $$H_0:\;\mathbf w^\top\mathbf x+b=0$$
       $$H_r:\;\mathbf w^\top\mathbf x+b=r$$
+      <p>두 초평면 사이의 최단 거리는 $\dfrac{r}{\|\mathbf w\|}$예요. $H_0$ 위의 점 $\mathbf z$에서 법선 방향으로 $H_r$까지 건너간 점은 $\mathbf z+\dfrac{r}{\|\mathbf w\|^2}\mathbf w$예요. 두 식은 증명 없이 써도 돼요.</p>
     </div><h4>구할 것</h4><div data-source-field="ask"><ol class="lettered-subparts">
-      <li>(a) $\mathbf w^\top(\mathbf x_1-\mathbf x_0)=r$임을 보이고, 이를 써서 $\|\mathbf x_1-\mathbf x_0\|\ge\dfrac{r}{\|\mathbf w\|}$를 증명해 보세요.</li>
-      <li>(b) $\mathbf x_1^*=\mathbf x_0+\dfrac{r}{\|\mathbf w\|^2}\mathbf w$가 $H_r$ 위의 점이고 $\|\mathbf x_1^*-\mathbf x_0\|=\dfrac{r}{\|\mathbf w\|}$임을 보여 최단 거리를 확정해 보세요. $\mathbf w=(2,-1,2)^\top$, $b=-3$, $r=6$, $\mathbf x_0=(1,1,1)^\top$일 때 $\mathbf x_1^*$과 최단 거리를 구하고, 증명에서 $r\gt0$과 $\mathbf w\neq\mathbf 0$이 쓰인 곳을 설명해 보세요.</li>
-    </ol></div></div><details class="original" data-original-problem="p4"><summary>원문 보기</summary><p>중간고사의 증명형 형식(정의에서 출발해 부등식을 보이고 등호 조건 확인)에 맞춘 자작 문제예요. 수업 Lecture09 s11의 거리 증명, 정리노트의 "일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
+      <li>(a) $\mathbf x_0$가 $H_0$ 위의 점인지 확인하고, $\|\mathbf w\|$와 두 초평면 사이의 최단 거리를 구해 보세요.</li>
+      <li>(b) ${\mathbf x_1^*=\mathbf x_0+\dfrac{r}{\|\mathbf w\|^2}\mathbf w}$를 계산해 $H_r$ 위의 점인지 확인하고, $\|\mathbf x_1^*-\mathbf x_0\|$가 (a)의 최단 거리와 같은지 확인해 보세요.</li>
+    </ol></div></div><details class="original" data-original-problem="p4"><summary>원문 보기</summary><p>중간고사의 "공식을 받아 수치를 계산한 뒤 확인" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s11의 평행 초평면 거리, 정리노트의 "일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 두 초평면 위에서 아무렇게나 잡은 두 점 $\mathbf x_0$, $\mathbf x_1$에 대해 $\mathbf w^\top(\mathbf x_1-\mathbf x_0)=r$을 보이고, 두 점 사이의 거리가 $\frac{r}{\|\mathbf w\|}$보다 작을 수 없음을 증명해요.</p>
-  <p>(b) 그 하한에 정확히 닿는 점 $\mathbf x_1^*$이 있음을 보여 최단 거리를 확정하고, $3$차원 수치 예로 계산한 뒤 두 조건 $r\gt0$, $\mathbf w\neq\mathbf 0$이 쓰인 곳을 설명해요.</p>
-  <p>상황으로 보면, "이보다 짧을 수는 없다"는 바닥을 먼저 깔고, 그 바닥을 실제로 밟는 길 하나를 보여 주는 두 단계 증명이에요.</p>
+  <p>(a) $\mathbf x_0$가 $H_0$ 위에 있는지 확인하고, $\|\mathbf w\|$와 주어진 식 $\frac{r}{\|\mathbf w\|}$로 최단 거리를 구해요.</p>
+  <p>(b) $\mathbf x_1^*=\mathbf x_0+\frac{r}{\|\mathbf w\|^2}\mathbf w$를 계산해 $H_r$ 위에 있는지 확인하고, $\mathbf x_0$와의 거리가 (a)의 최단 거리와 같은지 확인해요.</p>
+  <p>상황으로 보면, 나란한 두 벽 사이를 벽과 직각인 방향으로 곧장 건너는 일이에요. 그렇게 건넌 길이가 두 벽 사이의 최단 거리예요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $\mathbf w$, $b$, $r$, <b>아무렇게나 잡은 점</b> $\mathbf x_0\in H_0$, $\mathbf x_1\in H_r$이에요. 아래에서는 차벡터를 $\mathbf d=\mathbf x_1-\mathbf x_0$로 줄여 써요.</p>
-  <p>쓸 사실은 두 가지예요. 두 초평면 식을 빼면 $b$가 사라져요. 내적은 $\mathbf w^\top\mathbf d=\|\mathbf w\|\|\mathbf d\|\cos\alpha$이고 $\cos\alpha\le1$이에요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s2-distance-proof">일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명</a>). 최솟값을 확정하려면 하한과 달성점이 둘 다 필요해요.</p>
+  <p>기호 배역은 <b>고정값</b> $\mathbf w=(2,-1,2)^\top$, $b=-3$, $r=6$, $\mathbf x_0=(1,1,1)^\top$, <b>구할 값</b> $\|\mathbf w\|$, 최단 거리, $\mathbf x_1^*$예요. 두 식은 문제가 준 대로 써요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s2-distance-proof">일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명</a>).</p>
+  <p>분모가 다른 점을 구분해요. 거리 $\frac{r}{\|\mathbf w\|}$는 $\|\mathbf w\|$로 한 번 나눠요. 점의 계수 $\frac{r}{\|\mathbf w\|^2}$은 거리 $\frac{r}{\|\mathbf w\|}$에 단위 방향 $\frac{\mathbf w}{\|\mathbf w\|}$를 곱한 것이라 $\|\mathbf w\|$로 두 번 나눠요. 점이 초평면 위에 있는지는 $\mathbf w^\top\mathbf x+b$가 그 초평면의 우변과 같은지로 판정하고, 다르면 그 초평면 위의 점이 아니에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>두 점이 놓인 초평면의 식을 써요. $\mathbf w^\top\mathbf x_1+b=r$, $\mathbf w^\top\mathbf x_0+b=0$이에요.</p>
+  <p>$\mathbf x_0$를 $H_0$의 좌변에 넣어요. $\mathbf w^\top\mathbf x_0+b=2-1+2-3=0$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 하한 증명</h4>
-    <p>두 식을 변끼리 빼면 $b$가 사라져요. $\mathbf d=\mathbf x_1-\mathbf x_0$예요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf d=r$$</div><div class="deriv-why"><p>두 초평면 식의 차</p></div></li>
-      <li><div class="deriv-eq">$$\|\mathbf w\|\|\mathbf d\|\cos\alpha=r$$</div><div class="deriv-why"><p>내적을 코사인으로 씀</p></div></li>
-      <li><div class="deriv-eq">$$r\le\|\mathbf w\|\|\mathbf d\|$$</div><div class="deriv-why"><p>$\cos\alpha\le1$, 두 노름은 양수</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\|\mathbf d\|\ge\frac{r}{\|\mathbf w\|}$$</div><div class="deriv-why"><p>$\|\mathbf w\|\gt0$으로 나눔</p></div></li>
-    </ol></div>
-    <p>둘째 줄에서 우변이 $r\gt0$이고 노름은 음수가 아니므로, 두 노름과 $\cos\alpha$가 모두 양수예요. 그래서 셋째 줄에서 $\cos\alpha$를 $1$로 바꿔도 부등호 방향이 맞아요.</p>
+    <h4>(a) 기준점 확인과 최단 거리</h4>
+    <p>첫 단계의 값이 $H_0$의 우변 $0$과 같아서 $\mathbf x_0$는 $H_0$ 위의 점이에요. 노름을 구해 거리 식에 넣어요.</p>
+    $$\|\mathbf w\|=\sqrt{4+1+4}=3$$
+    $$\frac{r}{\|\mathbf w\|}=\frac63=2$$
   </div>
   <div data-subpart="b">
-    <h4>(b) 달성점, 수치 예, 조건의 쓰임</h4>
-    <p>$\mathbf x_1^*=\mathbf x_0+\frac{r}{\|\mathbf w\|^2}\mathbf w$를 $H_r$의 좌변에 넣어요. $\mathbf w^\top\mathbf w=\|\mathbf w\|^2$이에요.</p>
-    $$\mathbf w^\top\mathbf x_1^*+b=(\mathbf w^\top\mathbf x_0+b)+\frac{r}{\|\mathbf w\|^2}\|\mathbf w\|^2$$
-    $$\mathbf w^\top\mathbf x_1^*+b=0+r=r$$
-    <p>그래서 $\mathbf x_1^*\in H_r$이에요. 차벡터는 $\frac{r}{\|\mathbf w\|^2}\mathbf w$이므로 길이는 다음과 같아요.</p>
-    $$\|\mathbf x_1^*-\mathbf x_0\|=\frac{r}{\|\mathbf w\|^2}\|\mathbf w\|=\frac{r}{\|\mathbf w\|}$$
-    <p>어떤 두 점도 $\frac{r}{\|\mathbf w\|}$보다 가까울 수 없고 이 값에 닿는 점이 있으므로, 최단 거리는 $\frac{r}{\|\mathbf w\|}$예요.</p>
-    <p>수치를 넣어요. $\|\mathbf w\|^2=4+1+4=9$이고 계수는 $\frac69=\frac23$이에요.</p>
+    <h4>(b) 건너편 점과 거리 확인</h4>
+    <p>계수는 $\frac{r}{\|\mathbf w\|^2}=\frac69=\frac23$이에요.</p>
     $$\mathbf x_1^*=(1,1,1)^\top+\tfrac23(2,-1,2)^\top=\left(\tfrac73,\tfrac13,\tfrac73\right)^\top$$
-    $$\frac{r}{\|\mathbf w\|}=\frac63=2$$
-    <p>설명: $\mathbf w\neq\mathbf 0$은 $\|\mathbf w\|\gt0$으로 나누는 곳과 $\mathbf x_1^*$의 분모에 쓰여요. $r\gt0$은 $\cos\alpha\gt0$을 보장해서 $\cos\alpha\le1$을 적용한 부등호의 방향을 지켜 줘요.</p>
+    <p>이 점을 $H_r$의 좌변에 넣어요.</p>
+    $$\mathbf w^\top\mathbf x_1^*+b=\tfrac{14}{3}-\tfrac13+\tfrac{14}{3}-3=6$$
+    <p>값이 우변 $r=6$과 같아서 $\mathbf x_1^*$은 $H_r$ 위의 점이에요. 차벡터의 길이를 구해요.</p>
+    $$\mathbf x_1^*-\mathbf x_0=\left(\tfrac43,-\tfrac23,\tfrac43\right)^\top$$
+    $$\|\mathbf x_1^*-\mathbf x_0\|=\sqrt{\tfrac{16+4+16}{9}}=2$$
+    <p>(a)의 최단 거리 $2$와 같아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 두 초평면 식을 빼면 $\mathbf w^\top(\mathbf x_1-\mathbf x_0)=r$이에요. 이를 $\|\mathbf w\|\|\mathbf x_1-\mathbf x_0\|\cos\alpha=r$로 쓰고 $\cos\alpha\le1$을 적용하면 $\|\mathbf x_1-\mathbf x_0\|\ge\frac{r}{\|\mathbf w\|}$예요.</p>
-    <p>(b) $\mathbf x_1^*$은 $H_r$ 위에 있고 $\|\mathbf x_1^*-\mathbf x_0\|=\frac{r}{\|\mathbf w\|}$라서 최단 거리는 $\frac{r}{\|\mathbf w\|}$예요. 수치 예에서는 $\mathbf x_1^*=\left(\frac73,\frac13,\frac73\right)^\top$, 최단 거리 $2$예요. $\mathbf w\neq\mathbf 0$은 나눗셈에, $r\gt0$은 $\cos\alpha\gt0$에 쓰여요.</p>
+    <p>(a) $\mathbf w^\top\mathbf x_0+b=0$이라 $\mathbf x_0$는 $H_0$ 위에 있어요. $\|\mathbf w\|=3$, 최단 거리는 $2$예요.</p>
+    <p>(b) $\mathbf x_1^*=\left(\frac73,\frac13,\frac73\right)^\top$이고 $\mathbf w^\top\mathbf x_1^*+b=6$이라 $H_r$ 위에 있어요. $\|\mathbf x_1^*-\mathbf x_0\|=2$로 (a)의 최단 거리와 같아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 비스듬한 점으로 확인</h4>
-    <p>수치 예에서 $H_r$ 위의 다른 점 $(4,-1,0)^\top$을 잡으면 $8+1+0-3=6$으로 조건을 만족해요. $\mathbf x_0=(1,1,1)^\top$과의 차벡터는 $(3,-2,-1)^\top$이고 길이는 $\sqrt{14}\approx3.74$로 하한 $2$보다 커요. 내적은 $6+2-2=6=r$로 그대로예요.</p>
+    <h4>(a) 비스듬한 점과 비교</h4>
+    <p>$H_r$ 위의 다른 점 $(4,-1,0)^\top$은 $8+1+0-3=6$으로 조건을 만족해요. $\mathbf x_0$와의 차벡터는 $(3,-2,-1)^\top$이고 길이는 $\sqrt{14}\approx3.74$로 $2$보다 길어요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 달성점 대입</h4>
-    <p>$\mathbf x_1^*=\left(\frac73,\frac13,\frac73\right)^\top$을 넣으면 $\frac{14}{3}-\frac13+\frac{14}{3}-3=9-3=6$이에요. 차벡터 $\left(\frac43,-\frac23,\frac43\right)^\top$의 길이는 $\sqrt{\frac{16+4+16}{9}}=2$예요.</p>
+    <h4>(b) 차벡터의 방향으로 확인</h4>
+    <p>차벡터 $\left(\frac43,-\frac23,\frac43\right)^\top$은 $\frac23\mathbf w$예요. 법선과 나란한 방향이라 길이는 $\frac23\|\mathbf w\|=\frac23\cdot3=2$예요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>(a)의 부등식만 보이고 "그래서 최단 거리는 $\frac{r}{\|\mathbf w\|}$"라고 끝내면 증명이 덜 됐어요. 부등식은 "이보다 작지 않다"만 말해요. 예를 들어 $\|\mathbf d\|\ge0$도 참인 하한이지만 최단 거리는 $0$이 아니에요. 하한에 닿는 점 $\mathbf x_1^*$을 보여야 최솟값이 정해져요.</p>
+  <p>$\mathbf x_1^*$의 계수에 거리 $\frac{r}{\|\mathbf w\|}=2$를 그대로 쓰면 틀려요. $\mathbf x_0+2\mathbf w=(5,-1,5)^\top$을 넣으면 $10+1+10-3=18$이라 $H_r$ 위의 점이 아니에요. $\mathbf w$는 길이가 $3$이라 단위 방향으로 바꾸려면 $\|\mathbf w\|$로 한 번 더 나눠야 해요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf w^\top(\mathbf x_1-\mathbf x_0)=\|\mathbf w\|\|\mathbf x_1-\mathbf x_0\|\cos\alpha=r$이고 $\cos\alpha\le1$이에요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf x_1+b=r$과 $\mathbf w^\top\mathbf x_0+b=0$을 써요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\|\mathbf x_1-\mathbf x_0\|\ge\frac{r}{\|\mathbf w\|}$예요.</p><p>(b) $\mathbf x_1^*\in H_r$이고 길이가 하한과 같아요. 수치 예는 $\left(\frac73,\frac13,\frac73\right)^\top$, 거리 $2$예요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\frac{14}{3}-\frac13+\frac{14}{3}-3=6$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>최솟값은 하한과 달성점을 둘 다 보여야 확정돼요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>최단 거리는 $\frac{r}{\|\mathbf w\|}$, 법선 방향으로 건너간 점은 $\mathbf x_0+\frac{r}{\|\mathbf w\|^2}\mathbf w$예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf x_0+b=2-1+2-3=0$을 확인해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\mathbf x_0$는 $H_0$ 위에 있고 $\|\mathbf w\|=3$, 최단 거리 $2$예요.</p><p>(b) $\mathbf x_1^*=\left(\frac73,\frac13,\frac73\right)^\top$은 $H_r$ 위에 있고 $\|\mathbf x_1^*-\mathbf x_0\|=2$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>차벡터가 $\frac23\mathbf w$라서 길이는 $\frac23\cdot3=2$예요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>거리의 분모는 $\|\mathbf w\|$, 점의 계수의 분모는 $\|\mathbf w\|^2$이에요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사의 증명형 형식(부등식을 보이고 등호 조건 확인)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s11. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s2-distance-proof">일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명</a></p>
+  <p>중간고사 형식(공식을 받아 수치를 계산한 뒤 확인)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s11. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s2-distance-proof">일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
-    <dt>차벡터 $\mathbf x_1-\mathbf x_0$</dt>
-    <dd>$H_0$ 위의 점에서 $H_r$ 위의 점으로 가는 벡터예요. $\mathbf w$와의 내적이 항상 $r$이에요.</dd>
-    <dt>사잇각 $\alpha$</dt>
-    <dd>$\mathbf w$와 차벡터가 이루는 각이에요. $\cos\alpha=1$이면 법선 방향으로 건너요.</dd>
-    <dt>하한(lower bound)</dt>
-    <dd>언제나 대상 값 이하인 양이에요. 닿는 점이 있으면 최솟값이에요.</dd>
+    <dt>평행 초평면(parallel hyperplanes)</dt>
+    <dd>같은 $\mathbf w$와 $b$를 쓰고 우변만 $0$과 $r$로 다른 두 초평면이에요.</dd>
+    <dt>차벡터 $\mathbf x_1^*-\mathbf x_0$</dt>
+    <dd>$H_0$ 위의 점에서 $H_r$ 위의 점으로 가는 벡터예요. 여기서는 $\frac23\mathbf w$예요.</dd>
+    <dt>단위 방향(unit direction)</dt>
+    <dd>길이가 $1$인 방향 벡터 $\frac{\mathbf w}{\|\mathbf w\|}$예요.</dd>
   </dl>
 </section>
-</article><article class="topic" id="p5"><h3>P5. 배율을 바꿔도 변하지 않는 점과 경계 사이 거리</h3><p class="panel-meta">자작 p5 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=5">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p5"><div class="layer formal" data-source-problem="p5"><h4>주어진 조건</h4><div data-source-field="conditions">
-      <p>$\mathbb R^2$의 훈련 데이터 네 점과 경계 후보 $g(\mathbf x)=\mathbf w^\top\mathbf x+b$가 있어요. $\mathbf w=(3,4)^\top$, $b=-1$이에요. 정분류된 점 $\mathbf x_n$과 경계 사이의 거리는 $\dfrac{y_n(\mathbf w^\top\mathbf x_n+b)}{\|\mathbf w\|}$예요.</p>
+</article><article class="topic" id="p5"><h3>P5. 배율을 바꿀 때 부호 점수와 거리 비교하기</h3><p class="panel-meta">자작 p5 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=5">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p5"><div class="layer formal" data-source-problem="p5"><h4>주어진 조건</h4><div data-source-field="conditions">
+      <p>$\mathbb R^2$의 훈련 데이터 네 점과 경계 후보 $g(\mathbf x)=\mathbf w^\top\mathbf x+b$가 있어요. $\mathbf w=(3,4)^\top$, $b=-1$이에요. 부호 점수는 $t_n=y_n(\mathbf w^\top\mathbf x_n+b)$이고, $t_n\gt0$인 점 $\mathbf x_n$과 경계 사이의 거리는 $\dfrac{t_n}{\|\mathbf w\|}$예요.</p>
       <div class="table-wrap"></div>
     </div><h4>구할 것</h4><div data-source-field="ask"><ol class="lettered-subparts">
-      <li>(a) 네 점의 부호 점수 $t_n=y_n(\mathbf w^\top\mathbf x_n+b)$와 경계까지의 거리를 구하고, 가장 작은 부호 점수와 가장 작은 거리를 적어 보세요.</li>
-      <li>(b) $(\mathbf w,b)$를 $(c\mathbf w,cb)$로 바꿀 때 $c=2$와 $c=\frac15$ 각각에서 $\|c\mathbf w\|$, 가장 작은 부호 점수, 가장 작은 거리를 구해 보세요. 이 결과로 Formulation 1에서 $\|\mathbf w\|=1$을 제약으로 두는 이유를 설명해 보세요.</li>
+      <li>(a) 네 점의 부호 점수 $t_n$을 구하고, 가장 작은 부호 점수와 가장 작은 거리를 구해 보세요.</li>
+      <li>(b) $(\mathbf w,b)$를 $(2\mathbf w,2b)$로 바꿨을 때 가장 작은 부호 점수와 가장 작은 거리를 다시 구해 보세요. 두 값이 각각 (a)의 값과 같은지 달라졌는지 말해 보세요.</li>
     </ol></div><table>
         <thead><tr><th scope="col">$n$</th> <th scope="col">$\mathbf x_n$</th> <th scope="col">$y_n$</th></tr></thead>
         <tbody>
@@ -994,304 +987,287 @@
           <tr><th scope="row">$3$</th> <td>$(-1,-2)^\top$</td> <td>$-1$</td></tr>
           <tr><th scope="row">$4$</th> <td>$(-4,-3)^\top$</td> <td>$-1$</td></tr>
         </tbody>
-      </table></div><details class="original" data-original-problem="p5"><summary>원문 보기</summary><p>중간고사의 "계산 뒤 판정·설명" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s12–14의 스케일 문제와 Formulation 1, 정리노트의 "단위 법선 벡터로 마진 r을 직접 키우기"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
+      </table></div><details class="original" data-original-problem="p5"><summary>원문 보기</summary><p>중간고사의 "계산한 뒤 앞 결과와 비교해 판정" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s12–14의 스케일 문제와 Formulation 1, 정리노트의 "단위 법선 벡터로 마진 r을 직접 키우기"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 경계 후보 $3x_1+4x_2-1=0$에서 네 점의 부호 점수와 경계까지의 거리를 구하고, 각각의 최솟값을 적어요.</p>
-  <p>(b) $(\mathbf w,b)$에 배율 $c=2$, $c=\frac15$을 곱했을 때 노름, 가장 작은 부호 점수, 가장 작은 거리가 어떻게 되는지 구하고, Formulation 1이 $\|\mathbf w\|=1$을 제약으로 두는 이유를 설명해요.</p>
-  <p>상황으로 보면, 같은 길이를 센티미터로 재느냐 밀리미터로 재느냐의 차이예요. 숫자는 단위를 따라 달라지지만 실제 길이는 그대로예요.</p>
+  <p>(a) 네 점의 부호 점수 $t_n$을 구하고, 가장 작은 부호 점수와 가장 작은 거리 $\frac{t_n}{\|\mathbf w\|}$를 구해요.</p>
+  <p>(b) $(\mathbf w,b)$에 $2$를 곱한 뒤 두 값을 다시 구해, 각각 (a)와 같은지 달라졌는지 말해요.</p>
+  <p>상황으로 보면, 같은 경계선을 적는 식에 $2$를 곱한 것뿐이에요. 선은 움직이지 않으니 선까지의 실제 거리가 어떻게 되는지를 확인해요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> 네 점과 라벨, 경계 후보 $\mathbf w=(3,4)^\top$, $b=-1$, <b>바꿔 보는 값</b> 배율 $c\gt0$이에요. 부호 점수는 $t_n=y_n(\mathbf w^\top\mathbf x_n+b)$, 거리는 $\frac{t_n}{\|\mathbf w\|}$예요.</p>
-  <p>$(c\mathbf w,cb)$로 바꾸면 부호 점수도 노름도 $c$배가 돼요. 거리는 둘의 비라서 $c$가 약분돼요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a>).</p>
+  <p>기호 배역은 <b>고정값</b> 표의 네 점과 $\mathbf w=(3,4)^\top$, $b=-1$, <b>구할 값</b> $t_n$, 최소 부호 점수, 최소 거리예요. 점수 식은 $3x_1+4x_2-1$이에요.</p>
+  <p>거리 식 $\frac{t_n}{\|\mathbf w\|}$는 $t_n\gt0$인 점에만 쓰므로 먼저 네 점의 $t_n$이 모두 양수인지 봐요. 양수가 아닌 점이 있으면 그 점에는 이 식을 쓰지 못해요. 분모 $\|\mathbf w\|$는 네 점에 공통이라, 부호 점수가 가장 작은 점에서 거리도 가장 작아요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a>).</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>노름을 구해요. $\|\mathbf w\|=\sqrt{9+16}=5$예요.</p>
+  <p>첫 점을 넣어요. $t_1=(+1)(3\cdot3+4\cdot1-1)=12$예요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 부호 점수와 거리</h4>
+    <h4>(a) 부호 점수와 최솟값</h4>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">점</th> <th scope="col">$y_n$</th> <th scope="col">$3x_1+4x_2-1$</th> <th scope="col">$t_n$</th> <th scope="col">거리 $\frac{t_n}{5}$</th></tr></thead>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$3x_1+4x_2-1$</th> <th scope="col">$y_n$</th> <th scope="col">$t_n$</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$\mathbf x_1=(3,1)^\top$</th> <td>$+1$</td> <td>$9+4-1=12$</td> <td>$12$</td> <td>$\frac{12}{5}$</td></tr>
-          <tr><th scope="row">$\mathbf x_2=(2,4)^\top$</th> <td>$+1$</td> <td>$6+16-1=21$</td> <td>$21$</td> <td>$\frac{21}{5}$</td></tr>
-          <tr><th scope="row">$\mathbf x_3=(-1,-2)^\top$</th> <td>$-1$</td> <td>$-3-8-1=-12$</td> <td>$12$</td> <td>$\frac{12}{5}$</td></tr>
-          <tr><th scope="row">$\mathbf x_4=(-4,-3)^\top$</th> <td>$-1$</td> <td>$-12-12-1=-25$</td> <td>$25$</td> <td>$5$</td></tr>
+          <tr><th scope="row">$1$</th> <td>$9+4-1=12$</td> <td>$+1$</td> <td>$12$</td></tr>
+          <tr><th scope="row">$2$</th> <td>$6+16-1=21$</td> <td>$+1$</td> <td>$21$</td></tr>
+          <tr><th scope="row">$3$</th> <td>$-3-8-1=-12$</td> <td>$-1$</td> <td>$12$</td></tr>
+          <tr><th scope="row">$4$</th> <td>$-12-12-1=-25$</td> <td>$-1$</td> <td>$25$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>네 점 모두 $t_n\gt0$이라 정분류예요. 가장 작은 부호 점수는 $12$, 가장 작은 거리는 $\frac{12}{5}$이고 둘 다 $\mathbf x_1$, $\mathbf x_3$에서 나와요.</p>
+    <p>네 값이 모두 양수라 거리 식을 쓸 수 있어요. 가장 작은 부호 점수는 $12$이고 $\|\mathbf w\|=\sqrt{9+16}=5$예요.</p>
+    $$\frac{\min_nt_n}{\|\mathbf w\|}=\frac{12}{5}$$
   </div>
   <div data-subpart="b">
-    <h4>(b) 배율을 바꾼 결과와 제약의 이유</h4>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th scope="col">배율</th> <th scope="col">$\|c\mathbf w\|$</th> <th scope="col">최소 부호 점수</th> <th scope="col">최소 거리</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">$c=1$</th> <td>$5$</td> <td>$12$</td> <td>$\frac{12}{5}$</td></tr>
-          <tr><th scope="row">$c=2$</th> <td>$10$</td> <td>$24$</td> <td>$\frac{24}{10}=\frac{12}{5}$</td></tr>
-          <tr><th scope="row">$c=\frac15$</th> <td>$1$</td> <td>$\frac{12}{5}$</td> <td>$\frac{12/5}{1}=\frac{12}{5}$</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>부호 점수와 노름이 똑같이 $c$배가 되므로 거리에서는 $c$가 약분돼요.</p>
-    $$\frac{c\,t_n}{\|c\mathbf w\|}=\frac{c\,t_n}{c\|\mathbf w\|}=\frac{t_n}{\|\mathbf w\|}$$
-    <p>이유: 경계는 움직이지 않았는데 가장 작은 부호 점수는 $12$, $24$, $\frac{12}{5}$로 달라졌고 거리는 $\frac{12}{5}$ 그대로예요. 노름을 묶어 두지 않으면 $c$를 키우는 것만으로 부호 점수의 하한 $r$을 끝없이 키울 수 있어서 "$r$ 최대화"가 뜻을 잃어요. $\|\mathbf w\|=1$로 고정하면 $c=\frac15$인 줄처럼 $r$이 실제 거리와 같아져서, $r$을 키우는 일이 마진을 키우는 일이 돼요.</p>
+    <h4>(b) $2$배 한 뒤 다시 계산</h4>
+    <p>$(2\mathbf w,2b)$의 점수 식은 $6x_1+8x_2-2$로 원래 식의 $2$배예요. 부호 점수도 모두 $2$배가 되어 $(24,42,24,50)$이고 가장 작은 값은 $24$예요.</p>
+    <p>노름도 $2$배라 $\|2\mathbf w\|=10$이에요.</p>
+    $$\frac{24}{10}=\frac{12}{5}$$
+    <p>가장 작은 부호 점수는 $12$에서 $24$로 달라졌고, 가장 작은 거리는 $\frac{12}{5}$로 (a)와 같아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $t=(12,21,12,25)$, 거리는 $\left(\frac{12}{5},\frac{21}{5},\frac{12}{5},5\right)$예요. 가장 작은 부호 점수는 $12$, 가장 작은 거리는 $\frac{12}{5}$예요.</p>
-    <p>(b) $c=2$이면 노름 $10$, 최소 부호 점수 $24$, 최소 거리 $\frac{12}{5}$예요. $c=\frac15$이면 노름 $1$, 최소 부호 점수 $\frac{12}{5}$, 최소 거리 $\frac{12}{5}$예요. 부호 점수는 배율에 따라 달라지고 거리는 그대로라서, $\|\mathbf w\|=1$로 고정해야 $r$이 실제 마진이 돼요.</p>
+    <p>(a) $t=(12,21,12,25)$이고 가장 작은 부호 점수는 $12$, 가장 작은 거리는 $\frac{12}{5}$예요.</p>
+    <p>(b) 가장 작은 부호 점수는 $24$, 가장 작은 거리는 $\frac{12}{5}$예요. 부호 점수는 $2$배로 달라졌고 거리는 (a)와 같아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 경계 위의 점으로 확인</h4>
-    <p>두 클래스에서 가장 가까운 $\mathbf x_1$, $\mathbf x_3$의 중점은 $\left(1,-\frac12\right)^\top$이에요. 넣으면 $3-2-1=0$이라 경계 위에 있어요. 경계가 두 점의 한가운데를 지나서 두 거리가 $\frac{12}{5}$로 같아요.</p>
+    <h4>(a) 네 거리를 모두 계산</h4>
+    <p>네 점의 거리는 $\frac{12}{5}$, $\frac{21}{5}$, $\frac{12}{5}$, $5$예요. 가장 작은 값은 $\frac{12}{5}$로, 가장 작은 부호 점수 $12$를 $5$로 나눈 값과 같아요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 한 점을 직접 계산</h4>
-    <p>$c=2$이면 점수 함수는 $6x_1+8x_2-2$예요. $\mathbf x_1$에서 $18+8-2=24$이고 노름은 $\sqrt{36+64}=10$이라 거리는 $\frac{24}{10}=\frac{12}{5}$예요.</p>
+    <h4>(b) 다른 배율로 확인</h4>
+    <p>$\frac15$을 곱해도 같아요. $\left\|\frac15\mathbf w\right\|=1$이고 가장 작은 부호 점수는 $\frac{12}{5}$라서 거리는 $\frac{12}{5}$ 그대로예요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>부호 점수가 큰 쪽이 더 좋은 경계라고 판단하면 틀려요. $c=2$의 최소 부호 점수 $24$는 $c=1$의 $12$보다 크지만 두 식은 같은 경계이고 마진도 $\frac{12}{5}$로 같아요. 경계를 비교할 때는 노름으로 나눈 거리를 봐요.</p>
+  <p>부호 점수가 큰 쪽이 더 좋은 경계라고 판단하면 틀려요. $(2\mathbf w,2b)$의 최소 부호 점수 $24$는 $(\mathbf w,b)$의 $12$보다 크지만 두 식은 같은 경계이고 최소 거리도 $\frac{12}{5}$로 같아요. 경계를 비교할 때는 노름으로 나눈 거리를 봐요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>정분류 점의 거리는 $\frac{y_n(\mathbf w^\top\mathbf x_n+b)}{\|\mathbf w\|}$이고 배율 $c\gt0$에 변하지 않아요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\|\mathbf w\|=\sqrt{9+16}=5$를 구해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $t=(12,21,12,25)$, 최소 거리 $\frac{12}{5}$예요.</p><p>(b) 최소 부호 점수는 $24$, $\frac{12}{5}$로 달라지고 최소 거리는 $\frac{12}{5}$ 그대로예요. $\|\mathbf w\|=1$이면 $r$이 실제 마진이에요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$6x_1+8x_2-2$에서 $\mathbf x_1$은 $\frac{24}{10}=\frac{12}{5}$예요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$t_n\gt0$인 점과 경계 사이의 거리는 $\frac{t_n}{\|\mathbf w\|}$예요. 배율을 곱하면 분자와 분모가 같은 배율로 달라져요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$t_1=(+1)(9+4-1)=12$예요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $t=(12,21,12,25)$, 최소 부호 점수 $12$, 최소 거리 $\frac{12}{5}$예요.</p><p>(b) 최소 부호 점수는 $24$로 달라졌고, 최소 거리는 $\frac{12}{5}$로 같아요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\frac15$을 곱해도 최소 거리는 $\frac{12}{5}$예요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>부호 점수는 배율을 따라가고 거리는 그대로예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(계산 뒤 판정·설명)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s12–14. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a></p>
+  <p>중간고사 형식(계산한 뒤 앞 결과와 비교해 판정)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s12–14. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
-    <dt>마진(margin)</dt>
-    <dd>경계에서 가장 가까운 훈련 점까지의 거리예요.</dd>
-    <dt>스케일 불변성(scale invariance)</dt>
-    <dd>$(\mathbf w,b)$에 양수를 곱해도 경계와 거리가 변하지 않는 성질이에요.</dd>
     <dt>부호 점수(signed score) $t_n$</dt>
     <dd>$y_n(\mathbf w^\top\mathbf x_n+b)$예요. 배율을 곱하면 같은 배율로 달라져요.</dd>
+    <dt>스케일 불변성(scale invariance)</dt>
+    <dd>$(\mathbf w,b)$에 양수를 곱해도 경계와 거리가 변하지 않는 성질이에요.</dd>
+    <dt>마진(margin)</dt>
+    <dd>경계에서 가장 가까운 훈련 점까지의 거리예요. 여기서는 $\frac{12}{5}$예요.</dd>
   </dl>
 </section>
-</article><article class="topic" id="p6"><h3>P6. Formulation 1의 마진 상한을 세우고 최적해 확정하기</h3><p class="panel-meta">자작 p6 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=6">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p6"><div class="layer formal" data-source-problem="p6"><h4>주어진 조건</h4><div data-source-field="conditions">
-      <p>$+1$ 클래스 $\mathbf x_1=(3,1)^\top$, $\mathbf x_2=(2,4)^\top$과 $-1$ 클래스 $\mathbf x_3=(-1,-2)^\top$, $\mathbf x_4=(-4,-3)^\top$에 Hard SVM Formulation 1을 적용해요. 제약은 네 점 $n=1,\dots,4$ 모두에 걸려요. 임의의 두 벡터에서 $\mathbf u^\top\mathbf v\le\|\mathbf u\|\|\mathbf v\|$이고, 등호는 두 벡터가 같은 방향일 때 성립해요.</p>
+</article><article class="topic" id="p6"><h3>P6. Formulation 1에서 두 후보의 마진 비교하기</h3><p class="panel-meta">자작 p6 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=6">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p6"><div class="layer formal" data-source-problem="p6"><h4>주어진 조건</h4><div data-source-field="conditions">
+      <p>$+1$ 클래스 $\mathbf x_1=(3,1)^\top$, $\mathbf x_2=(2,4)^\top$과 $-1$ 클래스 $\mathbf x_3=(-1,-2)^\top$, $\mathbf x_4=(-4,-3)^\top$에 Hard SVM Formulation 1을 적용해요. 제약은 네 점 $n=1,\dots,4$ 모두에 걸려요.</p>
       $$\max_{\mathbf w,b,r}\;r$$
       $$\text{subject to}\quad y_n(\mathbf w^\top\mathbf x_n+b)\ge r$$
       $$\|\mathbf w\|=1,\qquad r\gt0$$
+      <p>$(\mathbf w,b)$를 고정했을 때 네 제약을 모두 만족하는 가장 큰 $r$을 그 후보의 마진이라 불러요. 후보는 두 개예요.</p>
+      $${\text{A}:\;\mathbf w=\frac15(3,4)^\top,\quad b=-\frac15}$$
+      $${\text{B}:\;\mathbf w=\frac15(4,3)^\top,\quad b=-\frac12}$$
     </div><h4>구할 것</h4><div data-source-field="ask"><ol class="lettered-subparts">
-      <li>(a) $+1$ 점 $\mathbf x_i$와 $-1$ 점 $\mathbf x_j$의 제약 두 개에서 $2r\le\|\mathbf x_i-\mathbf x_j\|$를 유도해 보세요. 네 쌍의 거리를 구해 $r$의 가장 작은 상한을 구해 보세요.</li>
-      <li>(b) 그 상한에서 등호가 성립하도록 $\mathbf w$와 $b$를 정하고, 나머지 두 점의 제약을 확인해 최적해 $(\mathbf w^*,b^*,r^*)$를 확정해 보세요. 나머지 점의 확인이 필요한 이유를 설명해 보세요.</li>
-    </ol></div></div><details class="original" data-original-problem="p6"><summary>원문 보기</summary><p>중간고사의 "부등식으로 한계를 세운 뒤 등호 조건으로 답 확정" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s12–14의 Formulation 1, 정리노트의 "단위 법선 벡터로 마진 r을 직접 키우기"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
+      <li>(a) 두 후보가 모두 $\|\mathbf w\|=1$을 만족하는지 확인해 보세요. 후보 A에서 네 점의 부호 점수 $y_n(\mathbf w^\top\mathbf x_n+b)$를 구하고 후보 A의 마진을 구해 보세요.</li>
+      <li>(b) 후보 B에서 네 점의 부호 점수와 마진을 구해 보세요. Formulation 1의 목적함수를 기준으로 두 후보 중 더 좋은 쪽을 골라 보세요.</li>
+    </ol></div></div><details class="original" data-original-problem="p6"><summary>원문 보기</summary><p>중간고사의 "주어진 후보를 계산한 뒤 판정" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s12–14의 Formulation 1, 정리노트의 "단위 법선 벡터로 마진 r을 직접 키우기"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 서로 다른 클래스의 두 점 $\mathbf x_i$, $\mathbf x_j$의 제약에서 $2r\le\|\mathbf x_i-\mathbf x_j\|$를 유도하고, 네 쌍의 거리로 $r$의 가장 작은 상한을 구해요.</p>
-  <p>(b) 그 상한에 닿도록 $\mathbf w$, $b$를 정하고 나머지 두 점의 제약을 확인해 최적해를 확정해요. 나머지 점의 확인이 필요한 이유를 설명해요.</p>
-  <p>상황으로 보면, 두 편 사이에 낼 수 있는 길의 폭이에요. 서로 가장 가까운 두 사람 사이 간격의 절반보다 넓게는 낼 수 없으니, 그 폭이 실제로 나오는지만 확인하면 돼요.</p>
+  <p>(a) 두 후보가 $\|\mathbf w\|=1$을 만족하는지 확인하고, 후보 A에서 네 점의 부호 점수와 마진을 구해요.</p>
+  <p>(b) 후보 B에서 부호 점수와 마진을 구하고, Formulation 1의 목적함수로 더 좋은 후보를 골라요.</p>
+  <p>상황으로 보면, 두 무리 사이에 그을 수 있는 선 두 개가 있어요. 각 선에서 가장 가까운 점까지의 여유를 재서 여유가 더 넓은 선을 골라요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> 네 훈련 점과 라벨, <b>미지수</b> $\mathbf w$, $b$, $r$이에요. $\|\mathbf w\|=1$이라 부호 점수의 하한 $r$이 실제 거리예요.</p>
-  <p>$+1$ 점의 제약과 $-1$ 점의 제약을 더하면 $b$가 사라지고, 내적 부등식 $\mathbf u^\top\mathbf v\le\|\mathbf u\|\|\mathbf v\|$로 상한이 나와요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a>). 상한이 최댓값이 되려면 그 값에 닿는 실행가능해가 있어야 해요.</p>
+  <p>기호 배역은 <b>고정값</b> 네 점과 두 후보 $(\mathbf w,b)$, <b>구할 값</b> 후보별 부호 점수 네 개와 마진이에요.</p>
+  <p>네 제약 $y_n(\mathbf w^\top\mathbf x_n+b)\ge r$을 모두 지키려면 $r$이 네 부호 점수 가운데 가장 작은 값 이하여야 해요. 그래서 후보의 마진은 가장 작은 부호 점수예요. Formulation 1의 목적함수는 $r$의 최대화라 마진이 더 큰 후보가 더 좋아요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a>). $\|\mathbf w\|=1$을 지키는 후보끼리만 이렇게 비교할 수 있고, 지키지 않는 후보는 Formulation 1의 후보가 아니에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>라벨을 넣어 두 제약을 써요. $\mathbf w^\top\mathbf x_i+b\ge r$, $-(\mathbf w^\top\mathbf x_j+b)\ge r$이에요.</p>
+  <p>후보 A의 노름을 구해요. $\left\|\frac15(3,4)^\top\right\|=\frac15\sqrt{9+16}=1$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 상한 유도와 네 쌍의 거리</h4>
-    <p>차벡터를 $\mathbf d=\mathbf x_i-\mathbf x_j$로 줄여 써요. 두 제약을 더하면 $b$가 사라져요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf d\ge2r$$</div><div class="deriv-why"><p>두 제약의 합</p></div></li>
-      <li><div class="deriv-eq">$$2r\le\mathbf w^\top\mathbf d\le\|\mathbf w\|\|\mathbf d\|$$</div><div class="deriv-why"><p>내적 부등식</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$2r\le\|\mathbf d\|$$</div><div class="deriv-why"><p>$\|\mathbf w\|=1$</p></div></li>
-    </ol></div>
+    <h4>(a) 노름 확인과 후보 A의 마진</h4>
+    <p>후보 B도 $\left\|\frac15(4,3)^\top\right\|=\frac15\sqrt{16+9}=1$이라 두 후보 모두 $\|\mathbf w\|=1$을 만족해요.</p>
+    <p>후보 A의 점수 식은 $\frac{3x_1+4x_2-1}{5}$이에요. 대표로 $\mathbf x_1$을 넣으면 $\frac{9+4-1}{5}=\frac{12}{5}$예요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">쌍</th> <th scope="col">차벡터</th> <th scope="col">거리</th></tr></thead>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$\frac{3x_1+4x_2-1}{5}$</th> <th scope="col">$y_n$</th> <th scope="col">부호 점수</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$\mathbf x_1,\mathbf x_3$</th> <td>$(4,3)^\top$</td> <td>$5$</td></tr>
-          <tr><th scope="row">$\mathbf x_1,\mathbf x_4$</th> <td>$(7,4)^\top$</td> <td>$\sqrt{65}$</td></tr>
-          <tr><th scope="row">$\mathbf x_2,\mathbf x_3$</th> <td>$(3,6)^\top$</td> <td>$3\sqrt5$</td></tr>
-          <tr><th scope="row">$\mathbf x_2,\mathbf x_4$</th> <td>$(6,7)^\top$</td> <td>$\sqrt{85}$</td></tr>
+          <tr><th scope="row">$1$</th> <td>$\frac{12}{5}$</td> <td>$+1$</td> <td>$\frac{12}{5}$</td></tr>
+          <tr><th scope="row">$2$</th> <td>$\frac{21}{5}$</td> <td>$+1$</td> <td>$\frac{21}{5}$</td></tr>
+          <tr><th scope="row">$3$</th> <td>$-\frac{12}{5}$</td> <td>$-1$</td> <td>$\frac{12}{5}$</td></tr>
+          <tr><th scope="row">$4$</th> <td>$-5$</td> <td>$-1$</td> <td>$5$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>제곱으로 비교하면 $25\lt45\lt65\lt85$라서 가장 작은 거리는 $5$예요. 가장 빡빡한 상한은 $r\le\frac52$예요.</p>
+    <p>가장 작은 부호 점수가 $\frac{12}{5}$라서 후보 A의 마진은 $\frac{12}{5}$예요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 등호 조건과 나머지 점 확인</h4>
-    <p>내적 부등식의 등호는 $\mathbf w$가 $\mathbf x_1-\mathbf x_3$과 같은 방향일 때 성립해요.</p>
-    $$\mathbf w=\frac{(4,3)^\top}{5}=\tfrac15(4,3)^\top$$
-    <p>$2r=5$가 되려면 더한 두 제약도 모두 등호여야 해요. $\mathbf x_1$의 제약을 $\frac52$로 놓아 $b$를 구해요.</p>
-    $$\tfrac{12+3}{5}+b=\tfrac52\;\Rightarrow\;b=-\tfrac12$$
+    <h4>(b) 후보 B의 마진과 비교</h4>
+    <p>후보 B의 점수 식은 $\frac{4x_1+3x_2}{5}-\frac12$이에요. 대표로 $\mathbf x_1$을 넣으면 $\frac{12+3}{5}-\frac12=\frac52$예요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">점</th> <th scope="col">$\mathbf w^\top\mathbf x_n+b$</th> <th scope="col">부호 점수</th> <th scope="col">$\frac52$와 비교</th></tr></thead>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$\frac{4x_1+3x_2}{5}-\frac12$</th> <th scope="col">$y_n$</th> <th scope="col">부호 점수</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$\mathbf x_1$</th> <td>$3-\frac12=\frac52$</td> <td>$\frac52$</td> <td>등호</td></tr>
-          <tr><th scope="row">$\mathbf x_2$</th> <td>$4-\frac12=\frac72$</td> <td>$\frac72$</td> <td>더 큼</td></tr>
-          <tr><th scope="row">$\mathbf x_3$</th> <td>$-2-\frac12=-\frac52$</td> <td>$\frac52$</td> <td>등호</td></tr>
-          <tr><th scope="row">$\mathbf x_4$</th> <td>$-5-\frac12=-\frac{11}{2}$</td> <td>$\frac{11}{2}$</td> <td>더 큼</td></tr>
+          <tr><th scope="row">$1$</th> <td>$3-\frac12=\frac52$</td> <td>$+1$</td> <td>$\frac52$</td></tr>
+          <tr><th scope="row">$2$</th> <td>$4-\frac12=\frac72$</td> <td>$+1$</td> <td>$\frac72$</td></tr>
+          <tr><th scope="row">$3$</th> <td>$-2-\frac12=-\frac52$</td> <td>$-1$</td> <td>$\frac52$</td></tr>
+          <tr><th scope="row">$4$</th> <td>$-5-\frac12=-\frac{11}{2}$</td> <td>$-1$</td> <td>$\frac{11}{2}$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>네 제약을 모두 지키므로 이 해는 실행가능해요. 상한 $\frac52$에 닿았으므로 $r^*=\frac52$가 최댓값이에요.</p>
-    <p>이유: 상한을 세울 때 $\mathbf x_1$, $\mathbf x_3$의 제약만 썼어요. 이 후보가 $\mathbf x_2$나 $\mathbf x_4$의 제약을 어기면 실행가능해가 아니라서 상한 $\frac52$에 닿는 해가 없고, 최댓값은 $\frac52$보다 작아져요. 그래서 나머지 점을 확인해야 해요.</p>
+    <p>가장 작은 부호 점수가 $\frac52$라서 후보 B의 마진은 $\frac52$예요. 두 마진을 분모 $10$으로 맞추면 $\frac52=\frac{25}{10}$, $\frac{12}{5}=\frac{24}{10}$이에요. 목적함수는 $r$의 최대화라 마진이 더 큰 후보 B가 더 좋아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 두 제약을 더하면 $\mathbf w^\top(\mathbf x_i-\mathbf x_j)\ge2r$이고, 내적 부등식과 $\|\mathbf w\|=1$로 $2r\le\|\mathbf x_i-\mathbf x_j\|$예요. 네 쌍의 거리는 $5$, $\sqrt{65}$, $3\sqrt5$, $\sqrt{85}$이고 $r\le\frac52$예요.</p>
-    <p>(b) $\mathbf w^*=\frac15(4,3)^\top$, $b^*=-\frac12$, $r^*=\frac52$예요. $\mathbf x_2$, $\mathbf x_4$의 부호 점수 $\frac72$, $\frac{11}{2}$가 $\frac52$ 이상이라 실행가능해요. 상한은 두 점의 제약만으로 세웠으므로 나머지 제약을 지키는지 확인해야 해요.</p>
+    <p>(a) 두 후보 모두 $\|\mathbf w\|=1$이에요. 후보 A의 부호 점수는 $\left(\frac{12}{5},\frac{21}{5},\frac{12}{5},5\right)$이고 마진은 $\frac{12}{5}$예요.</p>
+    <p>(b) 후보 B의 부호 점수는 $\left(\frac52,\frac72,\frac52,\frac{11}{2}\right)$이고 마진은 $\frac52$예요. $\frac52\gt\frac{12}{5}$라서 후보 B가 더 좋아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 다른 경계와 비교</h4>
-    <p>단위 법선 $\frac15(3,4)^\top$를 쓰면 네 점의 $\mathbf w^\top\mathbf x_n$은 $\frac{13}{5}$, $\frac{22}{5}$, $-\frac{11}{5}$, $-\frac{24}{5}$예요. 두 클래스 사이 간격은 $\frac{13}{5}+\frac{11}{5}=\frac{24}{5}$이고 마진은 그 절반인 $\frac{12}{5}$예요. 상한 $\frac52$를 넘지 않아요.</p>
+    <h4>(a) 가운데 점으로 확인</h4>
+    <p>후보 A에서 부호 점수가 가장 작은 두 점은 $\mathbf x_1$, $\mathbf x_3$이에요. 두 점의 중점 $\left(1,-\frac12\right)^\top$을 점수 식에 넣으면 $\frac{3-2-1}{5}=0$이라 경계 위에 있어요. 경계가 두 점의 한가운데를 지나므로 두 부호 점수가 $\frac{12}{5}$로 같아요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 노름과 중점</h4>
-    <p>$\|\mathbf w^*\|=\frac15\sqrt{16+9}=1$이에요. $\mathbf x_1$, $\mathbf x_3$의 중점 $\left(1,-\frac12\right)^\top$을 넣으면 $\frac{4-3/2}{5}-\frac12=0$이라 경계가 두 점의 한가운데를 지나요.</p>
+    <h4>(b) 같은 중점으로 확인</h4>
+    <p>후보 B에서도 중점 $\left(1,-\frac12\right)^\top$을 넣으면 $\frac{4-\frac32}{5}-\frac12=\frac12-\frac12=0$이에요. 경계가 같은 중점을 지나고 $\mathbf x_1$, $\mathbf x_3$의 부호 점수가 $\frac52$로 같아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>"가장 가까운 쌍 거리의 절반"을 확인 없이 답으로 쓰면 틀릴 수 있어요. 예를 들어 $+1$ 점 $(0,0)^\top$과 $-1$ 점 $(2,0)^\top$, $(0,2)^\top$에서는 가장 가까운 쌍의 거리가 $2$라 상한이 $1$이에요. 등호 후보 $\mathbf w=(-1,0)^\top$, $b=1$은 $(0,2)^\top$에서 부호 점수가 $-1$이라 제약을 어겨요. 이 데이터의 실제 최대 마진은 $\frac1{\sqrt2}$로 상한보다 작아요.</p>
+  <p>$\|\mathbf w\|=1$을 확인하지 않고 부호 점수를 비교하면 틀려요. 후보 A와 같은 경계인 $\mathbf w=(3,4)^\top$, $b=-1$을 그대로 쓰면 가장 작은 부호 점수가 $12$라서 후보 B의 $\frac52$보다 좋아 보여요. 하지만 $\|\mathbf w\|=5$로 나누면 $\frac{12}{5}$라 후보 B보다 작아요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$+1$ 점과 $-1$ 점의 제약을 더하면 $2r\le\mathbf w^\top(\mathbf x_i-\mathbf x_j)\le\|\mathbf x_i-\mathbf x_j\|$예요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf x_i+b\ge r$, $-(\mathbf w^\top\mathbf x_j+b)\ge r$을 써요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) 거리 $5$, $\sqrt{65}$, $3\sqrt5$, $\sqrt{85}$, $r\le\frac52$예요.</p><p>(b) $\mathbf w^*=\frac15(4,3)^\top$, $b^*=-\frac12$, $r^*=\frac52$이고 나머지 점은 $\frac72$, $\frac{11}{2}$예요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>중점 $\left(1,-\frac12\right)^\top$에서 점수가 $0$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>상한은 나머지 점의 제약을 확인해야 최댓값이 돼요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\|\mathbf w\|=1$인 후보의 마진은 가장 작은 부호 점수예요. Formulation 1은 이 값을 최대화해요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\left\|\frac15(3,4)^\top\right\|=\frac15\sqrt{9+16}=1$을 확인해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 두 후보 모두 $\|\mathbf w\|=1$이고 후보 A의 마진은 $\frac{12}{5}$예요.</p><p>(b) 후보 B의 마진은 $\frac52$이고 $\frac52\gt\frac{12}{5}$라서 후보 B가 더 좋아요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>두 후보 모두 $\mathbf x_1$, $\mathbf x_3$의 중점 $\left(1,-\frac12\right)^\top$에서 점수가 $0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>노름이 $1$이 아닌 $(\mathbf w,b)$의 부호 점수는 마진이 아니에요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(부등식으로 한계를 세운 뒤 등호 조건으로 답 확정)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s12–14. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a></p>
+  <p>중간고사 형식(주어진 후보를 계산한 뒤 판정)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s12–14. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
     <dt>Hard SVM Formulation 1</dt>
     <dd>$\|\mathbf w\|=1$ 아래에서 모든 점의 부호 점수 하한 $r$을 최대화하는 문제예요.</dd>
-    <dt>실행가능해(feasible solution)</dt>
-    <dd>모든 제약을 지키는 $(\mathbf w,b,r)$이에요.</dd>
-    <dt>상한(upper bound)</dt>
-    <dd>언제나 대상 값 이상인 양이에요. 닿는 실행가능해가 있으면 최댓값이에요.</dd>
+    <dt>후보의 마진(margin)</dt>
+    <dd>$(\mathbf w,b)$를 고정했을 때 네 제약을 모두 만족하는 가장 큰 $r$이에요. 가장 작은 부호 점수와 같아요.</dd>
+    <dt>목적함수(objective function)</dt>
+    <dd>최적화에서 키우거나 줄이려는 값이에요. Formulation 1에서는 $r$이에요.</dd>
   </dl>
 </section>
-</article><article class="topic" id="p7"><h3>P7. Formulation 1을 볼록 QP로 바꾸고 해를 옮기기</h3><p class="panel-meta">자작 p7 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=7">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p7"><div class="layer formal" data-source-problem="p7"><h4>주어진 조건</h4><div data-source-field="conditions">
-      <p>Hard SVM Formulation 1은 $\|\mathbf w\|=1$, $r\gt0$ 아래에서 제약 $y_n(\mathbf w^\top\mathbf x_n+b)\ge r$을 지키며 $r$을 최대화해요. 새 변수를 $\mathbf w''=\dfrac{\mathbf w}{r}$, $b''=\dfrac{b}{r}$로 정해요. 제약 $y_n(\mathbf w''^\top\mathbf x_n+b'')\ge1$ 아래에서 $\dfrac12\|\mathbf w''\|^2$을 최소화하는 문제를 Formulation 2라 불러요. $+1$ 클래스 $\mathbf x_1=(3,1)^\top$, $\mathbf x_2=(2,4)^\top$과 $-1$ 클래스 $\mathbf x_3=(-1,-2)^\top$, $\mathbf x_4=(-4,-3)^\top$에서 Formulation 1의 최적해는 다음과 같아요.</p>
-      $$\mathbf w^*=\tfrac15(4,3)^\top$$
-      $$b^*=-\tfrac12$$
-      $$r^*=\tfrac52$$
+</article><article class="topic" id="p7"><h3>P7. Formulation 1의 해를 Formulation 2로 옮기기</h3><p class="panel-meta">자작 p7 · <a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1202_SVM_Part1-%EB%AC%B8%EC%A0%9C.pdf#page=7">원 문제 보기</a></p><div class="problem-pane" data-problem-for="p7"><div class="layer formal" data-source-problem="p7"><h4>주어진 조건</h4><div data-source-field="conditions">
+      <p>Hard SVM Formulation 1은 $\|\mathbf w\|=1$, $r\gt0$ 아래에서 제약 $y_n(\mathbf w^\top\mathbf x_n+b)\ge r$을 지키며 $r$을 최대화해요. 새 변수를 $\mathbf w''=\dfrac{\mathbf w}{r}$, $b''=\dfrac{b}{r}$로 정해요. 제약 $y_n(\mathbf w''^\top\mathbf x_n+b'')\ge1$ 아래에서 $\dfrac12\|\mathbf w''\|^2$을 최소화하는 문제를 Formulation 2라 부르고, 제약의 좌변 $y_n(\mathbf w''^\top\mathbf x_n+b'')$를 제약값이라 불러요. Formulation 2에서 제약값이 $1$인 점과 경계 사이의 거리는 $\dfrac{1}{\|\mathbf w''\|}$이고, 이 식은 증명 없이 써도 돼요.</p>
+      <p>$+1$ 클래스 $\mathbf x_1=(3,1)^\top$, $\mathbf x_2=(2,4)^\top$과 $-1$ 클래스 $\mathbf x_3=(-1,-2)^\top$, $\mathbf x_4=(-4,-3)^\top$에서 Formulation 1의 최적해는 다음과 같아요.</p>
+      $$\mathbf w^*=\frac15(4,3)^\top$$
+      $$b^*=-\frac12$$
+      $$r^*=\frac52$$
     </div><h4>구할 것</h4><div data-source-field="ask"><ol class="lettered-subparts">
-      <li>(a) 제약이 $y_n(\mathbf w''^\top\mathbf x_n+b'')\ge1$로 바뀌고 $\|\mathbf w''\|=\dfrac1r$임을 보여, $r$의 최대화가 $\dfrac12\|\mathbf w''\|^2$의 최소화와 같음을 보여 보세요.</li>
-      <li>(b) 주어진 최적해를 $(\mathbf w'',b'')$로 옮겨 목적함수 값 $\dfrac12\|\mathbf w''\|^2$과 네 점의 제약값 $y_n(\mathbf w''^\top\mathbf x_n+b'')$를 구해 보세요. 제약값이 $1$인 점을 찾고, Formulation 2가 Formulation 1보다 풀기 쉬운 이유를 $\|\mathbf w\|=1$ 제약의 성질로 설명해 보세요.</li>
-    </ol></div></div><details class="original" data-original-problem="p7"><summary>원문 보기</summary><p>중간고사의 "식을 변형해 동치를 보인 뒤 수치로 확인·설명" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s15–16의 Formulation 2, 정리노트의 "단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
+      <li>(a) 주어진 최적해를 $r^*$로 나눠 $(\mathbf w'',b'')$를 구하고, 목적함수 값 $\dfrac12\|\mathbf w''\|^2$을 구해 보세요.</li>
+      <li>(b) 네 점의 제약값을 구해 네 점이 모두 제약을 지키는지 확인하고, 제약값이 $1$인 점을 찾아보세요. 또 $\dfrac{1}{\|\mathbf w''\|}$을 구해 $r^*$와 같은지 확인해 보세요.</li>
+    </ol></div></div><details class="original" data-original-problem="p7"><summary>원문 보기</summary><p>중간고사의 "앞 소문항의 결과를 이어 계산한 뒤 확인" 형식에 맞춘 자작 문제예요. 수업 Lecture09 s15–16의 Formulation 2, 정리노트의 "단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기"에 기대요.</p></details></div><div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) Formulation 1의 제약을 새 변수 $\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$로 바꿔 쓰고, $\|\mathbf w''\|=\frac1r$을 보여 $r$의 최대화가 $\frac12\|\mathbf w''\|^2$의 최소화와 같음을 보여요.</p>
-  <p>(b) 주어진 최적해를 새 변수로 옮겨 목적함수 값과 네 점의 제약값을 구하고, 제약값이 $1$인 점을 찾아요. Formulation 2가 더 풀기 쉬운 이유를 설명해요.</p>
-  <p>상황으로 보면, 자의 눈금을 바꾸는 일이에요. "가장 가까운 점의 점수가 정확히 $1$"이 되도록 눈금을 맞추면, 마진이 클수록 $\mathbf w$가 짧아져요.</p>
+  <p>(a) Formulation 1의 최적해를 $r^*$로 나눠 Formulation 2의 변수 $(\mathbf w'',b'')$를 구하고 목적함수 값 $\frac12\|\mathbf w''\|^2$을 구해요.</p>
+  <p>(b) 네 점의 제약값을 구해 제약 $\ge1$을 모두 지키는지 확인하고, 제약값이 $1$인 점을 찾아요. $\frac{1}{\|\mathbf w''\|}$이 $r^*$와 같은지도 확인해요.</p>
+  <p>상황으로 보면, 같은 경계선을 다른 자로 다시 적는 일이에요. Formulation 1은 화살표 길이를 $1$로 맞추고, Formulation 2는 가장 가까운 점의 점수를 $1$로 맞춰요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>옛 변수</b> $(\mathbf w,b,r)$($\|\mathbf w\|=1$, $r\gt0$), <b>새 변수</b> $(\mathbf w'',b'')$예요. 양수로 나누면 부등호 방향이 그대로이고, 벡터를 양수 $r$로 나누면 노름도 $r$로 나뉘어요.</p>
-  <p>양수끼리는 제곱해도 크기 순서가 같아요. 그래서 $r$을 키우는 일, $\|\mathbf w''\|$를 줄이는 일, $\frac12\|\mathbf w''\|^2$을 줄이는 일이 같은 해를 골라요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-2">단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)</a>).</p>
+  <p>기호 배역은 <b>고정값</b> 네 점과 $\mathbf w^*=\frac15(4,3)^\top$, $b^*=-\frac12$, $r^*=\frac52$, <b>구할 값</b> $\mathbf w''$, $b''$, 목적함수 값, 제약값 네 개예요.</p>
+  <p>변수 바꾸기는 $\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$예요. $r^*=\frac52$로 나누는 것은 $\frac25$를 곱하는 것과 같아요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-2">단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)</a>). 제약값이 $1$ 이상이면 그 점은 제약을 지키고, $1$보다 작으면 어겨요. 제약값이 정확히 $1$인 점이 경계에 가장 가까운 점이에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>제약 $y_n(\mathbf w^\top\mathbf x_n+b)\ge r$의 양변을 $r\gt0$으로 나눠요.</p>
+  <p>$\mathbf w^*$에 $\frac25$를 곱해요. $\mathbf w''=\frac25\cdot\frac15(4,3)^\top=\left(\frac8{25},\frac6{25}\right)^\top$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 제약과 목적함수의 변환</h4>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$y_n(\mathbf w^\top\mathbf x_n+b)\ge r$$</div><div class="deriv-why"><p>Formulation 1의 제약</p></div></li>
-      <li><div class="deriv-eq">$$y_n\!\left(\frac{\mathbf w^\top}{r}\mathbf x_n+\frac{b}{r}\right)\ge1$$</div><div class="deriv-why"><p>양변을 $r\gt0$으로 나눔</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$y_n(\mathbf w''^\top\mathbf x_n+b'')\ge1$$</div><div class="deriv-why"><p>새 변수의 정의</p></div></li>
-    </ol></div>
-    <p>$\|\mathbf w\|=1$을 써서 새 변수의 노름을 구해요.</p>
-    $$\|\mathbf w''\|=\frac{\|\mathbf w\|}{r}=\frac1r$$
-    <p>그래서 $r=\frac{1}{\|\mathbf w''\|}$이에요. $r$을 키우는 것은 양수 $\|\mathbf w''\|$를 줄이는 것과 같아요. 양수에서는 제곱해도 크기 순서가 같고 양수 $\frac12$을 곱해도 최소점이 같으므로, $r$의 최대화는 $\frac12\|\mathbf w''\|^2$의 최소화와 같아요.</p>
+    <h4>(a) 변수 옮기기와 목적함수 값</h4>
+    <p>$b^*$에도 $\frac25$를 곱해요.</p>
+    $$b''=\tfrac25\cdot\left(-\tfrac12\right)=-\tfrac15$$
+    <p>노름의 제곱을 구해 $\frac12$을 곱해요.</p>
+    $$\|\mathbf w''\|^2=\tfrac{64+36}{625}=\tfrac4{25}$$
+    $$\tfrac12\|\mathbf w''\|^2=\tfrac2{25}$$
   </div>
   <div data-subpart="b">
-    <h4>(b) 해 옮기기와 풀기 쉬운 이유</h4>
-    <p>주어진 해를 $r^*=\frac52$로 나눠요. 나누는 것은 $\frac25$을 곱하는 것과 같아요.</p>
-    $$\mathbf w''=\tfrac25\cdot\tfrac15(4,3)^\top=\left(\tfrac8{25},\tfrac6{25}\right)^\top$$
-    $$b''=\tfrac25\cdot\left(-\tfrac12\right)=-\tfrac15$$
-    $$\tfrac12\|\mathbf w''\|^2=\tfrac12\cdot\tfrac{64+36}{625}=\tfrac2{25}$$
-    <p>점수는 $\mathbf w''^\top\mathbf x+b''=\frac{8x_1+6x_2-5}{25}$로 묶어 계산해요.</p>
+    <h4>(b) 제약값과 거리 확인</h4>
+    <p>점수 식을 분모 $25$로 묶으면 $\frac{8x_1+6x_2-5}{25}$예요. 대표로 $\mathbf x_1$을 넣으면 $\frac{24+6-5}{25}=1$이에요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">점</th> <th scope="col">$y_n$</th> <th scope="col">$8x_1+6x_2-5$</th> <th scope="col">제약값</th></tr></thead>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$\frac{8x_1+6x_2-5}{25}$</th> <th scope="col">$y_n$</th> <th scope="col">제약값</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$\mathbf x_1=(3,1)^\top$</th> <td>$+1$</td> <td>$25$</td> <td>$1$</td></tr>
-          <tr><th scope="row">$\mathbf x_2=(2,4)^\top$</th> <td>$+1$</td> <td>$35$</td> <td>$\frac75$</td></tr>
-          <tr><th scope="row">$\mathbf x_3=(-1,-2)^\top$</th> <td>$-1$</td> <td>$-25$</td> <td>$1$</td></tr>
-          <tr><th scope="row">$\mathbf x_4=(-4,-3)^\top$</th> <td>$-1$</td> <td>$-55$</td> <td>$\frac{11}{5}$</td></tr>
+          <tr><th scope="row">$1$</th> <td>$\frac{24+6-5}{25}=1$</td> <td>$+1$</td> <td>$1$</td></tr>
+          <tr><th scope="row">$2$</th> <td>$\frac{16+24-5}{25}=\frac75$</td> <td>$+1$</td> <td>$\frac75$</td></tr>
+          <tr><th scope="row">$3$</th> <td>$\frac{-8-12-5}{25}=-1$</td> <td>$-1$</td> <td>$1$</td></tr>
+          <tr><th scope="row">$4$</th> <td>$\frac{-32-18-5}{25}=-\frac{11}{5}$</td> <td>$-1$</td> <td>$\frac{11}{5}$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요. 경계에 가장 가까운 두 점이에요.</p>
-    <p>이유: $\|\mathbf w\|=1$은 볼록하지 않은 등식 제약이에요. 예를 들어 $(1,0)^\top$과 $(0,1)^\top$은 제약을 지키지만 중점 $\left(\frac12,\frac12\right)^\top$의 노름은 $\frac1{\sqrt2}$이라 제약을 어겨요. Formulation 2에는 이 제약이 없어요. 목적함수 $\frac12\|\mathbf w\|^2$은 볼록한 이차함수이고 제약은 $(\mathbf w,b)$의 일차 부등식이라, 표준 QP 해법으로 전역 최적해를 구할 수 있어요.</p>
+    <p>네 값이 모두 $1$ 이상이라 네 점 모두 제약을 지켜요. 제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요.</p>
+    <p>(a)의 $\|\mathbf w''\|^2=\frac4{25}$에서 $\|\mathbf w''\|=\frac25$예요.</p>
+    $$\frac{1}{\|\mathbf w''\|}=\frac52$$
+    <p>$r^*=\frac52$와 같아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 제약을 $r\gt0$으로 나누면 $y_n(\mathbf w''^\top\mathbf x_n+b'')\ge1$이고 $\|\mathbf w''\|=\frac1r$이에요. $r=\frac1{\|\mathbf w''\|}$이라 $r$의 최대화는 $\frac12\|\mathbf w''\|^2$의 최소화와 같아요.</p>
-    <p>(b) $\mathbf w''=\left(\frac8{25},\frac6{25}\right)^\top$, $b''=-\frac15$, 목적함수 값 $\frac2{25}$, 제약값 $\left(1,\frac75,1,\frac{11}{5}\right)$이에요. $\mathbf x_1$, $\mathbf x_3$에서 $1$이에요. $\|\mathbf w\|=1$은 비볼록 등식 제약인데 Formulation 2는 볼록 이차 목적함수와 일차 부등식 제약만 있어 QP로 풀 수 있어요.</p>
+    <p>(a) $\mathbf w''=\left(\frac8{25},\frac6{25}\right)^\top$, $b''=-\frac15$이고 목적함수 값은 $\frac2{25}$예요.</p>
+    <p>(b) 제약값은 $\left(1,\frac75,1,\frac{11}{5}\right)$로 모두 $1$ 이상이에요. 제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요. $\frac{1}{\|\mathbf w''\|}=\frac52$로 $r^*$와 같아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 수치로 확인</h4>
-    <p>주어진 해에서 $\|\mathbf w''\|=\sqrt{\frac{4}{25}}=\frac25$이고 $\frac1{r^*}=\frac25$로 같아요.</p>
+    <h4>(a) 같은 경계인지 확인</h4>
+    <p>$\mathbf w''^\top\mathbf x+b''=0$에 $25$를 곱하면 $8x_1+6x_2-5=0$이에요. Formulation 1의 경계 $\mathbf w^{*\top}\mathbf x+b^*=0$에 $10$을 곱해도 $8x_1+6x_2-5=0$이라 두 식은 같은 직선이에요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 마진 되돌리기와 경계</h4>
-    <p>$\frac1{\|\mathbf w''\|}=\frac52=r^*$로 마진이 돌아와요. Formulation 1의 경계 $\frac{4x_1+3x_2}{5}-\frac12=0$에 $10$을 곱해도, 새 경계 $\frac{8x_1+6x_2-5}{25}=0$에 $25$를 곱해도 $8x_1+6x_2-5=0$이라 같은 직선이에요.</p>
+    <h4>(b) 부호 점수를 나눠서 확인</h4>
+    <p>Formulation 1의 해로 구한 네 점의 부호 점수는 $\frac52$, $\frac72$, $\frac52$, $\frac{11}{2}$예요. 각각에 $\frac25$를 곱하면 $1$, $\frac75$, $1$, $\frac{11}{5}$로 표의 제약값과 같아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>Formulation 2의 해에서 $\|\mathbf w''\|$를 마진으로 읽으면 틀려요. 여기서 $\|\mathbf w''\|=\frac25$이지만 마진은 그 역수인 $\frac52$예요. Formulation 2의 $\mathbf w$는 단위벡터가 아니에요.</p>
+  <p>Formulation 2의 해에서 $\|\mathbf w''\|$를 마진으로 읽으면 틀려요. 여기서 $\|\mathbf w''\|=\frac25$이지만 마진은 그 역수인 $\frac52$예요. Formulation 2의 $\mathbf w''$는 단위벡터가 아니에요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$이면 제약은 $\ge1$, 노름은 $\|\mathbf w''\|=\frac1r$이에요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>제약의 양변을 $r\gt0$으로 나눠요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $r$의 최대화는 $\frac12\|\mathbf w''\|^2$의 최소화와 같아요.</p><p>(b) $\mathbf w''=\left(\frac8{25},\frac6{25}\right)^\top$, $b''=-\frac15$, 목적함수 값 $\frac2{25}$, 제약값 $\left(1,\frac75,1,\frac{11}{5}\right)$이에요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\frac1{\|\mathbf w''\|}=\frac52=r^*$예요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$로 옮기면 제약의 우변이 $1$이 되고, 제약값이 $1$인 점까지의 거리는 $\frac{1}{\|\mathbf w''\|}$이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w''=\frac25\cdot\frac15(4,3)^\top=\left(\frac8{25},\frac6{25}\right)^\top$이에요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\mathbf w''=\left(\frac8{25},\frac6{25}\right)^\top$, $b''=-\frac15$, 목적함수 값 $\frac2{25}$예요.</p><p>(b) 제약값 $\left(1,\frac75,1,\frac{11}{5}\right)$, $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이고 $\frac{1}{\|\mathbf w''\|}=\frac52=r^*$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>두 경계 모두 $8x_1+6x_2-5=0$이에요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>마진은 $\|\mathbf w''\|$가 아니라 그 역수예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(식을 변형해 동치를 보인 뒤 수치로 확인·설명)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s15–16. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-2">단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)</a></p>
+  <p>중간고사 형식(앞 소문항의 결과를 이어 계산한 뒤 확인)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s15–16. 관련 정리노트: <a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-2">단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
     <dt>재스케일링(rescaling)</dt>
-    <dd>제약의 양변을 $r\gt0$으로 나눠 우변을 $1$로 맞추는 변수 바꾸기예요.</dd>
-    <dt>이차 계획법(Quadratic Programming, QP)</dt>
-    <dd>볼록 이차 목적함수와 일차 제약으로 이루어진 최적화 문제예요.</dd>
-    <dt>비볼록 제약(non-convex constraint)</dt>
-    <dd>제약을 지키는 두 점의 중점이 제약을 어길 수 있는 조건이에요.</dd>
+    <dd>$(\mathbf w,b)$를 $r\gt0$으로 나눠 제약의 우변을 $1$로 맞추는 변수 바꾸기예요.</dd>
+    <dt>Hard SVM Formulation 2</dt>
+    <dd>제약 $y_n(\mathbf w''^\top\mathbf x_n+b'')\ge1$ 아래에서 $\frac12\|\mathbf w''\|^2$을 최소화하는 문제예요.</dd>
+    <dt>제약값</dt>
+    <dd>제약의 좌변 $y_n(\mathbf w''^\top\mathbf x_n+b'')$예요. $1$이면 경계에 가장 가까운 점이에요.</dd>
   </dl>
 </section>
 </article></section>

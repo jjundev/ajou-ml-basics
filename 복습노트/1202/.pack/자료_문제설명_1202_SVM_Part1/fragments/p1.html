@@ -1,36 +1,31 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 두 점 $\mathbf a$, $\mathbf c$가 초평면 $H$ 위에 있는지 확인하고, 두 점을 이은 차벡터와 $\mathbf w$의 내적을 구해요. 그 결과로 $H$를 $\mathbf w^\top(\mathbf x-\mathbf a)=0$ 꼴로 바꿔 쓰고 $\mathbf w$의 역할을 설명해요.</p>
-  <p>(b) 세 점 $\mathbf p$, $\mathbf q$, $\mathbf s$에서 $\mathbf w^\top\mathbf x+b$의 값을 구해 어느 반공간인지 판정하고, $\mathbf w\neq\mathbf 0$ 조건이 필요한 이유를 설명해요.</p>
-  <p>상황으로 보면, 방 안에 세운 칸막이 하나예요. 칸막이 위에서 어느 쪽으로 걸어도 $\mathbf w$와는 직각이고, 칸막이의 어느 편인지는 숫자 하나의 부호로 정해요.</p>
+  <p>(a) 두 점 $\mathbf a$, $\mathbf c$를 $\mathbf w^\top\mathbf x+b$에 넣어 초평면 $H$ 위에 있는지 판정하고, 두 점을 이은 차벡터가 $\mathbf w$와 수직인지 내적으로 판정해요.</p>
+  <p>(b) 세 점 $\mathbf p$, $\mathbf q$, $\mathbf s$에서 같은 값을 구해 어느 반공간에 속하는지 판정해요.</p>
+  <p>상황으로 보면, 방 안에 세운 칸막이 하나예요. 칸막이 위에 있는지와 어느 편인지를 숫자 하나로 정해요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $\mathbf w=(2,-1,2)^\top$, $b=-3$, <b>넣어 볼 점</b> $\mathbf a$, $\mathbf c$, $\mathbf p$, $\mathbf q$, $\mathbf s$예요. 초평면 위의 점은 $\mathbf w^\top\mathbf x+b=0$, 곧 $\mathbf w^\top\mathbf x=3$을 만족해요.</p>
-  <p>초평면 위의 두 점을 빼면 편향 $b$가 사라져서 $\mathbf w$와 차벡터의 내적이 $0$이 돼요(<a href="정리노트_1202_SVM_Part1.html#s1-hyperplane-def">직선에서 D차원 초평면과 반공간 분리까지</a>). 반공간은 $\mathbf w^\top\mathbf x+b$의 부호만으로 나눠요.</p>
+  <p>기호 배역은 <b>고정값</b> $\mathbf w=(2,-1,2)^\top$, $b=-3$, <b>넣어 볼 점</b> $\mathbf a$, $\mathbf c$, $\mathbf p$, $\mathbf q$, $\mathbf s$예요. 판정에 쓰는 값은 모두 $\mathbf w^\top\mathbf x+b=2x_1-x_2+2x_3-3$ 하나예요.</p>
+  <p>값이 $0$이면 $H$ 위의 점이고, $0$이 아니면 부호가 반공간을 정해요(<a href="정리노트_1202_SVM_Part1.html#s1-hyperplane-def">직선에서 D차원 초평면과 반공간 분리까지</a>). 두 벡터는 내적이 $0$이면 수직이고, $0$이 아니면 수직이 아니에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>$\mathbf a$를 좌변에 넣어요. $\mathbf w^\top\mathbf a+b=2\cdot1-1\cdot1+2\cdot1-3=0$이에요.</p>
+  <p>$\mathbf a$를 넣어요. $\mathbf w^\top\mathbf a+b=2\cdot1-1\cdot1+2\cdot1-3=0$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 초평면 위의 점과 법선</h4>
-    <p>$\mathbf c$도 좌변에 넣어요.</p>
+    <h4>(a) 초평면 위의 점과 수직 판정</h4>
+    <p>$\mathbf c$도 같은 식에 넣어요.</p>
     $$\mathbf w^\top\mathbf c+b=0+3+0-3=0$$
-    <p>두 점 모두 $H$ 위에 있어요. 차벡터를 만들어 $\mathbf w$와 내적해요.</p>
+    <p>두 값이 모두 $0$이라 $\mathbf a$, $\mathbf c$는 $H$ 위에 있어요. 차벡터를 만들어 $\mathbf w$와 내적해요.</p>
     $$\mathbf a-\mathbf c=(1,4,1)^\top$$
     $$\mathbf w^\top(\mathbf a-\mathbf c)=2-4+2=0$$
-    <p>$\mathbf w^\top\mathbf a=3=-b$이므로 $b$ 자리에 $-\mathbf w^\top\mathbf a$를 넣을 수 있어요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf x+b=\mathbf w^\top\mathbf x-\mathbf w^\top\mathbf a$$</div><div class="deriv-why"><p>$b=-\mathbf w^\top\mathbf a$</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\mathbf w^\top\mathbf x+b}=\mathbf w^\top(\mathbf x-\mathbf a)$$</div><div class="deriv-why"><p>$\mathbf w^\top$로 묶음</p></div></li>
-    </ol></div>
-    <p>그래서 $H=\{\mathbf x\mid\mathbf w^\top(\mathbf x-\mathbf a)=0\}$이에요. 설명: $H$ 위의 어떤 점 $\mathbf x$를 잡아도 $\mathbf x-\mathbf a$는 $H$ 위에 놓인 방향이고 $\mathbf w$와 내적이 $0$이에요. $\mathbf w$는 $H$ 위의 모든 방향과 수직인 법선 벡터예요.</p>
+    <p>내적이 $0$이라 $\mathbf w$와 $\mathbf a-\mathbf c$는 수직이에요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 반공간 판정과 조건의 이유</h4>
+    <h4>(b) 반공간 판정</h4>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">점</th> <th scope="col">$\mathbf w^\top\mathbf x+b$</th> <th scope="col">판정</th></tr></thead>
@@ -42,39 +37,38 @@
       </table>
     </div>
     <p>$\mathbf s$는 값이 $0$이라 $H$ 위에 있고, 집합의 정의에서 등호가 붙은 $\ge0$ 쪽에 속해요.</p>
-    <p>이유: $\mathbf w=\mathbf 0$이면 모든 $\mathbf x$에서 좌변이 상수 $b$예요. $b=0$이면 조건을 만족하는 점이 공간 전체이고, $b\neq0$이면 하나도 없어요. 어느 경우에도 공간을 둘로 가르는 경계가 생기지 않아서 $\mathbf w\neq\mathbf 0$이 필요해요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $\mathbf a$, $\mathbf c$ 모두 좌변이 $0$이고 $\mathbf w^\top(\mathbf a-\mathbf c)=0$이에요. $\mathbf w^\top\mathbf a=-b$라서 $H=\{\mathbf x\mid\mathbf w^\top(\mathbf x-\mathbf a)=0\}$이고, $\mathbf w$는 $H$에 수직인 법선 벡터예요.</p>
-    <p>(b) 값은 $\mathbf p$에서 $3$, $\mathbf q$에서 $-3$, $\mathbf s$에서 $0$이에요. $\mathbf p$와 $\mathbf s$는 $\ge0$ 쪽($\mathbf s$는 경계 위), $\mathbf q$는 $\lt0$ 쪽이에요. $\mathbf w=\mathbf 0$이면 좌변이 상수 $b$라 경계가 생기지 않아요.</p>
+    <p>(a) $\mathbf a$, $\mathbf c$ 모두 값이 $0$이라 $H$ 위에 있어요. $\mathbf w^\top(\mathbf a-\mathbf c)=0$이라 $\mathbf w$와 $\mathbf a-\mathbf c$는 수직이에요.</p>
+    <p>(b) 값은 $\mathbf p$에서 $3$, $\mathbf q$에서 $-3$, $\mathbf s$에서 $0$이에요. $\mathbf p$와 $\mathbf s$는 $\ge0$ 쪽($\mathbf s$는 경계 위), $\mathbf q$는 $\lt0$ 쪽이에요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 다른 점으로 확인</h4>
-    <p>$\mathbf s=(2,1,0)^\top$도 $H$ 위의 점이에요. $\mathbf s-\mathbf a=(1,0,-1)^\top$이고 $\mathbf w$와의 내적은 $2+0-2=0$이에요. 새 꼴 $\mathbf w^\top(\mathbf x-\mathbf a)=0$을 $\mathbf s$가 만족해요.</p>
+    <h4>(a) 두 내적의 차로 확인</h4>
+    <p>$\mathbf w^\top\mathbf a=3$, $\mathbf w^\top\mathbf c=3$이에요. 둘의 차가 $3-3=0$이라 $\mathbf w^\top(\mathbf a-\mathbf c)=0$과 맞아요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 새 꼴로 다시 계산</h4>
-    <p>$\mathbf p-\mathbf a=(2,-1,-1)^\top$이고 $\mathbf w^\top(\mathbf p-\mathbf a)=4+1-2=3$이에요. $\mathbf q-\mathbf a=(-1,-1,-1)^\top$이고 내적은 $-2+1-2=-3$이에요. 표의 값과 같아요.</p>
+    <h4>(b) 경계 위의 점으로 확인</h4>
+    <p>$\mathbf s$는 값이 $0$이라 $H$ 위의 점이에요. (a)처럼 $\mathbf s-\mathbf a=(1,0,-1)^\top$을 $\mathbf w$와 내적하면 $2+0-2=0$이라, $\mathbf s$가 $\mathbf a$와 같은 초평면 위에 있다는 판정과 맞아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>$\mathbf w$를 초평면 위에 놓인 방향으로 읽으면 틀려요. $\mathbf w=(2,-1,2)^\top$ 자체를 차벡터 자리에 넣으면 $\mathbf w^\top\mathbf w=9\neq0$이라 $H$ 위의 방향이 아니에요. 또 $3$차원 이상에서는 "위쪽·아래쪽"으로 구분하지 않고 $\mathbf w^\top\mathbf x+b$의 부호로만 두 쪽을 나눠요.</p>
+  <p>편향 $b$를 빼고 $\mathbf w^\top\mathbf x$만 보면 틀려요. $\mathbf q=(0,0,0)^\top$은 $\mathbf w^\top\mathbf q=0$이지만 $b=-3$을 더한 값은 $-3$이라 $H$ 위의 점이 아니에요. 판정은 언제나 $\mathbf w^\top\mathbf x+b$로 해요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>초평면 위의 점은 $\mathbf w^\top\mathbf x+b=0$을 만족하고, 두 점을 빼면 $\mathbf w^\top(\mathbf a-\mathbf c)=0$이에요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf a+b=2-1+2-3=0$을 확인해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\mathbf w^\top(\mathbf a-\mathbf c)=0$, $H=\{\mathbf x\mid\mathbf w^\top(\mathbf x-\mathbf a)=0\}$, $\mathbf w$는 법선 벡터예요.</p><p>(b) 값 $3$, $-3$, $0$이고 $\mathbf p$, $\mathbf s$는 $\ge0$ 쪽, $\mathbf q$는 $\lt0$ 쪽이에요. $\mathbf w=\mathbf 0$이면 경계가 없어요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\mathbf w^\top(\mathbf s-\mathbf a)=2+0-2=0$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$\mathbf w$는 $H$ 위의 방향이 아니라 $H$에 수직인 방향이에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf w^\top\mathbf x+b$가 $0$이면 초평면 위, 부호가 반공간을 정해요. 내적이 $0$이면 수직이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf a+b=2-1+2-3=0$을 계산해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 두 점 모두 $H$ 위에 있고 $\mathbf w^\top(\mathbf a-\mathbf c)=0$이라 수직이에요.</p><p>(b) 값 $3$, $-3$, $0$이고 $\mathbf p$, $\mathbf s$는 $\ge0$ 쪽, $\mathbf q$는 $\lt0$ 쪽이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\mathbf w^\top\mathbf a-\mathbf w^\top\mathbf c=3-3=0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\mathbf w^\top\mathbf x$가 아니라 $b$를 더한 $\mathbf w^\top\mathbf x+b$로 판정해요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(계산 뒤 판정·설명)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s10. 관련 정리노트: <a href="정리노트_1202_SVM_Part1.html#s1-hyperplane-def">직선에서 D차원 초평면과 반공간 분리까지</a></p>
+  <p>중간고사 형식(값을 계산한 뒤 판정)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s10. 관련 정리노트: <a href="정리노트_1202_SVM_Part1.html#s1-hyperplane-def">직선에서 D차원 초평면과 반공간 분리까지</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
@@ -82,7 +76,7 @@
     <dt>초평면(hyperplane)</dt>
     <dd>$\mathbf w^\top\mathbf x+b=0$($\mathbf w\neq\mathbf 0$)을 만족하는 점들의 집합이에요.</dd>
     <dt>법선 벡터(normal vector)</dt>
-    <dd>초평면 위의 모든 방향과 내적이 $0$인 벡터 $\mathbf w$예요.</dd>
+    <dd>초평면 위의 두 점을 이은 차벡터와 내적이 $0$인 벡터 $\mathbf w$예요.</dd>
     <dt>반공간(halfspace)</dt>
     <dd>$\mathbf w^\top\mathbf x+b$의 부호에 따라 나뉘는 두 영역이에요.</dd>
   </dl>
