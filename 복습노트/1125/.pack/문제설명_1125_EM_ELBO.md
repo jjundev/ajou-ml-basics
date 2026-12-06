@@ -668,19 +668,29 @@ $$
 
 기호 배역은 **고정값** $\phi_1=1$, $\phi_2=\frac12$, **바뀌는 값** 혼합비 $\boldsymbol\pi^{(t)}\to\boldsymbol\pi^{(t+1)}$예요. $q^{(t)}$는 E-step에서 한 번 정한 뒤 (b)에서도 그대로 써요.
 
+$q^{(t)}(k)=p(z{=}k\mid x,\boldsymbol\pi^{(t)})$는 1번(P1)에서 구한 책임도 $r_{1k}^{(t)}$와 완전히 같은 베이즈 사후확률이에요. 각 성분의 결합 밀도 $\pi_k^{(t)}\phi_k$를 그 합 $p(x\mid\boldsymbol\pi^{(t)})$로 나눠 구해요.
+
+$$
+q^{(t)}(k)=\frac{\pi_k^{(t)}\phi_k}{\pi_1^{(t)}\phi_1+\pi_2^{(t)}\phi_2}
+$$
+
 확인할 사슬은 $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요([E-step과 M-step이 로그우도를 올리는 이유](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-monotone)). 로그 값의 크기는 로그 안의 수로 비교하면 돼요.
 
 #### 첫 단계
 
-현재 혼합비로 결합 밀도를 만들어요. $\pi_1^{(t)}\phi_1=\frac13\cdot1=\frac13$, $\pi_2^{(t)}\phi_2=\frac23\cdot\frac12=\frac13$이에요.
+현재 혼합비로 분자 두 개(결합 밀도)를 먼저 만들어요. $\pi_1^{(t)}\phi_1=\frac13\cdot1=\frac13$, $\pi_2^{(t)}\phi_2=\frac23\cdot\frac12=\frac13$이에요. 두 값을 더하면 분모 $p(x\mid\boldsymbol\pi^{(t)})$가 되고, 각 분자를 그 합으로 나누면 $q^{(t)}$예요.
 
 #### 핵심 풀이
 
 #### (a) E-step과 틈 없는 하한
 
-두 결합 밀도의 합은 $p(x\mid\boldsymbol\pi^{(t)})=\frac23$이고, 두 값이 같아서 $q^{(t)}=\left(\frac12,\frac12\right)$이에요. 로그우도는 $\log\frac23$이에요.
+두 결합 밀도를 더하면 분모 $p(x\mid\boldsymbol\pi^{(t)})=\frac13+\frac13=\frac23$이고, 로그우도는 $\log\frac23$이에요. 각 분자를 분모 $\frac23$로 나누면 사후분포 $q^{(t)}$가 나와요.
 
-ELBO는 두 항의 로그 안이 모두 $\frac{1/3}{1/2}=\frac23$이에요.
+$$
+q^{(t)}(1)=\frac{1/3}{2/3}=\frac12,\qquad q^{(t)}(2)=\frac{1/3}{2/3}=\frac12
+$$
+
+따라서 $q^{(t)}=\left(\frac12,\frac12\right)$이에요. ELBO는 두 항의 로그 안이 모두 $\frac{1/3}{1/2}=\frac23$이에요.
 
 $$
 \mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})=\left(\tfrac12+\tfrac12\right)\log\tfrac23=\log\tfrac23
@@ -734,11 +744,11 @@ $\frac{1/3}{2/3}=\frac12$이 두 성분 모두에서 나오고 합이 $1$이에�
 
 #### 떠올릴 개념·공식
 
-$\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요.
+$q^{(t)}(k)=\frac{\pi_k^{(t)}\phi_k}{\pi_1^{(t)}\phi_1+\pi_2^{(t)}\phi_2}$(P1 책임도와 같은 사후확률)이고, $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요.
 
 #### 첫 줄
 
-결합 밀도 $\frac13\cdot1=\frac13$, $\frac23\cdot\frac12=\frac13$을 만들어요.
+결합 밀도 $\frac13\cdot1=\frac13$, $\frac23\cdot\frac12=\frac13$을 구해 합 $\frac23$로 나눠 $q^{(t)}$를 만들어요.
 
 #### 최종 답
 

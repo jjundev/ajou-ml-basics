@@ -1001,18 +1001,21 @@
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>기호 배역은 <b>고정값</b> $\phi_1=1$, $\phi_2=\frac12$, <b>바뀌는 값</b> 혼합비 $\boldsymbol\pi^{(t)}\to\boldsymbol\pi^{(t+1)}$예요. $q^{(t)}$는 E-step에서 한 번 정한 뒤 (b)에서도 그대로 써요.</p>
+  <p>$q^{(t)}(k)=p(z{=}k\mid x,\boldsymbol\pi^{(t)})$는 1번(P1)에서 구한 책임도 $r_{1k}^{(t)}$와 완전히 같은 베이즈 사후확률이에요. 각 성분의 결합 밀도 $\pi_k^{(t)}\phi_k$를 그 합 $p(x\mid\boldsymbol\pi^{(t)})$로 나눠 구해요.</p>
+  $$q^{(t)}(k)=\frac{\pi_k^{(t)}\phi_k}{\pi_1^{(t)}\phi_1+\pi_2^{(t)}\phi_2}$$
   <p>확인할 사슬은 $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요(<a href="%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-monotone">E-step과 M-step이 로그우도를 올리는 이유</a>). 로그 값의 크기는 로그 안의 수로 비교하면 돼요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>현재 혼합비로 결합 밀도를 만들어요. $\pi_1^{(t)}\phi_1=\frac13\cdot1=\frac13$, $\pi_2^{(t)}\phi_2=\frac23\cdot\frac12=\frac13$이에요.</p>
+  <p>현재 혼합비로 분자 두 개(결합 밀도)를 먼저 만들어요. $\pi_1^{(t)}\phi_1=\frac13\cdot1=\frac13$, $\pi_2^{(t)}\phi_2=\frac23\cdot\frac12=\frac13$이에요. 두 값을 더하면 분모 $p(x\mid\boldsymbol\pi^{(t)})$가 되고, 각 분자를 그 합으로 나누면 $q^{(t)}$예요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
     <h4>(a) E-step과 틈 없는 하한</h4>
-    <p>두 결합 밀도의 합은 $p(x\mid\boldsymbol\pi^{(t)})=\frac23$이고, 두 값이 같아서 $q^{(t)}=\left(\frac12,\frac12\right)$이에요. 로그우도는 $\log\frac23$이에요.</p>
-    <p>ELBO는 두 항의 로그 안이 모두 $\frac{1/3}{1/2}=\frac23$이에요.</p>
+    <p>두 결합 밀도를 더하면 분모 $p(x\mid\boldsymbol\pi^{(t)})=\frac13+\frac13=\frac23$이고, 로그우도는 $\log\frac23$이에요. 각 분자를 분모 $\frac23$로 나누면 사후분포 $q^{(t)}$가 나와요.</p>
+    $$q^{(t)}(1)=\frac{1/3}{2/3}=\frac12,\qquad q^{(t)}(2)=\frac{1/3}{2/3}=\frac12$$
+    <p>따라서 $q^{(t)}=\left(\frac12,\frac12\right)$이에요. ELBO는 두 항의 로그 안이 모두 $\frac{1/3}{1/2}=\frac23$이에요.</p>
     $$\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})=\left(\tfrac12+\tfrac12\right)\log\tfrac23=\log\tfrac23$$
     <p>두 값이 같아요. $q^{(t)}$가 사후분포라서 틈이 없어요.</p>
   </div>
@@ -1056,8 +1059,8 @@
   <p>(b)의 ELBO를 구할 때 $q$까지 새 사후분포 $\left(\frac23,\frac13\right)$로 바꾸면 ELBO가 새 로그우도 $\log\frac34$와 같아져서 가운데 값이 사라져요. 사슬의 가운데 값은 $q^{(t)}=\left(\frac12,\frac12\right)$을 그대로 둔 채 혼합비만 바꾼 값이에요.</p>
 </div>
 <div class="sum" hidden="">
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>결합 밀도 $\frac13\cdot1=\frac13$, $\frac23\cdot\frac12=\frac13$을 만들어요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$q^{(t)}(k)=\frac{\pi_k^{(t)}\phi_k}{\pi_1^{(t)}\phi_1+\pi_2^{(t)}\phi_2}$(P1 책임도와 같은 사후확률)이고, $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>결합 밀도 $\frac13\cdot1=\frac13$, $\frac23\cdot\frac12=\frac13$을 구해 합 $\frac23$로 나눠 $q^{(t)}$를 만들어요.</p></div>
   <div class="summary-group"><h4>최종 답</h4><p>(a) $q^{(t)}=\left(\frac12,\frac12\right)$, 로그우도와 ELBO 모두 $\log\frac23$이에요.</p><p>(b) $\log\frac{1}{\sqrt2}$, $\log\frac34$이고 $\log\frac23\lt\log\frac{1}{\sqrt2}\lt\log\frac34$라서 로그우도가 커졌어요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>로그 안의 수가 $0.67\lt0.71\lt0.75$예요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>가운데 값은 $q^{(t)}$를 그대로 두고 혼합비만 바꾼 ELBO예요.</p></div>
