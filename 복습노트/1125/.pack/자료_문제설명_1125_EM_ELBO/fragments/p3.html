@@ -1,61 +1,57 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 세 결합 밀도로 $p(x\mid\boldsymbol\theta)$와 사후확률을 구하고, $q_A=(1,0,0)$의 ELBO와 KL 발산을 계산해 합이 로그우도와 같은지 확인해요.</p>
-  <p>(b) $q_B=\left(\frac12,\frac14,\frac14\right)$의 ELBO와 KL 발산을 구하고, 두 분포 중 E-step이 고르는 쪽을 근거와 함께 판정해요.</p>
-  <p>상황으로 보면, 천장(로그우도)은 그대로 있고 짐작 $q$에 따라 바닥(ELBO)만 오르내려요. 바닥과 천장 사이의 틈이 KL 발산이에요.</p>
+  <p>(a) 세 결합 밀도로 $p(x\mid\boldsymbol\theta)$와 사후확률을 구하고, 로그우도를 $\log2$로 나타내요.</p>
+  <p>(b) $q_A=(1,0,0)$의 ELBO와 KL 발산을 계산해 합이 (a)의 로그우도와 같은지 확인해요.</p>
+  <p>상황으로 보면, 천장(로그우도)은 그대로 있고 짐작 $q$에 따라 바닥(ELBO)이 정해져요. 바닥과 천장 사이의 틈이 KL 발산이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> 결합 밀도 $\frac14,\frac18,\frac18$, <b>고르는 도구</b> $q$예요. 결합 밀도를 모두 더하면 $p(x\mid\boldsymbol\theta)$이고, 각각을 그 합으로 나누면 사후확률이에요.</p>
-  <p>어떤 $q$를 골라도 $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q)+D_{\mathrm{KL}}(q)$가 성립해요(<a href="정리노트_1125_EM_ELBO.html#s2-elbo-identity">로그우도 = ELBO + KL</a>). KL 발산은 $q$가 사후분포와 같을 때만 $0$이에요(<a href="정리노트_1125_EM_ELBO.html#s2-kl-gap">q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?</a>).</p>
+  <p>기호 배역은 <b>고정값</b> 결합 밀도 $\frac14,\frac18,\frac18$, <b>주어진 분포</b> $q_A$예요. 결합 밀도를 모두 더하면 $p(x\mid\boldsymbol\theta)$이고, 각각을 그 합으로 나누면 사후확률이에요.</p>
+  <p>두 정의는 로그 안에 넣는 수가 달라요. ELBO에는 결합 밀도, KL 발산에는 사후확률이 들어가요. 어떤 $q$를 골라도 두 값의 합은 로그우도예요(<a href="정리노트_1125_EM_ELBO.html#s2-elbo-identity">로그우도 = ELBO + KL</a>).</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>결합 밀도를 더해요. $p(x\mid\boldsymbol\theta)=\frac14+\frac18+\frac18=\frac12$이고 $\log p(x\mid\boldsymbol\theta)=-\log2$예요.</p>
+  <p>결합 밀도를 더해요. $p(x\mid\boldsymbol\theta)=\frac14+\frac18+\frac18=\frac12$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 사후확률과 q_A</h4>
+    <h4>(a) 사후확률과 로그우도</h4>
     <p>결합 밀도를 $\frac12$로 나누면 사후확률이에요.</p>
-    $$p(z{=}k\mid x,\boldsymbol\theta)=\left(\tfrac12,\tfrac14,\tfrac14\right)$$
-    <p>$q_A=(1,0,0)$은 $k=1$ 항 하나만 남아요.</p>
-    $$\mathrm{ELBO}(q_A)=1\cdot\log\frac{1/4}{1}=-2\log2$$
-    $$D_{\mathrm{KL}}(q_A)=1\cdot\log\frac{1}{1/2}=\log2$$
-    <p>합은 $-2\log2+\log2=-\log2$로 $\log p(x\mid\boldsymbol\theta)$와 같아요.</p>
-  </div>
-  <div data-subpart="b">
-    <h4>(b) q_B와 E-step의 선택</h4>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">$k$</th> <th scope="col">결합 밀도</th> <th scope="col">$q_B(k)$</th> <th scope="col">결합 ÷ $q_B$</th> <th scope="col">사후 ÷ $q_B$</th></tr></thead>
+        <thead><tr><th scope="col">$k$</th> <th scope="col">결합 밀도</th> <th scope="col">결합 ÷ $\frac12$</th> <th scope="col">사후확률</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$1$</th> <td>$\frac14$</td> <td>$\frac12$</td> <td>$\frac12$</td> <td>$1$</td></tr>
-          <tr><th scope="row">$2$</th> <td>$\frac18$</td> <td>$\frac14$</td> <td>$\frac12$</td> <td>$1$</td></tr>
-          <tr><th scope="row">$3$</th> <td>$\frac18$</td> <td>$\frac14$</td> <td>$\frac12$</td> <td>$1$</td></tr>
+          <tr><th scope="row">$1$</th> <td>$\frac14$</td> <td>$\frac{1/4}{1/2}$</td> <td>$\frac12$</td></tr>
+          <tr><th scope="row">$2$</th> <td>$\frac18$</td> <td>$\frac{1/8}{1/2}$</td> <td>$\frac14$</td></tr>
+          <tr><th scope="row">$3$</th> <td>$\frac18$</td> <td>$\frac{1/8}{1/2}$</td> <td>$\frac14$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>ELBO의 로그 안은 세 항 모두 $\frac12$이고, KL 발산의 로그 안은 세 항 모두 $1$이에요.</p>
-    $$\mathrm{ELBO}(q_B)=\left(\tfrac12+\tfrac14+\tfrac14\right)\log\tfrac12=-\log2$$
-    $$D_{\mathrm{KL}}(q_B)=0$$
-    <p>판정: E-step이 고르는 분포는 $q_B$예요. $q_B$는 현재 파라미터의 사후분포라서 KL 발산이 $0$이고 ELBO가 로그우도 $-\log2$와 같아요. $q_A$는 가장 그럴듯한 성분에 확률을 모두 준 분포라서 틈 $\log2$가 남아요.</p>
+    <p>로그우도는 $\log p(x\mid\boldsymbol\theta)=\log\frac12=-\log2$예요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) q_A의 ELBO와 KL 발산</h4>
+    <p>$q_A=(1,0,0)$은 $q_A(2)=q_A(3)=0$이라 $k=1$ 항 하나만 남아요. ELBO에는 결합 밀도 $\frac14$, KL 발산에는 사후확률 $\frac12$을 넣어요.</p>
+    $$\mathrm{ELBO}(q_A)=1\cdot\log\frac{1/4}{1}=-2\log2$$
+    $$D_{\mathrm{KL}}(q_A)=1\cdot\log\frac{1}{1/2}=\log2$$
+    <p>합은 $-2\log2+\log2=-\log2$로 (a)의 $\log p(x\mid\boldsymbol\theta)$와 같아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $p(x\mid\boldsymbol\theta)=\frac12$, 사후확률은 $\left(\frac12,\frac14,\frac14\right)$이에요. $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=\log2$이고 합은 $-\log2=\log p(x\mid\boldsymbol\theta)$예요.</p>
-    <p>(b) $\mathrm{ELBO}(q_B)=-\log2$, $D_{\mathrm{KL}}(q_B)=0$이에요. E-step은 사후분포인 $q_B$를 골라요. KL 발산이 $0$이라 ELBO가 로그우도에 닿기 때문이에요.</p>
+    <p>(a) $p(x\mid\boldsymbol\theta)=\frac12$, 사후확률은 $\left(\frac12,\frac14,\frac14\right)$, $\log p(x\mid\boldsymbol\theta)=-\log2$예요.</p>
+    <p>(b) $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=\log2$이고 합은 $-\log2$로 $\log p(x\mid\boldsymbol\theta)$와 같아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 사후확률의 합</h4>
-    <p>$\frac12+\frac14+\frac14=1$이에요. $q_A$의 합 $-\log2$는 약 $-0.693$이고 $\log\frac12$와 같아요.</p>
+    <p>$\frac12+\frac14+\frac14=1$이에요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 항등식</h4>
-    <p>$\mathrm{ELBO}(q_B)+D_{\mathrm{KL}}(q_B)=-\log2+0=-\log2$로 $q_A$ 때와 같은 로그우도가 나와요. 두 ELBO를 비교하면 $-2\log2\lt-\log2$로 $q_A$ 쪽이 더 낮아요.</p>
+    <h4>(b) 부호와 크기</h4>
+    <p>$D_{\mathrm{KL}}(q_A)=\log2$는 양수이고, $\mathrm{ELBO}(q_A)=-2\log2$는 로그우도 $-\log2$보다 작아요. ELBO가 하한이라는 사실과 맞아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
@@ -63,15 +59,15 @@
   <p>KL 발산의 분모에 사후확률 대신 결합 밀도를 넣으면 틀려요. $q_A$에서 $\log\frac{1}{1/4}=2\log2$가 나오는데, 그러면 합이 $0$이 되어 $-\log2$와 맞지 않아요. ELBO에는 결합 밀도, KL 발산에는 사후확률이 들어가요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q)+D_{\mathrm{KL}}(q)$예요. KL 발산은 $q$가 사후분포일 때만 $0$이에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>결합 밀도의 합이 $p(x\mid\boldsymbol\theta)$, 결합 밀도를 그 합으로 나눈 값이 사후확률이에요. $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q)+D_{\mathrm{KL}}(q)$예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$p(x\mid\boldsymbol\theta)=\frac14+\frac18+\frac18=\frac12$을 구해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) 사후확률 $\left(\frac12,\frac14,\frac14\right)$, $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=\log2$, 합 $-\log2$예요.</p><p>(b) $\mathrm{ELBO}(q_B)=-\log2$, $D_{\mathrm{KL}}(q_B)=0$이고 E-step은 $q_B$를 골라요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>두 $q$ 모두 합이 $-\log2$예요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $p(x\mid\boldsymbol\theta)=\frac12$, 사후확률 $\left(\frac12,\frac14,\frac14\right)$, 로그우도 $-\log2$예요.</p><p>(b) $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=\log2$, 합 $-\log2$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>사후확률의 합이 $1$이고, ELBO가 로그우도보다 작아요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>ELBO에는 결합 밀도, KL 발산에는 사후확률이 들어가요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(계산 뒤 확인·판정)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12–14. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s2-kl-gap">q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?</a></p>
+  <p>중간고사 형식(계산 뒤 확인)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12–14. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s2-kl-gap">q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
@@ -80,7 +76,7 @@
     <dd>분포 $q$로 만든 로그우도의 하한이에요. 로그우도보다 클 수 없어요.</dd>
     <dt>KL 발산(KL divergence)</dt>
     <dd>$q$와 사후분포가 얼마나 다른지 재는 값이에요. $0$ 이상이고 두 분포가 같을 때만 $0$이에요.</dd>
-    <dt>사후분포(posterior distribution)</dt>
+    <dt>사후확률(posterior probability)</dt>
     <dd>관측 $x$를 본 뒤 $z$가 각 성분이었을 확률이에요.</dd>
   </dl>
 </section>

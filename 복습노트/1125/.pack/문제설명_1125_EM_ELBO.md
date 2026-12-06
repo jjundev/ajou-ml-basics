@@ -7,12 +7,12 @@
 **목차**
 
 - [문항별 설명](#problems)
-  - [P1. 관측 하나의 Q 함수를 쓰고 최대화하기](#p1)
-  - [P2. GMM의 Q를 쪼개 평균 갱신식 유도하기](#p2)
-  - [P3. 두 분포 q에서 ELBO와 KL 발산 계산하기](#p3)
-  - [P4. 로그우도 = ELBO + KL 항등식 유도하기](#p4)
-  - [P5. EM 한 바퀴에서 부등식 사슬 확인하기](#p5)
-  - [P6. 분산을 줄이면 책임도가 굳는 과정 보이기](#p6)
+  - [P1. 관측 하나의 책임도와 새 혼합비 구하기](#p1)
+  - [P2. 표의 책임도로 평균 갱신하기](#p2)
+  - [P3. 결합 밀도에서 사후확률, ELBO, KL 발산 계산하기](#p3)
+  - [P4. 항등식으로 KL 발산을 구하고 E-step의 q 고르기](#p4)
+  - [P5. EM 한 바퀴에서 로그우도가 커지는지 확인하기](#p5)
+  - [P6. 분산을 줄일 때 책임도가 굳는 과정 계산하기](#p6)
   - [P7. 하드 배정과 소프트 배정의 평균 갱신 비교하기](#p7)
 
 <a id="problems"></a>
@@ -21,7 +21,7 @@
 
 <a id="p1"></a>
 
-### P1. 관측 하나의 Q 함수를 쓰고 최대화하기
+### P1. 관측 하나의 책임도와 새 혼합비 구하기
 
 자작 p1 · [원 문제 보기](../%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1125_EM_ELBO-%EB%AC%B8%EC%A0%9C.pdf#page=1)
 
@@ -37,22 +37,24 @@ $$
 Q_1(\boldsymbol\pi\mid\boldsymbol\pi^{(t)})=\sum_{k=1}^{2}r_{1k}^{(t)}\log\bigl(\pi_k\phi_{1k}\bigr)
 $$
 
+$a,b\gt0$이고 $a+b=1$이면 $a\log\pi_1+b\log\pi_2$는 $\pi_1=a$, $\pi_2=b$에서 가장 커요. 이 사실은 증명 없이 써도 돼요.
+
 #### 구할 것
 
-- (a) 책임도 $r_{11}^{(t)}$, $r_{12}^{(t)}$를 구하고, $Q_1$을 $A\log\pi_1+B\log\pi_2+C$ 꼴로 정리해 보세요. $C$는 $\log2$와 $\log3$으로 나타내 보세요.
-- (b) $Q_1$을 최대화하는 새 혼합비 $\boldsymbol\pi^{(t+1)}$을 구해 보세요. 증가량 $Q_1(\boldsymbol\pi^{(t+1)}\mid\boldsymbol\pi^{(t)})-Q_1(\boldsymbol\pi^{(t)}\mid\boldsymbol\pi^{(t)})$을 $\log2$와 $\log3$으로 나타내 부호를 판정하고, 최대화하는 동안 책임도를 다시 계산하지 않는 이유를 설명해 보세요.
+- (a) 책임도 $r_{11}^{(t)}$, $r_{12}^{(t)}$를 구해 보세요. $Q_1$을 $A\log\pi_1+B\log\pi_2+C$ 꼴로 쓸 때 $A$와 $B$를 구해 보세요. $C$는 $\boldsymbol\pi$와 무관한 상수라서 구하지 않아도 돼요.
+- (b) (a)의 결과로 $Q_1$을 최대화하는 새 혼합비 $\boldsymbol\pi^{(t+1)}$을 구해 보세요. 최대화하는 동안 책임도를 다시 계산하지 않는 이유를 한 문장으로 설명해 보세요.
 
 <details><summary>원문 보기</summary>
 
-중간고사의 "계산 뒤 판정·설명" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s9의 Q 함수 정의와 두 $\boldsymbol\theta$의 역할 구분, 정리노트의 "Q 함수의 두 θ"에 기대요.
+중간고사의 난이도 1 문항 형식(공식 한 번 적용 뒤 한 문장 설명)에 맞춘 자작 문제예요. 수업 Lecture08 s9의 Q 함수 정의와 두 $\boldsymbol\theta$의 역할 구분, 정리노트의 "Q 함수의 두 θ"에 기대요.
 
 </details>
 
 #### 풀이 목표
 
-(a) 현재 혼합비 $\left(\frac12,\frac12\right)$로 관측 $x_1$의 책임도(responsibility)를 구하고, 그 값을 가중치로 넣은 $Q_1$을 $A\log\pi_1+B\log\pi_2+C$ 꼴로 정리해요.
+(a) 현재 혼합비 $\left(\frac12,\frac12\right)$로 관측 $x_1$의 책임도(responsibility)를 구하고, 그 값을 가중치로 넣은 $Q_1$에서 $\log\pi_1$, $\log\pi_2$ 앞의 수 $A$, $B$를 읽어요.
 
-(b) $\pi_1+\pi_2=1$ 안에서 $Q_1$을 가장 크게 만드는 새 혼합비를 구하고, $Q_1$이 얼마나 커졌는지 부호를 판정하고, 그동안 책임도를 다시 계산하지 않는 이유를 설명해요.
+(b) 주어진 사실로 $Q_1$을 가장 크게 만드는 새 혼합비를 구하고, 그동안 책임도를 다시 계산하지 않는 이유를 한 문장으로 말해요.
 
 상황으로 보면, 먼저 "지금 생각으로는 이 점이 어느 성분일까"를 비율로 적어 두고(E-step), 그 비율은 그대로 둔 채 혼합비만 다시 골라요(M-step).
 
@@ -60,15 +62,15 @@ $$
 
 $Q_1$ 안에는 혼합비가 두 자리에 있어요. 가중치 $r_{1k}^{(t)}$ 속의 $\boldsymbol\pi^{(t)}$는 **고정값**이고, 로그 안의 $\boldsymbol\pi$가 **미지수**예요([Q 함수의 두 θ](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s1-q-function)). 그래서 책임도를 숫자로 바꾼 뒤에는 로그 안만 보면 돼요.
 
-곱의 로그는 $\log(\pi_k\phi_{1k})=\log\pi_k+\log\phi_{1k}$로 쪼개져요. 밀도 $\phi_{1k}$는 고정이라 상수 $C$로 모여요. 제약 $\pi_1+\pi_2=1$은 $\pi_2=1-\pi_1$을 넣어 변수 하나로 줄이면 돼요.
+곱의 로그는 $\log(\pi_k\phi_{1k})=\log\pi_k+\log\phi_{1k}$로 쪼개져요. 밀도 $\phi_{1k}$는 고정이라 $\log\phi_{1k}$가 든 항은 상수 $C$로 모여요. 문제에 주어진 사실은 계수의 합이 $1$일 때만 쓸 수 있으니 $A+B=1$인지 확인해요.
 
 #### 첫 단계
 
-책임도의 분자 두 개를 만들어요. $\pi_1^{(t)}\phi_{11}=\frac12\cdot\frac34=\frac38$, $\pi_2^{(t)}\phi_{12}=\frac12\cdot\frac14=\frac18$이고 분모는 $\frac12$이에요.
+책임도의 분자 두 개를 만들어요. $\pi_1^{(t)}\phi_{11}=\frac12\cdot\frac34=\frac38$, $\pi_2^{(t)}\phi_{12}=\frac12\cdot\frac14=\frac18$이고 분모는 두 수의 합 $\frac12$이에요.
 
 #### 핵심 풀이
 
-#### (a) 책임도와 Q의 정리
+#### (a) 책임도와 A, B
 
 분자를 분모 $\frac12$로 나눠요.
 
@@ -90,65 +92,29 @@ $$
 
 ↳ 곱의 로그 = 로그의 합
 
-여기서 상수 $C$는 밀도에서 나온 두 항을 모은 값이에요.
+$C=\frac34\log\frac34+\frac14\log\frac14$은 $\boldsymbol\pi$가 없는 상수예요. 계수를 읽으면 $A=\frac34$, $B=\frac14$이고 책임도와 같은 수예요.
+
+#### (b) 새 혼합비와 이유
+
+$A+B=1$이고 둘 다 양수라서 주어진 사실을 $a=\frac34$, $b=\frac14$로 쓸 수 있어요. 상수 $C$는 어느 $\boldsymbol\pi$에서나 같은 값이라 최대점을 바꾸지 않아요.
 
 $$
-C=\tfrac34\log\tfrac34+\tfrac14\log\tfrac14
+\boldsymbol\pi^{(t+1)}=\left(\tfrac34,\tfrac14\right)
 $$
 
-$$
-C=\tfrac34(\log3-2\log2)-\tfrac12\log2
-$$
-
-$$
-C=\tfrac34\log3-2\log2
-$$
-
-#### (b) 최대화, 증가량, 이유
-
-$\pi_2=1-\pi_1$을 넣으면 변수는 $\pi_1$ 하나예요.
-
-$$
-\frac{dQ_1}{d\pi_1}=\frac{3}{4\pi_1}-\frac{1}{4(1-\pi_1)}=0
-$$
-
-↳ $\pi_1$로 미분
-
-$$
-3(1-\pi_1)=\pi_1
-$$
-
-↳ 양변에 $4\pi_1(1-\pi_1)$을 곱함
-
-$$
-\pi_1=\tfrac34
-$$
-
-↳ $\pi_1$에 대해 풂
-
-두 번 미분한 값 $-\frac{3}{4\pi_1^2}-\frac{1}{4(1-\pi_1)^2}$이 항상 음수라서 이 점이 최댓점이고, $\boldsymbol\pi^{(t+1)}=\left(\frac34,\frac14\right)$이에요.
-
-증가량에서는 상수 $C$가 빼면서 사라져요.
-
-$$
-\tfrac34\log\tfrac34+\tfrac14\log\tfrac14-\log\tfrac12=\tfrac34\log3-\log2
-$$
-
-$\frac34\log3-\log2=\frac14(\log27-\log16)$이고 $27\gt16$이라 양수예요.
-
-이유: 책임도 $\frac34$, $\frac14$은 고정된 현재 값 $\boldsymbol\pi^{(t)}$로만 계산한 수예요. 최대화에서 움직이는 것은 로그 안의 $\boldsymbol\pi$뿐이라 책임도는 상수로 남아요. 책임도는 다음 반복에서 $\boldsymbol\pi^{(t+1)}$을 현재 값으로 삼을 때 다시 계산해요.
+이유: 책임도 $\frac34$, $\frac14$은 고정된 현재 값 $\boldsymbol\pi^{(t)}$로만 계산한 수라서, 로그 안의 $\boldsymbol\pi$를 움직이는 동안에는 상수로 남아요.
 
 #### 최종 답
 
-(a) $(r_{11}^{(t)},r_{12}^{(t)})=\left(\frac34,\frac14\right)$이고 $Q_1=\frac34\log\pi_1+\frac14\log\pi_2+\frac34\log3-2\log2$예요.
+(a) $(r_{11}^{(t)},r_{12}^{(t)})=\left(\frac34,\frac14\right)$이고 $A=\frac34$, $B=\frac14$이에요.
 
-(b) $\boldsymbol\pi^{(t+1)}=\left(\frac34,\frac14\right)$이고 증가량은 $\frac34\log3-\log2=\frac14\log\frac{27}{16}\gt0$이에요. 책임도는 고정된 $\boldsymbol\pi^{(t)}$로 계산한 상수이고 최대화 변수는 로그 안의 $\boldsymbol\pi$뿐이라 다시 계산하지 않아요.
+(b) $\boldsymbol\pi^{(t+1)}=\left(\frac34,\frac14\right)$이에요. 책임도는 고정된 $\boldsymbol\pi^{(t)}$로 계산한 상수이고 최대화 변수는 로그 안의 $\boldsymbol\pi$뿐이라 다시 계산하지 않아요.
 
 #### 답 확인
 
-#### (a) 합과 대입
+#### (a) 합이 1인지
 
-$\frac34+\frac14=1$로 책임도의 합이 $1$이에요. $\pi_1=\pi_2=\frac12$을 넣으면 $Q_1=\log\frac12+\frac34\log3-2\log2=\frac34\log3-3\log2$이고, 정의에 바로 넣은 $\frac34\log\frac38+\frac14\log\frac18$과 같아요.
+$\frac34+\frac14=1$로 책임도의 합이 $1$이에요. $A+B$도 $1$이라 (b)에서 주어진 사실을 쓸 조건이 맞아요.
 
 #### (b) 다른 후보와 비교
 
@@ -170,13 +136,13 @@ $Q_1=\sum_k r_{1k}^{(t)}\log(\pi_k\phi_{1k})$에서 가중치는 $\boldsymbol\pi
 
 #### 최종 답
 
-(a) $\left(\frac34,\frac14\right)$, $Q_1=\frac34\log\pi_1+\frac14\log\pi_2+\frac34\log3-2\log2$예요.
+(a) 책임도 $\left(\frac34,\frac14\right)$, $A=\frac34$, $B=\frac14$이에요.
 
-(b) $\boldsymbol\pi^{(t+1)}=\left(\frac34,\frac14\right)$, 증가량 $\frac34\log3-\log2\gt0$이고, 책임도는 $\boldsymbol\pi^{(t)}$로 계산한 상수예요.
+(b) $\boldsymbol\pi^{(t+1)}=\left(\frac34,\frac14\right)$이고, 책임도는 $\boldsymbol\pi^{(t)}$로 계산한 상수예요.
 
 #### 검산
 
-$27\gt16$이라 $\frac14\log\frac{27}{16}\gt0$이에요.
+$A+B=1$이고, $\left(\frac34,\frac14\right)$에서 혼합비 항이 약 $-0.562$로 가장 커요.
 
 #### 조건·구분
 
@@ -184,7 +150,7 @@ M-step 안에서는 책임도를 다시 계산하지 않아요.
 
 #### 출제 근거
 
-중간고사 형식(계산 뒤 판정·설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s9. 관련 정리노트: [Q 함수의 두 θ](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s1-q-function)
+중간고사의 난이도 1 문항 형식(공식 한 번 적용 뒤 한 문장 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s9. 관련 정리노트: [Q 함수의 두 θ](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s1-q-function)
 
 #### 용어
 
@@ -196,32 +162,34 @@ M-step 안에서는 책임도를 다시 계산하지 않아요.
 
 <a id="p2"></a>
 
-### P2. GMM의 Q를 쪼개 평균 갱신식 유도하기
+### P2. 표의 책임도로 평균 갱신하기
 
 자작 p2 · [원 문제 보기](../%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1125_EM_ELBO-%EB%AC%B8%EC%A0%9C.pdf#page=2)
 
 #### 주어진 조건
 
-$1$차원 관측 $x_1,\dots,x_N$에 성분 $2$개짜리 GMM을 맞춰요. 두 성분의 분산은 $1$로 고정하고, 미지수는 혼합비 $\pi_k$와 평균 $\mu_k$예요. 책임도 $r_{nk}$는 E-step에서 이미 계산한 고정된 수이고 $r_{n1}+r_{n2}=1$이에요. $c$는 $\mu$와 무관한 양의 상수예요.
+$1$차원 관측 $3$개에 성분 $2$개짜리 GMM을 맞춰요. 두 성분의 분산은 $1$로 고정해요. 책임도 $r_{nk}$는 E-step에서 이미 계산한 고정된 수이고, 관측과 책임도는 다음 표와 같아요.
+
+$Q$ 함수에서 $\mu_1$이 들어 있는 항만 모으면 아래 $J(\mu_1)$이에요. $Q$의 나머지 항에는 $\mu_1$이 없어요.
 
 $$
-\mathcal N(x\mid\mu,1)=\frac1c\exp\!\left(-\frac{(x-\mu)^2}{2}\right)
+J(\mu_1)=-\frac12\sum_{n=1}^{3}r_{n1}(x_n-\mu_1)^2
+$$
+
+$N_k$는 성분 $k$의 책임도 합이에요. 같은 방법으로 얻는 일반 갱신식은 그 아래 식이고, (b)에서 $\mu_2$를 구할 때 유도 없이 써도 돼요.
+
+$$
+N_k=\sum_{n=1}^{3}r_{nk}
 $$
 
 $$
-Q=\sum_{n=1}^{N}\sum_{k=1}^{2}r_{nk}\log\bigl(\pi_k\,\mathcal N(x_n\mid\mu_k,1)\bigr)
+\mu_k=\frac{1}{N_k}\sum_{n=1}^{3}r_{nk}x_n
 $$
-
-$$
-N_k=\sum_{n=1}^{N}r_{nk}
-$$
-
-(b)에서 쓸 관측과 책임도는 다음 표와 같아요.
 
 #### 구할 것
 
-- (a) $Q=\sum_{k}N_k\log\pi_k+\sum_{n}\sum_{k}r_{nk}\log\mathcal N(x_n\mid\mu_k,1)$임을 보이고, $\dfrac{\partial Q}{\partial\mu_k}$를 구해 보세요.
-- (b) (a)의 결과를 $0$으로 놓아 $\mu_k=\dfrac{1}{N_k}\sum_{n}r_{nk}x_n$을 유도하고, 표의 값으로 $\mu_1$, $\mu_2$를 구해 보세요. $\mu_1$을 구할 때 $\mu_2$와 혼합비가 필요 없는 이유를 설명해 보세요.
+- (a) $N_1$, $N_2$를 구해 보세요. 표의 값을 넣어 $J(\mu_1)$을 $\mu_1$의 식으로 쓰고 $\dfrac{dJ}{d\mu_1}$을 구해 보세요.
+- (b) (a)의 도함수를 $0$으로 놓아 $\mu_1$을 구하고, 갱신식으로 $\mu_2$를 구해 보세요. $\mu_1$을 구할 때 $\mu_2$의 값이 필요 없었던 이유를 한 문장으로 설명해 보세요.
 
 | $n$ | $x_n$ | $r_{n1}$ | $r_{n2}$ |
 |---|---|---|---|
@@ -231,102 +199,77 @@ $$
 
 <details><summary>원문 보기</summary>
 
-중간고사의 "목적식을 쓰고 미분해 추정량 구하기, 유도 뒤 설명" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s10–11의 GMM Q 함수와 분리, 정리노트의 "GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요"에 기대요.
+중간고사의 "목적식에 수치를 넣고 미분해 추정량 구하기" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s10–11의 GMM Q 함수와 분리, 정리노트의 "GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요"에 기대요.
 
 </details>
 
 #### 풀이 목표
 
-(a) GMM의 $Q$를 혼합비만 든 묶음과 평균만 든 묶음으로 쪼개고, $Q$를 $\mu_k$로 미분한 식을 구해요.
+(a) 표의 책임도를 열로 더해 $N_1$, $N_2$를 구하고, $J(\mu_1)$에 표의 값을 넣어 $\mu_1$의 식으로 쓴 뒤 미분해요.
 
-(b) 그 미분을 $0$으로 놓아 평균 갱신식을 유도하고, 표의 세 관측과 책임도로 $\mu_1$, $\mu_2$를 계산하고, $\mu_1$을 구할 때 $\mu_2$와 혼합비가 필요 없는 이유를 설명해요.
+(b) 그 도함수를 $0$으로 놓아 $\mu_1$을 구하고, 주어진 갱신식으로 $\mu_2$를 구하고, $\mu_1$을 구할 때 $\mu_2$가 필요 없었던 이유를 한 문장으로 말해요.
 
-상황으로 보면, 긴 덧셈식에서 "내 이름이 적힌 항"만 골라내는 일이에요. $\mu_1$이 적힌 항만 남기면 나머지는 미분할 때 사라져요.
+상황으로 보면, 긴 덧셈식에서 "내 이름이 적힌 항"만 골라내는 일이에요. $\mu_1$이 적힌 항만 모은 것이 $J(\mu_1)$이에요.
 
 #### 풀이 단서
 
-기호 배역은 **고정값** $x_n$, $r_{nk}$, $N_k$, **미지수** $\pi_k$, $\mu_k$예요. 책임도는 E-step에서 이미 계산한 수라서 미분할 때 상수로 취급해요.
+기호 배역은 **고정값** $x_n$, $r_{nk}$, **미지수** $\mu_1$, $\mu_2$예요. 책임도는 E-step에서 이미 계산한 수라서 미분할 때 상수로 취급해요.
 
-도구는 두 가지예요. 곱의 로그는 로그의 합으로 쪼개지고, 합 안에서 $n$과 무관한 인수는 합 밖으로 나와요([GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s1-gmm-q)). 밀도의 로그는 $\log\mathcal N(x_n\mid\mu_k,1)=-\log c-\frac{(x_n-\mu_k)^2}{2}$예요.
+$Q$에서는 성분에 대한 합이 로그 바깥에 있어서 $\mu_1$이 든 항과 $\mu_2$가 든 항이 서로 다른 덧셈 항이에요([GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s1-gmm-q)). 미분에 쓰는 사실은 하나예요. $-\frac12(x_n-\mu_1)^2$을 $\mu_1$로 미분하면 $x_n-\mu_1$이에요.
 
 #### 첫 단계
 
-로그 안의 곱을 쪼개요. $\log\bigl(\pi_k\,\mathcal N(x_n\mid\mu_k,1)\bigr)=\log\pi_k+\log\mathcal N(x_n\mid\mu_k,1)$이에요.
+책임도를 열로 더해요. $N_1=1+\frac12+0=\frac32$, $N_2=0+\frac12+1=\frac32$이에요.
 
 #### 핵심 풀이
 
-#### (a) Q의 분리와 미분
+#### (a) J에 수치 넣고 미분
 
-쪼갠 로그를 넣고 두 합으로 나눠요. 아래에서 $\mathcal N_{nk}$는 $\mathcal N(x_n\mid\mu_k,1)$을 줄여 쓴 표기이고, $B=\sum_{n}\sum_{k}r_{nk}\log\mathcal N_{nk}$는 평균만 든 묶음이에요.
+$J(\mu_1)$의 세 항에 표의 값을 넣어요. $r_{31}=0$이라 $x_3=4$의 항은 사라져요.
 
-$$
-Q=\sum_{n}\sum_{k}r_{nk}\log\pi_k+B
-$$
-
-↳ 곱의 로그 = 로그의 합
-
-$$
-\hphantom{Q}=\sum_{k}\log\pi_k\sum_{n}r_{nk}+B
-$$
-
-↳ $\log\pi_k$는 $n$과 무관
-
-$$
-\hphantom{Q}=\sum_{k}N_k\log\pi_k+B
-$$
-
-↳ $\sum_n r_{nk}=N_k$
-
-$\mu_k$가 들어 있는 항은 둘째 묶음에서 성분 $k$의 항뿐이에요. 그 항은 $r_{nk}\left[-\log c-\frac{(x_n-\mu_k)^2}{2}\right]$이고, $\mu_k$로 미분하면 $r_{nk}(x_n-\mu_k)$예요.
-
-$$
-\frac{\partial Q}{\partial\mu_k}=\sum_{n=1}^{N}r_{nk}(x_n-\mu_k)
-$$
-
-#### (b) 갱신식, 수치, 이유
-
-$$
-\sum_{n}r_{nk}(x_n-\mu_k)=0
-$$
-
-↳ 미분을 $0$으로 놓음
-
-$$
-\sum_{n}r_{nk}x_n=\mu_kN_k
-$$
-
-↳ $\mu_k$는 $n$과 무관, $\sum_n r_{nk}=N_k$
-
-$$
-\mu_k=\frac{1}{N_k}\sum_{n}r_{nk}x_n
-$$
-
-↳ $N_k\gt0$으로 나눔
-
-한 번 더 미분하면 $-N_k\lt0$이라 이 점이 최댓점이에요. 표의 값을 넣어요.
-
-| 성분 | $N_k$ | $\sum_n r_{nk}x_n$ | $\mu_k$ |
+| $n$ | $r_{n1}$ | $(x_n-\mu_1)^2$ | 미분한 항 $r_{n1}(x_n-\mu_1)$ |
 |---|---|---|---|
-| $k=1$ | $1+\frac12+0=\frac32$ | $0+\frac12+0=\frac12$ | $\frac13$ |
-| $k=2$ | $0+\frac12+1=\frac32$ | $0+\frac12+4=\frac92$ | $3$ |
+| $1$ | $1$ | $(0-\mu_1)^2$ | $-\mu_1$ |
+| $2$ | $\frac12$ | $(1-\mu_1)^2$ | $\frac12(1-\mu_1)$ |
+| $3$ | $0$ | $(4-\mu_1)^2$ | $0$ |
 
-이유: $Q$에서는 성분에 대한 합이 로그 바깥에 있어서 $\mu_1$이 든 항, $\mu_2$가 든 항, $\pi_k$가 든 항이 서로 다른 덧셈 항이에요. $\mu_1$로 미분하면 다른 항은 모두 $0$이 되고, 책임도는 이미 정해진 상수라서 $\mu_1$의 식에 $\mu_2$와 혼합비가 나타나지 않아요.
+$$
+J(\mu_1)=-\tfrac12\left[\mu_1^2+\tfrac12(1-\mu_1)^2\right]
+$$
+
+표의 마지막 열을 더하면 도함수예요.
+
+$$
+\frac{dJ}{d\mu_1}=-\mu_1+\tfrac12(1-\mu_1)=\tfrac12-\tfrac32\mu_1
+$$
+
+#### (b) 두 평균과 이유
+
+도함수를 $0$으로 놓으면 $\frac12=\frac32\mu_1$이라 $\mu_1=\frac13$이에요. 한 번 더 미분하면 $-\frac32\lt0$이라 이 점이 최댓점이에요.
+
+$\mu_2$는 갱신식에 성분 $2$의 책임도를 넣어요.
+
+$$
+\mu_2=\frac{0\cdot0+\frac12\cdot1+1\cdot4}{3/2}=\frac{9/2}{3/2}=3
+$$
+
+이유: $\mu_1$이 든 항을 모은 $J(\mu_1)$에는 $\mu_2$가 없고 책임도는 이미 정해진 상수라서, $\mu_2$를 몰라도 $\mu_1$을 구할 수 있어요.
 
 #### 최종 답
 
-(a) 곱의 로그를 쪼개고 $\sum_n r_{nk}=N_k$로 묶으면 주어진 식이 돼요. $\dfrac{\partial Q}{\partial\mu_k}=\sum_n r_{nk}(x_n-\mu_k)$예요.
+(a) $N_1=N_2=\frac32$, $J(\mu_1)=-\frac12\left[\mu_1^2+\frac12(1-\mu_1)^2\right]$, $\dfrac{dJ}{d\mu_1}=\frac12-\frac32\mu_1$이에요.
 
-(b) $\mu_k=\dfrac{1}{N_k}\sum_n r_{nk}x_n$이고 $\mu_1=\frac13$, $\mu_2=3$이에요. 합이 로그 바깥에 있어 $\mu_1$이 든 항이 다른 파라미터의 항과 분리되고, 책임도가 상수이기 때문이에요.
+(b) $\mu_1=\frac13$, $\mu_2=3$이에요. $\mu_1$이 든 항에는 $\mu_2$가 없고 책임도가 상수이기 때문에 $\mu_2$의 값이 필요 없어요.
 
 #### 답 확인
 
-#### (a) 작은 경우로 확인
+#### (a) 계수와 유효 관측 수
 
-표의 값에서 첫 묶음은 $\frac32\log\pi_1+\frac32\log\pi_2$예요. 원래 식에서 $\log\pi_1$의 계수를 직접 모아도 $1+\frac12+0=\frac32$로 같아요.
+도함수에서 $\mu_1$의 계수 $-\frac32$는 $-N_1$과 같아요. 책임도의 합 $1+\frac12$이 그대로 계수가 된 것이라 맞아요.
 
-#### (b) 미분에 대입
+#### (b) 갱신식과 비교
 
-$\mu_1=\frac13$을 넣으면 $1\cdot\left(0-\frac13\right)+\frac12\left(1-\frac13\right)+0=-\frac13+\frac13=0$이에요. $\mu_2=3$을 넣으면 $\frac12(1-3)+1\cdot(4-3)=-1+1=0$이에요.
+갱신식으로 $\mu_1$을 구해도 $\frac{1\cdot0+\frac12\cdot1+0\cdot4}{3/2}=\frac{1/2}{3/2}=\frac13$로 같아요. $\mu_2=3$은 $x_2=1$과 $x_3=4$ 사이에서 책임도가 큰 $4$ 쪽에 있어요.
 
 #### 주의할 점
 
@@ -336,21 +279,21 @@ $\mu_1=\frac13$을 넣으면 $1\cdot\left(0-\frac13\right)+\frac12\left(1-\frac1
 
 #### 떠올릴 개념·공식
 
-$Q=\sum_kN_k\log\pi_k+\sum_{n}\sum_{k}r_{nk}\log\mathcal N(x_n\mid\mu_k,1)$로 쪼개져요. 책임도는 상수예요.
+$Q$에서 $\mu_1$이 든 항은 $J(\mu_1)=-\frac12\sum_n r_{n1}(x_n-\mu_1)^2$뿐이에요. 책임도는 상수예요.
 
 #### 첫 줄
 
-$\log(\pi_k\,\mathcal N)=\log\pi_k+\log\mathcal N$으로 쪼개요.
+$N_1=1+\frac12+0=\frac32$, $N_2=0+\frac12+1=\frac32$을 구해요.
 
 #### 최종 답
 
-(a) $\dfrac{\partial Q}{\partial\mu_k}=\sum_n r_{nk}(x_n-\mu_k)$예요.
+(a) $N_1=N_2=\frac32$, $\dfrac{dJ}{d\mu_1}=\frac12-\frac32\mu_1$이에요.
 
-(b) $\mu_k=\dfrac{1}{N_k}\sum_n r_{nk}x_n$, $\mu_1=\frac13$, $\mu_2=3$이고, 합이 로그 바깥에 있어 항이 분리돼요.
+(b) $\mu_1=\frac13$, $\mu_2=3$이고, $J(\mu_1)$에 $\mu_2$가 없어서 따로 구할 수 있어요.
 
 #### 검산
 
-$\mu_1=\frac13$에서 $-\frac13+\frac13=0$, $\mu_2=3$에서 $-1+1=0$이에요.
+갱신식으로도 $\mu_1=\frac{1/2}{3/2}=\frac13$이에요.
 
 #### 조건·구분
 
@@ -358,7 +301,7 @@ $\mu_1=\frac13$에서 $-\frac13+\frac13=0$, $\mu_2=3$에서 $-1+1=0$이에요.
 
 #### 출제 근거
 
-중간고사 형식(목적식을 미분해 추정량 구하기, 유도 뒤 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s10–11. 관련 정리노트: [GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s1-gmm-q)
+중간고사 형식(목적식에 수치를 넣고 미분해 추정량 구하기)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s10–11. 관련 정리노트: [GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s1-gmm-q)
 
 #### 용어
 
@@ -370,7 +313,7 @@ $\mu_1=\frac13$에서 $-\frac13+\frac13=0$, $\mu_2=3$에서 $-1+1=0$이에요.
 
 <a id="p3"></a>
 
-### P3. 두 분포 q에서 ELBO와 KL 발산 계산하기
+### P3. 결합 밀도에서 사후확률, ELBO, KL 발산 계산하기
 
 자작 p3 · [원 문제 보기](../%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1125_EM_ELBO-%EB%AC%B8%EC%A0%9C.pdf#page=3)
 
@@ -402,44 +345,50 @@ $$
 
 #### 구할 것
 
-- (a) $p(x\mid\boldsymbol\theta)$와 사후확률 $p(z{=}k\mid x,\boldsymbol\theta)$를 구해 보세요. $q_A=(1,0,0)$의 $\mathrm{ELBO}$와 $D_{\mathrm{KL}}$을 $\log2$로 나타내고, 두 값의 합이 $\log p(x\mid\boldsymbol\theta)$와 같은지 확인해 보세요.
-- (b) $q_B=\left(\frac12,\frac14,\frac14\right)$의 $\mathrm{ELBO}$와 $D_{\mathrm{KL}}$을 구해 보세요. $q_A$와 $q_B$ 중 EM의 E-step이 고르는 분포를 근거와 함께 말해 보세요.
+- (a) $p(x\mid\boldsymbol\theta)$와 사후확률 $p(z{=}k\mid x,\boldsymbol\theta)$ $(k=1,2,3)$를 구해 보세요. $\log p(x\mid\boldsymbol\theta)$를 $\log2$로 나타내 보세요.
+- (b) $q_A=(1,0,0)$의 $\mathrm{ELBO}$와 $D_{\mathrm{KL}}$을 $\log2$로 나타내 보세요. 두 값의 합이 (a)의 $\log p(x\mid\boldsymbol\theta)$와 같은지 확인해 보세요.
 
 <details><summary>원문 보기</summary>
 
-중간고사의 "계산 뒤 확인·판정" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s12–14의 ELBO 항등식과 tight 조건, 정리노트의 "q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?"에 기대요.
+중간고사의 "계산 뒤 확인" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s12–14의 ELBO 항등식, 정리노트의 "q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?"에 기대요.
 
 </details>
 
 #### 풀이 목표
 
-(a) 세 결합 밀도로 $p(x\mid\boldsymbol\theta)$와 사후확률을 구하고, $q_A=(1,0,0)$의 ELBO와 KL 발산을 계산해 합이 로그우도와 같은지 확인해요.
+(a) 세 결합 밀도로 $p(x\mid\boldsymbol\theta)$와 사후확률을 구하고, 로그우도를 $\log2$로 나타내요.
 
-(b) $q_B=\left(\frac12,\frac14,\frac14\right)$의 ELBO와 KL 발산을 구하고, 두 분포 중 E-step이 고르는 쪽을 근거와 함께 판정해요.
+(b) $q_A=(1,0,0)$의 ELBO와 KL 발산을 계산해 합이 (a)의 로그우도와 같은지 확인해요.
 
-상황으로 보면, 천장(로그우도)은 그대로 있고 짐작 $q$에 따라 바닥(ELBO)만 오르내려요. 바닥과 천장 사이의 틈이 KL 발산이에요.
+상황으로 보면, 천장(로그우도)은 그대로 있고 짐작 $q$에 따라 바닥(ELBO)이 정해져요. 바닥과 천장 사이의 틈이 KL 발산이에요.
 
 #### 풀이 단서
 
-기호 배역은 **고정값** 결합 밀도 $\frac14,\frac18,\frac18$, **고르는 도구** $q$예요. 결합 밀도를 모두 더하면 $p(x\mid\boldsymbol\theta)$이고, 각각을 그 합으로 나누면 사후확률이에요.
+기호 배역은 **고정값** 결합 밀도 $\frac14,\frac18,\frac18$, **주어진 분포** $q_A$예요. 결합 밀도를 모두 더하면 $p(x\mid\boldsymbol\theta)$이고, 각각을 그 합으로 나누면 사후확률이에요.
 
-어떤 $q$를 골라도 $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q)+D_{\mathrm{KL}}(q)$가 성립해요([로그우도 = ELBO + KL](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-elbo-identity)). KL 발산은 $q$가 사후분포와 같을 때만 $0$이에요([q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-kl-gap)).
+두 정의는 로그 안에 넣는 수가 달라요. ELBO에는 결합 밀도, KL 발산에는 사후확률이 들어가요. 어떤 $q$를 골라도 두 값의 합은 로그우도예요([로그우도 = ELBO + KL](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-elbo-identity)).
 
 #### 첫 단계
 
-결합 밀도를 더해요. $p(x\mid\boldsymbol\theta)=\frac14+\frac18+\frac18=\frac12$이고 $\log p(x\mid\boldsymbol\theta)=-\log2$예요.
+결합 밀도를 더해요. $p(x\mid\boldsymbol\theta)=\frac14+\frac18+\frac18=\frac12$이에요.
 
 #### 핵심 풀이
 
-#### (a) 사후확률과 q_A
+#### (a) 사후확률과 로그우도
 
 결합 밀도를 $\frac12$로 나누면 사후확률이에요.
 
-$$
-p(z{=}k\mid x,\boldsymbol\theta)=\left(\tfrac12,\tfrac14,\tfrac14\right)
-$$
+| $k$ | 결합 밀도 | 결합 ÷ $\frac12$ | 사후확률 |
+|---|---|---|---|
+| $1$ | $\frac14$ | $\frac{1/4}{1/2}$ | $\frac12$ |
+| $2$ | $\frac18$ | $\frac{1/8}{1/2}$ | $\frac14$ |
+| $3$ | $\frac18$ | $\frac{1/8}{1/2}$ | $\frac14$ |
 
-$q_A=(1,0,0)$은 $k=1$ 항 하나만 남아요.
+로그우도는 $\log p(x\mid\boldsymbol\theta)=\log\frac12=-\log2$예요.
+
+#### (b) q_A의 ELBO와 KL 발산
+
+$q_A=(1,0,0)$은 $q_A(2)=q_A(3)=0$이라 $k=1$ 항 하나만 남아요. ELBO에는 결합 밀도 $\frac14$, KL 발산에는 사후확률 $\frac12$을 넣어요.
 
 $$
 \mathrm{ELBO}(q_A)=1\cdot\log\frac{1/4}{1}=-2\log2
@@ -449,43 +398,23 @@ $$
 D_{\mathrm{KL}}(q_A)=1\cdot\log\frac{1}{1/2}=\log2
 $$
 
-합은 $-2\log2+\log2=-\log2$로 $\log p(x\mid\boldsymbol\theta)$와 같아요.
-
-#### (b) q_B와 E-step의 선택
-
-| $k$ | 결합 밀도 | $q_B(k)$ | 결합 ÷ $q_B$ | 사후 ÷ $q_B$ |
-|---|---|---|---|---|
-| $1$ | $\frac14$ | $\frac12$ | $\frac12$ | $1$ |
-| $2$ | $\frac18$ | $\frac14$ | $\frac12$ | $1$ |
-| $3$ | $\frac18$ | $\frac14$ | $\frac12$ | $1$ |
-
-ELBO의 로그 안은 세 항 모두 $\frac12$이고, KL 발산의 로그 안은 세 항 모두 $1$이에요.
-
-$$
-\mathrm{ELBO}(q_B)=\left(\tfrac12+\tfrac14+\tfrac14\right)\log\tfrac12=-\log2
-$$
-
-$$
-D_{\mathrm{KL}}(q_B)=0
-$$
-
-판정: E-step이 고르는 분포는 $q_B$예요. $q_B$는 현재 파라미터의 사후분포라서 KL 발산이 $0$이고 ELBO가 로그우도 $-\log2$와 같아요. $q_A$는 가장 그럴듯한 성분에 확률을 모두 준 분포라서 틈 $\log2$가 남아요.
+합은 $-2\log2+\log2=-\log2$로 (a)의 $\log p(x\mid\boldsymbol\theta)$와 같아요.
 
 #### 최종 답
 
-(a) $p(x\mid\boldsymbol\theta)=\frac12$, 사후확률은 $\left(\frac12,\frac14,\frac14\right)$이에요. $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=\log2$이고 합은 $-\log2=\log p(x\mid\boldsymbol\theta)$예요.
+(a) $p(x\mid\boldsymbol\theta)=\frac12$, 사후확률은 $\left(\frac12,\frac14,\frac14\right)$, $\log p(x\mid\boldsymbol\theta)=-\log2$예요.
 
-(b) $\mathrm{ELBO}(q_B)=-\log2$, $D_{\mathrm{KL}}(q_B)=0$이에요. E-step은 사후분포인 $q_B$를 골라요. KL 발산이 $0$이라 ELBO가 로그우도에 닿기 때문이에요.
+(b) $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=\log2$이고 합은 $-\log2$로 $\log p(x\mid\boldsymbol\theta)$와 같아요.
 
 #### 답 확인
 
 #### (a) 사후확률의 합
 
-$\frac12+\frac14+\frac14=1$이에요. $q_A$의 합 $-\log2$는 약 $-0.693$이고 $\log\frac12$와 같아요.
+$\frac12+\frac14+\frac14=1$이에요.
 
-#### (b) 항등식
+#### (b) 부호와 크기
 
-$\mathrm{ELBO}(q_B)+D_{\mathrm{KL}}(q_B)=-\log2+0=-\log2$로 $q_A$ 때와 같은 로그우도가 나와요. 두 ELBO를 비교하면 $-2\log2\lt-\log2$로 $q_A$ 쪽이 더 낮아요.
+$D_{\mathrm{KL}}(q_A)=\log2$는 양수이고, $\mathrm{ELBO}(q_A)=-2\log2$는 로그우도 $-\log2$보다 작아요. ELBO가 하한이라는 사실과 맞아요.
 
 #### 주의할 점
 
@@ -495,7 +424,7 @@ KL 발산의 분모에 사후확률 대신 결합 밀도를 넣으면 틀려요.
 
 #### 떠올릴 개념·공식
 
-$\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q)+D_{\mathrm{KL}}(q)$예요. KL 발산은 $q$가 사후분포일 때만 $0$이에요.
+결합 밀도의 합이 $p(x\mid\boldsymbol\theta)$, 결합 밀도를 그 합으로 나눈 값이 사후확률이에요. $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q)+D_{\mathrm{KL}}(q)$예요.
 
 #### 첫 줄
 
@@ -503,13 +432,13 @@ $p(x\mid\boldsymbol\theta)=\frac14+\frac18+\frac18=\frac12$을 구해요.
 
 #### 최종 답
 
-(a) 사후확률 $\left(\frac12,\frac14,\frac14\right)$, $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=\log2$, 합 $-\log2$예요.
+(a) $p(x\mid\boldsymbol\theta)=\frac12$, 사후확률 $\left(\frac12,\frac14,\frac14\right)$, 로그우도 $-\log2$예요.
 
-(b) $\mathrm{ELBO}(q_B)=-\log2$, $D_{\mathrm{KL}}(q_B)=0$이고 E-step은 $q_B$를 골라요.
+(b) $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=\log2$, 합 $-\log2$예요.
 
 #### 검산
 
-두 $q$ 모두 합이 $-\log2$예요.
+사후확률의 합이 $1$이고, ELBO가 로그우도보다 작아요.
 
 #### 조건·구분
 
@@ -517,192 +446,184 @@ ELBO에는 결합 밀도, KL 발산에는 사후확률이 들어가요.
 
 #### 출제 근거
 
-중간고사 형식(계산 뒤 확인·판정)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12–14. 관련 정리노트: [q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-kl-gap)
+중간고사 형식(계산 뒤 확인)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12–14. 관련 정리노트: [q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-kl-gap)
 
 #### 용어
 
 - **ELBO(evidence lower bound)** — 분포 $q$로 만든 로그우도의 하한이에요. 로그우도보다 클 수 없어요.
 - **KL 발산(KL divergence)** — $q$와 사후분포가 얼마나 다른지 재는 값이에요. $0$ 이상이고 두 분포가 같을 때만 $0$이에요.
-- **사후분포(posterior distribution)** — 관측 $x$를 본 뒤 $z$가 각 성분이었을 확률이에요.
+- **사후확률(posterior probability)** — 관측 $x$를 본 뒤 $z$가 각 성분이었을 확률이에요.
 
 ---
 
 <a id="p4"></a>
 
-### P4. 로그우도 = ELBO + KL 항등식 유도하기
+### P4. 항등식으로 KL 발산을 구하고 E-step의 q 고르기
 
 자작 p4 · [원 문제 보기](../%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1125_EM_ELBO-%EB%AC%B8%EC%A0%9C.pdf#page=4)
 
 #### 주어진 조건
 
-관측 $x$와 이산 잠재변수 $z\in\{1,\dots,K\}$가 있는 모델이에요. $q(z)$는 $z$에 대한 임의의 분포이고 모든 $z$에서 $q(z)\gt0$, $\sum_z q(z)=1$이에요. 모든 $\boldsymbol\theta$와 모든 $z$에서 $p(z\mid x,\boldsymbol\theta)\gt0$이에요.
+성분 $3$개짜리 혼합모델과 관측 하나 $x$가 있어요. 파라미터 $\boldsymbol\theta$는 고정이고, 결합 밀도는 아래와 같아요. $\log$는 자연로그예요.
 
 $$
-\mathrm{ELBO}(q,\boldsymbol\theta)=\sum_{z}q(z)\log\frac{p(x,z\mid\boldsymbol\theta)}{q(z)}
-$$
-
-$$
-D_{\mathrm{KL}}(q,\boldsymbol\theta)=\sum_{z}q(z)\log\frac{q(z)}{p(z\mid x,\boldsymbol\theta)}
+p(x,z{=}1\mid\boldsymbol\theta)=\tfrac18
 $$
 
 $$
-Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})=\sum_{z}p(z\mid x,\boldsymbol\theta^{(t)})\log p(x,z\mid\boldsymbol\theta)
+p(x,z{=}2\mid\boldsymbol\theta)=\tfrac1{16}
+$$
+
+$$
+p(x,z{=}3\mid\boldsymbol\theta)=\tfrac1{16}
+$$
+
+세 값을 더하면 $p(x\mid\boldsymbol\theta)=\frac14$이에요. $z$에 대한 분포 $q$의 ELBO는 다음과 같이 정의해요. $q(k)=0$인 항은 합에서 빼요.
+
+$$
+\mathrm{ELBO}(q)=\sum_{k}q(k)\log\frac{p(x,z{=}k\mid\boldsymbol\theta)}{q(k)}
+$$
+
+KL 발산 $D_{\mathrm{KL}}(q)$는 $q$와 사후분포 $p(z\mid x,\boldsymbol\theta)$가 얼마나 다른지 재는 값이고 $0$ 이상이에요. 어떤 $q$에서도 아래 항등식이 성립하고, 증명 없이 써도 돼요.
+
+$$
+\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q)+D_{\mathrm{KL}}(q)
 $$
 
 #### 구할 것
 
-- (a) 곱셈 규칙 $p(x,z\mid\boldsymbol\theta)=p(z\mid x,\boldsymbol\theta)\,p(x\mid\boldsymbol\theta)$에서 출발해 $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q,\boldsymbol\theta)+D_{\mathrm{KL}}(q,\boldsymbol\theta)$를 유도해 보세요.
-- (b) $D_{\mathrm{KL}}\ge0$을 사실로 써서 $\mathrm{ELBO}(q,\boldsymbol\theta)\le\log p(x\mid\boldsymbol\theta)$를 보여 보세요. $q^{(t)}(z)=p(z\mid x,\boldsymbol\theta^{(t)})$로 고정하면 $\mathrm{ELBO}(q^{(t)},\boldsymbol\theta)=Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})-\sum_z q^{(t)}(z)\log q^{(t)}(z)$임을 보이고, $q^{(t)}$를 고정했을 때 $\boldsymbol\theta$에 대한 $Q$의 최대점과 ELBO의 최대점이 같은 이유를 설명해 보세요.
+- (a) $\log p(x\mid\boldsymbol\theta)$를 $\log2$로 나타내 보세요. $q_A=\left(\frac12,\frac14,\frac14\right)$의 $\mathrm{ELBO}$를 구하고, 항등식으로 $D_{\mathrm{KL}}(q_A)$를 구해 보세요.
+- (b) $q_B=\left(0,\frac12,\frac12\right)$의 $\mathrm{ELBO}$를 구하고, 항등식으로 $D_{\mathrm{KL}}(q_B)$를 구해 보세요. $q_A$와 $q_B$ 중 EM의 E-step이 고르는 분포를 근거 한 문장과 함께 말해 보세요.
 
 <details><summary>원문 보기</summary>
 
-중간고사의 증명형(주어진 정의에서 출발해 결론까지 유도한 뒤 설명) 형식에 맞춘 자작 문제예요. 수업 Lecture08 s12–14의 ELBO 항등식 유도, 정리노트의 "로그우도 = ELBO + KL"에 기대요.
+중간고사의 "주어진 공식을 증명 없이 써서 계산한 뒤 판정" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s12–14의 ELBO 항등식과 tight 조건, 정리노트의 "로그우도 = ELBO + KL"에 기대요.
 
 </details>
 
 #### 풀이 목표
 
-(a) 곱셈 규칙 한 줄에서 출발해 $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q,\boldsymbol\theta)+D_{\mathrm{KL}}(q,\boldsymbol\theta)$를 유도해요.
+(a) 로그우도를 $\log2$로 쓰고, $q_A=\left(\frac12,\frac14,\frac14\right)$의 ELBO를 정의로 계산한 뒤 항등식으로 KL 발산을 구해요.
 
-(b) $D_{\mathrm{KL}}\ge0$을 써서 ELBO가 로그우도 이하임을 보이고, $q$를 현재 사후분포 $q^{(t)}$로 고정하면 ELBO가 $Q$에서 상수를 뺀 것임을 보인 뒤, 두 함수의 최대점이 같은 이유를 설명해요.
+(b) $q_B=\left(0,\frac12,\frac12\right)$에서도 같은 순서로 ELBO와 KL 발산을 구하고, 두 분포 중 E-step이 고르는 쪽을 근거 한 문장과 함께 판정해요.
 
-상황으로 보면, 로그우도라는 한 덩어리를 "우리가 올릴 수 있는 부분(ELBO)"과 "짐작이 빗나간 만큼의 틈(KL)"으로 나누는 일이에요.
+상황으로 보면, 천장(로그우도)은 $q$와 상관없이 한 자리에 있고 바닥(ELBO)만 $q$에 따라 오르내려요. 천장에서 바닥을 빼면 틈(KL 발산)이에요.
 
 #### 풀이 단서
 
-기호 배역은 **고정값** $x$, **도구** $q(z)$(합이 $1$인 아무 분포), **자유 변수** $\boldsymbol\theta$예요. 아래에서는 $\sum_z q(z)f(z)$를 $\mathbb E_q[f(z)]$로 줄여 써요.
+기호 배역은 **고정값** 결합 밀도 $\frac18,\frac1{16},\frac1{16}$과 $p(x\mid\boldsymbol\theta)=\frac14$, **고르는 도구** $q$예요. 이 문제는 KL 발산의 정의를 주지 않았으니, 항등식을 옮긴 $D_{\mathrm{KL}}(q)=\log p(x\mid\boldsymbol\theta)-\mathrm{ELBO}(q)$로 구해요([로그우도 = ELBO + KL](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-elbo-identity)).
 
-쓸 사실은 두 가지예요. $z$와 무관한 값은 $q$로 평균 내도 그대로예요. 곱셈 규칙에 로그를 취한 식은 모든 $z$에서 성립하므로 평균 안에 넣을 수 있어요([로그우도 = ELBO + KL](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-elbo-identity)). (b)에서는 가중치가 $p(z\mid x,\boldsymbol\theta^{(t)})$인 평균이 $Q$의 정의와 같다는 점을 써요([E-step과 M-step이 로그우도를 올리는 이유](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-monotone)).
+판정의 기준은 KL 발산이에요. KL 발산이 $0$이면 ELBO가 로그우도에 닿고, $0$보다 크면 그만큼 틈이 남아요. E-step은 틈이 $0$인 $q$를 골라요([q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-kl-gap)).
 
 #### 첫 단계
 
-곱셈 규칙의 양변에 로그를 취해요. 모든 $z$에서 $\log p(x\mid\boldsymbol\theta)=\log p(x,z\mid\boldsymbol\theta)-\log p(z\mid x,\boldsymbol\theta)$예요.
+로그우도를 $\log2$로 써요. $\log p(x\mid\boldsymbol\theta)=\log\frac14=-2\log2$예요.
 
 #### 핵심 풀이
 
-#### (a) 항등식 유도
+#### (a) q_A의 ELBO와 KL 발산
 
-식을 짧게 쓰려고 $z$의 함수 세 개를 $J=\log p(x,z\mid\boldsymbol\theta)$, $P=\log p(z\mid x,\boldsymbol\theta)$, $g=\log q(z)$로 두고, $L=\log p(x\mid\boldsymbol\theta)$로 두어요. 첫 단계의 식은 $L=J-P$예요.
+ELBO의 로그 안에 들어가는 비 $\frac{p(x,z{=}k\mid\boldsymbol\theta)}{q_A(k)}$를 항마다 구해요.
 
-$$
-L=\mathbb E_q[L]
-$$
+| $k$ | 결합 밀도 | $q_A(k)$ | 결합 ÷ $q_A$ |
+|---|---|---|---|
+| $1$ | $\frac18$ | $\frac12$ | $\frac14$ |
+| $2$ | $\frac1{16}$ | $\frac14$ | $\frac14$ |
+| $3$ | $\frac1{16}$ | $\frac14$ | $\frac14$ |
 
-↳ $L$은 $z$와 무관, $\sum_z q(z)=1$
-
-$$
-\hphantom{L}=\mathbb E_q[J-P]
-$$
-
-↳ 모든 $z$에서 $L=J-P$
+세 항 모두 로그 안이 $\frac14$이라 $\log\frac14$을 묶어 낼 수 있어요.
 
 $$
-\hphantom{L}=\mathbb E_q[J-g]+\mathbb E_q[g-P]
-$$
-
-↳ $g$를 빼고 더함
-
-$$
-\hphantom{L}=\mathrm{ELBO}+D_{\mathrm{KL}}
-$$
-
-↳ 로그의 차 = 비의 로그
-
-마지막 줄에서 $J-g=\log\frac{p(x,z\mid\boldsymbol\theta)}{q(z)}$이고 $g-P=\log\frac{q(z)}{p(z\mid x,\boldsymbol\theta)}$라서 두 평균이 각각 $\mathrm{ELBO}(q,\boldsymbol\theta)$와 $D_{\mathrm{KL}}(q,\boldsymbol\theta)$의 정의예요.
-
-#### (b) 하한, Q와의 관계, 최대점
-
-항등식에서 ELBO를 옮기고 $D_{\mathrm{KL}}\ge0$을 써요.
-
-$$
-L-\mathrm{ELBO}(q,\boldsymbol\theta)=D_{\mathrm{KL}}(q,\boldsymbol\theta)\ge0
-$$
-
-그래서 $\mathrm{ELBO}(q,\boldsymbol\theta)\le\log p(x\mid\boldsymbol\theta)$예요. 다음으로 ELBO의 로그를 차로 쪼개고 $q=q^{(t)}$를 넣어요.
-
-빼는 항을 $H=\sum_z q^{(t)}(z)\log q^{(t)}(z)$로 두어요. 비의 로그를 로그의 차로 쪼개면 ELBO는 두 평균의 차예요.
-
-$$
-\mathrm{ELBO}(q^{(t)},\boldsymbol\theta)=\mathbb E_{q^{(t)}}[J]-H
-$$
-
-첫 평균은 가중치가 $q^{(t)}(z)=p(z\mid x,\boldsymbol\theta^{(t)})$이므로 $Q$의 정의와 같아요.
-
-$$
-\mathbb E_{q^{(t)}}[J]=Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})
+\mathrm{ELBO}(q_A)=\left(\tfrac12+\tfrac14+\tfrac14\right)\log\tfrac14=-2\log2
 $$
 
 $$
-\mathrm{ELBO}(q^{(t)},\boldsymbol\theta)=Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})-H
+D_{\mathrm{KL}}(q_A)=-2\log2-(-2\log2)=0
 $$
 
-이유: 빼는 항 $H$는 고정된 $\boldsymbol\theta^{(t)}$로만 정해지고 자유 변수 $\boldsymbol\theta$가 들어 있지 않아요. $\boldsymbol\theta$의 함수로 보면 ELBO와 $Q$는 상수만큼만 차이 나므로, 한쪽을 가장 크게 만드는 $\boldsymbol\theta$가 다른 쪽도 가장 크게 만들어요.
+#### (b) q_B와 E-step의 선택
+
+$q_B(1)=0$이라 $k=2,3$ 두 항만 남아요. 두 항 모두 로그 안의 비가 $\frac{1/16}{1/2}=\frac18$이에요.
+
+$$
+\mathrm{ELBO}(q_B)=\left(\tfrac12+\tfrac12\right)\log\tfrac18=-3\log2
+$$
+
+$$
+D_{\mathrm{KL}}(q_B)=-2\log2-(-3\log2)=\log2
+$$
+
+판정: E-step이 고르는 분포는 $q_A$예요. $D_{\mathrm{KL}}(q_A)=0$이라 ELBO가 로그우도 $-2\log2$에 닿기 때문이에요. $q_B$는 틈 $\log2$가 남아요.
 
 #### 최종 답
 
-(a) 로그를 취한 곱셈 규칙을 $q$로 평균 내고 $\sum_z q(z)\log q(z)$를 빼고 더하면 $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q,\boldsymbol\theta)+D_{\mathrm{KL}}(q,\boldsymbol\theta)$예요.
+(a) $\log p(x\mid\boldsymbol\theta)=-2\log2$, $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=0$이에요.
 
-(b) $\log p(x\mid\boldsymbol\theta)-\mathrm{ELBO}=D_{\mathrm{KL}}\ge0$이라 ELBO는 로그우도 이하예요. $q^{(t)}$를 넣으면 첫 항이 $Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})$이고, 빼는 항은 $\boldsymbol\theta$와 무관한 상수라서 $\boldsymbol\theta$에 대한 두 함수의 최대점이 같아요.
+(b) $\mathrm{ELBO}(q_B)=-3\log2$, $D_{\mathrm{KL}}(q_B)=\log2$예요. E-step은 $q_A$를 골라요. KL 발산이 $0$이라 ELBO가 로그우도에 닿기 때문이에요.
 
 #### 답 확인
 
-#### (a) 숫자로 확인
+#### (a) q_A가 사후분포인지
 
-결합 밀도가 $\left(\frac13,\frac16\right)$인 두 성분 예에서 $p(x)=\frac12$, 사후확률은 $\left(\frac23,\frac13\right)$이에요. $q=\left(\frac12,\frac12\right)$이면 ELBO는 $\frac12\log\frac23+\frac12\log\frac13\approx-0.752$, KL 발산은 $\frac12\log\frac34+\frac12\log\frac32\approx0.059$이고 합은 약 $-0.693=\log\frac12$이에요.
+결합 밀도를 $p(x\mid\boldsymbol\theta)=\frac14$로 나누면 사후확률이 $\left(\frac12,\frac14,\frac14\right)$이에요. $q_A$와 같아서 KL 발산이 $0$인 것이 맞아요.
 
-#### (b) 같은 예에서 하한 확인
+#### (b) 부호와 크기
 
-위 예에서 ELBO $-0.752$는 로그우도 $-0.693$보다 작아요. $q$를 사후확률 $\left(\frac23,\frac13\right)$로 바꾸면 로그 안이 두 항 모두 $\frac12$이라 ELBO가 $\log\frac12$로 로그우도와 같아져요.
+$D_{\mathrm{KL}}(q_B)=\log2$는 $0$ 이상이라는 조건과 맞아요. 두 ELBO를 비교하면 $-3\log2\lt-2\log2$로 $q_B$ 쪽이 더 낮아요.
 
 #### 주의할 점
 
-(b)에서 빼는 항을 $\sum_z p(z\mid x,\boldsymbol\theta)\log p(z\mid x,\boldsymbol\theta)$처럼 자유 변수 $\boldsymbol\theta$로 쓰면 상수가 아니게 되어 결론이 무너져요. $q^{(t)}$ 안의 파라미터는 고정된 $\boldsymbol\theta^{(t)}$예요. 또 이 항등식은 근사가 아니라 모든 $q$에서 정확히 성립하는 등식이에요.
+$q_B$의 ELBO에서 $q_B(1)=0$인 항을 빼지 않고 로그 안의 비를 결합 밀도만으로 쓰면 틀려요. 예를 들어 $\frac12\log\frac1{16}+\frac12\log\frac1{16}=-4\log2$로 두면 $q_B(k)$로 나누는 것을 빠뜨린 값이에요. 로그 안은 결합 밀도를 $q_B(k)=\frac12$로 나눈 $\frac18$이에요.
 
 **페이지 요약**
 
 #### 떠올릴 개념·공식
 
-$\log p(x\mid\boldsymbol\theta)=\log p(x,z\mid\boldsymbol\theta)-\log p(z\mid x,\boldsymbol\theta)$를 $q$로 평균 내고 $\log q(z)$를 빼고 더해요.
+$D_{\mathrm{KL}}(q)=\log p(x\mid\boldsymbol\theta)-\mathrm{ELBO}(q)$예요. E-step은 KL 발산이 $0$인 $q$를 골라요.
 
 #### 첫 줄
 
-곱셈 규칙의 양변에 로그를 취해요.
+$\log p(x\mid\boldsymbol\theta)=\log\frac14=-2\log2$를 써요.
 
 #### 최종 답
 
-(a) $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q,\boldsymbol\theta)+D_{\mathrm{KL}}(q,\boldsymbol\theta)$예요.
+(a) 로그우도 $-2\log2$, $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=0$이에요.
 
-(b) $D_{\mathrm{KL}}\ge0$이라 ELBO는 하한이고, $\mathrm{ELBO}(q^{(t)},\boldsymbol\theta)=Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})-\sum_z q^{(t)}(z)\log q^{(t)}(z)$에서 빼는 항이 상수라 최대점이 같아요.
+(b) $\mathrm{ELBO}(q_B)=-3\log2$, $D_{\mathrm{KL}}(q_B)=\log2$이고 E-step은 $q_A$를 골라요.
 
 #### 검산
 
-결합 밀도 $\left(\frac13,\frac16\right)$, $q=\left(\frac12,\frac12\right)$에서 $-0.752+0.059\approx-0.693$이에요.
+결합 밀도를 $\frac14$로 나눈 사후확률이 $q_A$와 같아요.
 
 #### 조건·구분
 
-$q^{(t)}$ 안의 파라미터는 고정된 $\boldsymbol\theta^{(t)}$, 최대화 변수는 $\boldsymbol\theta$예요.
+ELBO의 로그 안은 결합 밀도를 $q(k)$로 나눈 비예요.
 
 #### 출제 근거
 
-중간고사의 증명형 형식(정의에서 출발해 유도한 뒤 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12–14. 관련 정리노트: [로그우도 = ELBO + KL](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-elbo-identity)
+중간고사 형식(주어진 공식을 증명 없이 써서 계산한 뒤 판정)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12–14. 관련 정리노트: [로그우도 = ELBO + KL](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-elbo-identity)
 
 #### 용어
 
-- **ELBO(evidence lower bound)** — $\sum_z q(z)\log\frac{p(x,z\mid\boldsymbol\theta)}{q(z)}$예요. 로그우도의 하한이에요.
-- **KL 발산(KL divergence)** — $q(z)$와 사후분포 $p(z\mid x,\boldsymbol\theta)$의 차이를 재는 값이에요. $0$ 이상이에요.
-- **하한(lower bound)** — 언제나 대상 값 이하인 양이에요.
+- **ELBO(evidence lower bound)** — 분포 $q$로 만든 로그우도의 하한이에요. 로그우도보다 클 수 없어요.
+- **KL 발산(KL divergence)** — $q$와 사후분포가 얼마나 다른지 재는 값이에요. $0$ 이상이고 두 분포가 같을 때만 $0$이에요.
+- **E-step** — $q$를 현재 파라미터의 사후분포로 정해 ELBO를 로그우도에 붙이는 단계예요.
 
 ---
 
 <a id="p5"></a>
 
-### P5. EM 한 바퀴에서 부등식 사슬 확인하기
+### P5. EM 한 바퀴에서 로그우도가 커지는지 확인하기
 
 자작 p5 · [원 문제 보기](../%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1125_EM_ELBO-%EB%AC%B8%EC%A0%9C.pdf#page=5)
 
 #### 주어진 조건
 
-성분 $2$개짜리 혼합모델과 관측 하나 $x$가 있어요. 성분 밀도는 $\phi_1=1$, $\phi_2=\frac12$로 고정이고 파라미터는 혼합비 $\boldsymbol\pi=(\pi_1,\pi_2)$뿐이에요. 현재 혼합비는 $\boldsymbol\pi^{(t)}=\left(\frac13,\frac23\right)$이에요. $\log$는 자연로그예요.
+성분 $2$개짜리 혼합모델과 관측 하나 $x$가 있어요. 성분 밀도는 $\phi_1=1$, $\phi_2=\frac12$로 고정이고 파라미터는 혼합비 $\boldsymbol\pi=(\pi_1,\pi_2)$뿐이에요. $\log$는 자연로그예요. 현재 혼합비, 관측 우도, ELBO는 아래와 같아요.
+
+$$
+\boldsymbol\pi^{(t)}=\left(\tfrac13,\tfrac23\right)
+$$
 
 $$
 p(x\mid\boldsymbol\pi)=\pi_1\phi_1+\pi_2\phi_2
@@ -712,24 +633,34 @@ $$
 \mathrm{ELBO}(q,\boldsymbol\pi)=\sum_{k=1}^{2}q(k)\log\frac{\pi_k\phi_k}{q(k)}
 $$
 
-E-step은 $q^{(t)}(k)=p(z{=}k\mid x,\boldsymbol\pi^{(t)})$로 두어요. 이 문제의 M-step 결과는 $\pi_k^{(t+1)}=q^{(t)}(k)$이고, 유도 없이 써도 돼요.
+E-step은 현재 혼합비의 사후확률을 $q^{(t)}$로 두어요. 이 문제의 M-step 결과는 그 아래 식이고, 유도 없이 써도 돼요.
+
+$$
+q^{(t)}(k)=p(z{=}k\mid x,\boldsymbol\pi^{(t)})
+$$
+
+$$
+\pi_k^{(t+1)}=q^{(t)}(k)
+$$
+
+로그우도와 ELBO의 값은 $\log\frac23$처럼 로그 하나로 써요. $\frac12\log\frac12=\log\frac{1}{\sqrt2}$이고 $\frac{1}{\sqrt2}\approx0.71$이에요. 로그 안의 수가 크면 로그 값도 커요.
 
 #### 구할 것
 
-- (a) $q^{(t)}$를 구하고, $\log p(x\mid\boldsymbol\pi^{(t)})$와 $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})$를 $\log2$와 $\log3$으로 나타내 두 값이 같은지 확인해 보세요.
-- (b) $\boldsymbol\pi^{(t+1)}$, $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})$, $\log p(x\mid\boldsymbol\pi^{(t+1)})$를 구해 보세요. $\log p(x\mid\boldsymbol\pi^{(t)})$와 방금 구한 ELBO, 로그우도 두 값을 작은 것부터 늘어놓고, 두 부등호가 각각 성립하는 근거를 말해 보세요.
+- (a) $q^{(t)}$와 $\log p(x\mid\boldsymbol\pi^{(t)})$를 구해 보세요. $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})$를 계산해 $\log p(x\mid\boldsymbol\pi^{(t)})$와 같은지 확인해 보세요.
+- (b) $\boldsymbol\pi^{(t+1)}$을 써서 $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})$과 $\log p(x\mid\boldsymbol\pi^{(t+1)})$을 구해 보세요. 이 두 값과 (a)의 $\log p(x\mid\boldsymbol\pi^{(t)})$를 작은 것부터 늘어놓고, EM 한 바퀴 뒤에 로그우도가 커졌는지 말해 보세요.
 
 <details><summary>원문 보기</summary>
 
-중간고사의 "앞 결과를 이어 쓰는 계산 뒤 판정·설명" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s12의 단조 증가 사슬, 정리노트의 "E-step과 M-step이 로그우도를 올리는 이유"에 기대요.
+중간고사의 난이도 3 문항 형식(앞 결과를 이어 쓰는 계산 뒤 판정)에 맞춘 자작 문제예요. 수업 Lecture08 s12의 단조 증가 사슬, 정리노트의 "E-step과 M-step이 로그우도를 올리는 이유"에 기대요.
 
 </details>
 
 #### 풀이 목표
 
-(a) 현재 혼합비 $\left(\frac13,\frac23\right)$로 사후분포 $q^{(t)}$를 구하고, 로그우도와 ELBO가 같은 값인지 확인해요.
+(a) 현재 혼합비 $\left(\frac13,\frac23\right)$로 사후분포 $q^{(t)}$와 로그우도를 구하고, ELBO가 로그우도와 같은 값인지 확인해요.
 
-(b) M-step으로 새 혼합비를 정한 뒤 ELBO와 로그우도를 다시 구하고, 출발 로그우도와 함께 세 값을 크기순으로 놓아 두 부등호의 근거를 말해요.
+(b) 새 혼합비로 ELBO와 로그우도를 다시 구하고, 출발 로그우도와 함께 세 값을 크기순으로 놓아 로그우도가 커졌는지 판정해요.
 
 상황으로 보면, 바닥을 천장에 딱 붙이고(E-step), 바닥을 밀어 올리면(M-step), 천장은 바닥보다 아래일 수 없으니 함께 올라가요.
 
@@ -737,7 +668,7 @@ E-step은 $q^{(t)}(k)=p(z{=}k\mid x,\boldsymbol\pi^{(t)})$로 두어요. 이 문
 
 기호 배역은 **고정값** $\phi_1=1$, $\phi_2=\frac12$, **바뀌는 값** 혼합비 $\boldsymbol\pi^{(t)}\to\boldsymbol\pi^{(t+1)}$예요. $q^{(t)}$는 E-step에서 한 번 정한 뒤 (b)에서도 그대로 써요.
 
-확인할 사슬은 $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요([E-step과 M-step이 로그우도를 올리는 이유](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-monotone)). 로그 값의 크기 비교는 로그를 벗겨 안의 수를 비교하면 돼요.
+확인할 사슬은 $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요([E-step과 M-step이 로그우도를 올리는 이유](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-monotone)). 로그 값의 크기는 로그 안의 수로 비교하면 돼요.
 
 #### 첫 단계
 
@@ -747,49 +678,43 @@ E-step은 $q^{(t)}(k)=p(z{=}k\mid x,\boldsymbol\pi^{(t)})$로 두어요. 이 문
 
 #### (a) E-step과 틈 없는 하한
 
-두 결합 밀도의 합은 $p(x\mid\boldsymbol\pi^{(t)})=\frac23$이고, 두 값이 같아서 $q^{(t)}=\left(\frac12,\frac12\right)$이에요.
-
-$$
-\log p(x\mid\boldsymbol\pi^{(t)})=\log\tfrac23=\log2-\log3
-$$
+두 결합 밀도의 합은 $p(x\mid\boldsymbol\pi^{(t)})=\frac23$이고, 두 값이 같아서 $q^{(t)}=\left(\frac12,\frac12\right)$이에요. 로그우도는 $\log\frac23$이에요.
 
 ELBO는 두 항의 로그 안이 모두 $\frac{1/3}{1/2}=\frac23$이에요.
 
 $$
-\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})=\left(\tfrac12+\tfrac12\right)\log\tfrac23=\log2-\log3
+\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})=\left(\tfrac12+\tfrac12\right)\log\tfrac23=\log\tfrac23
 $$
 
 두 값이 같아요. $q^{(t)}$가 사후분포라서 틈이 없어요.
 
 #### (b) M-step과 세 값의 순서
 
-M-step 결과는 $\boldsymbol\pi^{(t+1)}=q^{(t)}=\left(\frac12,\frac12\right)$이에요. 새 결합 밀도는 $\frac12\cdot1=\frac12$, $\frac12\cdot\frac12=\frac14$이에요.
+M-step 결과는 $\boldsymbol\pi^{(t+1)}=q^{(t)}=\left(\frac12,\frac12\right)$이에요. 새 결합 밀도는 $\frac12\cdot1=\frac12$, $\frac12\cdot\frac12=\frac14$이에요. ELBO에서는 $q^{(t)}$를 그대로 두고 혼합비만 바꿔요.
 
 $$
-\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})=\tfrac12\log\frac{1/2}{1/2}+\tfrac12\log\frac{1/4}{1/2}=-\tfrac12\log2
+\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})=\tfrac12\log\frac{1/2}{1/2}+\tfrac12\log\frac{1/4}{1/2}=\tfrac12\log\tfrac12
 $$
 
+첫 항은 $\log1=0$이에요. 조건의 $\frac12\log\frac12=\log\frac{1}{\sqrt2}$로 로그 하나로 써요. 새 로그우도는 새 결합 밀도의 합에 로그를 씌워요.
+
 $$
-\log p(x\mid\boldsymbol\pi^{(t+1)})=\log\left(\tfrac12+\tfrac14\right)=\log3-2\log2
+\log p(x\mid\boldsymbol\pi^{(t+1)})=\log\left(\tfrac12+\tfrac14\right)=\log\tfrac34
 $$
 
-세 값을 로그 안의 수로 바꿔 비교해요.
+| 값 | 로그 하나로 | 로그 안의 수 |
+|---|---|---|
+| 출발 로그우도 | $\log\frac23$ | $\frac23\approx0.67$ |
+| M-step 뒤 ELBO | $\log\frac{1}{\sqrt2}$ | $\frac{1}{\sqrt2}\approx0.71$ |
+| 새 로그우도 | $\log\frac34$ | $\frac34=0.75$ |
 
-| 값 | 정확한 식 | 로그 안 | 제곱 | 근삿값 |
-|---|---|---|---|---|
-| 출발 로그우도 | $\log2-\log3$ | $\frac23$ | $\frac49$ | $-0.405$ |
-| M-step 뒤 ELBO | $-\frac12\log2$ | $\frac{1}{\sqrt2}$ | $\frac12$ | $-0.347$ |
-| 새 로그우도 | $\log3-2\log2$ | $\frac34$ | $\frac9{16}$ | $-0.288$ |
-
-$\frac49\lt\frac12$은 $8\lt9$, $\frac12\lt\frac9{16}$도 $8\lt9$라서 위에서 아래로 커져요.
-
-근거: 첫 부등호는 M-step이에요. (a)에서 출발 로그우도가 $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})$와 같았고, M-step은 같은 $q^{(t)}$에서 ELBO를 가장 크게 만드는 혼합비를 골랐어요. 둘째 부등호는 KL 발산이 $0$ 이상이라는 사실이에요. 어떤 $q$에서도 ELBO는 로그우도 이하이므로 새 혼합비에서도 성립해요.
+로그 안의 수가 위에서 아래로 커지므로 로그 값도 같은 순서예요. 판정: 로그우도는 $\log\frac23$에서 $\log\frac34$로 커졌어요.
 
 #### 최종 답
 
-(a) $q^{(t)}=\left(\frac12,\frac12\right)$이고 $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})=\log2-\log3$이에요.
+(a) $q^{(t)}=\left(\frac12,\frac12\right)$이고 $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})=\log\frac23$이에요.
 
-(b) $\boldsymbol\pi^{(t+1)}=\left(\frac12,\frac12\right)$, $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})=-\frac12\log2$, $\log p(x\mid\boldsymbol\pi^{(t+1)})=\log3-2\log2$예요. 순서는 $\log2-\log3\lt-\frac12\log2\lt\log3-2\log2$이고, 첫 부등호는 M-step의 ELBO 최대화, 둘째 부등호는 $D_{\mathrm{KL}}\ge0$에서 나와요.
+(b) $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})=\log\frac{1}{\sqrt2}$, $\log p(x\mid\boldsymbol\pi^{(t+1)})=\log\frac34$예요. 순서는 $\log\frac23\lt\log\frac{1}{\sqrt2}\lt\log\frac34$이고, 로그우도는 커졌어요.
 
 #### 답 확인
 
@@ -797,9 +722,9 @@ $\frac49\lt\frac12$은 $8\lt9$, $\frac12\lt\frac9{16}$도 $8\lt9$라서 위에�
 
 $\frac{1/3}{2/3}=\frac12$이 두 성분 모두에서 나오고 합이 $1$이에요.
 
-#### (b) 새 틈의 크기
+#### (b) 사슬과 비교
 
-새 혼합비에서 사후분포는 $\left(\frac{1/2}{3/4},\frac{1/4}{3/4}\right)=\left(\frac23,\frac13\right)$이에요. $q^{(t)}=\left(\frac12,\frac12\right)$과의 KL 발산은 $\frac12\log\frac34+\frac12\log\frac32=\frac12\log\frac98\approx0.059$이고, 둘째 간격 $-0.288-(-0.347)=0.059$와 같아요.
+가운데 값이 출발 로그우도보다 큰 것은 M-step이 같은 $q^{(t)}$에서 ELBO를 키웠기 때문이고, 새 로그우도보다 작은 것은 ELBO가 하한이기 때문이에요. 구한 순서 $0.67\lt0.71\lt0.75$가 풀이 단서의 사슬과 같은 방향이에요.
 
 #### 주의할 점
 
@@ -817,13 +742,13 @@ $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\l
 
 #### 최종 답
 
-(a) $q^{(t)}=\left(\frac12,\frac12\right)$, 두 값 모두 $\log2-\log3$이에요.
+(a) $q^{(t)}=\left(\frac12,\frac12\right)$, 로그우도와 ELBO 모두 $\log\frac23$이에요.
 
-(b) $\boldsymbol\pi^{(t+1)}=\left(\frac12,\frac12\right)$, $-\frac12\log2$, $\log3-2\log2$이고, 첫 부등호는 M-step, 둘째는 $D_{\mathrm{KL}}\ge0$이에요.
+(b) $\log\frac{1}{\sqrt2}$, $\log\frac34$이고 $\log\frac23\lt\log\frac{1}{\sqrt2}\lt\log\frac34$라서 로그우도가 커졌어요.
 
 #### 검산
 
-제곱하면 $\frac49\lt\frac12\lt\frac9{16}$이에요.
+로그 안의 수가 $0.67\lt0.71\lt0.75$예요.
 
 #### 조건·구분
 
@@ -831,7 +756,7 @@ $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\l
 
 #### 출제 근거
 
-중간고사 형식(앞 결과를 이어 쓰는 계산 뒤 판정·설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12. 관련 정리노트: [E-step과 M-step이 로그우도를 올리는 이유](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-monotone)
+중간고사의 난이도 3 문항 형식(앞 결과를 이어 쓰는 계산 뒤 판정)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12. 관련 정리노트: [E-step과 M-step이 로그우도를 올리는 이유](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s2-monotone)
 
 #### 용어
 
@@ -843,144 +768,119 @@ $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\l
 
 <a id="p6"></a>
 
-### P6. 분산을 줄이면 책임도가 굳는 과정 보이기
+### P6. 분산을 줄일 때 책임도가 굳는 과정 계산하기
 
 자작 p6 · [원 문제 보기](../%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1125_EM_ELBO-%EB%AC%B8%EC%A0%9C.pdf#page=6)
 
 #### 주어진 조건
 
-$1$차원에서 성분 $2$개짜리 GMM을 생각해요. 평균은 $\mu_1=0$, $\mu_2=2$이고 두 성분의 분산은 같은 값 $\sigma^2$이에요. 혼합비는 $\pi_1=\pi_2=\frac12$이에요. $c$는 양의 상수이고 $\ln$은 자연로그예요.
+$1$차원에서 성분 $2$개짜리 GMM을 생각해요. 평균은 $\mu_1=0$, $\mu_2=2$이고 두 성분의 분산은 같은 값 $\sigma^2$이에요. 혼합비는 $\pi_1=\pi_2=\frac12$이에요. $\ln$은 자연로그예요.
+
+관측 $x$가 성분 $1$에서 나왔을 사후확률인 책임도 $r_1(x)$는 이 조건에서 아래 식으로 정리돼요. 이 식은 증명 없이 써도 돼요.
 
 $$
-\mathcal N(x\mid\mu,\sigma^2)=\frac{1}{c\,\sigma}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
-$$
-
-$$
-r_1(x)=\frac{\pi_1\,\mathcal N(x\mid\mu_1,\sigma^2)}{\pi_1\,\mathcal N(x\mid\mu_1,\sigma^2)+\pi_2\,\mathcal N(x\mid\mu_2,\sigma^2)}
+r_1(x)=\frac{1}{1+e^{(2x-2)/\sigma^2}}
 $$
 
 #### 구할 것
 
-- (a) $r_1(x)=\dfrac{1}{1+e^{(2x-2)/\sigma^2}}$임을 보여 보세요.
-- (b) 관측 $x=1-\frac12\ln3$에서 $\sigma^2=1$일 때와 $\sigma^2=\frac12$일 때의 $r_1(x)$를 구해 보세요. 같은 관측에서 $\sigma^2\to0$일 때 $r_1(x)$의 극한을 구하고, 이 극한에서 E-step이 어떤 배정 규칙이 되는지 설명해 보세요.
+- (a) 관측 $x=1-\frac12\ln3$에서 $2x-2$를 구하고, $\sigma^2=1$일 때와 $\sigma^2=\frac12$일 때의 $r_1(x)$를 구해 보세요.
+- (b) 같은 관측에서 $\sigma^2\to0$일 때 $r_1(x)$의 극한을 구해 보세요. 이 극한에서 E-step이 어떤 배정 규칙이 되는지 한 문장으로 설명해 보세요.
 
 <details><summary>원문 보기</summary>
 
-중간고사의 "가우시안 지수 정리, 앞 결과로 계산한 뒤 설명" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s17의 K-means 특수 경우($\sigma^2\to0$), 정리노트의 "분산을 0으로 보내면 K-means가 돼요"에 기대요.
+중간고사의 "주어진 공식에 수치를 넣어 계산한 뒤 한 문장 설명" 형식에 맞춘 자작 문제예요. 수업 Lecture08 s17의 K-means 특수 경우($\sigma^2\to0$), 정리노트의 "분산을 0으로 보내면 K-means가 돼요"에 기대요.
 
 </details>
 
 #### 풀이 목표
 
-(a) 평균이 $0$, $2$이고 분산이 같은 두 가우시안에서 책임도 $r_1(x)$를 지수함수 하나가 든 식으로 정리해요.
+(a) 관측 $x=1-\frac12\ln3$에서 지수의 분자 $2x-2$를 구하고, 분산이 $1$일 때와 $\frac12$일 때의 책임도 $r_1(x)$를 주어진 식으로 계산해요.
 
-(b) 관측 $x=1-\frac12\ln3$에서 분산을 $1$, $\frac12$로 줄일 때의 책임도를 구하고, 분산이 $0$으로 갈 때의 극한과 그때 E-step이 어떤 배정 규칙이 되는지 설명해요.
+(b) 같은 관측에서 분산이 $0$으로 갈 때의 극한을 구하고, 그때 E-step이 어떤 배정 규칙이 되는지 한 문장으로 말해요.
 
 상황으로 보면, 두 모둠 사이에 선 아이를 처음에는 두 모둠에 나눠 세다가, 기준을 엄격하게 할수록 더 가까운 모둠에 통째로 넣게 돼요.
 
 #### 풀이 단서
 
-기호 배역은 **고정값** $\mu_1=0$, $\mu_2=2$, $\pi_1=\pi_2=\frac12$, **바꾸는 값** $\sigma^2$예요. 두 성분의 혼합비와 앞 상수 $\frac{1}{c\sigma}$가 같아서 책임도의 분자·분모에서 약분돼요.
+기호 배역은 **고정값** 관측 $x$와 $2x-2$, **바꾸는 값** $\sigma^2$예요. 주어진 식에서 $\sigma^2$은 지수를 나누는 자리에만 있어서, $2x-2$를 한 번 구해 두면 분산마다 지수만 바꾸면 돼요.
 
-남은 지수항끼리의 비는 분자·분모를 한쪽 지수항으로 나누면 지수의 차로 정리돼요([분산을 0으로 보내면 K-means가 돼요](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s3-kmeans)). (b)의 $\ln3$은 지수가 $3$의 거듭제곱으로 떨어지게 하려는 단서예요.
+관측의 $\ln3$은 지수항이 $3$의 거듭제곱으로 떨어지게 하려는 단서예요. $e^{-\ln3}=\frac13$이에요. 극한의 방향은 $2x-2$의 부호가 정해요. 음수면 지수항이 $0$으로 가서 $r_1\to1$, 양수면 지수항이 커져서 $r_1\to0$이에요([분산을 0으로 보내면 K-means가 돼요](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s3-kmeans)).
 
 #### 첫 단계
 
-공통 인수 $\frac12\cdot\frac{1}{c\sigma}$를 약분해요. 분자에는 $e^{-x^2/(2\sigma^2)}$, 분모에는 $e^{-x^2/(2\sigma^2)}+e^{-(x-2)^2/(2\sigma^2)}$이 남아요.
+관측을 넣어 지수의 분자를 구해요. $2x-2=2\left(1-\frac12\ln3\right)-2=-\ln3$이에요.
 
 #### 핵심 풀이
 
-#### (a) 책임도 식
+#### (a) 두 분산에서의 책임도
 
-식을 짧게 쓰려고 $a=e^{-x^2/(2\sigma^2)}$, $b=e^{-(x-2)^2/(2\sigma^2)}$으로 두어요.
-
-$$
-r_1(x)=\frac{a}{a+b}
-$$
-
-↳ 혼합비와 앞 상수 약분
-
-$$
-\hphantom{r_1(x)}=\frac{1}{1+b/a}
-$$
-
-↳ 분자·분모를 $a$로 나눔
-
-$$
-\hphantom{r_1(x)}=\frac{1}{1+e^{(4x-4)/(2\sigma^2)}}
-$$
-
-↳ $x^2-(x-2)^2=4x-4$
-
-$$
-\hphantom{r_1(x)}=\frac{1}{1+e^{(2x-2)/\sigma^2}}
-$$
-
-↳ 지수 약분
-
-셋째 줄에서 $b/a$의 지수는 $\frac{-(x-2)^2+x^2}{2\sigma^2}$이에요.
-
-#### (b) 수치, 극한, 배정 규칙
-
-$x=1-\frac12\ln3$이면 $2x-2=-\ln3$이에요. 지수항은 $e^{-\ln3/\sigma^2}$이에요.
+지수는 $\frac{-\ln3}{\sigma^2}$이에요. $\sigma^2=1$을 대표로 넣으면 지수항이 $e^{-\ln3}=\frac13$이고 $r_1(x)=\frac{1}{1+1/3}=\frac34$이에요.
 
 | $\sigma^2$ | 지수 | 지수항 | $r_1(x)$ |
 |---|---|---|---|
 | $1$ | $-\ln3$ | $\frac13$ | $\frac{1}{1+1/3}=\frac34$ |
 | $\frac12$ | $-2\ln3$ | $\frac19$ | $\frac{1}{1+1/9}=\frac9{10}$ |
-| $\to0$ | $\to-\infty$ | $\to0$ | $\to1$ |
 
-$-\ln3$이 음수라서 $\sigma^2$을 줄일수록 지수가 $-\infty$로 가고 지수항이 $0$으로 가요. 그래서 극한은 $1$이에요.
+분산을 절반으로 줄이면 지수가 두 배가 되어 지수항이 $\frac13$의 제곱 $\frac19$이 돼요.
 
-설명: 이 관측은 $x\lt1$이라 $\mu_1=0$에 더 가까워요. 분산을 줄일수록 더 가까운 평균의 책임도가 $1$로, 다른 성분의 책임도가 $0$으로 굳어요. 극한에서 E-step은 관측을 가장 가까운 평균의 성분 하나에 통째로 넣는 하드 배정(hard assignment)이 되고, 이것이 K-means의 배정 단계예요.
+#### (b) 극한과 배정 규칙
+
+$-\ln3$이 음수라서 $\sigma^2\to0$이면 지수 $\frac{-\ln3}{\sigma^2}$이 $-\infty$로 가고 지수항이 $0$으로 가요.
+
+$$
+\lim_{\sigma^2\to0}r_1(x)=\frac{1}{1+0}=1
+$$
+
+설명: 극한에서 E-step은 관측을 가장 가까운 평균의 성분 하나에 통째로 넣는 하드 배정(hard assignment)이 되고, 이것이 K-means의 배정 단계예요. 이 관측은 $x\lt1$이라 $\mu_1=0$에 더 가까워서 성분 $1$에 들어가요.
 
 #### 최종 답
 
-(a) 혼합비와 앞 상수를 약분하고 분자·분모를 $e^{-x^2/(2\sigma^2)}$으로 나누면 지수에 $\frac{4x-4}{2\sigma^2}=\frac{2x-2}{\sigma^2}$이 남아 $r_1(x)=\dfrac{1}{1+e^{(2x-2)/\sigma^2}}$이에요.
+(a) $2x-2=-\ln3$이고, $\sigma^2=1$이면 $r_1=\frac34$, $\sigma^2=\frac12$이면 $r_1=\frac9{10}$이에요.
 
-(b) $\sigma^2=1$이면 $r_1=\frac34$, $\sigma^2=\frac12$이면 $r_1=\frac9{10}$, 극한은 $1$이에요. 극한에서 E-step은 가장 가까운 평균에 통째로 넣는 하드 배정이 되어 K-means의 배정 단계와 같아요.
+(b) 극한은 $1$이에요. 극한에서 E-step은 가장 가까운 평균의 성분에 통째로 넣는 하드 배정이 되어 K-means의 배정 단계와 같아요.
 
 #### 답 확인
 
-#### (a) 한가운데 대입
+#### (a) 한가운데와 비교
 
-$x=1$은 두 평균의 한가운데라 책임도가 $\frac12$이어야 해요. 식에 넣으면 $\frac{1}{1+e^{0}}=\frac12$로 맞고, $\sigma^2$이 무엇이든 그대로예요.
+$x=1$은 두 평균의 한가운데라 식에 넣으면 $\frac{1}{1+e^{0}}=\frac12$이에요. 이 관측은 $x\approx0.45$로 $1$보다 작아 $\mu_1$ 쪽이니 책임도가 $\frac12$보다 커야 하고, $\frac34$과 $\frac9{10}$ 모두 그래요.
 
 #### (b) 방향 확인
 
-$x=1-\frac12\ln3\approx0.451$은 $1$보다 작아 $\mu_1$ 쪽이에요. $\frac34\lt\frac9{10}\lt1$로 분산을 줄일수록 책임도가 커져요.
+$\frac34\lt\frac9{10}\lt1$로 분산을 줄일수록 책임도가 극한값 $1$ 쪽으로 커져요.
 
 #### 주의할 점
 
-지수의 부호를 거꾸로 써서 $e^{(2-2x)/\sigma^2}$으로 두면 $\sigma^2=1$에서 $r_1=\frac{1}{1+3}=\frac14$이 되고 극한이 $0$이 돼요. 그러면 더 먼 평균에 배정하는 결과가 나와서 방향이 틀렸음을 알 수 있어요. 또 두 성분의 분산이 다르면 앞 상수가 약분되지 않아 이 식을 쓸 수 없어요.
+$\sigma^2=\frac12$일 때 지수를 $\frac12$배로 줄이면 틀려요. 그러면 지수항이 $e^{-\frac12\ln3}=\frac{1}{\sqrt3}$이 되어 책임도가 $\frac34$보다 작아지고, 분산을 줄일수록 책임도가 굳는 방향과 반대가 돼요. $\sigma^2$은 지수를 나누는 수라서 $\frac12$로 나누면 지수가 두 배예요.
 
 **페이지 요약**
 
 #### 떠올릴 개념·공식
 
-분산과 혼합비가 같으면 공통 인수가 약분되고, 책임도는 지수의 차 하나로 정해져요.
+$r_1(x)=\dfrac{1}{1+e^{(2x-2)/\sigma^2}}$에서 $\sigma^2$은 지수를 나눠요. $2x-2$의 부호가 극한의 방향을 정해요.
 
 #### 첫 줄
 
-$\frac12\cdot\frac{1}{c\sigma}$를 약분해 지수항만 남겨요.
+$2x-2=-\ln3$을 구해요.
 
 #### 최종 답
 
-(a) $r_1(x)=\dfrac{1}{1+e^{(2x-2)/\sigma^2}}$이에요.
+(a) $2x-2=-\ln3$, $r_1=\frac34$($\sigma^2=1$), $r_1=\frac9{10}$($\sigma^2=\frac12$)이에요.
 
-(b) $\frac34$, $\frac9{10}$, 극한 $1$이고, 극한에서 E-step은 가장 가까운 평균에 넣는 하드 배정이에요.
+(b) 극한 $1$이고, 극한에서 E-step은 가장 가까운 평균에 넣는 하드 배정이에요.
 
 #### 검산
 
-$x=1$에서 $r_1=\frac12$이에요.
+$x=1$에서 $r_1=\frac12$이고, 이 관측은 $x\lt1$이라 $\frac12$보다 커요.
 
 #### 조건·구분
 
-두 성분의 분산이 같아야 앞 상수가 약분돼요.
+분산을 $\frac12$로 나누면 지수가 두 배예요.
 
 #### 출제 근거
 
-중간고사 형식(가우시안 지수 정리, 앞 결과로 계산한 뒤 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s17. 관련 정리노트: [분산을 0으로 보내면 K-means가 돼요](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s3-kmeans)
+중간고사 형식(주어진 공식에 수치를 넣어 계산한 뒤 한 문장 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s17. 관련 정리노트: [분산을 0으로 보내면 K-means가 돼요](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1125_EM_ELBO.html#s3-kmeans)
 
 #### 용어
 
@@ -1013,7 +913,7 @@ $$
 #### 구할 것
 
 - (a) 하드 배정으로 네 관측의 $(r_{n1},r_{n2})$를 정하고 새 평균 $\mu_1^{\text{new}}$, $\mu_2^{\text{new}}$를 구해 보세요.
-- (b) 표의 소프트 책임도로 새 평균 $\mu_1^{\text{new}}$, $\mu_2^{\text{new}}$를 구해 보세요. 소프트 배정의 $\mu_1^{\text{new}}$가 하드 배정의 값보다 큰 이유를 설명해 보세요.
+- (b) 표의 소프트 책임도로 새 평균 $\mu_1^{\text{new}}$, $\mu_2^{\text{new}}$를 구해 보세요. 소프트 배정의 $\mu_1^{\text{new}}$가 하드 배정의 값보다 큰 이유를 한 문장으로 설명해 보세요.
 
 | $n$ | $x_n$ | 소프트 $r_{n1}$ |
 |---|---|---|

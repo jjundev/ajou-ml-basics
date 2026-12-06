@@ -1,78 +1,71 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 평균이 $0$, $2$이고 분산이 같은 두 가우시안에서 책임도 $r_1(x)$를 지수함수 하나가 든 식으로 정리해요.</p>
-  <p>(b) 관측 $x=1-\frac12\ln3$에서 분산을 $1$, $\frac12$로 줄일 때의 책임도를 구하고, 분산이 $0$으로 갈 때의 극한과 그때 E-step이 어떤 배정 규칙이 되는지 설명해요.</p>
+  <p>(a) 관측 $x=1-\frac12\ln3$에서 지수의 분자 $2x-2$를 구하고, 분산이 $1$일 때와 $\frac12$일 때의 책임도 $r_1(x)$를 주어진 식으로 계산해요.</p>
+  <p>(b) 같은 관측에서 분산이 $0$으로 갈 때의 극한을 구하고, 그때 E-step이 어떤 배정 규칙이 되는지 한 문장으로 말해요.</p>
   <p>상황으로 보면, 두 모둠 사이에 선 아이를 처음에는 두 모둠에 나눠 세다가, 기준을 엄격하게 할수록 더 가까운 모둠에 통째로 넣게 돼요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $\mu_1=0$, $\mu_2=2$, $\pi_1=\pi_2=\frac12$, <b>바꾸는 값</b> $\sigma^2$예요. 두 성분의 혼합비와 앞 상수 $\frac{1}{c\sigma}$가 같아서 책임도의 분자·분모에서 약분돼요.</p>
-  <p>남은 지수항끼리의 비는 분자·분모를 한쪽 지수항으로 나누면 지수의 차로 정리돼요(<a href="정리노트_1125_EM_ELBO.html#s3-kmeans">분산을 0으로 보내면 K-means가 돼요</a>). (b)의 $\ln3$은 지수가 $3$의 거듭제곱으로 떨어지게 하려는 단서예요.</p>
+  <p>기호 배역은 <b>고정값</b> 관측 $x$와 $2x-2$, <b>바꾸는 값</b> $\sigma^2$예요. 주어진 식에서 $\sigma^2$은 지수를 나누는 자리에만 있어서, $2x-2$를 한 번 구해 두면 분산마다 지수만 바꾸면 돼요.</p>
+  <p>관측의 $\ln3$은 지수항이 $3$의 거듭제곱으로 떨어지게 하려는 단서예요. $e^{-\ln3}=\frac13$이에요. 극한의 방향은 $2x-2$의 부호가 정해요. 음수면 지수항이 $0$으로 가서 $r_1\to1$, 양수면 지수항이 커져서 $r_1\to0$이에요(<a href="정리노트_1125_EM_ELBO.html#s3-kmeans">분산을 0으로 보내면 K-means가 돼요</a>).</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>공통 인수 $\frac12\cdot\frac{1}{c\sigma}$를 약분해요. 분자에는 $e^{-x^2/(2\sigma^2)}$, 분모에는 $e^{-x^2/(2\sigma^2)}+e^{-(x-2)^2/(2\sigma^2)}$이 남아요.</p>
+  <p>관측을 넣어 지수의 분자를 구해요. $2x-2=2\left(1-\frac12\ln3\right)-2=-\ln3$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 책임도 식</h4>
-    <p>식을 짧게 쓰려고 $a=e^{-x^2/(2\sigma^2)}$, $b=e^{-(x-2)^2/(2\sigma^2)}$으로 두어요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$r_1(x)=\frac{a}{a+b}$$</div><div class="deriv-why"><p>혼합비와 앞 상수 약분</p></div></li>
-      <li><div class="deriv-eq">$$\hphantom{r_1(x)}=\frac{1}{1+b/a}$$</div><div class="deriv-why"><p>분자·분모를 $a$로 나눔</p></div></li>
-      <li><div class="deriv-eq">$$\hphantom{r_1(x)}=\frac{1}{1+e^{(4x-4)/(2\sigma^2)}}$$</div><div class="deriv-why"><p>$x^2-(x-2)^2=4x-4$</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{r_1(x)}=\frac{1}{1+e^{(2x-2)/\sigma^2}}$$</div><div class="deriv-why"><p>지수 약분</p></div></li>
-    </ol></div>
-    <p>셋째 줄에서 $b/a$의 지수는 $\frac{-(x-2)^2+x^2}{2\sigma^2}$이에요.</p>
-  </div>
-  <div data-subpart="b">
-    <h4>(b) 수치, 극한, 배정 규칙</h4>
-    <p>$x=1-\frac12\ln3$이면 $2x-2=-\ln3$이에요. 지수항은 $e^{-\ln3/\sigma^2}$이에요.</p>
+    <h4>(a) 두 분산에서의 책임도</h4>
+    <p>지수는 $\frac{-\ln3}{\sigma^2}$이에요. $\sigma^2=1$을 대표로 넣으면 지수항이 $e^{-\ln3}=\frac13$이고 $r_1(x)=\frac{1}{1+1/3}=\frac34$이에요.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">$\sigma^2$</th> <th scope="col">지수</th> <th scope="col">지수항</th> <th scope="col">$r_1(x)$</th></tr></thead>
         <tbody>
           <tr><th scope="row">$1$</th> <td>$-\ln3$</td> <td>$\frac13$</td> <td>$\frac{1}{1+1/3}=\frac34$</td></tr>
           <tr><th scope="row">$\frac12$</th> <td>$-2\ln3$</td> <td>$\frac19$</td> <td>$\frac{1}{1+1/9}=\frac9{10}$</td></tr>
-          <tr><th scope="row">$\to0$</th> <td>$\to-\infty$</td> <td>$\to0$</td> <td>$\to1$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>$-\ln3$이 음수라서 $\sigma^2$을 줄일수록 지수가 $-\infty$로 가고 지수항이 $0$으로 가요. 그래서 극한은 $1$이에요.</p>
-    <p>설명: 이 관측은 $x\lt1$이라 $\mu_1=0$에 더 가까워요. 분산을 줄일수록 더 가까운 평균의 책임도가 $1$로, 다른 성분의 책임도가 $0$으로 굳어요. 극한에서 E-step은 관측을 가장 가까운 평균의 성분 하나에 통째로 넣는 하드 배정(hard assignment)이 되고, 이것이 K-means의 배정 단계예요.</p>
+    <p>분산을 절반으로 줄이면 지수가 두 배가 되어 지수항이 $\frac13$의 제곱 $\frac19$이 돼요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 극한과 배정 규칙</h4>
+    <p>$-\ln3$이 음수라서 $\sigma^2\to0$이면 지수 $\frac{-\ln3}{\sigma^2}$이 $-\infty$로 가고 지수항이 $0$으로 가요.</p>
+    $$\lim_{\sigma^2\to0}r_1(x)=\frac{1}{1+0}=1$$
+    <p>설명: 극한에서 E-step은 관측을 가장 가까운 평균의 성분 하나에 통째로 넣는 하드 배정(hard assignment)이 되고, 이것이 K-means의 배정 단계예요. 이 관측은 $x\lt1$이라 $\mu_1=0$에 더 가까워서 성분 $1$에 들어가요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 혼합비와 앞 상수를 약분하고 분자·분모를 $e^{-x^2/(2\sigma^2)}$으로 나누면 지수에 $\frac{4x-4}{2\sigma^2}=\frac{2x-2}{\sigma^2}$이 남아 $r_1(x)=\dfrac{1}{1+e^{(2x-2)/\sigma^2}}$이에요.</p>
-    <p>(b) $\sigma^2=1$이면 $r_1=\frac34$, $\sigma^2=\frac12$이면 $r_1=\frac9{10}$, 극한은 $1$이에요. 극한에서 E-step은 가장 가까운 평균에 통째로 넣는 하드 배정이 되어 K-means의 배정 단계와 같아요.</p>
+    <p>(a) $2x-2=-\ln3$이고, $\sigma^2=1$이면 $r_1=\frac34$, $\sigma^2=\frac12$이면 $r_1=\frac9{10}$이에요.</p>
+    <p>(b) 극한은 $1$이에요. 극한에서 E-step은 가장 가까운 평균의 성분에 통째로 넣는 하드 배정이 되어 K-means의 배정 단계와 같아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 한가운데 대입</h4>
-    <p>$x=1$은 두 평균의 한가운데라 책임도가 $\frac12$이어야 해요. 식에 넣으면 $\frac{1}{1+e^{0}}=\frac12$로 맞고, $\sigma^2$이 무엇이든 그대로예요.</p>
+    <h4>(a) 한가운데와 비교</h4>
+    <p>$x=1$은 두 평균의 한가운데라 식에 넣으면 $\frac{1}{1+e^{0}}=\frac12$이에요. 이 관측은 $x\approx0.45$로 $1$보다 작아 $\mu_1$ 쪽이니 책임도가 $\frac12$보다 커야 하고, $\frac34$과 $\frac9{10}$ 모두 그래요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 방향 확인</h4>
-    <p>$x=1-\frac12\ln3\approx0.451$은 $1$보다 작아 $\mu_1$ 쪽이에요. $\frac34\lt\frac9{10}\lt1$로 분산을 줄일수록 책임도가 커져요.</p>
+    <p>$\frac34\lt\frac9{10}\lt1$로 분산을 줄일수록 책임도가 극한값 $1$ 쪽으로 커져요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>지수의 부호를 거꾸로 써서 $e^{(2-2x)/\sigma^2}$으로 두면 $\sigma^2=1$에서 $r_1=\frac{1}{1+3}=\frac14$이 되고 극한이 $0$이 돼요. 그러면 더 먼 평균에 배정하는 결과가 나와서 방향이 틀렸음을 알 수 있어요. 또 두 성분의 분산이 다르면 앞 상수가 약분되지 않아 이 식을 쓸 수 없어요.</p>
+  <p>$\sigma^2=\frac12$일 때 지수를 $\frac12$배로 줄이면 틀려요. 그러면 지수항이 $e^{-\frac12\ln3}=\frac{1}{\sqrt3}$이 되어 책임도가 $\frac34$보다 작아지고, 분산을 줄일수록 책임도가 굳는 방향과 반대가 돼요. $\sigma^2$은 지수를 나누는 수라서 $\frac12$로 나누면 지수가 두 배예요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>분산과 혼합비가 같으면 공통 인수가 약분되고, 책임도는 지수의 차 하나로 정해져요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\frac12\cdot\frac{1}{c\sigma}$를 약분해 지수항만 남겨요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $r_1(x)=\dfrac{1}{1+e^{(2x-2)/\sigma^2}}$이에요.</p><p>(b) $\frac34$, $\frac9{10}$, 극한 $1$이고, 극한에서 E-step은 가장 가까운 평균에 넣는 하드 배정이에요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$x=1$에서 $r_1=\frac12$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>두 성분의 분산이 같아야 앞 상수가 약분돼요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$r_1(x)=\dfrac{1}{1+e^{(2x-2)/\sigma^2}}$에서 $\sigma^2$은 지수를 나눠요. $2x-2$의 부호가 극한의 방향을 정해요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$2x-2=-\ln3$을 구해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $2x-2=-\ln3$, $r_1=\frac34$($\sigma^2=1$), $r_1=\frac9{10}$($\sigma^2=\frac12$)이에요.</p><p>(b) 극한 $1$이고, 극한에서 E-step은 가장 가까운 평균에 넣는 하드 배정이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$x=1$에서 $r_1=\frac12$이고, 이 관측은 $x\lt1$이라 $\frac12$보다 커요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>분산을 $\frac12$로 나누면 지수가 두 배예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(가우시안 지수 정리, 앞 결과로 계산한 뒤 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s17. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s3-kmeans">분산을 0으로 보내면 K-means가 돼요</a></p>
+  <p>중간고사 형식(주어진 공식에 수치를 넣어 계산한 뒤 한 문장 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s17. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s3-kmeans">분산을 0으로 보내면 K-means가 돼요</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>

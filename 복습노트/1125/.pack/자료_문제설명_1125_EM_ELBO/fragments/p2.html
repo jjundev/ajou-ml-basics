@@ -1,65 +1,59 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) GMM의 $Q$를 혼합비만 든 묶음과 평균만 든 묶음으로 쪼개고, $Q$를 $\mu_k$로 미분한 식을 구해요.</p>
-  <p>(b) 그 미분을 $0$으로 놓아 평균 갱신식을 유도하고, 표의 세 관측과 책임도로 $\mu_1$, $\mu_2$를 계산하고, $\mu_1$을 구할 때 $\mu_2$와 혼합비가 필요 없는 이유를 설명해요.</p>
-  <p>상황으로 보면, 긴 덧셈식에서 "내 이름이 적힌 항"만 골라내는 일이에요. $\mu_1$이 적힌 항만 남기면 나머지는 미분할 때 사라져요.</p>
+  <p>(a) 표의 책임도를 열로 더해 $N_1$, $N_2$를 구하고, $J(\mu_1)$에 표의 값을 넣어 $\mu_1$의 식으로 쓴 뒤 미분해요.</p>
+  <p>(b) 그 도함수를 $0$으로 놓아 $\mu_1$을 구하고, 주어진 갱신식으로 $\mu_2$를 구하고, $\mu_1$을 구할 때 $\mu_2$가 필요 없었던 이유를 한 문장으로 말해요.</p>
+  <p>상황으로 보면, 긴 덧셈식에서 "내 이름이 적힌 항"만 골라내는 일이에요. $\mu_1$이 적힌 항만 모은 것이 $J(\mu_1)$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $x_n$, $r_{nk}$, $N_k$, <b>미지수</b> $\pi_k$, $\mu_k$예요. 책임도는 E-step에서 이미 계산한 수라서 미분할 때 상수로 취급해요.</p>
-  <p>도구는 두 가지예요. 곱의 로그는 로그의 합으로 쪼개지고, 합 안에서 $n$과 무관한 인수는 합 밖으로 나와요(<a href="정리노트_1125_EM_ELBO.html#s1-gmm-q">GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요</a>). 밀도의 로그는 $\log\mathcal N(x_n\mid\mu_k,1)=-\log c-\frac{(x_n-\mu_k)^2}{2}$예요.</p>
+  <p>기호 배역은 <b>고정값</b> $x_n$, $r_{nk}$, <b>미지수</b> $\mu_1$, $\mu_2$예요. 책임도는 E-step에서 이미 계산한 수라서 미분할 때 상수로 취급해요.</p>
+  <p>$Q$에서는 성분에 대한 합이 로그 바깥에 있어서 $\mu_1$이 든 항과 $\mu_2$가 든 항이 서로 다른 덧셈 항이에요(<a href="정리노트_1125_EM_ELBO.html#s1-gmm-q">GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요</a>). 미분에 쓰는 사실은 하나예요. $-\frac12(x_n-\mu_1)^2$을 $\mu_1$로 미분하면 $x_n-\mu_1$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>로그 안의 곱을 쪼개요. $\log\bigl(\pi_k\,\mathcal N(x_n\mid\mu_k,1)\bigr)=\log\pi_k+\log\mathcal N(x_n\mid\mu_k,1)$이에요.</p>
+  <p>책임도를 열로 더해요. $N_1=1+\frac12+0=\frac32$, $N_2=0+\frac12+1=\frac32$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) Q의 분리와 미분</h4>
-    <p>쪼갠 로그를 넣고 두 합으로 나눠요. 아래에서 $\mathcal N_{nk}$는 $\mathcal N(x_n\mid\mu_k,1)$을 줄여 쓴 표기이고, $B=\sum_{n}\sum_{k}r_{nk}\log\mathcal N_{nk}$는 평균만 든 묶음이에요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$Q=\sum_{n}\sum_{k}r_{nk}\log\pi_k+B$$</div><div class="deriv-why"><p>곱의 로그 = 로그의 합</p></div></li>
-      <li><div class="deriv-eq">$$\hphantom{Q}=\sum_{k}\log\pi_k\sum_{n}r_{nk}+B$$</div><div class="deriv-why"><p>$\log\pi_k$는 $n$과 무관</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{Q}=\sum_{k}N_k\log\pi_k+B$$</div><div class="deriv-why"><p>$\sum_n r_{nk}=N_k$</p></div></li>
-    </ol></div>
-    <p>$\mu_k$가 들어 있는 항은 둘째 묶음에서 성분 $k$의 항뿐이에요. 그 항은 $r_{nk}\left[-\log c-\frac{(x_n-\mu_k)^2}{2}\right]$이고, $\mu_k$로 미분하면 $r_{nk}(x_n-\mu_k)$예요.</p>
-    $$\frac{\partial Q}{\partial\mu_k}=\sum_{n=1}^{N}r_{nk}(x_n-\mu_k)$$
-  </div>
-  <div data-subpart="b">
-    <h4>(b) 갱신식, 수치, 이유</h4>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\sum_{n}r_{nk}(x_n-\mu_k)=0$$</div><div class="deriv-why"><p>미분을 $0$으로 놓음</p></div></li>
-      <li><div class="deriv-eq">$$\sum_{n}r_{nk}x_n=\mu_kN_k$$</div><div class="deriv-why"><p>$\mu_k$는 $n$과 무관, $\sum_n r_{nk}=N_k$</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\mu_k=\frac{1}{N_k}\sum_{n}r_{nk}x_n$$</div><div class="deriv-why"><p>$N_k\gt0$으로 나눔</p></div></li>
-    </ol></div>
-    <p>한 번 더 미분하면 $-N_k\lt0$이라 이 점이 최댓점이에요. 표의 값을 넣어요.</p>
+    <h4>(a) J에 수치 넣고 미분</h4>
+    <p>$J(\mu_1)$의 세 항에 표의 값을 넣어요. $r_{31}=0$이라 $x_3=4$의 항은 사라져요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">성분</th> <th scope="col">$N_k$</th> <th scope="col">$\sum_n r_{nk}x_n$</th> <th scope="col">$\mu_k$</th></tr></thead>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$r_{n1}$</th> <th scope="col">$(x_n-\mu_1)^2$</th> <th scope="col">미분한 항 $r_{n1}(x_n-\mu_1)$</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$k=1$</th> <td>$1+\frac12+0=\frac32$</td> <td>$0+\frac12+0=\frac12$</td> <td>$\frac13$</td></tr>
-          <tr><th scope="row">$k=2$</th> <td>$0+\frac12+1=\frac32$</td> <td>$0+\frac12+4=\frac92$</td> <td>$3$</td></tr>
+          <tr><th scope="row">$1$</th> <td>$1$</td> <td>$(0-\mu_1)^2$</td> <td>$-\mu_1$</td></tr>
+          <tr><th scope="row">$2$</th> <td>$\frac12$</td> <td>$(1-\mu_1)^2$</td> <td>$\frac12(1-\mu_1)$</td></tr>
+          <tr><th scope="row">$3$</th> <td>$0$</td> <td>$(4-\mu_1)^2$</td> <td>$0$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>이유: $Q$에서는 성분에 대한 합이 로그 바깥에 있어서 $\mu_1$이 든 항, $\mu_2$가 든 항, $\pi_k$가 든 항이 서로 다른 덧셈 항이에요. $\mu_1$로 미분하면 다른 항은 모두 $0$이 되고, 책임도는 이미 정해진 상수라서 $\mu_1$의 식에 $\mu_2$와 혼합비가 나타나지 않아요.</p>
+    $$J(\mu_1)=-\tfrac12\left[\mu_1^2+\tfrac12(1-\mu_1)^2\right]$$
+    <p>표의 마지막 열을 더하면 도함수예요.</p>
+    $$\frac{dJ}{d\mu_1}=-\mu_1+\tfrac12(1-\mu_1)=\tfrac12-\tfrac32\mu_1$$
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 두 평균과 이유</h4>
+    <p>도함수를 $0$으로 놓으면 $\frac12=\frac32\mu_1$이라 $\mu_1=\frac13$이에요. 한 번 더 미분하면 $-\frac32\lt0$이라 이 점이 최댓점이에요.</p>
+    <p>$\mu_2$는 갱신식에 성분 $2$의 책임도를 넣어요.</p>
+    $$\mu_2=\frac{0\cdot0+\frac12\cdot1+1\cdot4}{3/2}=\frac{9/2}{3/2}=3$$
+    <p>이유: $\mu_1$이 든 항을 모은 $J(\mu_1)$에는 $\mu_2$가 없고 책임도는 이미 정해진 상수라서, $\mu_2$를 몰라도 $\mu_1$을 구할 수 있어요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 곱의 로그를 쪼개고 $\sum_n r_{nk}=N_k$로 묶으면 주어진 식이 돼요. $\dfrac{\partial Q}{\partial\mu_k}=\sum_n r_{nk}(x_n-\mu_k)$예요.</p>
-    <p>(b) $\mu_k=\dfrac{1}{N_k}\sum_n r_{nk}x_n$이고 $\mu_1=\frac13$, $\mu_2=3$이에요. 합이 로그 바깥에 있어 $\mu_1$이 든 항이 다른 파라미터의 항과 분리되고, 책임도가 상수이기 때문이에요.</p>
+    <p>(a) $N_1=N_2=\frac32$, $J(\mu_1)=-\frac12\left[\mu_1^2+\frac12(1-\mu_1)^2\right]$, $\dfrac{dJ}{d\mu_1}=\frac12-\frac32\mu_1$이에요.</p>
+    <p>(b) $\mu_1=\frac13$, $\mu_2=3$이에요. $\mu_1$이 든 항에는 $\mu_2$가 없고 책임도가 상수이기 때문에 $\mu_2$의 값이 필요 없어요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 작은 경우로 확인</h4>
-    <p>표의 값에서 첫 묶음은 $\frac32\log\pi_1+\frac32\log\pi_2$예요. 원래 식에서 $\log\pi_1$의 계수를 직접 모아도 $1+\frac12+0=\frac32$로 같아요.</p>
+    <h4>(a) 계수와 유효 관측 수</h4>
+    <p>도함수에서 $\mu_1$의 계수 $-\frac32$는 $-N_1$과 같아요. 책임도의 합 $1+\frac12$이 그대로 계수가 된 것이라 맞아요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 미분에 대입</h4>
-    <p>$\mu_1=\frac13$을 넣으면 $1\cdot\left(0-\frac13\right)+\frac12\left(1-\frac13\right)+0=-\frac13+\frac13=0$이에요. $\mu_2=3$을 넣으면 $\frac12(1-3)+1\cdot(4-3)=-1+1=0$이에요.</p>
+    <h4>(b) 갱신식과 비교</h4>
+    <p>갱신식으로 $\mu_1$을 구해도 $\frac{1\cdot0+\frac12\cdot1+0\cdot4}{3/2}=\frac{1/2}{3/2}=\frac13$로 같아요. $\mu_2=3$은 $x_2=1$과 $x_3=4$ 사이에서 책임도가 큰 $4$ 쪽에 있어요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
@@ -67,15 +61,15 @@
   <p>평균을 구할 때 관측 수 $N=3$으로 나누면 틀려요. $\mu_1=\frac{1/2}{3}=\frac16$이 아니라 유효 관측 수 $N_1=\frac32$로 나눈 $\frac13$이에요. 책임도가 $0$인 $x_3=4$는 $\mu_1$에 전혀 들어가지 않아요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$Q=\sum_kN_k\log\pi_k+\sum_{n}\sum_{k}r_{nk}\log\mathcal N(x_n\mid\mu_k,1)$로 쪼개져요. 책임도는 상수예요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\log(\pi_k\,\mathcal N)=\log\pi_k+\log\mathcal N$으로 쪼개요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\dfrac{\partial Q}{\partial\mu_k}=\sum_n r_{nk}(x_n-\mu_k)$예요.</p><p>(b) $\mu_k=\dfrac{1}{N_k}\sum_n r_{nk}x_n$, $\mu_1=\frac13$, $\mu_2=3$이고, 합이 로그 바깥에 있어 항이 분리돼요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\mu_1=\frac13$에서 $-\frac13+\frac13=0$, $\mu_2=3$에서 $-1+1=0$이에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$Q$에서 $\mu_1$이 든 항은 $J(\mu_1)=-\frac12\sum_n r_{n1}(x_n-\mu_1)^2$뿐이에요. 책임도는 상수예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$N_1=1+\frac12+0=\frac32$, $N_2=0+\frac12+1=\frac32$을 구해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $N_1=N_2=\frac32$, $\dfrac{dJ}{d\mu_1}=\frac12-\frac32\mu_1$이에요.</p><p>(b) $\mu_1=\frac13$, $\mu_2=3$이고, $J(\mu_1)$에 $\mu_2$가 없어서 따로 구할 수 있어요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>갱신식으로도 $\mu_1=\frac{1/2}{3/2}=\frac13$이에요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>나누는 수는 $N$이 아니라 $N_k$예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(목적식을 미분해 추정량 구하기, 유도 뒤 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s10–11. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s1-gmm-q">GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요</a></p>
+  <p>중간고사 형식(목적식에 수치를 넣고 미분해 추정량 구하기)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s10–11. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s1-gmm-q">GMM의 Q에서 책임도가 나오고 갱신식이 분리돼요</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>

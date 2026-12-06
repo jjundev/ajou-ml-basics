@@ -1,83 +1,84 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 곱셈 규칙 한 줄에서 출발해 $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q,\boldsymbol\theta)+D_{\mathrm{KL}}(q,\boldsymbol\theta)$를 유도해요.</p>
-  <p>(b) $D_{\mathrm{KL}}\ge0$을 써서 ELBO가 로그우도 이하임을 보이고, $q$를 현재 사후분포 $q^{(t)}$로 고정하면 ELBO가 $Q$에서 상수를 뺀 것임을 보인 뒤, 두 함수의 최대점이 같은 이유를 설명해요.</p>
-  <p>상황으로 보면, 로그우도라는 한 덩어리를 "우리가 올릴 수 있는 부분(ELBO)"과 "짐작이 빗나간 만큼의 틈(KL)"으로 나누는 일이에요.</p>
+  <p>(a) 로그우도를 $\log2$로 쓰고, $q_A=\left(\frac12,\frac14,\frac14\right)$의 ELBO를 정의로 계산한 뒤 항등식으로 KL 발산을 구해요.</p>
+  <p>(b) $q_B=\left(0,\frac12,\frac12\right)$에서도 같은 순서로 ELBO와 KL 발산을 구하고, 두 분포 중 E-step이 고르는 쪽을 근거 한 문장과 함께 판정해요.</p>
+  <p>상황으로 보면, 천장(로그우도)은 $q$와 상관없이 한 자리에 있고 바닥(ELBO)만 $q$에 따라 오르내려요. 천장에서 바닥을 빼면 틈(KL 발산)이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $x$, <b>도구</b> $q(z)$(합이 $1$인 아무 분포), <b>자유 변수</b> $\boldsymbol\theta$예요. 아래에서는 $\sum_z q(z)f(z)$를 $\mathbb E_q[f(z)]$로 줄여 써요.</p>
-  <p>쓸 사실은 두 가지예요. $z$와 무관한 값은 $q$로 평균 내도 그대로예요. 곱셈 규칙에 로그를 취한 식은 모든 $z$에서 성립하므로 평균 안에 넣을 수 있어요(<a href="정리노트_1125_EM_ELBO.html#s2-elbo-identity">로그우도 = ELBO + KL</a>). (b)에서는 가중치가 $p(z\mid x,\boldsymbol\theta^{(t)})$인 평균이 $Q$의 정의와 같다는 점을 써요(<a href="정리노트_1125_EM_ELBO.html#s2-monotone">E-step과 M-step이 로그우도를 올리는 이유</a>).</p>
+  <p>기호 배역은 <b>고정값</b> 결합 밀도 $\frac18,\frac1{16},\frac1{16}$과 $p(x\mid\boldsymbol\theta)=\frac14$, <b>고르는 도구</b> $q$예요. 이 문제는 KL 발산의 정의를 주지 않았으니, 항등식을 옮긴 $D_{\mathrm{KL}}(q)=\log p(x\mid\boldsymbol\theta)-\mathrm{ELBO}(q)$로 구해요(<a href="정리노트_1125_EM_ELBO.html#s2-elbo-identity">로그우도 = ELBO + KL</a>).</p>
+  <p>판정의 기준은 KL 발산이에요. KL 발산이 $0$이면 ELBO가 로그우도에 닿고, $0$보다 크면 그만큼 틈이 남아요. E-step은 틈이 $0$인 $q$를 골라요(<a href="정리노트_1125_EM_ELBO.html#s2-kl-gap">q를 바꾸면 ELBO와 KL이 어떻게 나뉘나요?</a>).</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>곱셈 규칙의 양변에 로그를 취해요. 모든 $z$에서 $\log p(x\mid\boldsymbol\theta)=\log p(x,z\mid\boldsymbol\theta)-\log p(z\mid x,\boldsymbol\theta)$예요.</p>
+  <p>로그우도를 $\log2$로 써요. $\log p(x\mid\boldsymbol\theta)=\log\frac14=-2\log2$예요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 항등식 유도</h4>
-    <p>식을 짧게 쓰려고 $z$의 함수 세 개를 $J=\log p(x,z\mid\boldsymbol\theta)$, $P=\log p(z\mid x,\boldsymbol\theta)$, $g=\log q(z)$로 두고, $L=\log p(x\mid\boldsymbol\theta)$로 두어요. 첫 단계의 식은 $L=J-P$예요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$L=\mathbb E_q[L]$$</div><div class="deriv-why"><p>$L$은 $z$와 무관, $\sum_z q(z)=1$</p></div></li>
-      <li><div class="deriv-eq">$$\hphantom{L}=\mathbb E_q[J-P]$$</div><div class="deriv-why"><p>모든 $z$에서 $L=J-P$</p></div></li>
-      <li><div class="deriv-eq">$$\hphantom{L}=\mathbb E_q[J-g]+\mathbb E_q[g-P]$$</div><div class="deriv-why"><p>$g$를 빼고 더함</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{L}=\mathrm{ELBO}+D_{\mathrm{KL}}$$</div><div class="deriv-why"><p>로그의 차 = 비의 로그</p></div></li>
-    </ol></div>
-    <p>마지막 줄에서 $J-g=\log\frac{p(x,z\mid\boldsymbol\theta)}{q(z)}$이고 $g-P=\log\frac{q(z)}{p(z\mid x,\boldsymbol\theta)}$라서 두 평균이 각각 $\mathrm{ELBO}(q,\boldsymbol\theta)$와 $D_{\mathrm{KL}}(q,\boldsymbol\theta)$의 정의예요.</p>
+    <h4>(a) q_A의 ELBO와 KL 발산</h4>
+    <p>ELBO의 로그 안에 들어가는 비 $\frac{p(x,z{=}k\mid\boldsymbol\theta)}{q_A(k)}$를 항마다 구해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">$k$</th> <th scope="col">결합 밀도</th> <th scope="col">$q_A(k)$</th> <th scope="col">결합 ÷ $q_A$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$1$</th> <td>$\frac18$</td> <td>$\frac12$</td> <td>$\frac14$</td></tr>
+          <tr><th scope="row">$2$</th> <td>$\frac1{16}$</td> <td>$\frac14$</td> <td>$\frac14$</td></tr>
+          <tr><th scope="row">$3$</th> <td>$\frac1{16}$</td> <td>$\frac14$</td> <td>$\frac14$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>세 항 모두 로그 안이 $\frac14$이라 $\log\frac14$을 묶어 낼 수 있어요.</p>
+    $$\mathrm{ELBO}(q_A)=\left(\tfrac12+\tfrac14+\tfrac14\right)\log\tfrac14=-2\log2$$
+    $$D_{\mathrm{KL}}(q_A)=-2\log2-(-2\log2)=0$$
   </div>
   <div data-subpart="b">
-    <h4>(b) 하한, Q와의 관계, 최대점</h4>
-    <p>항등식에서 ELBO를 옮기고 $D_{\mathrm{KL}}\ge0$을 써요.</p>
-    $$L-\mathrm{ELBO}(q,\boldsymbol\theta)=D_{\mathrm{KL}}(q,\boldsymbol\theta)\ge0$$
-    <p>그래서 $\mathrm{ELBO}(q,\boldsymbol\theta)\le\log p(x\mid\boldsymbol\theta)$예요. 다음으로 ELBO의 로그를 차로 쪼개고 $q=q^{(t)}$를 넣어요.</p>
-    <p>빼는 항을 $H=\sum_z q^{(t)}(z)\log q^{(t)}(z)$로 두어요. 비의 로그를 로그의 차로 쪼개면 ELBO는 두 평균의 차예요.</p>
-    $$\mathrm{ELBO}(q^{(t)},\boldsymbol\theta)=\mathbb E_{q^{(t)}}[J]-H$$
-    <p>첫 평균은 가중치가 $q^{(t)}(z)=p(z\mid x,\boldsymbol\theta^{(t)})$이므로 $Q$의 정의와 같아요.</p>
-    $$\mathbb E_{q^{(t)}}[J]=Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})$$
-    $$\mathrm{ELBO}(q^{(t)},\boldsymbol\theta)=Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})-H$$
-    <p>이유: 빼는 항 $H$는 고정된 $\boldsymbol\theta^{(t)}$로만 정해지고 자유 변수 $\boldsymbol\theta$가 들어 있지 않아요. $\boldsymbol\theta$의 함수로 보면 ELBO와 $Q$는 상수만큼만 차이 나므로, 한쪽을 가장 크게 만드는 $\boldsymbol\theta$가 다른 쪽도 가장 크게 만들어요.</p>
+    <h4>(b) q_B와 E-step의 선택</h4>
+    <p>$q_B(1)=0$이라 $k=2,3$ 두 항만 남아요. 두 항 모두 로그 안의 비가 $\frac{1/16}{1/2}=\frac18$이에요.</p>
+    $$\mathrm{ELBO}(q_B)=\left(\tfrac12+\tfrac12\right)\log\tfrac18=-3\log2$$
+    $$D_{\mathrm{KL}}(q_B)=-2\log2-(-3\log2)=\log2$$
+    <p>판정: E-step이 고르는 분포는 $q_A$예요. $D_{\mathrm{KL}}(q_A)=0$이라 ELBO가 로그우도 $-2\log2$에 닿기 때문이에요. $q_B$는 틈 $\log2$가 남아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 로그를 취한 곱셈 규칙을 $q$로 평균 내고 $\sum_z q(z)\log q(z)$를 빼고 더하면 $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q,\boldsymbol\theta)+D_{\mathrm{KL}}(q,\boldsymbol\theta)$예요.</p>
-    <p>(b) $\log p(x\mid\boldsymbol\theta)-\mathrm{ELBO}=D_{\mathrm{KL}}\ge0$이라 ELBO는 로그우도 이하예요. $q^{(t)}$를 넣으면 첫 항이 $Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})$이고, 빼는 항은 $\boldsymbol\theta$와 무관한 상수라서 $\boldsymbol\theta$에 대한 두 함수의 최대점이 같아요.</p>
+    <p>(a) $\log p(x\mid\boldsymbol\theta)=-2\log2$, $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=0$이에요.</p>
+    <p>(b) $\mathrm{ELBO}(q_B)=-3\log2$, $D_{\mathrm{KL}}(q_B)=\log2$예요. E-step은 $q_A$를 골라요. KL 발산이 $0$이라 ELBO가 로그우도에 닿기 때문이에요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 숫자로 확인</h4>
-    <p>결합 밀도가 $\left(\frac13,\frac16\right)$인 두 성분 예에서 $p(x)=\frac12$, 사후확률은 $\left(\frac23,\frac13\right)$이에요. $q=\left(\frac12,\frac12\right)$이면 ELBO는 $\frac12\log\frac23+\frac12\log\frac13\approx-0.752$, KL 발산은 $\frac12\log\frac34+\frac12\log\frac32\approx0.059$이고 합은 약 $-0.693=\log\frac12$이에요.</p>
+    <h4>(a) q_A가 사후분포인지</h4>
+    <p>결합 밀도를 $p(x\mid\boldsymbol\theta)=\frac14$로 나누면 사후확률이 $\left(\frac12,\frac14,\frac14\right)$이에요. $q_A$와 같아서 KL 발산이 $0$인 것이 맞아요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 같은 예에서 하한 확인</h4>
-    <p>위 예에서 ELBO $-0.752$는 로그우도 $-0.693$보다 작아요. $q$를 사후확률 $\left(\frac23,\frac13\right)$로 바꾸면 로그 안이 두 항 모두 $\frac12$이라 ELBO가 $\log\frac12$로 로그우도와 같아져요.</p>
+    <h4>(b) 부호와 크기</h4>
+    <p>$D_{\mathrm{KL}}(q_B)=\log2$는 $0$ 이상이라는 조건과 맞아요. 두 ELBO를 비교하면 $-3\log2\lt-2\log2$로 $q_B$ 쪽이 더 낮아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>(b)에서 빼는 항을 $\sum_z p(z\mid x,\boldsymbol\theta)\log p(z\mid x,\boldsymbol\theta)$처럼 자유 변수 $\boldsymbol\theta$로 쓰면 상수가 아니게 되어 결론이 무너져요. $q^{(t)}$ 안의 파라미터는 고정된 $\boldsymbol\theta^{(t)}$예요. 또 이 항등식은 근사가 아니라 모든 $q$에서 정확히 성립하는 등식이에요.</p>
+  <p>$q_B$의 ELBO에서 $q_B(1)=0$인 항을 빼지 않고 로그 안의 비를 결합 밀도만으로 쓰면 틀려요. 예를 들어 $\frac12\log\frac1{16}+\frac12\log\frac1{16}=-4\log2$로 두면 $q_B(k)$로 나누는 것을 빠뜨린 값이에요. 로그 안은 결합 밀도를 $q_B(k)=\frac12$로 나눈 $\frac18$이에요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\log p(x\mid\boldsymbol\theta)=\log p(x,z\mid\boldsymbol\theta)-\log p(z\mid x,\boldsymbol\theta)$를 $q$로 평균 내고 $\log q(z)$를 빼고 더해요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>곱셈 규칙의 양변에 로그를 취해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\log p(x\mid\boldsymbol\theta)=\mathrm{ELBO}(q,\boldsymbol\theta)+D_{\mathrm{KL}}(q,\boldsymbol\theta)$예요.</p><p>(b) $D_{\mathrm{KL}}\ge0$이라 ELBO는 하한이고, $\mathrm{ELBO}(q^{(t)},\boldsymbol\theta)=Q(\boldsymbol\theta\mid\boldsymbol\theta^{(t)})-\sum_z q^{(t)}(z)\log q^{(t)}(z)$에서 빼는 항이 상수라 최대점이 같아요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>결합 밀도 $\left(\frac13,\frac16\right)$, $q=\left(\frac12,\frac12\right)$에서 $-0.752+0.059\approx-0.693$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$q^{(t)}$ 안의 파라미터는 고정된 $\boldsymbol\theta^{(t)}$, 최대화 변수는 $\boldsymbol\theta$예요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$D_{\mathrm{KL}}(q)=\log p(x\mid\boldsymbol\theta)-\mathrm{ELBO}(q)$예요. E-step은 KL 발산이 $0$인 $q$를 골라요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\log p(x\mid\boldsymbol\theta)=\log\frac14=-2\log2$를 써요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 로그우도 $-2\log2$, $\mathrm{ELBO}(q_A)=-2\log2$, $D_{\mathrm{KL}}(q_A)=0$이에요.</p><p>(b) $\mathrm{ELBO}(q_B)=-3\log2$, $D_{\mathrm{KL}}(q_B)=\log2$이고 E-step은 $q_A$를 골라요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>결합 밀도를 $\frac14$로 나눈 사후확률이 $q_A$와 같아요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>ELBO의 로그 안은 결합 밀도를 $q(k)$로 나눈 비예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사의 증명형 형식(정의에서 출발해 유도한 뒤 설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12–14. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s2-elbo-identity">로그우도 = ELBO + KL</a></p>
+  <p>중간고사 형식(주어진 공식을 증명 없이 써서 계산한 뒤 판정)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12–14. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s2-elbo-identity">로그우도 = ELBO + KL</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
     <dt>ELBO(evidence lower bound)</dt>
-    <dd>$\sum_z q(z)\log\frac{p(x,z\mid\boldsymbol\theta)}{q(z)}$예요. 로그우도의 하한이에요.</dd>
+    <dd>분포 $q$로 만든 로그우도의 하한이에요. 로그우도보다 클 수 없어요.</dd>
     <dt>KL 발산(KL divergence)</dt>
-    <dd>$q(z)$와 사후분포 $p(z\mid x,\boldsymbol\theta)$의 차이를 재는 값이에요. $0$ 이상이에요.</dd>
-    <dt>하한(lower bound)</dt>
-    <dd>언제나 대상 값 이하인 양이에요.</dd>
+    <dd>$q$와 사후분포가 얼마나 다른지 재는 값이에요. $0$ 이상이고 두 분포가 같을 때만 $0$이에요.</dd>
+    <dt>E-step</dt>
+    <dd>$q$를 현재 파라미터의 사후분포로 정해 ELBO를 로그우도에 붙이는 단계예요.</dd>
   </dl>
 </section>
