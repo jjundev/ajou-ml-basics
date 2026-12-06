@@ -1,0 +1,84 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 성분 번호를 모를 때 관측마다 주변 밀도 $p(x_n\mid\boldsymbol\theta)$를 구하고, 관측 로그우도 $\log p(\mathbf X\mid\boldsymbol\theta)$를 $\log2$의 배수로 써요. (b) 성분 번호가 $\mathbf z=(1,2,2)$로 주어졌을 때 완전 데이터 로그우도를 $\log2$, $\log3$으로 쓰고, 혼합비 부분과 성분 밀도 부분으로 나눈 뒤, 이 값이 (a)보다 클 수 없는 이유를 설명해요.</p>
+  <p>상황으로 보면, (a)는 "어느 성분이든 좋으니 이 점이 나올 가능성"이고 (b)는 "정확히 이 성분에서 이 점이 나올 가능성"이에요. 뒤쪽이 더 구체적인 사건이라 가능성이 더 클 수 없어요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>성분을 모르면 관측마다 두 결합 밀도를 <b>더한 뒤</b> 로그를 취하고, 성분을 알면 $z_n$이 가리키는 결합 밀도 <b>하나</b>에 로그를 취해요(<a href="정리노트_1118_Latent_Variable_EM.html#s2-complete-data">성분을 아는 순간 로그 안의 합이 왜 사라지나요?</a>).</p>
+  $$\log p(\mathbf X\mid\boldsymbol\theta)=\sum_n\log\Big(\sum_k\pi_k\phi_{nk}\Big),\qquad \log p(\mathbf X,\mathbf z\mid\boldsymbol\theta)=\sum_n\log\big(\pi_{z_n}\phi_{n,z_n}\big)$$
+  <p>$\mathbf z=(1,2,2)$는 표에서 읽을 칸을 정해 줘요. $x_1$은 첫째 열, $x_2$와 $x_3$은 둘째 열이에요. 관측이 독립이라 관측별 값을 곱한 뒤 로그를 한 번 취하면 계산이 짧아요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>첫 관측의 주변 밀도부터 계산해요. $p(x_1\mid\boldsymbol\theta)=\pi_1\phi_{11}+\pi_2\phi_{12}=\frac14\cdot1+\frac34\cdot\frac13$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 주변 밀도와 관측 로그우도</h4>
+    <p>첫 관측은 $\frac14+\frac14=\frac12$이에요. 세 관측을 표로 정리해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">관측</th> <th scope="col">$\pi_1\phi_{n1}$</th> <th scope="col">$\pi_2\phi_{n2}$</th> <th scope="col">$p(x_n\mid\boldsymbol\theta)$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$x_1$</th> <td>$\frac14$</td> <td>$\frac14$</td> <td>$\frac12$</td></tr>
+          <tr><th scope="row">$x_2$</th> <td>$\frac18$</td> <td>$\frac38$</td> <td>$\frac12$</td></tr>
+          <tr><th scope="row">$x_3$</th> <td>$\frac1{16}$</td> <td>$\frac3{16}$</td> <td>$\frac14$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>세 주변 밀도를 곱하고 로그를 취해요.</p>
+    $$\log p(\mathbf X\mid\boldsymbol\theta)=\log\!\left(\tfrac12\cdot\tfrac12\cdot\tfrac14\right)=\log\tfrac1{16}=-4\log2$$
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 완전 데이터 로그우도와 비교</h4>
+    <p>위 표에서 $\mathbf z=(1,2,2)$가 가리키는 칸은 $\frac14$, $\frac38$, $\frac3{16}$이에요.</p>
+    $$\log p(\mathbf X,\mathbf z\mid\boldsymbol\theta)=\log\!\left(\tfrac14\cdot\tfrac38\cdot\tfrac3{16}\right)=\log\tfrac9{512}=2\log3-9\log2$$
+    <p>$512=2^9$이에요. 각 칸은 $\pi_{z_n}\phi_{n,z_n}$의 곱이므로 로그가 두 부분으로 갈라져요.</p>
+    $$\sum_n\log\pi_{z_n}=\log\!\left(\tfrac14\cdot\tfrac34\cdot\tfrac34\right)=\log\tfrac9{64},\qquad \sum_n\log\phi_{n,z_n}=\log\!\left(1\cdot\tfrac12\cdot\tfrac14\right)=\log\tfrac18$$
+    <p>클 수 없는 이유는 관측별로 보면 돼요. 주변 밀도 $p(x_n\mid\boldsymbol\theta)=\pi_1\phi_{n1}+\pi_2\phi_{n2}$는 음이 아닌 두 항의 합이고, $\pi_{z_n}\phi_{n,z_n}$은 그중 한 항이라 $\pi_{z_n}\phi_{n,z_n}\le p(x_n\mid\boldsymbol\theta)$예요. 양수끼리의 부등식은 곱해도 유지되고, 로그는 증가함수라 로그를 취해도 유지돼요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $p(x_1\mid\boldsymbol\theta)=\frac12$, $p(x_2\mid\boldsymbol\theta)=\frac12$, $p(x_3\mid\boldsymbol\theta)=\frac14$이고 $\log p(\mathbf X\mid\boldsymbol\theta)=-4\log2$예요.</p>
+    <p>(b) $\log p(\mathbf X,\mathbf z\mid\boldsymbol\theta)=\log\frac9{512}=2\log3-9\log2$이고, $\sum_n\log\pi_{z_n}=\log\frac9{64}$, $\sum_n\log\phi_{n,z_n}=\log\frac18$이에요. 선택된 결합 밀도는 주변 밀도를 이루는 합의 한 항이라서 관측 로그우도보다 클 수 없어요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 행 합</h4>
+    <p>표의 주변 밀도는 같은 행의 두 결합 밀도를 더한 값이에요. $\frac18+\frac38=\frac12$, $\frac1{16}+\frac3{16}=\frac14$로 맞아요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 두 부분의 합과 크기</h4>
+    <p>$\log\frac9{64}+\log\frac18=\log\frac9{512}$로 나누기 전 값과 같아요. 크기는 $\frac9{512}\lt\frac{32}{512}=\frac1{16}$이라 (a)보다 작아요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>(a)에서 로그를 합 안으로 넣어 $\log(a+b)$를 $\log a+\log b$로 바꾸면 안 돼요. 첫 관측에서 $\log\left(\frac14+\frac14\right)=\log\frac12$이지만 $\log\frac14+\log\frac14=\log\frac1{16}$이에요. 로그가 갈라지는 것은 (b)처럼 곱일 때뿐이에요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>모르면 $\sum_n\log\big(\sum_k\pi_k\phi_{nk}\big)$, 알면 $\sum_n\log(\pi_{z_n}\phi_{n,z_n})=\sum_n\log\pi_{z_n}+\sum_n\log\phi_{n,z_n}$이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$p(x_1\mid\boldsymbol\theta)=\frac14\cdot1+\frac34\cdot\frac13=\frac12$을 계산해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 주변 밀도 $\frac12$, $\frac12$, $\frac14$, 관측 로그우도 $-4\log2$예요.</p><p>(b) $\log\frac9{512}=2\log3-9\log2$, 두 부분은 $\log\frac9{64}$와 $\log\frac18$이고, 선택된 항이 합의 일부라 관측 로그우도보다 클 수 없어요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\log\frac9{64}+\log\frac18=\log\frac9{512}$, $\frac9{512}\lt\frac1{16}$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\log$는 곱에서만 갈라져요. 합의 로그는 나눌 수 없어요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사 형식(계산 뒤 비교·설명)에 맞춘 자작 문제예요. 수업: 1118 Lecture08 s7·s8. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s2-complete-data">성분을 아는 순간 로그 안의 합이 왜 사라지나요?</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>관측 로그우도(observed-data log-likelihood)</dt>
+    <dd>점만 기록했을 때의 $\log p(\mathbf X\mid\boldsymbol\theta)$예요. 로그 안에 성분 합이 있어요.</dd>
+    <dt>완전 데이터 로그우도(complete-data log-likelihood)</dt>
+    <dd>점과 성분 번호를 모두 기록했을 때의 $\log p(\mathbf X,\mathbf z\mid\boldsymbol\theta)$예요. 로그 안에 곱만 있어요.</dd>
+    <dt>주변 밀도(marginal density)</dt>
+    <dd>모든 성분의 결합 밀도를 더한 $p(x_n\mid\boldsymbol\theta)$예요.</dd>
+  </dl>
+</section>

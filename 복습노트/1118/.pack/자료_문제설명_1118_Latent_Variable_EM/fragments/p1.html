@@ -1,0 +1,83 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 밀도 표와 현재 혼합비 $(\pi_1,\pi_2)=\left(\frac14,\frac34\right)$로 네 관측의 책임도(responsibility) $r_{n1}$, $r_{n2}$를 구하고 행 합이 $1$인지 확인해요. (b) 책임도를 열로 모아 유효 관측 수 $N_k$와 새 혼합비 $\pi_k^{\text{new}}$를 구하고, 합이 $1$인지와 어느 성분이 커졌는지 판정해요.</p>
+  <p>상황으로 보면, 관측 하나를 두 성분이 "내 것일 확률"만큼 나눠 갖고(E-step), 성분마다 받은 몫을 모아 전체 관측 중 차지하는 비율로 혼합비를 다시 정해요(M-step).</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>표에 있는 값은 밀도 $\phi_{nk}$일 뿐이고 아직 책임도가 아니에요. 책임도의 분자는 혼합비를 곱한 $\pi_k\phi_{nk}$이고 분모는 같은 행의 두 분자를 더한 값이에요(<a href="정리노트_1118_Latent_Variable_EM.html#s1-responsibility">책임도를 모으면 무엇을 세나요?</a>).</p>
+  <p>기호 배역은 <b>고정값</b> $\phi_{nk}$와 현재 $\pi_k$, <b>구할 값</b> $r_{nk}\to N_k\to\pi_k^{\text{new}}$ 순서예요. 방향이 두 가지예요. 행(관측) 방향 합은 $1$, 열(성분) 방향 합은 $N_k$예요. (b)의 판정은 $\pi_k^{\text{new}}\gt\pi_k$이면 커진 성분, 작으면 줄어든 성분이에요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>첫 행 $\mathbf x_1$에서 분자 두 개를 만들어요. $\pi_1\phi_{11}=\frac14(0.6)=0.15$, $\pi_2\phi_{12}=\frac34(0.2)=0.15$이고 분모는 $0.30$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 책임도 표</h4>
+    <p>행마다 분자 두 개, 분모(행 합), 책임도 순서로 채워요. 첫 행은 $r_{11}=\frac{0.15}{0.30}=\frac12$이에요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">관측</th> <th scope="col">$\pi_1\phi_{n1}$</th> <th scope="col">$\pi_2\phi_{n2}$</th> <th scope="col">분모</th> <th scope="col">$r_{n1}$</th> <th scope="col">$r_{n2}$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$\mathbf x_1$</th> <td>$0.15$</td> <td>$0.15$</td> <td>$0.30$</td> <td>$\frac12$</td> <td>$\frac12$</td></tr>
+          <tr><th scope="row">$\mathbf x_2$</th> <td>$0.225$</td> <td>$0.075$</td> <td>$0.30$</td> <td>$\frac34$</td> <td>$\frac14$</td></tr>
+          <tr><th scope="row">$\mathbf x_3$</th> <td>$0.025$</td> <td>$0.225$</td> <td>$0.25$</td> <td>$\frac1{10}$</td> <td>$\frac9{10}$</td></tr>
+          <tr><th scope="row">$\mathbf x_4$</th> <td>$0.05$</td> <td>$0.45$</td> <td>$0.50$</td> <td>$\frac1{10}$</td> <td>$\frac9{10}$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>두 책임도는 같은 분모로 나눈 값이라 행마다 합이 $1$이에요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 유효 관측 수와 새 혼합비</h4>
+    <p>책임도 열을 위에서 아래로 더해요.</p>
+    $$N_1=\tfrac12+\tfrac34+\tfrac1{10}+\tfrac1{10}=\tfrac{29}{20},\qquad N_2=\tfrac12+\tfrac14+\tfrac9{10}+\tfrac9{10}=\tfrac{51}{20}$$
+    <p>관측 수 $N=4$로 나누면 새 혼합비예요.</p>
+    $$\pi_1^{\text{new}}=\frac{29/20}{4}=\frac{29}{80},\qquad \pi_2^{\text{new}}=\frac{51/20}{4}=\frac{51}{80}$$
+    <p>합은 $\frac{29+51}{80}=1$이에요. 분모를 $80$으로 맞추면 $\pi_1$은 $\frac{20}{80}\to\frac{29}{80}$으로 커지고 $\pi_2$는 $\frac{60}{80}\to\frac{51}{80}$으로 줄어요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $(r_{n1},r_{n2})$는 차례로 $\left(\frac12,\frac12\right)$, $\left(\frac34,\frac14\right)$, $\left(\frac1{10},\frac9{10}\right)$, $\left(\frac1{10},\frac9{10}\right)$이고 행 합은 모두 $1$이에요.</p>
+    <p>(b) $N_1=\frac{29}{20}$, $N_2=\frac{51}{20}$, $\pi_1^{\text{new}}=\frac{29}{80}$, $\pi_2^{\text{new}}=\frac{51}{80}$이에요. 합은 $1$이고, $\frac{29}{80}\gt\frac{20}{80}$이라 커진 성분은 성분 $1$이에요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 행 합</h4>
+    <p>$\frac12+\frac12$, $\frac34+\frac14$, $\frac1{10}+\frac9{10}$이 모두 $1$이에요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 전체 몫</h4>
+    <p>$N_1+N_2=\frac{29+51}{20}=4$로 관측 수 $N$과 같아요. 행 합이 $1$인 행이 $4$개이기 때문이에요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>표의 밀도를 혼합비 없이 바로 나누면 틀려요. $\mathbf x_1$에서 밀도만 보면 $\frac{0.6}{0.6+0.2}=\frac34$이지만, 혼합비 $\frac14:\frac34$를 곱한 뒤의 책임도는 $\frac12$이에요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$r_{nk}=\pi_k\phi_{nk}/\sum_j\pi_j\phi_{nj}$, $N_k=\sum_n r_{nk}$, $\pi_k^{\text{new}}=N_k/N$이에요. 행 합은 $1$, 열 합은 $N_k$예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf x_1$의 분자 $\frac14(0.6)=0.15$, $\frac34(0.2)=0.15$와 분모 $0.30$을 만들어요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\left(\frac12,\frac12\right)$, $\left(\frac34,\frac14\right)$, $\left(\frac1{10},\frac9{10}\right)$, $\left(\frac1{10},\frac9{10}\right)$, 행 합은 모두 $1$이에요.</p><p>(b) $N=\left(\frac{29}{20},\frac{51}{20}\right)$, $\pi^{\text{new}}=\left(\frac{29}{80},\frac{51}{80}\right)$, 합 $1$, 커진 성분은 성분 $1$이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$N_1+N_2=4=N$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>밀도 $\phi_{nk}$에 혼합비를 곱한 뒤에 나눠야 책임도예요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사 형식(계산 뒤 확인·판정)에 맞춘 자작 문제예요. 수업: 1118 Lecture07 s11·s21. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s1-responsibility">책임도를 모으면 무엇을 세나요?</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>책임도(responsibility) $r_{nk}$</dt>
+    <dd>관측 $\mathbf x_n$을 본 뒤 성분 $k$에서 나왔을 확률이에요. 관측마다 합이 $1$이에요.</dd>
+    <dt>유효 관측 수 $N_k$</dt>
+    <dd>성분 $k$가 모든 관측에서 받은 책임도의 합이에요. 정수가 아니어도 돼요.</dd>
+    <dt>혼합비(mixing weight) $\pi_k$</dt>
+    <dd>관측을 보기 전 성분 $k$가 선택될 확률이에요. 합이 $1$이에요.</dd>
+  </dl>
+</section>

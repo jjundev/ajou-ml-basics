@@ -1,0 +1,76 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 표의 로그우도로 $t=1,2,3$의 변화량을 구하고, 기준값 $\varepsilon=0.01$보다 처음 작아지는 $t$를 찾아요. (b) 초기값을 바꿔 $L=-22.10$에서 멈춘 모델과 (a)에서 멈춘 모델 중 더 나은 쪽을 고르고, 정지 조건만으로는 가장 좋은 해라고 할 수 없는 이유를 설명해요.</p>
+  <p>상황으로 보면, 안개 속에서 언덕을 오르다가 한 걸음에 높이가 거의 안 변하면 멈추는 규칙이에요. 그 자리가 주변에서 가장 높은 곳일 수는 있어도 산 전체에서 가장 높은 곳인지는 알 수 없어요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>정지 조건은 이웃한 두 반복의 차 $\bigl|L(\boldsymbol\theta^{(t)})-L(\boldsymbol\theta^{(t-1)})\bigr|$만 봐요. $t$를 $1$부터 키우면서 차가 $\varepsilon$ 이상이면 계속하고, $\varepsilon$보다 작아지는 첫 $t$에서 멈춰요(<a href="정리노트_1118_Latent_Variable_EM.html#s3-cheatsheet">혼합비 갱신과 두 로그우도</a>).</p>
+  <p>(b)의 비교 기준은 로그우도의 크기예요. 로그우도가 클수록 모델이 데이터에 주는 밀도가 커요. 음수끼리는 $0$에 가까운 쪽이 큰 값이에요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>$t=1$의 변화량부터 계산해요. $|-24.85-(-31.20)|=6.35$예요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 변화량과 멈추는 시점</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">$t$</th> <th scope="col">이전 값</th> <th scope="col">현재 값</th> <th scope="col">변화량</th> <th scope="col">기준 미만</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$1$</th> <td>$-31.20$</td> <td>$-24.85$</td> <td>$6.35$</td> <td>아니요</td></tr>
+          <tr><th scope="row">$2$</th> <td>$-24.85$</td> <td>$-24.31$</td> <td>$0.54$</td> <td>아니요</td></tr>
+          <tr><th scope="row">$3$</th> <td>$-24.31$</td> <td>$-24.305$</td> <td>$0.005$</td> <td>예</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>조건을 처음 만족하는 것은 $t=3$이에요. 멈춘 모델의 로그우도는 $-24.305$예요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 모델 선택과 정지 조건의 한계</h4>
+    <p>$-22.10\gt-24.305$이므로 초기값을 바꿔 얻은 두 번째 모델이 데이터를 더 잘 설명해요.</p>
+    <p>정지 조건은 연속한 두 반복의 변화량만 보고, 다른 출발점에서 도달할 수 있는 해와는 비교하지 않아요. 첫 번째 실행도 조건을 만족하고 멈췄지만 로그우도가 더 큰 해가 따로 있었어요. 출발점에 따라 서로 다른 국소 해(local solution)에 멈출 수 있으므로, 조건을 만족했다는 것만으로는 가장 좋은 해라고 말할 수 없어요. 같은 이유로 $-22.10$도 가장 좋은 해라는 보장은 없어요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) 변화량은 $6.35$, $0.54$, $0.005$이고, $0.005\lt0.01$이 처음 성립하는 $t=3$에서 멈춰요.</p>
+    <p>(b) $L=-22.10$인 두 번째 모델을 골라요. 정지 조건은 연속한 두 반복의 변화량만 보므로 출발점에 따라 다른 국소 해에서 멈출 수 있고, 가장 좋은 해인지는 알려 주지 않아요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 이전 시점 확인</h4>
+    <p>$t=2$의 변화량 $0.54$는 $0.01$보다 커서 $t=2$에서는 멈추지 않아요. 그래서 $t=3$이 "처음"이 맞아요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 크기 비교</h4>
+    <p>$-22.10-(-24.305)=2.205\gt0$이라 두 번째 모델의 로그우도가 더 커요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>변화량이 가장 작은 $t=4$($0.001$)를 답으로 쓰면 틀려요. 규칙은 "가장 작을 때"가 아니라 "$\varepsilon$보다 처음 작아질 때"예요. 또 음수의 크기 비교에서 절댓값이 큰 $-24.305$를 더 큰 로그우도로 착각하지 않도록 해요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\bigl|L(\boldsymbol\theta^{(t)})-L(\boldsymbol\theta^{(t-1)})\bigr|\lt\varepsilon$을 처음 만족하는 $t$에서 멈춰요. 로그우도는 클수록 좋아요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$|-24.85-(-31.20)|=6.35$를 계산해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $6.35$, $0.54$, $0.005$이고 $t=3$에서 멈춰요.</p><p>(b) $L=-22.10$인 모델을 골라요. 정지 조건은 변화량만 보므로 출발점에 따라 다른 국소 해에서 멈출 수 있어요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$t=2$의 $0.54$는 $0.01$보다 커요. $-22.10-(-24.305)=2.205\gt0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>"가장 작은 변화량"이 아니라 "처음 $\varepsilon$보다 작아지는 시점"이에요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사의 난이도 1 문항 형식(공식 한 번 적용 뒤 판정·설명)에 맞춘 자작 문제예요. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s3-cheatsheet">혼합비 갱신과 두 로그우도</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>정지 조건(stopping criterion)</dt>
+    <dd>연속한 두 반복의 로그우도 변화량이 기준값 $\varepsilon$보다 작으면 반복을 멈추는 규칙이에요.</dd>
+    <dt>국소 해(local solution)</dt>
+    <dd>근처에서는 더 나아지지 않지만 전체에서 가장 좋다는 보장은 없는 해예요.</dd>
+  </dl>
+</section>
