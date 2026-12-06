@@ -78,7 +78,7 @@ description: 머신러닝기초 수업의 STT·강의노트·MML 교과서로 EL
 ### 2. manifest
 #### 2a. 문항 선별 판정
 - 메인은 1단계의 슬라이드 대조표와 용어·식 목록으로 수업 범위와 토픽 ID 초안을 정한다. 수업 범위와 `references/problem-selection.md`에 따라 후보를 선별한다. MML 예제는 PDF 원문 상자의 조건·수식을 확인하고, 연습문제는 해당 풀이에 필요한 개념이 수업 범위 안인지 확인한다. 이전 팩의 출처와 대조해 중복을 제외한다. 갱신 대상 팩은 중복 대조에서 제외하며, 그 팩의 기존 문항도 출처와 수업 범위를 다시 확인한다.
-- 후보별 원문과 PDF 쪽, 수업 범위 근거, 선정·제외 이유를 `RUN/problem-pages.txt`에 기록한다. 명세표가 있으면 선정 문항의 태그를 `RUN/blueprint.json`에 기록한다. 허용된 명세표 보충 자작 문항은 사용 토픽·보충 목표·개수 제한을 확인하고 독립 검산을 통과한 것만 적격으로 센다. 자작 문항을 난이도 비율 보정에 쓰지 않는다.
+- 후보별 원문과 PDF 쪽, 수업 범위 근거, 선정·제외 이유를 `RUN/problem-pages.txt`에 기록한다. 명세표가 있으면 선정 문항의 태그를 `RUN/blueprint.json`에 기록한다. `references/problem-selection.md`의 "난이도 상한"(소문항 요구 수, 설명 수, 일반 증명, 표준 유도 수)을 넘는 후보는 적격으로 세지 않고 제외 이유를 남긴다. 허용된 명세표 보충 자작 문항은 사용 토픽·보충 목표·개수 제한을 확인하고 독립 검산을 통과한 것만 적격으로 센다. 자작 문항을 난이도 비율 보정에 쓰지 않는다.
 - 적격 후보가 12개를 넘으면 출제 기준에 맞는 8~12문항을 먼저 선정한다. 적격 문항이 8개 미만이면 `RUN/problem-pages.txt`에 적격 수, 8개까지 부족한 수와 근거, `WITHHELD`를 남긴다. 명세표 검사기가 `gaps`를 허용해도 이 판정은 같다. 기획을 호출하거나 기획 파일을 조회하지 않고 9단계 보류를 보고해 기획 없이 종료한다.
 - 8~12문항에 명세표 기준을 적용한다. 난이도 비율만 미달하면 실제 분포와 목표, 후보 탐색·제외 근거를 `RUN/problem-pages.txt`에 남기고 `RUN/blueprint.json`의 `gaps.levels`에 사유를 기록한다. 이 경우 기획은 진행하고 발행은 별도로 판단한다. 그 밖의 명세표 미달은 기존 보충·부족 사유 규칙으로 처리한다. 명세표가 없으면 기존 근사 난이도 기준을 적용하고 명세표 미사용과 부족한 이유를 `RUN/problem-pages.txt`에 기록한다.
 - 필요한 근거를 갖추면 선정 문항·토픽 ID와 `PASS`를 `RUN/problem-pages.txt`에 남기고 2b에 넘긴다.
@@ -147,6 +147,7 @@ uv run python "$SKILL/scripts/assemble.py" --run "$RUN" --out "$RUN/work/stage/�
 ```
 
 ### 5. 기계 검사
+- 명세표가 있으면 카드 문장을 태그와 대조한다: `uv run python "$SKILL/scripts/check_blueprint.py" "$RUN/manifest.json" "$RUN/blueprint.json" "$REPO/시험결과/출제명세표.json" --cards "$RUN/cards"`(자작 문항이 있으면 `--self-checks "$RUN/self-checks.json"` 추가). 난이도 상한 위반은 `gaps`로 면제되지 않으며, `FAIL`이면 카드 id로 문제 작성자에게 되돌린다.
 - 미분이 포함된 행 관례 저작 HTML·MD와 조각은 `uv run python SKILL/scripts/check_vector_derivatives.py <저작 HTML/MD 경로...>`도 실행한다. 보존할 다른 관례의 원문은 검사 대상에서 분리하고 근거를 기록한다. 이 검사는 차원·곱 순서·성분 검산을 대체하지 않는다.
 - 정리노트에는 추가로 `uv run python SKILL/scripts/check_learning_map.py <stage의 정리노트 HTML>`을 실행한다. 구조 검사는 의미 검토를 대체하지 않는다.
 - `check_html.py`는 정리노트의 녹음 타임스탬프(`stt-timestamp`), 시각 없는 파트 위치(`stt-location`), 명백한 전사·말실수·오타 정정 경위(`editorial-history`)를 파일명과 줄 번호로 보고한다. 기본 생성, 기존 정리노트 갱신 모두 이 검사를 통과해야 한다. 검출되면 작성 원고에서 위치·편집 경위를 제거하고 필요한 개념·식·조건을 직접 설명한 뒤 다시 검사한다. 일반적인 강의 제목·자료 출처는 유지한다. 패턴 검사는 의미 검토를 대체하지 않으며 대응 MD도 함께 확인한다.

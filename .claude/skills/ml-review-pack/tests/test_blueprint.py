@@ -1,7 +1,9 @@
 """출제 명세표 검사: 문제 구성이 기출의 요구 구조 목표를 채우는지, 못 채우면 이유가 있는지."""
 import copy
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import _util
 from check_blueprint import check, exam_stats
@@ -21,8 +23,17 @@ def manifest(levels, dates=None):
     }
 
 
+def parts_for(asks):
+    """요구 asks개를 (a)/(b) 두 소문항에 나눈 기본 태그. 요구가 1개면 소문항 하나."""
+    split = [asks] if asks < 2 else [1, asks - 1]
+    return [{"asks": a, "explain": 0} for a in split]
+
+
 def tags(n, asks=2, last="읽기", chained_ids=("p1",)):
-    return {"problems": [{"id": f"p{i + 1}", "asks": asks, "last_ask": last, "chained": f"p{i + 1}" in chained_ids}
+    return {"problems": [{"id": f"p{i + 1}", "asks": asks, "last_ask": last, "chained": f"p{i + 1}" in chained_ids,
+                          "parts": parts_for(asks) if isinstance(asks, int) and not isinstance(asks, bool) and asks >= 1
+                          else [{"asks": 1, "explain": 0}],
+                          "proof": False, "derivation": False}
                          for i in range(n)], "gaps": {}}
 
 
@@ -190,6 +201,133 @@ class TestSelfMade(unittest.TestCase):
 
     def test_max_self_made_target_exists(self):
         self.assertEqual(BP["targets"]["max_self_made"], 2)
+
+
+def set_parts(t, pid, parts):
+    r = next(r for r in t["problems"] if r["id"] == pid)
+    r["parts"] = [{"asks": a, "explain": e} for a, e in parts]
+    r["asks"] = sum(a for a, _ in parts)
+
+
+class TestDifficultyCaps(unittest.TestCase):
+    """중간고사보다 어려운 구성은 gaps로도 통과하지 못한다."""
+
+    def test_cap_targets_exist(self):
+        t = BP["targets"]
+        self.assertEqual((t["max_asks_per_part"], t["max_parts_at_max_asks"], t["max_explain_per_part"],
+                          t["max_derivations"], t["allow_proofs"]), (4, 2, 1, 1, False))
+
+    def test_midterm_like_pack_passes(self):
+        t = tags(10)
+        set_parts(t, "p2", [(2, 0), (3, 1)])
+        set_parts(t, "p3", [(4, 0), (2, 1)])
+        set_parts(t, "p4", [(3, 0), (4, 1)])
+        t["problems"][4]["derivation"] = True
+        self.assertEqual(check(GOOD_M, t, BP), [])
+
+    def test_five_asks_in_one_part_fails(self):
+        t = tags(10)
+        set_parts(t, "p2", [(2, 0), (5, 1)])
+        self.assertTrue(any("p2.parts[1]" in e and "상한" in e for e in check(GOOD_M, t, BP)))
+
+    def test_three_parts_at_four_asks_fail(self):
+        t = tags(10)
+        for pid in ("p2", "p3", "p4"):
+            set_parts(t, pid, [(4, 0), (2, 0)])
+        self.assertTrue(any("팩당 최대 2" in e for e in check(GOOD_M, t, BP)))
+
+    def test_two_explanations_in_one_part_fail(self):
+        t = tags(10)
+        set_parts(t, "p2", [(2, 0), (3, 2)])
+        self.assertTrue(any("p2.parts[1]" in e and "설명" in e for e in check(GOOD_M, t, BP)))
+
+    def test_proof_fails(self):
+        t = tags(10)
+        t["problems"][5]["proof"] = True
+        self.assertTrue(any("p6.proof" in e for e in check(GOOD_M, t, BP)))
+
+    def test_two_derivations_fail(self):
+        t = tags(10)
+        t["problems"][1]["derivation"] = t["problems"][2]["derivation"] = True
+        self.assertTrue(any("유도" in e and "p2" in e and "p3" in e for e in check(GOOD_M, t, BP)))
+
+    def test_caps_cannot_be_excused_by_gaps(self):
+        t = tags(10)
+        t["problems"][5]["proof"] = True
+        for key in ("levels", "multi_ask", "non_calc_last", "chained", "dates"):
+            t["gaps"][key] = "이유"
+        self.assertTrue(any("p6.proof" in e for e in check(GOOD_M, t, BP)))
+
+    def test_parts_must_sum_to_asks(self):
+        t = tags(10)
+        t["problems"][1]["asks"] = 5
+        self.assertTrue(any("p2.parts" in e and "합" in e for e in check(GOOD_M, t, BP)))
+
+    def test_missing_part_tags_fail(self):
+        for key in ("parts", "proof", "derivation"):
+            with self.subTest(key=key):
+                t = tags(10)
+                del t["problems"][0][key]
+                self.assertTrue(any(f"p1.{key}" in e for e in check(GOOD_M, t, BP)))
+
+
+def card(ask_inner):
+    return ('<article class="card" id="pN"><h3>PN. 제목</h3><div class="problem">'
+            '<div class="conditions"><p>공식은 증명 없이 써도 돼요.</p></div>'
+            f'<div class="ask">{ask_inner}</div></div>'
+            '<details class="solution"><summary>풀이 보기</summary><p>설명해요.</p></details></article>')
+
+
+TWO_PARTS = ('<ol class="lettered-subparts"><li>(a) $x$를 구해 보세요.</li>'
+             '<li>(b) $y$를 구하고, 둘이 다른 이유를 한 문장으로 설명해 보세요.</li></ol>')
+
+
+class TestCardLint(unittest.TestCase):
+    def run_cards(self, overrides=None, t=None):
+        t = t or tags(10)
+        for r in t["problems"]:
+            r["parts"] = [{"asks": 1, "explain": 0}, {"asks": 1, "explain": 1}]
+        with tempfile.TemporaryDirectory() as d:
+            for i in range(10):
+                pid = f"p{i + 1}"
+                html = (overrides or {}).get(pid, card(TWO_PARTS))
+                if html is not None:
+                    (Path(d) / f"{pid}.html").write_text(html, encoding="utf-8")
+            return check(GOOD_M, t, BP, None, Path(d))
+
+    def test_matching_cards_pass(self):
+        self.assertEqual(self.run_cards(), [])
+
+    def test_part_count_mismatch_fails(self):
+        one = card("$x$를 구해 보세요.")
+        self.assertTrue(any("p3" in e and "소문항" in e for e in self.run_cards({"p3": one})))
+
+    def test_proof_wording_fails(self):
+        proof = card('<ol class="lettered-subparts"><li>(a) 임의의 $\\mathbf x$에 대해 식이 성립함을 보여 보세요.</li>'
+                     '<li>(b) 식을 증명하고 이유를 설명해 보세요.</li></ol>')
+        errors = self.run_cards({"p4": proof})
+        self.assertTrue(any("p4.parts[0]" in e and "임의의" in e for e in errors), errors)
+        self.assertTrue(any("p4.parts[1]" in e and "증명" in e for e in errors), errors)
+
+    def test_given_formula_wording_is_allowed_in_ask(self):
+        ok = card('<ol class="lettered-subparts"><li>(a) 주어진 식(증명 없이 써도 돼요)으로 $x$를 구해 보세요.</li>'
+                  '<li>(b) $y$를 구하고 이유를 설명해 보세요.</li></ol>')
+        self.assertEqual(self.run_cards({"p5": ok}), [])
+
+    def test_extra_explanation_fails(self):
+        two = card('<ol class="lettered-subparts"><li>(a) 왜 그런지 설명해 보세요.</li>'
+                   '<li>(b) 두 값을 설명하고, 차이도 설명해 보세요.</li></ol>')
+        errors = self.run_cards({"p6": two})
+        self.assertTrue(any("p6.parts[0]" in e and "설명" in e for e in errors), errors)
+        self.assertTrue(any("p6.parts[1]" in e and "설명" in e for e in errors), errors)
+
+    def test_explain_as_plain_verb_is_not_a_request(self):
+        ok = card('<ol class="lettered-subparts"><li>(a) 데이터를 더 잘 설명하는 모델을 골라 보세요.</li>'
+                  '<li>(b) 고른 이유를 한 문장으로 설명해 보세요.</li></ol>')
+        self.assertEqual(self.run_cards({"p8": ok}), [])
+
+    def test_missing_card_fails(self):
+        self.assertTrue(any("p7" in e and "카드 파일 없음" in e for e in self.run_cards({"p7": None})))
 
 
 if __name__ == "__main__":
