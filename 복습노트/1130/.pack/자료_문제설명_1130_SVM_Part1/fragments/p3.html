@@ -1,0 +1,81 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) $H_0$ 위의 점과 $H_r$ 위의 점을 어떻게 골라도 두 점 사이의 길이가 $\frac{r}{\|\mathbf w\|}$ 이상임을 보여요.</p>
+  <p>(b) 길이가 정확히 $\frac{r}{\|\mathbf w\|}$인 쌍이 있음을 보여 최단 거리를 확정하고, 주어진 수치에서 거리와 가장 가까운 점을 계산해요.</p>
+  <p>상황으로 보면, 나란한 두 길을 비스듬히 건너면 길어지고 직각으로 건너면 가장 짧아요. (a)는 "이보다 짧을 수 없다", (b)는 "직각으로 건너면 딱 그 길이다"예요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>기호 배역은 <b>고정값</b> $\mathbf w$, $b$, $r$이고, $\mathbf x_0$, $\mathbf x_1$은 각 초평면 위에서 <b>아무렇게나 고른 점</b>이에요. 두 초평면의 식을 빼면 $b$가 사라지고 내적 값 $r$이 남아요.</p>
+  <p>도구는 주어진 부등식 $\mathbf w^\top\mathbf v\le\|\mathbf w\|\,\|\mathbf v\|$예요. 최솟값을 확정하려면 하한을 보이는 것만으로는 부족하고, 그 하한에 닿는 점을 하나 내놓아야 해요(<a href="정리노트_1130_SVM_Part1.html#s2-parallel-distance">두 평행 초평면 사이의 최단 거리는 왜 r/‖w‖인가요?</a>).</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>두 점이 각 초평면 위에 있다는 식을 써요. $\mathbf w^\top\mathbf x_1+b=r$, $\mathbf w^\top\mathbf x_0+b=0$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 길이의 하한</h4>
+    <p>두 점의 차를 $\mathbf d=\mathbf x_1-\mathbf x_0$으로 두어요.</p>
+    <div class="deriv-body"><ol class="deriv">
+      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf d=r$$</div><div class="deriv-why"><p>$H_r$의 식에서 $H_0$의 식을 뺌</p></div></li>
+      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf d\le\|\mathbf w\|\,\|\mathbf d\|$$</div><div class="deriv-why"><p>주어진 부등식에 $\mathbf v=\mathbf d$</p></div></li>
+      <li><div class="deriv-eq">$$r\le\|\mathbf w\|\,\|\mathbf d\|$$</div><div class="deriv-why"><p>좌변에 첫 줄을 넣음</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$\|\mathbf d\|\ge\frac{r}{\|\mathbf w\|}$$</div><div class="deriv-why"><p>$\|\mathbf w\|\gt0$으로 나눔</p></div></li>
+    </ol></div>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 하한에 닿는 점과 수치</h4>
+    <p>$\mathbf x_1^\ast$를 $H_r$의 식 좌변에 넣어요. $\mathbf w^\top\mathbf x_0+b=0$과 $\mathbf w^\top\mathbf w=\|\mathbf w\|^2$을 써요.</p>
+    $$\mathbf w^\top\mathbf x_1^\ast+b=0+\frac{r}{\|\mathbf w\|^2}\|\mathbf w\|^2=r$$
+    <p>그래서 $\mathbf x_1^\ast\in H_r$이에요. 두 점의 차는 $\frac{r}{\|\mathbf w\|^2}\mathbf w$라서 길이는 다음과 같아요.</p>
+    $$\|\mathbf x_1^\ast-\mathbf x_0\|=\frac{r}{\|\mathbf w\|^2}\|\mathbf w\|=\frac{r}{\|\mathbf w\|}$$
+    <p>(a)의 하한에 닿는 쌍이 있으므로 최단 거리는 $\frac{r}{\|\mathbf w\|}$예요. 수치를 넣으면 $\|\mathbf w\|=\sqrt{1+4+4}=3$이에요.</p>
+    $$\frac{r}{\|\mathbf w\|}=\frac63=2$$
+    <p>$\mathbf w$에 곱할 배수는 $\frac{r}{\|\mathbf w\|^2}=\frac69=\frac23$이에요.</p>
+    $$\mathbf x_1^\ast=(1,1,0)^\top+\tfrac23(1,2,2)^\top=\left(\tfrac53,\tfrac73,\tfrac43\right)^\top$$
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) 두 식을 빼면 $\mathbf w^\top(\mathbf x_1-\mathbf x_0)=r$이고, 주어진 부등식에 넣어 $\|\mathbf w\|$로 나누면 $\|\mathbf x_1-\mathbf x_0\|\ge\frac{r}{\|\mathbf w\|}$예요.</p>
+    <p>(b) $\mathbf x_1^\ast$는 $H_r$ 위에 있고 $\mathbf x_0$과의 거리가 $\frac{r}{\|\mathbf w\|}$예요. 수치에서 최단 거리는 $2$이고 $\mathbf x_1^\ast=\left(\frac53,\frac73,\frac43\right)^\top$이에요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 비스듬한 쌍으로 확인</h4>
+    <p>수치 예에서 $(9,0,0)^\top$은 $9-3=6$이라 $H_r$ 위에 있어요. $\mathbf x_0=(1,1,0)^\top$과의 차는 $(8,-1,0)^\top$이고 길이는 $\sqrt{65}\approx8.06$이에요. 하한 $2$보다 커요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 점 대입</h4>
+    <p>$\mathbf x_1^\ast$를 넣으면 $\frac53+\frac{14}{3}+\frac83-3=9-3=6$이라 $H_r$ 위에 있어요. 차 $\left(\frac23,\frac43,\frac43\right)^\top$의 길이는 $\sqrt{\frac{4+16+16}{9}}=2$예요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>상수항의 차 $r=6$을 그대로 거리로 답하면 틀려요. 거리는 $\|\mathbf w\|=3$으로 나눈 $2$예요. 또 $\frac{r}{\|\mathbf w\|^2}=\frac23$은 $\mathbf w$에 곱하는 배수이고 거리가 아니에요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf w^\top(\mathbf x_1-\mathbf x_0)=r$과 $\mathbf w^\top\mathbf v\le\|\mathbf w\|\,\|\mathbf v\|$로 하한을 만들고, 법선 방향으로 간 점이 하한에 닿아요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf x_1+b=r$에서 $\mathbf w^\top\mathbf x_0+b=0$을 빼요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\|\mathbf x_1-\mathbf x_0\|\ge\frac{r}{\|\mathbf w\|}$예요.</p><p>(b) 최단 거리는 $\frac{r}{\|\mathbf w\|}$이고, 수치에서 $2$, $\mathbf x_1^\ast=\left(\frac53,\frac73,\frac43\right)^\top$이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\frac53+\frac{14}{3}+\frac83-3=6$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>상수항의 차 $r$은 거리가 아니고 $\|\mathbf w\|$로 나눠야 해요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사의 증명형 형식(부등식을 보이고 등호가 되는 점 찾기)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s11. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s2-parallel-distance">두 평행 초평면 사이의 최단 거리는 왜 r/‖w‖인가요?</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>평행 초평면</dt>
+    <dd>법선 $\mathbf w$가 같고 상수항만 다른 두 초평면이에요.</dd>
+    <dt>하한(lower bound)</dt>
+    <dd>언제나 대상 값 이하인 양이에요. 닿는 경우가 있으면 최솟값이에요.</dd>
+    <dt>노름(norm) $\|\mathbf w\|$</dt>
+    <dd>벡터의 길이예요. $\sqrt{\mathbf w^\top\mathbf w}$예요.</dd>
+  </dl>
+</section>

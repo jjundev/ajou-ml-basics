@@ -1,0 +1,91 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 제약 두 줄만 써서, 어떤 단위 법선과 편향을 골라도 마진 $r$이 $5$를 넘지 못함을 보여요.</p>
+  <p>(b) $r=5$가 되는 $(\mathbf w,b)$를 구하고 네 제약을 모두 확인해 최대 마진을 확정한 뒤, 나머지 두 제약까지 확인해야 하는 이유를 설명해요.</p>
+  <p>상황으로 보면, 서로 다른 편의 두 사람 사이에 긋는 띠는 두 사람 사이 거리의 절반보다 넓을 수 없어요. 그 절반이 천장이고, 다른 사람이 띠 안에 서 있지 않은지 살펴야 천장이 실제 답이 돼요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>기호 배역은 <b>고정값</b> $(\mathbf x_n,y_n)$, <b>미지수</b> $(\mathbf w,b,r)$이에요. $y_1=+1$, $y_3=-1$이라 두 제약에서 $b$의 부호가 반대로 들어가고, 더하면 사라져요(<a href="정리노트_1130_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a>).</p>
+  <p>남은 내적은 주어진 부등식과 $\|\mathbf w\|=1$로 막아요. 최댓값을 확정하려면 천장을 보이는 것에 더해, 천장에 닿으면서 모든 제약을 만족하는 해를 내놓아야 해요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>$n=1$과 $n=3$의 제약을 라벨을 넣어 써요. $r\le\mathbf w^\top\mathbf x_1+b$, $r\le-\mathbf w^\top\mathbf x_3-b$예요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 마진의 천장</h4>
+    <p>두 점의 차를 $\mathbf d=\mathbf x_1-\mathbf x_3=(8,6)^\top$으로 두어요. 길이는 $\|\mathbf d\|=\sqrt{64+36}=10$이에요.</p>
+    <div class="deriv-body"><ol class="deriv">
+      <li><div class="deriv-eq">$$2r\le\mathbf w^\top\mathbf d$$</div><div class="deriv-why"><p>두 제약을 더함, $b$가 사라짐</p></div></li>
+      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf d\le\|\mathbf w\|\,\|\mathbf d\|=10$$</div><div class="deriv-why"><p>주어진 부등식, $\|\mathbf w\|=1$</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$r\le5$$</div><div class="deriv-why"><p>두 줄을 잇고 $2$로 나눔</p></div></li>
+    </ol></div>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 천장에 닿는 해와 확인</h4>
+    <p>$r=5$이려면 (a)의 두 부등식이 모두 등호여야 해요. 둘째 줄의 등호에서 $\mathbf w$는 $\mathbf d$의 양수 배이고 길이가 $1$이에요.</p>
+    $$\mathbf w=\tfrac1{10}(8,6)^\top=\left(\tfrac45,\tfrac35\right)^\top$$
+    <p>첫 줄의 등호에서 $n=1$의 제약이 등호예요. $\mathbf w^\top\mathbf x_1=\frac{12}{5}+\frac{12}{5}=\frac{24}{5}$를 넣어요.</p>
+    $$\tfrac{24}{5}+b=5$$
+    $$b=\tfrac15$$
+    <p>네 점의 부호 점수를 계산해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">점</th> <th scope="col">$\mathbf w^\top\mathbf x_n+b$</th> <th scope="col">부호 점수</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$\mathbf x_1$</th> <td>$\frac{24}{5}+\frac15=5$</td> <td>$5$</td></tr>
+          <tr><th scope="row">$\mathbf x_2$</th> <td>$\frac{24}{5}+3+\frac15=8$</td> <td>$8$</td></tr>
+          <tr><th scope="row">$\mathbf x_3$</th> <td>$-4-\frac65+\frac15=-5$</td> <td>$5$</td></tr>
+          <tr><th scope="row">$\mathbf x_4$</th> <td>$-\frac{16}{5}-3+\frac15=-6$</td> <td>$6$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>네 값이 모두 $5$ 이상이라 제약을 만족해요. 천장 $5$에 닿으므로 최대 마진은 $5$예요.</p>
+    <p>이유: (a)의 천장은 $n=1$, $n=3$의 제약만으로 얻은 값이에요. 다른 점이 띠 안으로 들어와 있으면 이 $(\mathbf w,b)$가 그 점의 제약을 어겨서 $r=5$를 쓸 수 없고 최대 마진이 $5$보다 작아져요. 그래서 나머지 제약까지 만족하는지 확인해야 $5$가 최댓값으로 확정돼요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) 두 제약을 더하면 $2r\le\mathbf w^\top(\mathbf x_1-\mathbf x_3)\le10$이라 $r\le5$예요.</p>
+    <p>(b) $\mathbf w=\left(\frac45,\frac35\right)^\top$, $b=\frac15$이고 부호 점수가 $5,8,5,6$이라 네 제약을 모두 만족해요. 최대 마진은 $5$예요. 천장은 두 제약만으로 얻은 값이라 나머지 점이 띠 밖에 있는지 확인해야 실제 최댓값이 돼요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 다른 방향으로 확인</h4>
+    <p>$\mathbf w=(1,0)^\top$을 쓰면 $+1$ 점의 첫 성분 최솟값이 $3$, $-1$ 점의 첫 성분 최댓값이 $-4$예요. 한가운데에 경계를 두어도 마진은 $\frac{3-(-4)}{2}=\frac72$이고 $5$ 이하예요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 길이와 경계 확인</h4>
+    <p>$\|\mathbf w\|^2=\frac{16}{25}+\frac{9}{25}=1$이에요. 경계는 $\mathbf x_1$과 $\mathbf x_3$의 중점 $(-1,1)^\top$을 지나요. 중점의 점수가 $-\frac45+\frac35+\frac15=0$이에요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>가장 가까운 반대 클래스 쌍의 절반 거리를 바로 최대 마진으로 답하면 틀릴 수 있어요. 만약 $\mathbf x_2$가 $(0,3)^\top$이었다면 같은 $(\mathbf w,b)$에서 부호 점수가 $0+\frac95+\frac15=2$로 $5$보다 작아 제약을 어겨요. 그때는 $5$가 천장일 뿐 최댓값이 아니에요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>반대 클래스 두 점의 제약을 더하면 $2r\le\mathbf w^\top(\mathbf x_1-\mathbf x_3)\le\|\mathbf x_1-\mathbf x_3\|$이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$r\le\mathbf w^\top\mathbf x_1+b$와 $r\le-\mathbf w^\top\mathbf x_3-b$를 써요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $r\le5$예요.</p><p>(b) $\mathbf w=\left(\frac45,\frac35\right)^\top$, $b=\frac15$, 부호 점수 $5,8,5,6$, 최대 마진 $5$예요. 천장은 두 제약만으로 얻은 값이라 나머지 제약을 확인해야 해요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>경계가 중점 $(-1,1)^\top$을 지나요. $-\frac45+\frac35+\frac15=0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>천장에 닿는 해가 모든 제약을 만족해야 최댓값이에요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사 형식(부등식으로 한계를 보이고 닿는 해를 구한 뒤 설명)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s13–14. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>Formulation 1</dt>
+    <dd>$\|\mathbf w\|=1$ 아래에서 모든 점의 부호 점수 하한 $r$을 최대화하는 문제예요.</dd>
+    <dt>단위 노름 제약</dt>
+    <dd>$\|\mathbf w\|=1$이에요. 이때 부호 점수가 경계까지의 거리와 같아요.</dd>
+    <dt>실행가능해(feasible solution)</dt>
+    <dd>모든 제약을 만족하는 미지수의 값이에요.</dd>
+  </dl>
+</section>

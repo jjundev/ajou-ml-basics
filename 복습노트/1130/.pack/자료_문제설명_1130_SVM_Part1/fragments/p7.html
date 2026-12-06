@@ -1,0 +1,89 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 세 후보의 결정 경계를 구하고, 각 후보가 세 제약을 만족하는지 판정하고, 만족하는 후보의 목적함수 값을 구해요.</p>
+  <p>(b) 제약 두 줄로 $w\ge\frac12$임을 보여 최적해와 마진을 구하고, 네 번째 점을 더하면 제약을 모두 만족하는 해가 없음을 보인 뒤 그 이유를 데이터의 배치로 설명해요.</p>
+  <p>상황으로 보면, 수직선 위에 칸막이 하나를 세우는 일이에요. 세 후보는 같은 자리에 선 칸막이인데 눈금만 달라요. 눈금이 너무 성기면 "가장 가까운 점이 $1$칸 이상"이라는 약속을 못 지켜요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>기호 배역은 <b>고정값</b> $(x_n,y_n)$, <b>미지수</b> $(w,b)$예요. 세 제약을 라벨을 넣어 풀어 쓰면 $3w+b\ge1$, $5w+b\ge1$, $w-b\ge1$이에요. 셋째는 $-(-w+b)\ge1$에서 나와요.</p>
+  <p>반대 클래스의 두 제약을 더하면 $b$가 사라져 $w$의 범위가 나와요. 제약을 만족하는 해가 있다는 것과 데이터가 선형 분리 가능하다는 것은 같은 말이에요(<a href="정리노트_1130_SVM_Part1.html#s3-formulation-2">단위벡터 제약을 없애 이차 계획법(QP)으로 바꾸기 (Formulation 2)</a>).</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>세 후보 모두 $b=-w$예요. 그래서 $w\,x+b=w(x-1)$이고 결정 경계는 $x=1$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 세 후보 판정</h4>
+    <p>$b=-w$를 넣으면 부호 점수는 $n=1,2,3$에서 차례로 $2w$, $4w$, $2w$예요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">후보 $(w,b)$</th> <th scope="col">부호 점수</th> <th scope="col">제약</th> <th scope="col">$\frac12w^2$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$(1,-1)$</th> <td>$2,\,4,\,2$</td> <td>만족</td> <td>$\frac12$</td></tr>
+          <tr><th scope="row">$\left(\frac12,-\frac12\right)$</th> <td>$1,\,2,\,1$</td> <td>만족</td> <td>$\frac18$</td></tr>
+          <tr><th scope="row">$\left(\frac14,-\frac14\right)$</th> <td>$\frac12,\,1,\,\frac12$</td> <td>어김</td> <td>해당 없음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>셋째 후보는 $n=1$, $n=3$에서 부호 점수가 $\frac12$이라 $1$ 이상이어야 한다는 제약을 어겨요. 세 후보의 경계는 모두 $x=1$로 같아요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 최적해, 마진, 네 번째 점</h4>
+    <div class="deriv-body"><ol class="deriv">
+      <li><div class="deriv-eq">$$3w+b\ge1$$</div><div class="deriv-why"><p>$n=1$의 제약</p></div></li>
+      <li><div class="deriv-eq">$$w-b\ge1$$</div><div class="deriv-why"><p>$n=3$의 제약</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$w\ge\tfrac12$$</div><div class="deriv-why"><p>두 식을 더해 $4w\ge2$</p></div></li>
+    </ol></div>
+    <p>$w\ge\frac12\gt0$이므로 $\frac12w^2\ge\frac18$이에요. $w=\frac12$을 넣으면 $n=1$에서 $b\ge-\frac12$, $n=3$에서 $b\le-\frac12$이라 $b=-\frac12$이에요. (a)에서 이 후보가 세 제약을 모두 만족함을 확인했으므로 최적해예요.</p>
+    $$(w,b)=\left(\tfrac12,-\tfrac12\right),\qquad\frac{1}{|w|}=2$$
+    <p>네 번째 점의 제약은 $-2w+b\ge1$이에요. $n=3$의 제약 $w-b\ge1$과 더하면 $b$가 사라져요.</p>
+    $$-w\ge2$$
+    <p>그러면 $w\le-2$인데, 앞에서 $w\ge\frac12$이어야 했어요. 두 조건을 함께 만족하는 $w$가 없으므로 제약을 모두 만족하는 $(w,b)$가 없어요.</p>
+    <p>이유: 수직선에서 $+1$인 점 $-2$가 $-1$인 점 $-1$의 왼쪽에, 나머지 $+1$인 점 $3$, $5$가 오른쪽에 있어요. $-1$인 점이 $+1$인 점들 사이에 끼어 있어서 점 하나로 두 클래스를 가를 수 없어요. 선형 분리 가능하지 않아 Hard-Margin SVM의 해가 없고, 오류를 허용하는 Soft SVM이 필요해요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) 세 후보의 경계는 모두 $x=1$이에요. $(1,-1)$과 $\left(\frac12,-\frac12\right)$은 제약을 만족하고 목적함수 값은 $\frac12$, $\frac18$이에요. $\left(\frac14,-\frac14\right)$은 부호 점수가 $\frac12$이라 제약을 어겨요.</p>
+    <p>(b) $4w\ge2$라서 $w\ge\frac12$이고 최적해는 $(w,b)=\left(\frac12,-\frac12\right)$, 마진은 $2$예요. $x_4$를 더하면 $w\le-2$와 $w\ge\frac12$이 함께 필요해 해가 없어요. $-1$인 점이 $+1$인 점들 사이에 끼어 선형 분리 가능하지 않기 때문이에요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 경계의 위치로 확인</h4>
+    <p>경계 $x=1$의 오른쪽에 $+1$인 점 $3$, $5$가, 왼쪽에 $-1$인 점 $-1$이 있어요. $w\gt0$이면 오른쪽 점수가 양수라서 세 후보 모두 예측은 맞아요. 달라지는 것은 부호 점수의 크기뿐이에요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 거리와 더 작은 w</h4>
+    <p>경계 $x=1$에서 $x_1=3$과 $x_3=-1$까지의 거리가 모두 $2$라서 마진 $2$가 맞아요. $w=\frac25$로 줄여 보면 첫째 제약에서 $b\ge-\frac15$, 셋째 제약에서 $b\le-\frac35$이 함께 필요해 맞는 $b$가 없어요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>목적함수 값이 가장 작다고 $\left(\frac14,-\frac14\right)$을 고르면 틀려요. 이 후보의 $\frac12w^2$은 $\frac1{32}$로 가장 작지만 제약을 어겨서 후보에서 빠져요. 최소화는 제약을 만족하는 해 안에서만 해요. 또 마진은 경계에서 가장 가까운 점까지의 거리 $2$이고, 양쪽 가장 가까운 점 사이의 폭 $4$가 아니에요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>제약은 $3w+b\ge1$, $5w+b\ge1$, $w-b\ge1$이에요. 반대 클래스의 두 제약을 더하면 $b$가 사라져요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>세 후보 모두 $b=-w$라서 경계는 $x=1$이에요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 경계는 모두 $x=1$이고, 앞의 두 후보만 제약을 만족하며 목적함수 값은 $\frac12$, $\frac18$이에요.</p><p>(b) $w\ge\frac12$, 최적해 $\left(\frac12,-\frac12\right)$, 마진 $2$예요. $x_4$를 더하면 $w\le-2$가 필요해 해가 없고, 선형 분리 가능하지 않기 때문이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>경계 $x=1$에서 $3$과 $-1$까지의 거리가 모두 $2$예요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>최소화는 제약을 만족하는 해 안에서만 해요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사 형식(후보를 넣어 판정하고, 부등식으로 최적임을 보인 뒤 설명)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s7, s16. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s3-formulation-2">단위벡터 제약을 없애 이차 계획법(QP)으로 바꾸기 (Formulation 2)</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>실행가능해(feasible solution)</dt>
+    <dd>모든 제약을 만족하는 $(w,b)$예요.</dd>
+    <dt>선형 분리 가능(linearly separable)</dt>
+    <dd>초평면 하나로 두 클래스를 오류 없이 가를 수 있다는 뜻이에요. $1$차원에서는 점 하나로 가르는 것이에요.</dd>
+    <dt>Soft SVM</dt>
+    <dd>선형 분리 가능하지 않은 데이터에서 약간의 오류를 허용하는 SVM이에요.</dd>
+  </dl>
+</section>
