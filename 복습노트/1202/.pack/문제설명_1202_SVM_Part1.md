@@ -847,18 +847,18 @@ $\left\|\frac15(3,4)^\top\right\|=\frac15\sqrt{9+16}=1$을 확인해요.
 
 Hard SVM Formulation 1은 $\|\mathbf w\|=1$, $r\gt0$ 아래에서 제약 $y_n(\mathbf w^\top\mathbf x_n+b)\ge r$을 지키며 $r$을 최대화해요. 새 변수를 $\mathbf w''=\dfrac{\mathbf w}{r}$, $b''=\dfrac{b}{r}$로 정해요. 제약 $y_n(\mathbf w''^\top\mathbf x_n+b'')\ge1$ 아래에서 $\dfrac12\|\mathbf w''\|^2$을 최소화하는 문제를 Formulation 2라 부르고, 제약의 좌변 $y_n(\mathbf w''^\top\mathbf x_n+b'')$를 제약값이라 불러요. Formulation 2에서 제약값이 $1$인 점과 경계 사이의 거리는 $\dfrac{1}{\|\mathbf w''\|}$이고, 이 식은 증명 없이 써도 돼요.
 
-$+1$ 클래스 $\mathbf x_1=(3,1)^\top$, $\mathbf x_2=(2,4)^\top$과 $-1$ 클래스 $\mathbf x_3=(-1,-2)^\top$, $\mathbf x_4=(-4,-3)^\top$에서 Formulation 1의 최적해는 다음과 같아요.
+$+1$ 클래스 $\mathbf x_1=(2,2)^\top$, $\mathbf x_2=(4,1)^\top$과 $-1$ 클래스 $\mathbf x_3=(0,0)^\top$, $\mathbf x_4=(-1,-2)^\top$에서 Formulation 1의 최적해는 다음과 같아요.
 
 $$
-\mathbf w^*=\frac15(4,3)^\top
-$$
-
-$$
-b^*=-\frac12
+\mathbf w^*=\frac{1}{\sqrt2}(1,1)^\top
 $$
 
 $$
-r^*=\frac52
+b^*=-\sqrt2
+$$
+
+$$
+r^*=\sqrt2
 $$
 
 #### 구할 것
@@ -882,74 +882,74 @@ $$
 
 #### 풀이 단서
 
-기호 배역은 **고정값** 네 점과 $\mathbf w^*=\frac15(4,3)^\top$, $b^*=-\frac12$, $r^*=\frac52$, **구할 값** $\mathbf w''$, $b''$, 목적함수 값, 제약값 네 개예요.
+기호 배역은 **고정값** 네 점과 $\mathbf w^*=\frac{1}{\sqrt2}(1,1)^\top$, $b^*=-\sqrt2$, $r^*=\sqrt2$, **구할 값** $\mathbf w''$, $b''$, 목적함수 값, 제약값 네 개예요.
 
-변수 바꾸기는 $\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$예요. $r^*=\frac52$로 나누는 것은 $\frac25$를 곱하는 것과 같아요([단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-2)). 제약값이 $1$ 이상이면 그 점은 제약을 지키고, $1$보다 작으면 어겨요. 제약값이 정확히 $1$인 점이 경계에 가장 가까운 점이에요.
+변수 바꾸기는 $\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$예요. $r^*=\sqrt2$로 나눌 때 $\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}=\frac12$을 쓰면 근호가 사라져요([단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1202_SVM_Part1.html#s3-formulation-2)). 제약값이 $1$ 이상이면 그 점은 제약을 지키고, $1$보다 작으면 어겨요. 제약값이 정확히 $1$인 점이 경계에 가장 가까운 점이에요.
 
 #### 첫 단계
 
-$\mathbf w^*$에 $\frac25$를 곱해요. $\mathbf w''=\frac25\cdot\frac15(4,3)^\top=\left(\frac8{25},\frac6{25}\right)^\top$이에요.
+$\mathbf w^*$를 $\sqrt2$로 나눠요. $\mathbf w''=\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}(1,1)^\top=\left(\frac12,\frac12\right)^\top$이에요.
 
 #### 핵심 풀이
 
 #### (a) 변수 옮기기와 목적함수 값
 
-$b^*$에도 $\frac25$를 곱해요.
+$b^*$도 $\sqrt2$로 나눠요.
 
 $$
-b''=\tfrac25\cdot\left(-\tfrac12\right)=-\tfrac15
+b''=\tfrac{-\sqrt2}{\sqrt2}=-1
 $$
 
 노름의 제곱을 구해 $\frac12$을 곱해요.
 
 $$
-\|\mathbf w''\|^2=\tfrac{64+36}{625}=\tfrac4{25}
+\|\mathbf w''\|^2=\tfrac14+\tfrac14=\tfrac12
 $$
 
 $$
-\tfrac12\|\mathbf w''\|^2=\tfrac2{25}
+\tfrac12\|\mathbf w''\|^2=\tfrac14
 $$
 
 #### (b) 제약값과 거리 확인
 
-점수 식을 분모 $25$로 묶으면 $\frac{8x_1+6x_2-5}{25}$예요. 대표로 $\mathbf x_1$을 넣으면 $\frac{24+6-5}{25}=1$이에요.
+점수 식을 분모 $2$로 묶으면 $\frac{x_1+x_2-2}{2}$예요. 대표로 $\mathbf x_1$을 넣으면 $\frac{2+2-2}{2}=1$이에요.
 
-| $n$ | $\frac{8x_1+6x_2-5}{25}$ | $y_n$ | 제약값 |
+| $n$ | $\frac{x_1+x_2-2}{2}$ | $y_n$ | 제약값 |
 |---|---|---|---|
-| $1$ | $\frac{24+6-5}{25}=1$ | $+1$ | $1$ |
-| $2$ | $\frac{16+24-5}{25}=\frac75$ | $+1$ | $\frac75$ |
-| $3$ | $\frac{-8-12-5}{25}=-1$ | $-1$ | $1$ |
-| $4$ | $\frac{-32-18-5}{25}=-\frac{11}{5}$ | $-1$ | $\frac{11}{5}$ |
+| $1$ | $\frac{2+2-2}{2}=1$ | $+1$ | $1$ |
+| $2$ | $\frac{4+1-2}{2}=\frac32$ | $+1$ | $\frac32$ |
+| $3$ | $\frac{0+0-2}{2}=-1$ | $-1$ | $1$ |
+| $4$ | $\frac{-1-2-2}{2}=-\frac52$ | $-1$ | $\frac52$ |
 
 네 값이 모두 $1$ 이상이라 네 점 모두 제약을 지켜요. 제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요.
 
-(a)의 $\|\mathbf w''\|^2=\frac4{25}$에서 $\|\mathbf w''\|=\frac25$예요.
+(a)의 $\|\mathbf w''\|^2=\frac12$에서 $\|\mathbf w''\|=\frac{1}{\sqrt2}$예요.
 
 $$
-\frac{1}{\|\mathbf w''\|}=\frac52
+\frac{1}{\|\mathbf w''\|}=\sqrt2
 $$
 
-$r^*=\frac52$와 같아요.
+$r^*=\sqrt2$와 같아요.
 
 #### 최종 답
 
-(a) $\mathbf w''=\left(\frac8{25},\frac6{25}\right)^\top$, $b''=-\frac15$이고 목적함수 값은 $\frac2{25}$예요.
+(a) $\mathbf w''=\left(\frac12,\frac12\right)^\top$, $b''=-1$이고 목적함수 값은 $\frac14$예요.
 
-(b) 제약값은 $\left(1,\frac75,1,\frac{11}{5}\right)$로 모두 $1$ 이상이에요. 제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요. $\frac{1}{\|\mathbf w''\|}=\frac52$로 $r^*$와 같아요.
+(b) 제약값은 $\left(1,\frac32,1,\frac52\right)$로 모두 $1$ 이상이에요. 제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요. $\frac{1}{\|\mathbf w''\|}=\sqrt2$로 $r^*$와 같아요.
 
 #### 답 확인
 
 #### (a) 같은 경계인지 확인
 
-$\mathbf w''^\top\mathbf x+b''=0$에 $25$를 곱하면 $8x_1+6x_2-5=0$이에요. Formulation 1의 경계 $\mathbf w^{*\top}\mathbf x+b^*=0$에 $10$을 곱해도 $8x_1+6x_2-5=0$이라 두 식은 같은 직선이에요.
+$\mathbf w''^\top\mathbf x+b''=0$에 $2$를 곱하면 $x_1+x_2-2=0$이에요. Formulation 1의 경계 $\mathbf w^{*\top}\mathbf x+b^*=0$에 $\sqrt2$를 곱해도 $x_1+x_2-2=0$이라 두 식은 같은 직선이에요.
 
 #### (b) 부호 점수를 나눠서 확인
 
-Formulation 1의 해로 구한 네 점의 부호 점수는 $\frac52$, $\frac72$, $\frac52$, $\frac{11}{2}$예요. 각각에 $\frac25$를 곱하면 $1$, $\frac75$, $1$, $\frac{11}{5}$로 표의 제약값과 같아요.
+Formulation 1의 해로 구한 네 점의 부호 점수는 $\sqrt2$, $\frac{3\sqrt2}{2}$, $\sqrt2$, $\frac{5\sqrt2}{2}$예요. 각각을 $\sqrt2$로 나누면 $1$, $\frac32$, $1$, $\frac52$로 표의 제약값과 같아요.
 
 #### 주의할 점
 
-Formulation 2의 해에서 $\|\mathbf w''\|$를 마진으로 읽으면 틀려요. 여기서 $\|\mathbf w''\|=\frac25$이지만 마진은 그 역수인 $\frac52$예요. Formulation 2의 $\mathbf w''$는 단위벡터가 아니에요.
+Formulation 2의 해에서 $\|\mathbf w''\|$를 마진으로 읽으면 틀려요. 여기서 $\|\mathbf w''\|=\frac{1}{\sqrt2}$이지만 마진은 그 역수인 $\sqrt2$예요. Formulation 2의 $\mathbf w''$는 단위벡터가 아니에요.
 
 **페이지 요약**
 
@@ -959,17 +959,17 @@ $\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$로 옮기면 제약의 우�
 
 #### 첫 줄
 
-$\mathbf w''=\frac25\cdot\frac15(4,3)^\top=\left(\frac8{25},\frac6{25}\right)^\top$이에요.
+$\mathbf w''=\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}(1,1)^\top=\left(\frac12,\frac12\right)^\top$이에요.
 
 #### 최종 답
 
-(a) $\mathbf w''=\left(\frac8{25},\frac6{25}\right)^\top$, $b''=-\frac15$, 목적함수 값 $\frac2{25}$예요.
+(a) $\mathbf w''=\left(\frac12,\frac12\right)^\top$, $b''=-1$, 목적함수 값 $\frac14$예요.
 
-(b) 제약값 $\left(1,\frac75,1,\frac{11}{5}\right)$, $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이고 $\frac{1}{\|\mathbf w''\|}=\frac52=r^*$예요.
+(b) 제약값 $\left(1,\frac32,1,\frac52\right)$, $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이고 $\frac{1}{\|\mathbf w''\|}=\sqrt2=r^*$예요.
 
 #### 검산
 
-두 경계 모두 $8x_1+6x_2-5=0$이에요.
+두 경계 모두 $x_1+x_2-2=0$이에요.
 
 #### 조건·구분
 

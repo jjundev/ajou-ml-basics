@@ -6,68 +6,68 @@
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> 네 점과 $\mathbf w^*=\frac15(4,3)^\top$, $b^*=-\frac12$, $r^*=\frac52$, <b>구할 값</b> $\mathbf w''$, $b''$, 목적함수 값, 제약값 네 개예요.</p>
-  <p>변수 바꾸기는 $\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$예요. $r^*=\frac52$로 나누는 것은 $\frac25$를 곱하는 것과 같아요(<a href="정리노트_1202_SVM_Part1.html#s3-formulation-2">단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)</a>). 제약값이 $1$ 이상이면 그 점은 제약을 지키고, $1$보다 작으면 어겨요. 제약값이 정확히 $1$인 점이 경계에 가장 가까운 점이에요.</p>
+  <p>기호 배역은 <b>고정값</b> 네 점과 $\mathbf w^*=\frac{1}{\sqrt2}(1,1)^\top$, $b^*=-\sqrt2$, $r^*=\sqrt2$, <b>구할 값</b> $\mathbf w''$, $b''$, 목적함수 값, 제약값 네 개예요.</p>
+  <p>변수 바꾸기는 $\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$예요. $r^*=\sqrt2$로 나눌 때 $\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}=\frac12$을 쓰면 근호가 사라져요(<a href="정리노트_1202_SVM_Part1.html#s3-formulation-2">단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)</a>). 제약값이 $1$ 이상이면 그 점은 제약을 지키고, $1$보다 작으면 어겨요. 제약값이 정확히 $1$인 점이 경계에 가장 가까운 점이에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>$\mathbf w^*$에 $\frac25$를 곱해요. $\mathbf w''=\frac25\cdot\frac15(4,3)^\top=\left(\frac8{25},\frac6{25}\right)^\top$이에요.</p>
+  <p>$\mathbf w^*$를 $\sqrt2$로 나눠요. $\mathbf w''=\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}(1,1)^\top=\left(\frac12,\frac12\right)^\top$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
     <h4>(a) 변수 옮기기와 목적함수 값</h4>
-    <p>$b^*$에도 $\frac25$를 곱해요.</p>
-    $$b''=\tfrac25\cdot\left(-\tfrac12\right)=-\tfrac15$$
+    <p>$b^*$도 $\sqrt2$로 나눠요.</p>
+    $$b''=\tfrac{-\sqrt2}{\sqrt2}=-1$$
     <p>노름의 제곱을 구해 $\frac12$을 곱해요.</p>
-    $$\|\mathbf w''\|^2=\tfrac{64+36}{625}=\tfrac4{25}$$
-    $$\tfrac12\|\mathbf w''\|^2=\tfrac2{25}$$
+    $$\|\mathbf w''\|^2=\tfrac14+\tfrac14=\tfrac12$$
+    $$\tfrac12\|\mathbf w''\|^2=\tfrac14$$
   </div>
   <div data-subpart="b">
     <h4>(b) 제약값과 거리 확인</h4>
-    <p>점수 식을 분모 $25$로 묶으면 $\frac{8x_1+6x_2-5}{25}$예요. 대표로 $\mathbf x_1$을 넣으면 $\frac{24+6-5}{25}=1$이에요.</p>
+    <p>점수 식을 분모 $2$로 묶으면 $\frac{x_1+x_2-2}{2}$예요. 대표로 $\mathbf x_1$을 넣으면 $\frac{2+2-2}{2}=1$이에요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">$n$</th> <th scope="col">$\frac{8x_1+6x_2-5}{25}$</th> <th scope="col">$y_n$</th> <th scope="col">제약값</th></tr></thead>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$\frac{x_1+x_2-2}{2}$</th> <th scope="col">$y_n$</th> <th scope="col">제약값</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$1$</th> <td>$\frac{24+6-5}{25}=1$</td> <td>$+1$</td> <td>$1$</td></tr>
-          <tr><th scope="row">$2$</th> <td>$\frac{16+24-5}{25}=\frac75$</td> <td>$+1$</td> <td>$\frac75$</td></tr>
-          <tr><th scope="row">$3$</th> <td>$\frac{-8-12-5}{25}=-1$</td> <td>$-1$</td> <td>$1$</td></tr>
-          <tr><th scope="row">$4$</th> <td>$\frac{-32-18-5}{25}=-\frac{11}{5}$</td> <td>$-1$</td> <td>$\frac{11}{5}$</td></tr>
+          <tr><th scope="row">$1$</th> <td>$\frac{2+2-2}{2}=1$</td> <td>$+1$</td> <td>$1$</td></tr>
+          <tr><th scope="row">$2$</th> <td>$\frac{4+1-2}{2}=\frac32$</td> <td>$+1$</td> <td>$\frac32$</td></tr>
+          <tr><th scope="row">$3$</th> <td>$\frac{0+0-2}{2}=-1$</td> <td>$-1$</td> <td>$1$</td></tr>
+          <tr><th scope="row">$4$</th> <td>$\frac{-1-2-2}{2}=-\frac52$</td> <td>$-1$</td> <td>$\frac52$</td></tr>
         </tbody>
       </table>
     </div>
     <p>네 값이 모두 $1$ 이상이라 네 점 모두 제약을 지켜요. 제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요.</p>
-    <p>(a)의 $\|\mathbf w''\|^2=\frac4{25}$에서 $\|\mathbf w''\|=\frac25$예요.</p>
-    $$\frac{1}{\|\mathbf w''\|}=\frac52$$
-    <p>$r^*=\frac52$와 같아요.</p>
+    <p>(a)의 $\|\mathbf w''\|^2=\frac12$에서 $\|\mathbf w''\|=\frac{1}{\sqrt2}$예요.</p>
+    $$\frac{1}{\|\mathbf w''\|}=\sqrt2$$
+    <p>$r^*=\sqrt2$와 같아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $\mathbf w''=\left(\frac8{25},\frac6{25}\right)^\top$, $b''=-\frac15$이고 목적함수 값은 $\frac2{25}$예요.</p>
-    <p>(b) 제약값은 $\left(1,\frac75,1,\frac{11}{5}\right)$로 모두 $1$ 이상이에요. 제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요. $\frac{1}{\|\mathbf w''\|}=\frac52$로 $r^*$와 같아요.</p>
+    <p>(a) $\mathbf w''=\left(\frac12,\frac12\right)^\top$, $b''=-1$이고 목적함수 값은 $\frac14$예요.</p>
+    <p>(b) 제약값은 $\left(1,\frac32,1,\frac52\right)$로 모두 $1$ 이상이에요. 제약값이 $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이에요. $\frac{1}{\|\mathbf w''\|}=\sqrt2$로 $r^*$와 같아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 같은 경계인지 확인</h4>
-    <p>$\mathbf w''^\top\mathbf x+b''=0$에 $25$를 곱하면 $8x_1+6x_2-5=0$이에요. Formulation 1의 경계 $\mathbf w^{*\top}\mathbf x+b^*=0$에 $10$을 곱해도 $8x_1+6x_2-5=0$이라 두 식은 같은 직선이에요.</p>
+    <p>$\mathbf w''^\top\mathbf x+b''=0$에 $2$를 곱하면 $x_1+x_2-2=0$이에요. Formulation 1의 경계 $\mathbf w^{*\top}\mathbf x+b^*=0$에 $\sqrt2$를 곱해도 $x_1+x_2-2=0$이라 두 식은 같은 직선이에요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 부호 점수를 나눠서 확인</h4>
-    <p>Formulation 1의 해로 구한 네 점의 부호 점수는 $\frac52$, $\frac72$, $\frac52$, $\frac{11}{2}$예요. 각각에 $\frac25$를 곱하면 $1$, $\frac75$, $1$, $\frac{11}{5}$로 표의 제약값과 같아요.</p>
+    <p>Formulation 1의 해로 구한 네 점의 부호 점수는 $\sqrt2$, $\frac{3\sqrt2}{2}$, $\sqrt2$, $\frac{5\sqrt2}{2}$예요. 각각을 $\sqrt2$로 나누면 $1$, $\frac32$, $1$, $\frac52$로 표의 제약값과 같아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>Formulation 2의 해에서 $\|\mathbf w''\|$를 마진으로 읽으면 틀려요. 여기서 $\|\mathbf w''\|=\frac25$이지만 마진은 그 역수인 $\frac52$예요. Formulation 2의 $\mathbf w''$는 단위벡터가 아니에요.</p>
+  <p>Formulation 2의 해에서 $\|\mathbf w''\|$를 마진으로 읽으면 틀려요. 여기서 $\|\mathbf w''\|=\frac{1}{\sqrt2}$이지만 마진은 그 역수인 $\sqrt2$예요. Formulation 2의 $\mathbf w''$는 단위벡터가 아니에요.</p>
 </div>
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf w''=\frac{\mathbf w}{r}$, $b''=\frac{b}{r}$로 옮기면 제약의 우변이 $1$이 되고, 제약값이 $1$인 점까지의 거리는 $\frac{1}{\|\mathbf w''\|}$이에요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w''=\frac25\cdot\frac15(4,3)^\top=\left(\frac8{25},\frac6{25}\right)^\top$이에요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\mathbf w''=\left(\frac8{25},\frac6{25}\right)^\top$, $b''=-\frac15$, 목적함수 값 $\frac2{25}$예요.</p><p>(b) 제약값 $\left(1,\frac75,1,\frac{11}{5}\right)$, $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이고 $\frac{1}{\|\mathbf w''\|}=\frac52=r^*$예요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>두 경계 모두 $8x_1+6x_2-5=0$이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w''=\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}(1,1)^\top=\left(\frac12,\frac12\right)^\top$이에요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\mathbf w''=\left(\frac12,\frac12\right)^\top$, $b''=-1$, 목적함수 값 $\frac14$예요.</p><p>(b) 제약값 $\left(1,\frac32,1,\frac52\right)$, $1$인 점은 $\mathbf x_1$, $\mathbf x_3$이고 $\frac{1}{\|\mathbf w''\|}=\sqrt2=r^*$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>두 경계 모두 $x_1+x_2-2=0$이에요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>마진은 $\|\mathbf w''\|$가 아니라 그 역수예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
