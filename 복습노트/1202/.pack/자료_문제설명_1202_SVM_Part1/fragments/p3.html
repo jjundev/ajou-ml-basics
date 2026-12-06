@@ -1,0 +1,87 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 두 평행 직선의 상수항 차이 $r$, 법선의 길이 $\|\mathbf w\|$, 두 직선의 $x_2$절편 사이 길이와 $x_1$절편 사이 길이를 구해요.</p>
+  <p>(b) 기준점 $\mathbf x_0$에서 법선 방향으로 옮긴 점 $\mathbf x_1^*$을 구해 $H_r$ 위에 있는지 확인하고 그 선분의 길이를 구해요. (a)의 세 값이 최단 거리가 아닌 이유를 설명해요.</p>
+  <p>상황으로 보면, 나란히 기울어진 두 길을 건너는 일이에요. 세로나 가로로 건너면 비스듬해져서 길어지고, 길과 직각으로 건널 때 가장 짧아요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>기호 배역은 <b>고정값</b> $\mathbf w=(5,12)^\top$, 두 직선, 기준점 $\mathbf x_0=(0,1)^\top$, <b>구하는 값</b> 세 길이와 $\mathbf x_1^*$이에요. 절편은 다른 좌표에 $0$을 넣어 구해요.</p>
+  <p>같은 법선을 쓰고 상수항이 $r$만큼 다른 두 직선의 최단 거리는 $\frac{r}{\|\mathbf w\|}$예요(<a href="정리노트_1202_SVM_Part1.html#s2-distance-2d">2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖</a>). 비스듬한 선분의 길이에 법선과 이루는 각의 코사인을 곱하면 이 값이 나와요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>두 식의 우변을 비교해요. 좌변이 같고 우변이 $0$과 $13$이라 $r=13$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 상수항 차이, 노름, 절편 차</h4>
+    $$\|\mathbf w\|=\sqrt{25+144}=13$$
+    <p>$H_0$는 $5x_1+12x_2=12$, $H_r$은 $5x_1+12x_2=25$예요. 한 좌표에 $0$을 넣어 절편을 구해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">절편</th> <th scope="col">$H_0$</th> <th scope="col">$H_r$</th> <th scope="col">사이 길이</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$x_2$절편 ($x_1=0$)</th> <td>$1$</td> <td>$\frac{25}{12}$</td> <td>$\frac{13}{12}$</td></tr>
+          <tr><th scope="row">$x_1$절편 ($x_2=0$)</th> <td>$\frac{12}{5}$</td> <td>$5$</td> <td>$\frac{13}{5}$</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 법선 방향으로 건너기</h4>
+    <p>계수는 $\frac{r}{\|\mathbf w\|^2}=\frac{13}{169}=\frac1{13}$이에요.</p>
+    $$\mathbf x_1^*=(0,1)^\top+\tfrac1{13}(5,12)^\top=\left(\tfrac5{13},\tfrac{25}{13}\right)^\top$$
+    <p>$H_r$의 좌변에 넣어요.</p>
+    $$5\cdot\tfrac5{13}+12\cdot\tfrac{25}{13}-12=\tfrac{325}{13}-12=13$$
+    <p>좌변이 $13$이라 $\mathbf x_1^*$은 $H_r$ 위의 점이에요. 차벡터가 $\frac1{13}\mathbf w$이므로 길이는 다음과 같아요.</p>
+    $$\|\mathbf x_1^*-\mathbf x_0\|=\tfrac1{13}\|\mathbf w\|=1$$
+    <p>이 값은 $\frac{r}{\|\mathbf w\|}=\frac{13}{13}$과 같아요.</p>
+    <p>이유: $r=13$은 점수의 차이일 뿐 길이가 아니에요. 두 식에 같은 양수를 곱하면 직선은 그대로인데 $r$만 달라져요. 두 절편 선분은 직선에 수직이 아니라 비스듬히 건너는 선분이에요. 세로 선분 $(0,\frac{13}{12})^\top$과 법선이 이루는 각의 코사인은 $\frac{12}{13}$, 가로 선분 $(\frac{13}{5},0)^\top$과는 $\frac5{13}$이에요.</p>
+    $$\tfrac{13}{12}\cdot\tfrac{12}{13}=1,\qquad\tfrac{13}{5}\cdot\tfrac5{13}=1$$
+    <p>길이에 코사인을 곱하면 둘 다 $1$로 돌아와요. 코사인이 $1$보다 작은 만큼 비스듬한 선분이 더 길어요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $r=13$, $\|\mathbf w\|=13$, $x_2$절편 사이 길이 $\frac{13}{12}$, $x_1$절편 사이 길이 $\frac{13}{5}$예요.</p>
+    <p>(b) $\mathbf x_1^*=\left(\frac5{13},\frac{25}{13}\right)^\top$은 $H_r$ 위에 있고 $\|\mathbf x_1^*-\mathbf x_0\|=1=\frac{r}{\|\mathbf w\|}$예요. $r$은 $\mathbf w$의 크기에 따라 달라지는 점수 차이이고, 축 방향 선분은 직선에 수직이 아니라서 $1$보다 길어요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 절편을 식에 대입</h4>
+    <p>$\left(0,\frac{25}{12}\right)^\top$을 넣으면 $12\cdot\frac{25}{12}-12=13$, $(5,0)^\top$을 넣으면 $25-12=13$이에요. 두 점 모두 $H_r$ 위에 있어요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 성분으로 길이 계산</h4>
+    <p>$\mathbf x_1^*-\mathbf x_0=\left(\frac5{13},\frac{12}{13}\right)^\top$이고 길이는 $\sqrt{\frac{25+144}{169}}=1$이에요. 세 값과 비교하면 $1\lt\frac{13}{12}\lt\frac{13}{5}\lt13$으로 $1$이 가장 작아요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>상수항 차이를 그대로 거리로 읽어 "거리 $13$"이라고 답하면 틀려요. 두 식을 $13$으로 나누면 같은 두 직선이 $\frac5{13}x_1+\frac{12}{13}x_2-\frac{12}{13}=0$과 $=1$이 되어 상수항 차이가 $1$로 바뀌어요. 거리는 언제나 $\|\mathbf w\|$로 나눈 $\frac{r}{\|\mathbf w\|}$예요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>평행한 두 초평면의 최단 거리는 $\frac{r}{\|\mathbf w\|}$이고, 달성점은 $\mathbf x_0+\frac{r}{\|\mathbf w\|^2}\mathbf w$예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>우변의 차이로 $r=13$을 읽어요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $r=13$, $\|\mathbf w\|=13$, 절편 차 $\frac{13}{12}$, $\frac{13}{5}$예요.</p><p>(b) $\mathbf x_1^*=\left(\frac5{13},\frac{25}{13}\right)^\top$, 최단 거리 $1$이에요. 축 방향 선분은 직선에 수직이 아니에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\frac{13}{12}\cdot\frac{12}{13}=1$, $\frac{13}{5}\cdot\frac5{13}=1$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$r$은 점수 차이, 거리는 $\frac{r}{\|\mathbf w\|}$예요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사 형식(계산 뒤 설명)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s8, s11. 관련 정리노트: <a href="정리노트_1202_SVM_Part1.html#s2-distance-2d">2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>평행 초평면(parallel hyperplanes)</dt>
+    <dd>같은 법선 벡터를 쓰고 상수항만 다른 두 초평면이에요.</dd>
+    <dt>수직 거리(perpendicular distance)</dt>
+    <dd>법선 방향으로 잰 길이예요. 두 평행 초평면 사이에서 가장 짧아요.</dd>
+    <dt>절편(intercept)</dt>
+    <dd>직선이 좌표축과 만나는 점의 좌표예요.</dd>
+  </dl>
+</section>

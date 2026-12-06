@@ -1,0 +1,101 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 서로 다른 클래스의 두 점 $\mathbf x_i$, $\mathbf x_j$의 제약에서 $2r\le\|\mathbf x_i-\mathbf x_j\|$를 유도하고, 네 쌍의 거리로 $r$의 가장 작은 상한을 구해요.</p>
+  <p>(b) 그 상한에 닿도록 $\mathbf w$, $b$를 정하고 나머지 두 점의 제약을 확인해 최적해를 확정해요. 나머지 점의 확인이 필요한 이유를 설명해요.</p>
+  <p>상황으로 보면, 두 편 사이에 낼 수 있는 길의 폭이에요. 서로 가장 가까운 두 사람 사이 간격의 절반보다 넓게는 낼 수 없으니, 그 폭이 실제로 나오는지만 확인하면 돼요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>기호 배역은 <b>고정값</b> 네 훈련 점과 라벨, <b>미지수</b> $\mathbf w$, $b$, $r$이에요. $\|\mathbf w\|=1$이라 부호 점수의 하한 $r$이 실제 거리예요.</p>
+  <p>$+1$ 점의 제약과 $-1$ 점의 제약을 더하면 $b$가 사라지고, 내적 부등식 $\mathbf u^\top\mathbf v\le\|\mathbf u\|\|\mathbf v\|$로 상한이 나와요(<a href="정리노트_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a>). 상한이 최댓값이 되려면 그 값에 닿는 실행가능해가 있어야 해요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>라벨을 넣어 두 제약을 써요. $\mathbf w^\top\mathbf x_i+b\ge r$, $-(\mathbf w^\top\mathbf x_j+b)\ge r$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 상한 유도와 네 쌍의 거리</h4>
+    <p>차벡터를 $\mathbf d=\mathbf x_i-\mathbf x_j$로 줄여 써요. 두 제약을 더하면 $b$가 사라져요.</p>
+    <div class="deriv-body"><ol class="deriv">
+      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf d\ge2r$$</div><div class="deriv-why"><p>두 제약의 합</p></div></li>
+      <li><div class="deriv-eq">$$2r\le\mathbf w^\top\mathbf d\le\|\mathbf w\|\|\mathbf d\|$$</div><div class="deriv-why"><p>내적 부등식</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$2r\le\|\mathbf d\|$$</div><div class="deriv-why"><p>$\|\mathbf w\|=1$</p></div></li>
+    </ol></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">쌍</th> <th scope="col">차벡터</th> <th scope="col">거리</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$\mathbf x_1,\mathbf x_3$</th> <td>$(4,3)^\top$</td> <td>$5$</td></tr>
+          <tr><th scope="row">$\mathbf x_1,\mathbf x_4$</th> <td>$(7,4)^\top$</td> <td>$\sqrt{65}$</td></tr>
+          <tr><th scope="row">$\mathbf x_2,\mathbf x_3$</th> <td>$(3,6)^\top$</td> <td>$3\sqrt5$</td></tr>
+          <tr><th scope="row">$\mathbf x_2,\mathbf x_4$</th> <td>$(6,7)^\top$</td> <td>$\sqrt{85}$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>제곱으로 비교하면 $25\lt45\lt65\lt85$라서 가장 작은 거리는 $5$예요. 가장 빡빡한 상한은 $r\le\frac52$예요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 등호 조건과 나머지 점 확인</h4>
+    <p>내적 부등식의 등호는 $\mathbf w$가 $\mathbf x_1-\mathbf x_3$과 같은 방향일 때 성립해요.</p>
+    $$\mathbf w=\frac{(4,3)^\top}{5}=\tfrac15(4,3)^\top$$
+    <p>$2r=5$가 되려면 더한 두 제약도 모두 등호여야 해요. $\mathbf x_1$의 제약을 $\frac52$로 놓아 $b$를 구해요.</p>
+    $$\tfrac{12+3}{5}+b=\tfrac52\;\Rightarrow\;b=-\tfrac12$$
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">점</th> <th scope="col">$\mathbf w^\top\mathbf x_n+b$</th> <th scope="col">부호 점수</th> <th scope="col">$\frac52$와 비교</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$\mathbf x_1$</th> <td>$3-\frac12=\frac52$</td> <td>$\frac52$</td> <td>등호</td></tr>
+          <tr><th scope="row">$\mathbf x_2$</th> <td>$4-\frac12=\frac72$</td> <td>$\frac72$</td> <td>더 큼</td></tr>
+          <tr><th scope="row">$\mathbf x_3$</th> <td>$-2-\frac12=-\frac52$</td> <td>$\frac52$</td> <td>등호</td></tr>
+          <tr><th scope="row">$\mathbf x_4$</th> <td>$-5-\frac12=-\frac{11}{2}$</td> <td>$\frac{11}{2}$</td> <td>더 큼</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>네 제약을 모두 지키므로 이 해는 실행가능해요. 상한 $\frac52$에 닿았으므로 $r^*=\frac52$가 최댓값이에요.</p>
+    <p>이유: 상한을 세울 때 $\mathbf x_1$, $\mathbf x_3$의 제약만 썼어요. 이 후보가 $\mathbf x_2$나 $\mathbf x_4$의 제약을 어기면 실행가능해가 아니라서 상한 $\frac52$에 닿는 해가 없고, 최댓값은 $\frac52$보다 작아져요. 그래서 나머지 점을 확인해야 해요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) 두 제약을 더하면 $\mathbf w^\top(\mathbf x_i-\mathbf x_j)\ge2r$이고, 내적 부등식과 $\|\mathbf w\|=1$로 $2r\le\|\mathbf x_i-\mathbf x_j\|$예요. 네 쌍의 거리는 $5$, $\sqrt{65}$, $3\sqrt5$, $\sqrt{85}$이고 $r\le\frac52$예요.</p>
+    <p>(b) $\mathbf w^*=\frac15(4,3)^\top$, $b^*=-\frac12$, $r^*=\frac52$예요. $\mathbf x_2$, $\mathbf x_4$의 부호 점수 $\frac72$, $\frac{11}{2}$가 $\frac52$ 이상이라 실행가능해요. 상한은 두 점의 제약만으로 세웠으므로 나머지 제약을 지키는지 확인해야 해요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 다른 경계와 비교</h4>
+    <p>단위 법선 $\frac15(3,4)^\top$를 쓰면 네 점의 $\mathbf w^\top\mathbf x_n$은 $\frac{13}{5}$, $\frac{22}{5}$, $-\frac{11}{5}$, $-\frac{24}{5}$예요. 두 클래스 사이 간격은 $\frac{13}{5}+\frac{11}{5}=\frac{24}{5}$이고 마진은 그 절반인 $\frac{12}{5}$예요. 상한 $\frac52$를 넘지 않아요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 노름과 중점</h4>
+    <p>$\|\mathbf w^*\|=\frac15\sqrt{16+9}=1$이에요. $\mathbf x_1$, $\mathbf x_3$의 중점 $\left(1,-\frac12\right)^\top$을 넣으면 $\frac{4-3/2}{5}-\frac12=0$이라 경계가 두 점의 한가운데를 지나요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>"가장 가까운 쌍 거리의 절반"을 확인 없이 답으로 쓰면 틀릴 수 있어요. 예를 들어 $+1$ 점 $(0,0)^\top$과 $-1$ 점 $(2,0)^\top$, $(0,2)^\top$에서는 가장 가까운 쌍의 거리가 $2$라 상한이 $1$이에요. 등호 후보 $\mathbf w=(-1,0)^\top$, $b=1$은 $(0,2)^\top$에서 부호 점수가 $-1$이라 제약을 어겨요. 이 데이터의 실제 최대 마진은 $\frac1{\sqrt2}$로 상한보다 작아요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$+1$ 점과 $-1$ 점의 제약을 더하면 $2r\le\mathbf w^\top(\mathbf x_i-\mathbf x_j)\le\|\mathbf x_i-\mathbf x_j\|$예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf x_i+b\ge r$, $-(\mathbf w^\top\mathbf x_j+b)\ge r$을 써요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 거리 $5$, $\sqrt{65}$, $3\sqrt5$, $\sqrt{85}$, $r\le\frac52$예요.</p><p>(b) $\mathbf w^*=\frac15(4,3)^\top$, $b^*=-\frac12$, $r^*=\frac52$이고 나머지 점은 $\frac72$, $\frac{11}{2}$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>중점 $\left(1,-\frac12\right)^\top$에서 점수가 $0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>상한은 나머지 점의 제약을 확인해야 최댓값이 돼요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사 형식(부등식으로 한계를 세운 뒤 등호 조건으로 답 확정)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s12–14. 관련 정리노트: <a href="정리노트_1202_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>Hard SVM Formulation 1</dt>
+    <dd>$\|\mathbf w\|=1$ 아래에서 모든 점의 부호 점수 하한 $r$을 최대화하는 문제예요.</dd>
+    <dt>실행가능해(feasible solution)</dt>
+    <dd>모든 제약을 지키는 $(\mathbf w,b,r)$이에요.</dd>
+    <dt>상한(upper bound)</dt>
+    <dd>언제나 대상 값 이상인 양이에요. 닿는 실행가능해가 있으면 최댓값이에요.</dd>
+  </dl>
+</section>

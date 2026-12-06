@@ -1,0 +1,84 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 두 초평면 위에서 아무렇게나 잡은 두 점 $\mathbf x_0$, $\mathbf x_1$에 대해 $\mathbf w^\top(\mathbf x_1-\mathbf x_0)=r$을 보이고, 두 점 사이의 거리가 $\frac{r}{\|\mathbf w\|}$보다 작을 수 없음을 증명해요.</p>
+  <p>(b) 그 하한에 정확히 닿는 점 $\mathbf x_1^*$이 있음을 보여 최단 거리를 확정하고, $3$차원 수치 예로 계산한 뒤 두 조건 $r\gt0$, $\mathbf w\neq\mathbf 0$이 쓰인 곳을 설명해요.</p>
+  <p>상황으로 보면, "이보다 짧을 수는 없다"는 바닥을 먼저 깔고, 그 바닥을 실제로 밟는 길 하나를 보여 주는 두 단계 증명이에요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>기호 배역은 <b>고정값</b> $\mathbf w$, $b$, $r$, <b>아무렇게나 잡은 점</b> $\mathbf x_0\in H_0$, $\mathbf x_1\in H_r$이에요. 아래에서는 차벡터를 $\mathbf d=\mathbf x_1-\mathbf x_0$로 줄여 써요.</p>
+  <p>쓸 사실은 두 가지예요. 두 초평면 식을 빼면 $b$가 사라져요. 내적은 $\mathbf w^\top\mathbf d=\|\mathbf w\|\|\mathbf d\|\cos\alpha$이고 $\cos\alpha\le1$이에요(<a href="정리노트_1202_SVM_Part1.html#s2-distance-proof">일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명</a>). 최솟값을 확정하려면 하한과 달성점이 둘 다 필요해요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>두 점이 놓인 초평면의 식을 써요. $\mathbf w^\top\mathbf x_1+b=r$, $\mathbf w^\top\mathbf x_0+b=0$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 하한 증명</h4>
+    <p>두 식을 변끼리 빼면 $b$가 사라져요. $\mathbf d=\mathbf x_1-\mathbf x_0$예요.</p>
+    <div class="deriv-body"><ol class="deriv">
+      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf d=r$$</div><div class="deriv-why"><p>두 초평면 식의 차</p></div></li>
+      <li><div class="deriv-eq">$$\|\mathbf w\|\|\mathbf d\|\cos\alpha=r$$</div><div class="deriv-why"><p>내적을 코사인으로 씀</p></div></li>
+      <li><div class="deriv-eq">$$r\le\|\mathbf w\|\|\mathbf d\|$$</div><div class="deriv-why"><p>$\cos\alpha\le1$, 두 노름은 양수</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$\|\mathbf d\|\ge\frac{r}{\|\mathbf w\|}$$</div><div class="deriv-why"><p>$\|\mathbf w\|\gt0$으로 나눔</p></div></li>
+    </ol></div>
+    <p>둘째 줄에서 우변이 $r\gt0$이고 노름은 음수가 아니므로, 두 노름과 $\cos\alpha$가 모두 양수예요. 그래서 셋째 줄에서 $\cos\alpha$를 $1$로 바꿔도 부등호 방향이 맞아요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 달성점, 수치 예, 조건의 쓰임</h4>
+    <p>$\mathbf x_1^*=\mathbf x_0+\frac{r}{\|\mathbf w\|^2}\mathbf w$를 $H_r$의 좌변에 넣어요. $\mathbf w^\top\mathbf w=\|\mathbf w\|^2$이에요.</p>
+    $$\mathbf w^\top\mathbf x_1^*+b=(\mathbf w^\top\mathbf x_0+b)+\frac{r}{\|\mathbf w\|^2}\|\mathbf w\|^2$$
+    $$\mathbf w^\top\mathbf x_1^*+b=0+r=r$$
+    <p>그래서 $\mathbf x_1^*\in H_r$이에요. 차벡터는 $\frac{r}{\|\mathbf w\|^2}\mathbf w$이므로 길이는 다음과 같아요.</p>
+    $$\|\mathbf x_1^*-\mathbf x_0\|=\frac{r}{\|\mathbf w\|^2}\|\mathbf w\|=\frac{r}{\|\mathbf w\|}$$
+    <p>어떤 두 점도 $\frac{r}{\|\mathbf w\|}$보다 가까울 수 없고 이 값에 닿는 점이 있으므로, 최단 거리는 $\frac{r}{\|\mathbf w\|}$예요.</p>
+    <p>수치를 넣어요. $\|\mathbf w\|^2=4+1+4=9$이고 계수는 $\frac69=\frac23$이에요.</p>
+    $$\mathbf x_1^*=(1,1,1)^\top+\tfrac23(2,-1,2)^\top=\left(\tfrac73,\tfrac13,\tfrac73\right)^\top$$
+    $$\frac{r}{\|\mathbf w\|}=\frac63=2$$
+    <p>설명: $\mathbf w\neq\mathbf 0$은 $\|\mathbf w\|\gt0$으로 나누는 곳과 $\mathbf x_1^*$의 분모에 쓰여요. $r\gt0$은 $\cos\alpha\gt0$을 보장해서 $\cos\alpha\le1$을 적용한 부등호의 방향을 지켜 줘요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) 두 초평면 식을 빼면 $\mathbf w^\top(\mathbf x_1-\mathbf x_0)=r$이에요. 이를 $\|\mathbf w\|\|\mathbf x_1-\mathbf x_0\|\cos\alpha=r$로 쓰고 $\cos\alpha\le1$을 적용하면 $\|\mathbf x_1-\mathbf x_0\|\ge\frac{r}{\|\mathbf w\|}$예요.</p>
+    <p>(b) $\mathbf x_1^*$은 $H_r$ 위에 있고 $\|\mathbf x_1^*-\mathbf x_0\|=\frac{r}{\|\mathbf w\|}$라서 최단 거리는 $\frac{r}{\|\mathbf w\|}$예요. 수치 예에서는 $\mathbf x_1^*=\left(\frac73,\frac13,\frac73\right)^\top$, 최단 거리 $2$예요. $\mathbf w\neq\mathbf 0$은 나눗셈에, $r\gt0$은 $\cos\alpha\gt0$에 쓰여요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 비스듬한 점으로 확인</h4>
+    <p>수치 예에서 $H_r$ 위의 다른 점 $(4,-1,0)^\top$을 잡으면 $8+1+0-3=6$으로 조건을 만족해요. $\mathbf x_0=(1,1,1)^\top$과의 차벡터는 $(3,-2,-1)^\top$이고 길이는 $\sqrt{14}\approx3.74$로 하한 $2$보다 커요. 내적은 $6+2-2=6=r$로 그대로예요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 달성점 대입</h4>
+    <p>$\mathbf x_1^*=\left(\frac73,\frac13,\frac73\right)^\top$을 넣으면 $\frac{14}{3}-\frac13+\frac{14}{3}-3=9-3=6$이에요. 차벡터 $\left(\frac43,-\frac23,\frac43\right)^\top$의 길이는 $\sqrt{\frac{16+4+16}{9}}=2$예요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>(a)의 부등식만 보이고 "그래서 최단 거리는 $\frac{r}{\|\mathbf w\|}$"라고 끝내면 증명이 덜 됐어요. 부등식은 "이보다 작지 않다"만 말해요. 예를 들어 $\|\mathbf d\|\ge0$도 참인 하한이지만 최단 거리는 $0$이 아니에요. 하한에 닿는 점 $\mathbf x_1^*$을 보여야 최솟값이 정해져요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mathbf w^\top(\mathbf x_1-\mathbf x_0)=\|\mathbf w\|\|\mathbf x_1-\mathbf x_0\|\cos\alpha=r$이고 $\cos\alpha\le1$이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf x_1+b=r$과 $\mathbf w^\top\mathbf x_0+b=0$을 써요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\|\mathbf x_1-\mathbf x_0\|\ge\frac{r}{\|\mathbf w\|}$예요.</p><p>(b) $\mathbf x_1^*\in H_r$이고 길이가 하한과 같아요. 수치 예는 $\left(\frac73,\frac13,\frac73\right)^\top$, 거리 $2$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\frac{14}{3}-\frac13+\frac{14}{3}-3=6$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>최솟값은 하한과 달성점을 둘 다 보여야 확정돼요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사의 증명형 형식(부등식을 보이고 등호 조건 확인)에 맞춘 자작 문제예요. 수업: 1202 Lecture09 s11. 관련 정리노트: <a href="정리노트_1202_SVM_Part1.html#s2-distance-proof">일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>차벡터 $\mathbf x_1-\mathbf x_0$</dt>
+    <dd>$H_0$ 위의 점에서 $H_r$ 위의 점으로 가는 벡터예요. $\mathbf w$와의 내적이 항상 $r$이에요.</dd>
+    <dt>사잇각 $\alpha$</dt>
+    <dd>$\mathbf w$와 차벡터가 이루는 각이에요. $\cos\alpha=1$이면 법선 방향으로 건너요.</dd>
+    <dt>하한(lower bound)</dt>
+    <dd>언제나 대상 값 이하인 양이에요. 닿는 점이 있으면 최솟값이에요.</dd>
+  </dl>
+</section>
