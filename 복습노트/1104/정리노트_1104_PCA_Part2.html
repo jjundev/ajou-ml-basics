@@ -1012,10 +1012,13 @@ $$\mathbf z_n=(\mathbf b_1^\top\mathbf x_n,\ \mathbf b_2^\top\mathbf x_n)^\top\i
 <thead><tr><th scope="col">행렬</th><th scope="col">크기</th><th scope="col">담긴 것</th></tr></thead>
 <tbody>
 <tr><td>$\mathbf U$</td><td style="white-space:nowrap">$D\times D$</td><td>특성 공간의 정규직교 왼쪽 특이벡터 $\mathbf u_i$를 열로 세워 나열($\mathbf X\mathbf X^\top$ 고유벡터)</td></tr>
-<tr><td>$\mathbf\Sigma$</td><td style="white-space:nowrap">$D\times N$</td><td>대각에 특잇값 $\sigma_i=\sqrt{\mu_i}\ge 0$을 큰 순서로 배치(남는 행·열은 $0$)</td></tr>
+<tr><td>$\mathbf\Sigma$</td><td style="white-space:nowrap">$D\times N$</td><td>$(i,i)$ 대각에만 특잇값 $\sigma_i=\sqrt{\mu_i}$를 $\sigma_1\ge\sigma_2\ge\cdots\ge\sigma_r\ge 0$($r=\min(D,N)$) 순서로 넣고 나머지는 모두 $0$으로 채운 직사각 대각행렬</td></tr>
 <tr><td>$\mathbf V$</td><td style="white-space:nowrap">$N\times N$</td><td>표본 공간의 정규직교 오른쪽 특이벡터 $\mathbf v_i$를 열로 세워 나열($\mathbf X^\top\mathbf X$ 고유벡터)</td></tr>
 </tbody></table></div>
 <ol class="deriv">
+<li><div class="deriv-eq">$$\mathbf\Sigma_{ij}=\begin{cases}\sigma_i&(i=j,\;1\le i\le\min(D,N))\\0&(i\ne j)\end{cases},\qquad \underbrace{\begin{bmatrix}\sigma_1&0&0\\0&\sigma_2&0\end{bmatrix}}_{D=2,\,N=3\;(D\lt N)},\quad \underbrace{\begin{bmatrix}\sigma_1&0\\0&\sigma_2\\0&0\end{bmatrix}}_{D=3,\,N=2\;(D\gt N)}$$</div>
+<div class="deriv-why"><p>직사각 행렬이라 대각에 최대 $\min(D,N)$개만 들어가고, 남는 행·열은 모두 $0$으로 채워요</p>
+<details><summary>[왜?] $\mathbf\Sigma$의 역할과 기호 주의</summary><p>$\mathbf V^\top$와 $\mathbf U$는 길이를 바꾸지 않는 회전·반사(직교행렬)이고, $\mathbf\Sigma$만 축마다 길이를 $\sigma_i\ge0$배로 늘리거나 줄이는 <b>배율표</b>예요. 또 여기의 $\mathbf\Sigma$는 합기호($\sum$)나 공분산 행렬이 아니라 <b>SVD의 특잇값 행렬</b>이에요(이 노트에서 공분산은 $\mathbf S$로 써요).</p></details></div></li>
 <li><div class="deriv-eq">$$\mathbf U^\top\mathbf U=\mathbf I_D,\qquad \mathbf V^\top\mathbf V=\mathbf I_N$$</div>
 <div class="deriv-why"><p>열이 직교 정규인 정방행렬(고유기저 $\mathbf P$와 같은 성질)</p></div></li>
 </ol>
@@ -1042,8 +1045,8 @@ $$\mathbf z_n=(\mathbf b_1^\top\mathbf x_n,\ \mathbf b_2^\top\mathbf x_n)^\top\i
 <p class="note-stage-goal">정리한 식을 고유분해 $\mathbf S=\mathbf P\boldsymbol\Lambda\mathbf P^\top$와 나란히 놓고 축과 분산을 대응해요.</p>
 <div class="deriv-body">
 <ol class="deriv">
-<li><div class="deriv-eq">$$\mathbf\Sigma=\begin{bmatrix}\sigma_1&0&0\\0&\sigma_2&0\end{bmatrix},\qquad \mathbf\Sigma\mathbf\Sigma^\top=\begin{bmatrix}\sigma_1^2&0\\0&\sigma_2^2\end{bmatrix}$$</div>
-<div class="deriv-why"><p>$D=2$, $N=3$ 예: 특잇값 제곱이 놓인 $D\times D$ 대각행렬</p></div></li>
+<li><div class="deriv-eq">$$D\lt N\;(2\times 3):\;\mathbf\Sigma\mathbf\Sigma^\top=\begin{bmatrix}\sigma_1^2&0\\0&\sigma_2^2\end{bmatrix},\qquad D\gt N\;(3\times 2):\;\mathbf\Sigma\mathbf\Sigma^\top=\begin{bmatrix}\sigma_1^2&0&0\\0&\sigma_2^2&0\\0&0&0\end{bmatrix}$$</div>
+<div class="deriv-why"><p>$(D\times N)(N\times D)=D\times D$ 대각행렬: 대각에 $\sigma_i^2$가 놓이고, $D\gt N$이면 남는 대각은 $0$이에요</p></div></li>
 <li><div class="deriv-eq">$$\mathbf S=\mathbf P\boldsymbol\Lambda\mathbf P^\top\quad\longleftrightarrow\quad \mathbf S=\mathbf U\left(\frac{\mathbf\Sigma\mathbf\Sigma^\top}{N}\right)\mathbf U^\top$$</div>
 <div class="deriv-why"><p>둘 다 직교 정규 · 대각 · 전치의 곱</p>
 <details><summary>[왜?] 왼쪽 특이벡터가 주성분 축인 이유</summary><p>두 분해의 구조가 같아 $\mathbf U$의 열 $\mathbf u_i$가 곧 $\mathbf S$의 고유벡터(주성분 방향)가 돼요.</p></details></div></li>

@@ -1160,8 +1160,20 @@ $$
 | 행렬 | 크기 | 담긴 것 |
 |---|---|---|
 | $\mathbf U$ | $D\times D$ | 특성 공간의 정규직교 왼쪽 특이벡터 $\mathbf u_i$를 열로 세워 나열($\mathbf X\mathbf X^\top$ 고유벡터) |
-| $\mathbf\Sigma$ | $D\times N$ | 대각에 특잇값 $\sigma_i=\sqrt{\mu_i}\ge 0$을 큰 순서로 배치(남는 행·열은 $0$) |
+| $\mathbf\Sigma$ | $D\times N$ | $(i,i)$ 대각에만 특잇값 $\sigma_i=\sqrt{\mu_i}$를 $\sigma_1\ge\sigma_2\ge\cdots\ge\sigma_r\ge 0$($r=\min(D,N)$) 순서로 넣고 나머지는 모두 $0$으로 채운 직사각 대각행렬 |
 | $\mathbf V$ | $N\times N$ | 표본 공간의 정규직교 오른쪽 특이벡터 $\mathbf v_i$를 열로 세워 나열($\mathbf X^\top\mathbf X$ 고유벡터) |
+
+$$
+\mathbf\Sigma_{ij}=\begin{cases}\sigma_i&(i=j,\;1\le i\le\min(D,N))\\0&(i\ne j)\end{cases},\qquad \underbrace{\begin{bmatrix}\sigma_1&0&0\\0&\sigma_2&0\end{bmatrix}}_{D=2,\,N=3\;(D\lt N)},\quad \underbrace{\begin{bmatrix}\sigma_1&0\\0&\sigma_2\\0&0\end{bmatrix}}_{D=3,\,N=2\;(D\gt N)}
+$$
+
+↳ 직사각 행렬이라 대각에 최대 $\min(D,N)$개만 들어가고, 남는 행·열은 모두 $0$으로 채워요
+
+<details><summary>[왜?] $\mathbf\Sigma$의 역할과 기호 주의</summary>
+
+$\mathbf V^\top$와 $\mathbf U$는 길이를 바꾸지 않는 회전·반사(직교행렬)이고, $\mathbf\Sigma$만 축마다 길이를 $\sigma_i\ge0$배로 늘리거나 줄이는 **배율표**예요. 또 여기의 $\mathbf\Sigma$는 합기호($\sum$)나 공분산 행렬이 아니라 **SVD의 특잇값 행렬**이에요(이 노트에서 공분산은 $\mathbf S$로 써요).
+
+</details>
 
 $$
 \mathbf U^\top\mathbf U=\mathbf I_D,\qquad \mathbf V^\top\mathbf V=\mathbf I_N
@@ -1204,10 +1216,10 @@ $$
 정리한 식을 고유분해 $\mathbf S=\mathbf P\boldsymbol\Lambda\mathbf P^\top$와 나란히 놓고 축과 분산을 대응해요.
 
 $$
-\mathbf\Sigma=\begin{bmatrix}\sigma_1&0&0\\0&\sigma_2&0\end{bmatrix},\qquad \mathbf\Sigma\mathbf\Sigma^\top=\begin{bmatrix}\sigma_1^2&0\\0&\sigma_2^2\end{bmatrix}
+D\lt N\;(2\times 3):\;\mathbf\Sigma\mathbf\Sigma^\top=\begin{bmatrix}\sigma_1^2&0\\0&\sigma_2^2\end{bmatrix},\qquad D\gt N\;(3\times 2):\;\mathbf\Sigma\mathbf\Sigma^\top=\begin{bmatrix}\sigma_1^2&0&0\\0&\sigma_2^2&0\\0&0&0\end{bmatrix}
 $$
 
-↳ $D=2$, $N=3$ 예: 특잇값 제곱이 놓인 $D\times D$ 대각행렬
+↳ $(D\times N)(N\times D)=D\times D$ 대각행렬: 대각에 $\sigma_i^2$가 놓이고, $D\gt N$이면 남는 대각은 $0$이에요
 
 $$
 \mathbf S=\mathbf P\boldsymbol\Lambda\mathbf P^\top\quad\longleftrightarrow\quad \mathbf S=\mathbf U\left(\frac{\mathbf\Sigma\mathbf\Sigma^\top}{N}\right)\mathbf U^\top
