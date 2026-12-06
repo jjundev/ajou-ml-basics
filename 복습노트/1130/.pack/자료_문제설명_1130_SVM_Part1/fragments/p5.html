@@ -1,82 +1,78 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 제약 두 줄만 써서, 어떤 단위 법선과 편향을 골라도 마진 $r$이 $5$를 넘지 못함을 보여요.</p>
-  <p>(b) $r=5$가 되는 $(\mathbf w,b)$를 구하고 네 제약을 모두 확인해 최대 마진을 확정한 뒤, 나머지 두 제약까지 확인해야 하는 이유를 설명해요.</p>
-  <p>상황으로 보면, 서로 다른 편의 두 사람 사이에 긋는 띠는 두 사람 사이 거리의 절반보다 넓을 수 없어요. 그 절반이 천장이고, 다른 사람이 띠 안에 서 있지 않은지 살펴야 천장이 실제 답이 돼요.</p>
+  <p>(a) 후보 $(\mathbf w,b)$가 $\|\mathbf w\|=1$을 만족하는지 확인하고, 네 점의 부호 점수를 구해 이 후보와 함께 쓸 수 있는 가장 큰 $r$을 구해요.</p>
+  <p>(b) $\mathbf x_1-\mathbf x_3$의 길이를 주어진 부등식에 넣어 $r$이 넘을 수 없는 값을 구하고, (a)의 $r$과 비교해 후보가 최적해인지 판정해요.</p>
+  <p>상황으로 보면, 서로 다른 편의 두 사람 사이에 경계선을 그으면 경계선에서 더 가까운 사람까지의 거리는 두 사람 사이 거리의 절반을 넘을 수 없어요. 그 절반이 넘을 수 없는 값이고, 후보가 그 값에 닿으면 더 나은 답은 없어요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $(\mathbf x_n,y_n)$, <b>미지수</b> $(\mathbf w,b,r)$이에요. $y_1=+1$, $y_3=-1$이라 두 제약에서 $b$의 부호가 반대로 들어가고, 더하면 사라져요(<a href="정리노트_1130_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a>).</p>
-  <p>남은 내적은 주어진 부등식과 $\|\mathbf w\|=1$로 막아요. 최댓값을 확정하려면 천장을 보이는 것에 더해, 천장에 닿으면서 모든 제약을 만족하는 해를 내놓아야 해요.</p>
+  <p>기호 배역은 <b>고정값</b> $(\mathbf x_n,y_n)$과 후보 $(\mathbf w,b)$이고, <b>구할 값</b>은 $r$이에요. 제약 $y_n(\mathbf w^\top\mathbf x_n+b)\ge r$이 네 점 모두에서 성립해야 하므로, $r$은 네 부호 점수 가운데 가장 작은 값 이하여야 해요. 그래서 가장 큰 $r$은 가장 작은 부호 점수예요(<a href="정리노트_1130_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a>).</p>
+  <p>최적인지 판정하는 기준은 두 갈래예요. 후보의 $r$이 넘을 수 없는 값과 같으면 후보가 최적해예요. 그보다 작으면 이 부등식만으로는 최적인지 알 수 없어요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>$n=1$과 $n=3$의 제약을 라벨을 넣어 써요. $r\le\mathbf w^\top\mathbf x_1+b$, $r\le-\mathbf w^\top\mathbf x_3-b$예요.</p>
+  <p>후보의 노름부터 확인해요. $\|\mathbf w\|=\sqrt{\frac{16}{25}+\frac{9}{25}}=1$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 마진의 천장</h4>
-    <p>두 점의 차를 $\mathbf d=\mathbf x_1-\mathbf x_3=(8,6)^\top$으로 두어요. 길이는 $\|\mathbf d\|=\sqrt{64+36}=10$이에요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$2r\le\mathbf w^\top\mathbf d$$</div><div class="deriv-why"><p>두 제약을 더함, $b$가 사라짐</p></div></li>
-      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf d\le\|\mathbf w\|\,\|\mathbf d\|=10$$</div><div class="deriv-why"><p>주어진 부등식, $\|\mathbf w\|=1$</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$r\le5$$</div><div class="deriv-why"><p>두 줄을 잇고 $2$로 나눔</p></div></li>
-    </ol></div>
-  </div>
-  <div data-subpart="b">
-    <h4>(b) 천장에 닿는 해와 확인</h4>
-    <p>$r=5$이려면 (a)의 두 부등식이 모두 등호여야 해요. 둘째 줄의 등호에서 $\mathbf w$는 $\mathbf d$의 양수 배이고 길이가 $1$이에요.</p>
-    $$\mathbf w=\tfrac1{10}(8,6)^\top=\left(\tfrac45,\tfrac35\right)^\top$$
-    <p>첫 줄의 등호에서 $n=1$의 제약이 등호예요. $\mathbf w^\top\mathbf x_1=\frac{12}{5}+\frac{12}{5}=\frac{24}{5}$를 넣어요.</p>
-    $$\tfrac{24}{5}+b=5$$
-    $$b=\tfrac15$$
-    <p>네 점의 부호 점수를 계산해요.</p>
+    <h4>(a) 부호 점수와 가장 큰 $r$</h4>
+    <p>$\|\mathbf w\|=1$을 만족해요. 네 점에서 $\mathbf w^\top\mathbf x_n+b$를 구하고 라벨을 곱해요. 예를 들어 $\mathbf x_1$에서는 $\frac45\cdot3+\frac35\cdot4+\frac15=5$예요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">점</th> <th scope="col">$\mathbf w^\top\mathbf x_n+b$</th> <th scope="col">부호 점수</th></tr></thead>
+        <thead><tr><th scope="col">점</th> <th scope="col">$y_n$</th> <th scope="col">$\mathbf w^\top\mathbf x_n+b$</th> <th scope="col">부호 점수</th></tr></thead>
         <tbody>
-          <tr><th scope="row">$\mathbf x_1$</th> <td>$\frac{24}{5}+\frac15=5$</td> <td>$5$</td></tr>
-          <tr><th scope="row">$\mathbf x_2$</th> <td>$\frac{24}{5}+3+\frac15=8$</td> <td>$8$</td></tr>
-          <tr><th scope="row">$\mathbf x_3$</th> <td>$-4-\frac65+\frac15=-5$</td> <td>$5$</td></tr>
-          <tr><th scope="row">$\mathbf x_4$</th> <td>$-\frac{16}{5}-3+\frac15=-6$</td> <td>$6$</td></tr>
+          <tr><th scope="row">$\mathbf x_1$</th> <td>$+1$</td> <td>$\frac{12}{5}+\frac{12}{5}+\frac15=5$</td> <td>$5$</td></tr>
+          <tr><th scope="row">$\mathbf x_2$</th> <td>$+1$</td> <td>$\frac{24}{5}+3+\frac15=8$</td> <td>$8$</td></tr>
+          <tr><th scope="row">$\mathbf x_3$</th> <td>$-1$</td> <td>$-4-\frac65+\frac15=-5$</td> <td>$5$</td></tr>
+          <tr><th scope="row">$\mathbf x_4$</th> <td>$-1$</td> <td>$-\frac{16}{5}-3+\frac15=-6$</td> <td>$6$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>네 값이 모두 $5$ 이상이라 제약을 만족해요. 천장 $5$에 닿으므로 최대 마진은 $5$예요.</p>
-    <p>이유: (a)의 천장은 $n=1$, $n=3$의 제약만으로 얻은 값이에요. 다른 점이 띠 안으로 들어와 있으면 이 $(\mathbf w,b)$가 그 점의 제약을 어겨서 $r=5$를 쓸 수 없고 최대 마진이 $5$보다 작아져요. 그래서 나머지 제약까지 만족하는지 확인해야 $5$가 최댓값으로 확정돼요.</p>
+    <p>네 제약을 모두 만족하려면 $r$이 $5$, $8$, $5$, $6$ 가운데 가장 작은 값 이하여야 해요. 그래서 이 후보와 함께 쓸 수 있는 가장 큰 $r$은 $5$예요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 넘을 수 없는 값과 판정</h4>
+    <p>두 점의 차와 그 길이를 구해요.</p>
+    $$\mathbf x_1-\mathbf x_3=(3+5,\,4+2)^\top=(8,6)^\top$$
+    $$\|\mathbf x_1-\mathbf x_3\|=\sqrt{64+36}=10$$
+    <p>주어진 부등식의 양 끝만 이으면 $2r\le\|\mathbf x_1-\mathbf x_3\|$이에요.</p>
+    $$2r\le10$$
+    $$r\le5$$
+    <p>제약을 만족하는 어떤 $(\mathbf w,b,r)$에서도 $r$은 $5$를 넘을 수 없어요. (a)의 후보는 네 제약을 모두 만족하면서 $r=5$예요. 넘을 수 없는 값에 닿았으므로 후보는 Formulation 1의 최적해이고, 최대 마진은 $5$예요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 두 제약을 더하면 $2r\le\mathbf w^\top(\mathbf x_1-\mathbf x_3)\le10$이라 $r\le5$예요.</p>
-    <p>(b) $\mathbf w=\left(\frac45,\frac35\right)^\top$, $b=\frac15$이고 부호 점수가 $5,8,5,6$이라 네 제약을 모두 만족해요. 최대 마진은 $5$예요. 천장은 두 제약만으로 얻은 값이라 나머지 점이 띠 밖에 있는지 확인해야 실제 최댓값이 돼요.</p>
+    <p>(a) $\|\mathbf w\|=1$을 만족하고 부호 점수는 $5,8,5,6$이에요. 가장 큰 $r$은 가장 작은 부호 점수인 $5$예요.</p>
+    <p>(b) $\mathbf x_1-\mathbf x_3=(8,6)^\top$, 길이는 $10$이라 $r\le5$예요. 후보가 넘을 수 없는 값 $5$에 닿으므로 최적해이고, 최대 마진은 $5$예요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 다른 방향으로 확인</h4>
-    <p>$\mathbf w=(1,0)^\top$을 쓰면 $+1$ 점의 첫 성분 최솟값이 $3$, $-1$ 점의 첫 성분 최댓값이 $-4$예요. 한가운데에 경계를 두어도 마진은 $\frac{3-(-4)}{2}=\frac72$이고 $5$ 이하예요.</p>
+    <h4>(a) 경계의 위치로 확인</h4>
+    <p>부호 점수가 같은 $\mathbf x_1$과 $\mathbf x_3$의 중점은 $(-1,1)^\top$이에요. 이 점의 점수는 $-\frac45+\frac35+\frac15=0$이라 경계가 두 점의 한가운데를 지나요. 두 점까지의 거리가 같다는 계산과 맞아요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 길이와 경계 확인</h4>
-    <p>$\|\mathbf w\|^2=\frac{16}{25}+\frac{9}{25}=1$이에요. 경계는 $\mathbf x_1$과 $\mathbf x_3$의 중점 $(-1,1)^\top$을 지나요. 중점의 점수가 $-\frac45+\frac35+\frac15=0$이에요.</p>
+    <h4>(b) 부등식의 가운데 값</h4>
+    <p>후보에서 $\mathbf w^\top(\mathbf x_1-\mathbf x_3)=\frac45\cdot8+\frac35\cdot6=10$이에요. 주어진 부등식의 가운데 값이 오른쪽 끝 $10$과 같고 왼쪽 끝 $2r=10$과도 같아요. 두 부등호가 모두 등호가 되는 후보라서 $r=5$에 닿는다는 판정과 맞아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>가장 가까운 반대 클래스 쌍의 절반 거리를 바로 최대 마진으로 답하면 틀릴 수 있어요. 만약 $\mathbf x_2$가 $(0,3)^\top$이었다면 같은 $(\mathbf w,b)$에서 부호 점수가 $0+\frac95+\frac15=2$로 $5$보다 작아 제약을 어겨요. 그때는 $5$가 천장일 뿐 최댓값이 아니에요.</p>
+  <p>가장 큰 $r$을 가장 큰 부호 점수 $8$로 답하면 틀려요. $r=8$이면 $n=1$의 제약이 $5\ge8$이 되어 깨져요. 제약은 모든 점에서 성립해야 하므로 가장 작은 부호 점수가 $r$을 정해요.</p>
+  <p>(b)의 $r\le5$만으로 최대 마진을 $5$라고 답해도 안 돼요. 이 값은 제약 두 개만 써서 얻은 한계라서, 네 제약을 모두 만족하면서 $r=5$인 후보가 실제로 있다는 (a)의 확인이 함께 있어야 해요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>반대 클래스 두 점의 제약을 더하면 $2r\le\mathbf w^\top(\mathbf x_1-\mathbf x_3)\le\|\mathbf x_1-\mathbf x_3\|$이에요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$r\le\mathbf w^\top\mathbf x_1+b$와 $r\le-\mathbf w^\top\mathbf x_3-b$를 써요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $r\le5$예요.</p><p>(b) $\mathbf w=\left(\frac45,\frac35\right)^\top$, $b=\frac15$, 부호 점수 $5,8,5,6$, 최대 마진 $5$예요. 천장은 두 제약만으로 얻은 값이라 나머지 제약을 확인해야 해요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>경계가 중점 $(-1,1)^\top$을 지나요. $-\frac45+\frac35+\frac15=0$이에요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>천장에 닿는 해가 모든 제약을 만족해야 최댓값이에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>가장 큰 $r$은 가장 작은 부호 점수예요. 주어진 부등식에서 $2r\le\|\mathbf x_1-\mathbf x_3\|$이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\|\mathbf w\|=\sqrt{\frac{16}{25}+\frac{9}{25}}=1$을 확인해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 부호 점수는 $5,8,5,6$이고 가장 큰 $r$은 $5$예요.</p><p>(b) $\|\mathbf x_1-\mathbf x_3\|=10$이라 $r\le5$예요. 후보가 $5$에 닿아 최적해이고 최대 마진은 $5$예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>경계가 $\mathbf x_1$과 $\mathbf x_3$의 중점 $(-1,1)^\top$을 지나요. $-\frac45+\frac35+\frac15=0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>한계 $5$는 제약 두 개로 얻은 값이라, 네 제약을 모두 만족하는 후보가 닿아야 최댓값이에요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(부등식으로 한계를 보이고 닿는 해를 구한 뒤 설명)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s13–14. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a></p>
+  <p>중간고사 형식(주어진 식을 수치에 적용하고 앞 결과와 비교해 판정)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s13–14. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s3-formulation-1">단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
@@ -85,7 +81,7 @@
     <dd>$\|\mathbf w\|=1$ 아래에서 모든 점의 부호 점수 하한 $r$을 최대화하는 문제예요.</dd>
     <dt>단위 노름 제약</dt>
     <dd>$\|\mathbf w\|=1$이에요. 이때 부호 점수가 경계까지의 거리와 같아요.</dd>
-    <dt>실행가능해(feasible solution)</dt>
-    <dd>모든 제약을 만족하는 미지수의 값이에요.</dd>
+    <dt>마진(margin) $r$</dt>
+    <dd>경계에서 가장 가까운 훈련 점까지의 거리예요. 여기서는 가장 작은 부호 점수예요.</dd>
   </dl>
 </section>

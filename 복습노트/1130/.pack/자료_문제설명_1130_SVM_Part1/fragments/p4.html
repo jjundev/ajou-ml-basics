@@ -1,26 +1,26 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 두 직선이 훈련 점 네 개를 모두 맞히는지 확인하고, 각 직선에서 가장 가까운 훈련 점까지의 거리를 구하고, 새 점 $(3,2)^\top$의 예측을 구해요.</p>
-  <p>(b) 점이 경계까지의 거리보다 적게 움직이면 예측이 바뀌지 않음을 보이고, 이것으로 직선 B는 새 점을 맞히는 것이 보장되고 직선 A는 보장되지 않는 이유를 설명해요.</p>
-  <p>상황으로 보면, 벽에 바짝 붙어 선 사람은 한 발만 밀려도 벽을 넘지만, 벽에서 멀리 선 사람은 몇 발 밀려도 같은 쪽에 남아요.</p>
+  <p>(a) 네 훈련 점을 두 직선의 식에 넣어 모두 맞히는지 판정하고, 각 직선에서 가장 가까운 훈련 점까지의 거리를 구해요.</p>
+  <p>(b) 새 점을 두 직선이 어떻게 예측하는지 구하고, $\mathbf x_1$이 움직인 거리 $\|\boldsymbol\delta\|$를 (a)의 두 거리와 비교해 직선 B의 예측이 바뀔 수 없는 이유를 한 문장으로 말해요.</p>
+  <p>상황으로 보면, 벽에서 $4$걸음 떨어져 선 사람은 $2$걸음도 안 되게 움직여서는 어느 쪽으로 가도 벽에 닿지 못해요. 벽에서 $1$걸음 떨어진 사람은 닿을 수 있어요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> 네 훈련 점과 두 직선이고, $\boldsymbol\delta$는 점이 <b>움직인 양</b>이에요. 두 직선은 $4x_1+3x_2$까지 같고 상수항만 달라서, 이 값을 먼저 구해 두면 계산이 줄어요. $\|\mathbf w\|=\sqrt{16+9}=5$예요.</p>
-  <p>(b)의 도구는 $g(\mathbf x+\boldsymbol\delta)=g(\mathbf x)+\mathbf w^\top\boldsymbol\delta$와 주어진 부등식이에요. 보인 결과는 "이만큼 적게 움직이면 안전하다"는 충분조건이에요(<a href="정리노트_1130_SVM_Part1.html#s1-why-margin">오류가 0인 직선들 중 왜 한가운데를 고르나요?</a>).</p>
+  <p>기호 배역은 <b>고정값</b> $\mathbf w=(4,3)^\top$, 두 직선의 상수항, 네 점과 라벨이고 <b>구할 값</b>은 $g_A$, $g_B$, 거리예요. 점수의 부호가 라벨과 같으면 맞힌 것이고 다르면 틀린 거예요. 거리는 점수의 절댓값을 $\|\mathbf w\|=5$로 나눈 값이에요(<a href="정리노트_1130_SVM_Part1.html#s1-why-margin">오류가 0인 직선들 중 왜 한가운데를 고르나요?</a>).</p>
+  <p>(b)의 비교에는 거리의 뜻을 써요. 점에서 직선까지의 거리는 그 점에서 직선 위의 점까지 가는 가장 짧은 길이예요. 그래서 움직인 거리가 이 값보다 작으면 직선에 닿을 수 없고, 크면 방향에 따라 넘을 수도 있고 안 넘을 수도 있어요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>네 점에서 $4x_1+3x_2$를 구해요. 차례로 $16+9=25$, $20+15=35$, $-12-3=-15$, $-16-9=-25$예요.</p>
+  <p>두 직선에 공통인 $4x_1+3x_2$를 네 점에서 먼저 계산해요. $\mathbf x_1$에서는 $4\cdot4+3\cdot3=25$예요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 훈련 점, 거리, 새 점</h4>
-    <p>직선 A는 $20$을, 직선 B는 $5$를 빼요. 거리는 절댓값을 $5$로 나눈 값이에요.</p>
+    <h4>(a) 판정과 가장 가까운 거리</h4>
+    <p>네 점에서 $4x_1+3x_2$의 값은 차례로 $25$, $35$, $-15$, $-25$예요. $g_A$는 여기서 $20$을, $g_B$는 $5$를 뺀 값이에요. 거리는 절댓값을 $5$로 나눠요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">점</th> <th scope="col">$y_n$</th> <th scope="col">$g_A$</th> <th scope="col">A까지 거리</th> <th scope="col">$g_B$</th> <th scope="col">B까지 거리</th></tr></thead>
+        <thead><tr><th scope="col">점</th> <th scope="col">$y_n$</th> <th scope="col">$g_A$</th> <th scope="col">A 거리</th> <th scope="col">$g_B$</th> <th scope="col">B 거리</th></tr></thead>
         <tbody>
           <tr><th scope="row">$\mathbf x_1$</th> <td>$+1$</td> <td>$5$</td> <td>$1$</td> <td>$20$</td> <td>$4$</td></tr>
           <tr><th scope="row">$\mathbf x_2$</th> <td>$+1$</td> <td>$15$</td> <td>$3$</td> <td>$30$</td> <td>$6$</td></tr>
@@ -29,60 +29,59 @@
         </tbody>
       </table>
     </div>
-    <p>두 직선 모두 점수의 부호가 라벨과 같아서 네 점을 다 맞혀요. 가장 가까운 훈련 점까지의 거리는 직선 A가 $1$, 직선 B가 $4$예요.</p>
-    <p>새 점에서 $4\cdot3+3\cdot2=18$이에요.</p>
-    $$g_A(\mathbf x_{\text{new}})=18-20=-2,\qquad g_B(\mathbf x_{\text{new}})=18-5=13$$
-    <p>직선 A는 $-1$로 예측해 틀리고, 직선 B는 $+1$로 예측해 맞혀요.</p>
+    <p>두 직선 모두 $+1$인 점에서 점수가 양수, $-1$인 점에서 음수라서 네 점을 모두 맞혀요. 가장 가까운 훈련 점까지의 거리(여유 거리)는 직선 A가 $1$($\mathbf x_1$), 직선 B가 $4$($\mathbf x_1$과 $\mathbf x_3$)예요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 안전한 이동 범위</h4>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$g(\mathbf x+\boldsymbol\delta)=g(\mathbf x)+\mathbf w^\top\boldsymbol\delta$$</div><div class="deriv-why"><p>내적을 쪼갬</p></div></li>
-      <li><div class="deriv-eq">$$\hphantom{g(\mathbf x+\boldsymbol\delta)}\ge g(\mathbf x)-\|\mathbf w\|\,\|\boldsymbol\delta\|$$</div><div class="deriv-why"><p>주어진 부등식</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{g(\mathbf x+\boldsymbol\delta)}\gt g(\mathbf x)-g(\mathbf x)=0$$</div><div class="deriv-why"><p>가정에서 $\|\mathbf w\|\,\|\boldsymbol\delta\|\lt g(\mathbf x)$</p></div></li>
-    </ol></div>
-    <p>이유: 움직인 크기는 $\|(-1,-1)^\top\|=\sqrt2$예요. 직선 B에서 $\mathbf x_1$까지의 거리는 $\frac{g_B(\mathbf x_1)}{\|\mathbf w\|}=4$이고 $\sqrt2\lt4$라서 위 결과로 $g_B(\mathbf x_{\text{new}})\gt0$이 보장돼요. 직선 A에서는 거리가 $1$이고 $\sqrt2\gt1$이라 가정이 성립하지 않아 이 결과를 쓸 수 없어요. 그래서 보장이 없고, (a)에서 계산한 대로 이 방향에서는 실제로 부호가 뒤집혔어요.</p>
+    <h4>(b) 새 점의 예측과 거리 비교</h4>
+    <p>새 점 $(3,2)^\top$에서 $4\cdot3+3\cdot2=18$이에요.</p>
+    $$g_A(\mathbf x_{\text{new}})=18-20=-2$$
+    $$g_B(\mathbf x_{\text{new}})=18-5=13$$
+    <p>직선 A는 $-1$로 예측해 틀리고, 직선 B는 $+1$로 예측해 맞혀요.</p>
+    <p>움직인 거리는 $\|\boldsymbol\delta\|=\sqrt{(-1)^2+(-1)^2}=\sqrt2$예요. (a)에서 $\mathbf x_1$까지의 거리는 직선 A가 $1$, 직선 B가 $4$였어요.</p>
+    $$1\lt\sqrt2\lt4$$
+    <p>이유: $\mathbf x_1$에서 직선 B까지의 거리가 $4$인데 움직인 거리 $\sqrt2$가 그보다 작아서, 어느 방향으로 움직여도 직선 B에 닿지 못해 같은 쪽에 남아요.</p>
+    <p>직선 A에서는 거리 $1$보다 많이 움직였기 때문에 경계를 넘을 수 있었고, 이 방향에서는 실제로 넘었어요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 두 직선 모두 네 점을 맞혀요. 가장 가까운 점까지의 거리는 직선 A가 $1$, 직선 B가 $4$예요. 새 점에서 $g_A=-2$라 직선 A는 $-1$로 틀리고, $g_B=13$이라 직선 B는 $+1$로 맞혀요.</p>
-    <p>(b) $g(\mathbf x+\boldsymbol\delta)\ge g(\mathbf x)-\|\mathbf w\|\,\|\boldsymbol\delta\|\gt0$이에요. 움직인 크기 $\sqrt2$가 직선 B의 거리 $4$보다 작아 보장되고, 직선 A의 거리 $1$보다 커서 보장되지 않아요.</p>
+    <p>(a) $g_A=5,15,-35,-45$, $g_B=20,30,-20,-30$이라 두 직선 모두 네 점을 맞혀요. 가장 가까운 훈련 점까지의 거리는 직선 A가 $1$, 직선 B가 $4$예요.</p>
+    <p>(b) $g_A(\mathbf x_{\text{new}})=-2$라 직선 A는 $-1$로 틀리고, $g_B(\mathbf x_{\text{new}})=13$이라 직선 B는 $+1$로 맞혀요. $\|\boldsymbol\delta\|=\sqrt2$이고 $1\lt\sqrt2\lt4$예요. 직선 B까지의 거리 $4$보다 적게 움직인 점은 직선 B에 닿지 못해 예측이 바뀔 수 없어요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 두 직선 사이 거리로 확인</h4>
-    <p>두 직선은 상수항이 $20-5=15$만큼 달라서 서로 $\frac{15}{5}=3$만큼 떨어져 있어요. $\mathbf x_1$에서 본 두 거리의 차도 $4-1=3$이라 맞아요.</p>
+    <p>두 직선은 상수항이 $15$만큼 달라서 서로 $\frac{15}{5}=3$만큼 떨어져 있어요. 표에서 B까지의 거리는 A까지의 거리보다 $+1$인 점에서 $3$씩 크고($1\to4$, $3\to6$), $-1$인 점에서 $3$씩 작아요($7\to4$, $9\to6$).</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 범위의 끝 확인</h4>
-    <p>$\mathbf x_1$에서 법선 반대 방향으로 정확히 $4$만큼 가면 $(4,3)^\top-4\left(\frac45,\frac35\right)^\top=\left(\frac45,\frac35\right)^\top$이에요. 이 점에서 $g_B=\frac{16}{5}+\frac95-5=0$이라 경계 위에 있어요. $4$보다 적게 움직이면 경계에 닿지 못해요.</p>
+    <h4>(b) 점수가 바뀐 양으로 확인</h4>
+    <p>$\boldsymbol\delta$만큼 움직이면 점수는 두 직선 모두 $\mathbf w^\top\boldsymbol\delta=-4-3=-7$만큼 바뀌어요. $g_A$는 $5-7=-2$, $g_B$는 $20-7=13$으로 위 값과 같아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>"직선 A는 거리 $1$이 $\sqrt2$보다 작으니까 틀린다"고 쓰면 논리가 비어요. 보인 결과는 충분조건이라 가정이 깨져도 틀린다는 결론은 나오지 않아요. 예를 들어 $\mathbf x_1$에서 $(1,-1)^\top$만큼 움직인 $(5,2)^\top$도 크기는 $\sqrt2$이지만 $g_A=20+6-20=6\gt0$이라 맞혀요. 틀린다는 사실은 (a)의 직접 계산에서 나와요.</p>
+  <p>"움직인 거리 $\sqrt2$가 직선 A까지의 거리 $1$보다 크니 직선 A는 반드시 틀린다"고 읽으면 틀려요. 같은 길이의 $\boldsymbol\delta=(1,-1)^\top$로 움직인 점 $(5,2)^\top$에서는 $g_A=20+6-20=6$이라 직선 A도 맞혀요. 거리보다 많이 움직이면 넘을 수 있을 뿐이고, 거리보다 적게 움직일 때만 "바뀔 수 없다"고 말할 수 있어요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>거리는 $\frac{|g(\mathbf x)|}{\|\mathbf w\|}$이고, $g(\mathbf x+\boldsymbol\delta)\ge g(\mathbf x)-\|\mathbf w\|\,\|\boldsymbol\delta\|$예요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>네 점에서 $4x_1+3x_2=25,35,-15,-25$를 구해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) 둘 다 네 점을 맞히고 최단 거리는 A가 $1$, B가 $4$예요. 새 점은 A가 틀리고 B가 맞혀요.</p><p>(b) $\sqrt2\lt4$라 B는 보장되고, $\sqrt2\gt1$이라 A는 보장되지 않아요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>두 직선 사이 거리 $\frac{15}{5}=3$이 $4-1$과 같아요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>보인 결과는 충분조건이에요. 가정이 깨졌다고 틀린다는 뜻은 아니에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>점수의 부호가 라벨과 같으면 맞힌 거예요. 거리는 $\frac{|g(\mathbf x)|}{\|\mathbf w\|}$이고 여기서 $\|\mathbf w\|=5$예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf x_1$에서 $4\cdot4+3\cdot3=25$를 계산해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 두 직선 모두 네 점을 맞혀요. 가장 가까운 거리는 직선 A가 $1$, 직선 B가 $4$예요.</p><p>(b) 새 점에서 직선 A는 $-1$로 틀리고 직선 B는 $+1$로 맞혀요. $1\lt\sqrt2\lt4$이고, 거리 $4$보다 적게 움직인 점은 직선 B에 닿지 못해요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>점수는 $\mathbf w^\top\boldsymbol\delta=-7$만큼 바뀌어 $5-7=-2$, $20-7=13$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>거리보다 적게 움직이면 예측이 바뀔 수 없어요. 많이 움직이면 방향에 따라 달라요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(계산 뒤 판정, 짧은 증명 뒤 설명)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s8, s11. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s1-why-margin">오류가 0인 직선들 중 왜 한가운데를 고르나요?</a></p>
+  <p>중간고사 형식(계산 뒤 판정, 비교 뒤 한 문장 설명)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s8, s11. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s1-why-margin">오류가 0인 직선들 중 왜 한가운데를 고르나요?</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
-    <dt>훈련 오류</dt>
-    <dd>훈련 점 가운데 예측이 라벨과 다른 점의 수예요.</dd>
-    <dt>마진(margin)</dt>
-    <dd>경계에서 가장 가까운 훈련 점까지의 거리예요.</dd>
-    <dt>충분조건</dt>
-    <dd>성립하면 결론이 따라오는 조건이에요. 성립하지 않을 때는 아무것도 말해 주지 않아요.</dd>
+    <dt>결정 경계(decision boundary)</dt>
+    <dd>점수가 $0$인 점들의 집합이에요. 여기서는 직선 A와 직선 B예요.</dd>
+    <dt>점에서 직선까지의 거리</dt>
+    <dd>그 점에서 직선 위의 점까지 가는 가장 짧은 길이예요. $\frac{|g(\mathbf x)|}{\|\mathbf w\|}$로 구해요.</dd>
+    <dt>여유 거리</dt>
+    <dd>경계에서 가장 가까운 훈련 점까지의 거리예요. 이 값보다 적게 움직인 훈련 점은 예측이 바뀌지 않아요.</dd>
   </dl>
 </section>

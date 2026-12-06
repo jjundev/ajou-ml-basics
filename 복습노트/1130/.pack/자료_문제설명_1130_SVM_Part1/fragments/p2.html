@@ -1,55 +1,54 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 초평면 $H$ 위의 두 점을 이은 벡터와 $\mathbf w$의 내적이 $0$임을 보이고, 이것이 방향에 대해 무엇을 뜻하는지 설명해요.</p>
-  <p>(b) 두 점 $\mathbf p$, $\mathbf q$를 지나는 직선의 $\mathbf w$와 $b$를 구하고, 원점의 예측을 판정하고, $b$만 바꾸면 경계가 평행이동하는 이유를 설명해요.</p>
-  <p>상황으로 보면, 평평한 바닥에 똑바로 세운 기둥은 바닥 위에 그은 어떤 선과도 직각이에요. $\mathbf w$가 그 기둥이에요.</p>
+  <p>(a) 직선 $H$ 위의 두 점 $\mathbf p$, $\mathbf q$를 이은 벡터를 구하고, 그 벡터가 $\mathbf w$와 수직이라는 식으로 $w_2$를 구한 뒤 $b$를 구해요.</p>
+  <p>(b) 원점의 점수로 예측을 판정하고, 점 $\mathbf s$가 $H$ 위에 있는지와 $\mathbf s-\mathbf p$가 $\mathbf w$와 수직인지를 수치로 확인해요.</p>
+  <p>상황으로 보면, 평평한 바닥에 똑바로 세운 기둥은 바닥 위에 그은 어떤 선과도 직각이에요. $\mathbf w$가 그 기둥이고, $H$ 위의 두 점을 이은 벡터가 바닥 위의 선이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역은 <b>고정값</b> $\mathbf w$, $b$이고, $\mathbf x_a$, $\mathbf x_b$는 $H$ 위에서 <b>아무렇게나 고른 두 점</b>이에요. 두 점이 만족하는 식에는 같은 $b$가 들어 있어서 빼면 사라져요(<a href="정리노트_1130_SVM_Part1.html#s2-hyperplane-normal">가중치 벡터 w는 왜 결정 경계에 수직인가요?</a>).</p>
-  <p>두 벡터의 내적이 $0$이면 두 벡터는 수직이에요. (b)에서는 미지수가 $w_2$와 $b$ 두 개이고, 수직 조건 하나와 "점이 직선 위에 있다"는 조건 하나로 정해져요.</p>
+  <p>기호 배역은 <b>고정값</b> $\mathbf p$, $\mathbf q$, $\mathbf s$와 법선 벡터 $\mathbf w$의 첫 성분 $2$이고, <b>구할 미지수</b>는 $w_2$와 편향 $b$예요. 미지수가 두 개라 식도 두 개가 필요해요. 하나는 문제에 주어진 수직 조건 $\mathbf w^\top(\mathbf x_a-\mathbf x_b)=0$이고, 다른 하나는 "$\mathbf p$가 $H$ 위에 있다"는 식 $\mathbf w^\top\mathbf p+b=0$이에요(<a href="정리노트_1130_SVM_Part1.html#s2-hyperplane-normal">가중치 벡터 w는 왜 결정 경계에 수직인가요?</a>).</p>
+  <p>판정 기준은 두 가지예요. 점수가 $0$이면 그 점은 $H$ 위에 있고, $0$이 아니면 부호가 예측이에요. 두 벡터의 내적이 $0$이면 수직이고, $0$이 아니면 수직이 아니에요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>두 점이 $H$ 위에 있다는 식을 나란히 써요. $\mathbf w^\top\mathbf x_a+b=0$, $\mathbf w^\top\mathbf x_b+b=0$이에요.</p>
+  <p>두 점을 이은 벡터부터 구해요. $\mathbf q-\mathbf p=(3-1,\,-2-2)^\top=(2,-4)^\top$이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 내적이 0임을 보이기</h4>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf x_a+b=0$$</div><div class="deriv-why"><p>$\mathbf x_a$가 $H$ 위</p></div></li>
-      <li><div class="deriv-eq">$$\mathbf w^\top\mathbf x_b+b=0$$</div><div class="deriv-why"><p>$\mathbf x_b$가 $H$ 위</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\mathbf w^\top(\mathbf x_a-\mathbf x_b)=0$$</div><div class="deriv-why"><p>첫 식에서 둘째 식을 뺌</p></div></li>
-    </ol></div>
-    <p>$\mathbf x_a-\mathbf x_b$는 $H$ 위의 한 점에서 다른 점으로 가는 벡터라서 $H$ 위를 따라가는 방향이에요. 내적이 $0$이므로 $\mathbf w$와 수직이에요. 두 점을 어떻게 골라도 성립하므로 $\mathbf w$는 $H$ 위의 모든 방향에 수직인 법선 벡터예요.</p>
-  </div>
-  <div data-subpart="b">
-    <h4>(b) 직선 구하기, 원점, 평행이동</h4>
-    <p>$\mathbf w=(2,w_2)^\top$로 두어요. $\mathbf q-\mathbf p=(2,-4)^\top$는 직선 위의 방향이라 (a)에서 $\mathbf w$와 수직이에요.</p>
+    <h4>(a) $w_2$와 $b$</h4>
+    <p>$\mathbf p$와 $\mathbf q$가 모두 $H$ 위에 있으므로 주어진 식에 $\mathbf x_a=\mathbf q$, $\mathbf x_b=\mathbf p$를 넣어요. $\mathbf w=(2,w_2)^\top$와 $(2,-4)^\top$의 내적이 $0$이에요.</p>
     $$2\cdot2+w_2\cdot(-4)=0$$
     $$w_2=1$$
-    <p>$\mathbf p$가 직선 위에 있다는 식에서 $b$를 구해요.</p>
+    <p>그래서 $\mathbf w=(2,1)^\top$이에요. 이제 $\mathbf p$가 $H$ 위에 있다는 식에서 $b$를 구해요.</p>
     $$2\cdot1+1\cdot2+b=0$$
     $$b=-4$$
-    <p>원점의 점수는 $g(\mathbf 0)=\mathbf w^\top\mathbf 0+b=-4$예요. 음수라서 원점은 $-1$로 예측돼요.</p>
-    <p>이유: $b$를 바꿔도 $\mathbf w$가 그대로이면 (a)에서 새 경계 위의 모든 방향이 여전히 같은 $\mathbf w$에 수직이에요. 경계의 방향은 그대로이고 지나는 점만 달라지므로 경계는 평행이동해요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 원점의 예측과 점 $\mathbf s$</h4>
+    <p>원점을 넣으면 내적이 $0$이라 점수는 $b$ 그대로예요.</p>
+    $$g(\mathbf 0)=\mathbf w^\top\mathbf 0+b=-4$$
+    <p>음수라서 원점은 $-1$로 예측돼요.</p>
+    <p>$\mathbf s=(2,0)^\top$의 점수는 $g(\mathbf s)=2\cdot2+1\cdot0-4=0$이에요. 점수가 $0$이라 $\mathbf s$는 $H$ 위에 있어요.</p>
+    <p>$\mathbf s-\mathbf p=(1,-2)^\top$와 $\mathbf w$의 내적을 구해요.</p>
+    $$\mathbf w^\top(\mathbf s-\mathbf p)=2\cdot1+1\cdot(-2)=0$$
+    <p>내적이 $0$이라 $\mathbf s-\mathbf p$는 $\mathbf w$와 수직이에요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 두 점의 식을 빼면 $b$가 사라져 $\mathbf w^\top(\mathbf x_a-\mathbf x_b)=0$이에요. $\mathbf w$는 $H$ 위의 모든 방향에 수직인 법선 벡터예요.</p>
-    <p>(b) $\mathbf w=(2,1)^\top$, $b=-4$이고 $g(\mathbf 0)=-4\lt0$이라 원점은 $-1$로 예측돼요. $b$만 바꾸면 법선이 그대로라 방향은 같고 위치만 달라져요.</p>
+    <p>(a) $\mathbf q-\mathbf p=(2,-4)^\top$, $w_2=1$, $b=-4$예요.</p>
+    <p>(b) $g(\mathbf 0)=-4\lt0$이라 원점은 $-1$로 예측돼요. $g(\mathbf s)=0$이라 $\mathbf s$는 $H$ 위에 있고, $\mathbf w^\top(\mathbf s-\mathbf p)=0$이라 $\mathbf s-\mathbf p$는 $\mathbf w$와 수직이에요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 다른 점으로 확인</h4>
-    <p>(b)의 직선 $2x_1+x_2-4=0$ 위에는 $(2,0)^\top$도 있어요. $(2,0)^\top-(1,2)^\top=(1,-2)^\top$와 $\mathbf w=(2,1)^\top$의 내적은 $2-2=0$이에요.</p>
+    <h4>(a) 쓰지 않은 점 대입</h4>
+    <p>$b$를 구할 때 쓰지 않은 $\mathbf q$를 넣으면 $2\cdot3+1\cdot(-2)-4=0$이에요. $\mathbf q$도 직선 위에 있어요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 두 점 대입</h4>
-    <p>$\mathbf p$에서 $2+2-4=0$, $\mathbf q$에서 $6-2-4=0$이라 두 점 모두 직선 위에 있어요.</p>
+    <h4>(b) 두 확인이 서로 맞는지</h4>
+    <p>$\mathbf s$와 $\mathbf p$가 모두 $H$ 위에 있으면 주어진 식에서 $\mathbf w^\top(\mathbf s-\mathbf p)=0$이어야 해요. 실제로 $0$이 나와서 두 확인이 서로 맞아요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
@@ -57,24 +56,24 @@
   <p>두 점의 차 $(2,-4)^\top$를 그대로 $\mathbf w$로 쓰면 틀려요. 그러면 $\mathbf p$에서 $2-8=-6$, $\mathbf q$에서 $6+8=14$가 나와 두 점을 함께 지나게 하는 $b$가 없어요. 차벡터는 직선을 따라가는 방향이고 $\mathbf w$는 그에 수직인 방향이에요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$H$ 위 두 점의 식을 빼면 $\mathbf w^\top(\mathbf x_a-\mathbf x_b)=0$이에요. 내적 $0$은 수직이에요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf w^\top\mathbf x_a+b=0$과 $\mathbf w^\top\mathbf x_b+b=0$을 써요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\mathbf w^\top(\mathbf x_a-\mathbf x_b)=0$이고 $\mathbf w$는 법선 벡터예요.</p><p>(b) $\mathbf w=(2,1)^\top$, $b=-4$, 원점은 $-1$이고, $b$만 바꾸면 방향은 같고 위치만 달라져요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\mathbf p$에서 $2+2-4=0$, $\mathbf q$에서 $6-2-4=0$이에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$H$ 위 두 점을 이은 벡터는 $\mathbf w$와 내적이 $0$이에요. $H$ 위의 점은 점수가 $0$이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf q-\mathbf p=(2,-4)^\top$을 구해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\mathbf q-\mathbf p=(2,-4)^\top$, $w_2=1$, $b=-4$예요.</p><p>(b) $g(\mathbf 0)=-4$라 원점은 $-1$이에요. $g(\mathbf s)=0$이라 $\mathbf s$는 $H$ 위에 있고 $\mathbf s-\mathbf p$는 $\mathbf w$와 수직이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\mathbf q$에서 $6-2-4=0$이에요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>두 점의 차는 직선 방향, $\mathbf w$는 그에 수직인 방향이에요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사의 증명형 형식(정의에서 출발해 보인 뒤 수치에 적용)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s10. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s2-hyperplane-normal">가중치 벡터 w는 왜 결정 경계에 수직인가요?</a></p>
+  <p>중간고사 형식(주어진 식을 수치에 적용하고 직교를 확인)에 맞춘 자작 문제예요. 수업: 1130 Lecture09 s10. 관련 정리노트: <a href="정리노트_1130_SVM_Part1.html#s2-hyperplane-normal">가중치 벡터 w는 왜 결정 경계에 수직인가요?</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
-    <dt>초평면(hyperplane)</dt>
-    <dd>$\mathbf w\ne\mathbf 0$일 때 $\mathbf w^\top\mathbf x+b=0$을 만족하는 점들의 집합이에요.</dd>
+    <dt>직선 $H$ (초평면, hyperplane)</dt>
+    <dd>$\mathbf w\ne\mathbf 0$일 때 $\mathbf w^\top\mathbf x+b=0$을 만족하는 점들의 집합이에요. 평면에서는 직선이에요.</dd>
     <dt>법선 벡터(normal vector)</dt>
-    <dd>초평면 위의 모든 방향과 내적이 $0$인 벡터예요.</dd>
+    <dd>초평면 위의 모든 방향과 내적이 $0$인 벡터예요. 여기서는 $\mathbf w$예요.</dd>
     <dt>편향(bias) $b$</dt>
-    <dd>법선을 그대로 둔 채 초평면의 위치를 정하는 상수예요.</dd>
+    <dd>법선을 그대로 둔 채 초평면의 위치를 정하는 상수예요. 원점의 점수와 같아요.</dd>
   </dl>
 </section>
