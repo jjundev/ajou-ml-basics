@@ -1,0 +1,146 @@
+<article class="card" id="p1" data-source="자작 p1">
+  <h3>P1. 밀도 표에서 책임도와 새 혼합비 구하기</h3>
+  <div class="problem">
+    <div class="conditions">
+      <p>성분 $2$개짜리 GMM에 관측 $4$개를 맞추고 있어요. 현재 혼합비는 $\pi_1=\frac14$, $\pi_2=\frac34$이에요. 현재 평균·공분산으로 계산한 성분 밀도 $\phi_{nk}$가 아래 표에 있어요.</p>
+      $$\phi_{nk}=\mathcal N(\mathbf x_n\mid\boldsymbol\mu_k,\boldsymbol\Sigma_k)$$
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">관측</th> <th scope="col">$\phi_{n1}$</th> <th scope="col">$\phi_{n2}$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$\mathbf x_1$</th> <td>$0.6$</td> <td>$0.2$</td></tr>
+          <tr><th scope="row">$\mathbf x_2$</th> <td>$0.9$</td> <td>$0.1$</td></tr>
+          <tr><th scope="row">$\mathbf x_3$</th> <td>$0.1$</td> <td>$0.3$</td></tr>
+          <tr><th scope="row">$\mathbf x_4$</th> <td>$0.2$</td> <td>$0.6$</td></tr>
+        </tbody>
+      </table></div>
+      <p>책임도, 유효 관측 수, 새 혼합비는 다음과 같아요.</p>
+      $$r_{nk}=\frac{\pi_k\phi_{nk}}{\pi_1\phi_{n1}+\pi_2\phi_{n2}}$$
+      $$N_k=\sum_{n=1}^4 r_{nk}$$
+      $$\pi_k^{\text{new}}=\frac{N_k}{4}$$
+    </div>
+    <div class="ask"><ol class="lettered-subparts">
+      <li>(a) 네 관측의 책임도 $r_{n1}$, $r_{n2}$를 기약분수로 구해 보세요.</li>
+      <li>(b) (a)의 결과로 유효 관측 수 $N_1$, $N_2$와 새 혼합비 $\pi_1^{\text{new}}$, $\pi_2^{\text{new}}$를 구해 보세요. 혼합비가 커진 성분이 어느 것인지 말해 보세요.</li>
+    </ol></div>
+  </div>
+</article>
+
+<article class="card" id="p2" data-source="자작 p2">
+  <h3>P2. 라그랑주 승수로 혼합비 갱신식 완성하기</h3>
+  <div class="problem">
+    <div class="conditions">
+      <p>성분 $2$개짜리 GMM에 관측 $10$개를 맞추고 있어요. 성분 밀도 $\phi_{nk}$는 정해진 양수이고, 혼합비는 $\pi_k\gt0$, $\pi_1+\pi_2=1$을 만족해요. 책임도와 유효 관측 수는 다음과 같아요.</p>
+      $$f_n=\pi_1\phi_{n1}+\pi_2\phi_{n2}$$
+      $$r_{nk}=\frac{\pi_k\phi_{nk}}{f_n}$$
+      $$N_k=\sum_{n=1}^{10} r_{nk}$$
+      <p>관측마다 $r_{n1}+r_{n2}=1$이라 $N_1+N_2=10$이에요.</p>
+      <p>제약 $\pi_1+\pi_2=1$을 라그랑주 승수 $\lambda$로 붙인 로그우도를 $\pi_k$로 미분해 $0$으로 놓으면 아래 식이 $k=1,2$에 대해 하나씩 나와요. 이 식은 증명 없이 써도 돼요.</p>
+      $$\sum_{n=1}^{10}\frac{\phi_{nk}}{f_n}+\lambda=0$$
+    </div>
+    <div class="ask"><ol class="lettered-subparts">
+      <li>(a) 위 식의 양변에 $\pi_k$를 곱해 $N_k+\lambda\pi_k=0$임을 보이고, $k=1$과 $k=2$의 두 식을 더해 $\lambda$의 값을 구해 보세요.</li>
+      <li>(b) 현재 혼합비로 책임도를 계산했더니 $N_1=4$였어요. $N_2$를 구하고, 이 $N_k$를 고정한 채 (a)의 $\lambda$를 $N_k+\lambda\pi_k=0$에 넣어 풀어요. 이렇게 얻은 $\pi_k$가 새 혼합비예요. $\pi_1^{\text{new}}$, $\pi_2^{\text{new}}$를 구해 보세요. 새 혼합비를 구한 뒤에 책임도를 다시 계산해야 하는 이유를 한 문장으로 설명해 보세요.</li>
+    </ol></div>
+  </div>
+</article>
+
+<article class="card" id="p3" data-source="자작 p3">
+  <h3>P3. 분산이 같은 두 가우시안의 책임도와 혼합비 갱신</h3>
+  <div class="problem">
+    <div class="conditions">
+      <p>1차원 GMM의 두 성분은 $\phi_1(x)=\mathcal N(x\mid-1,1)$, $\phi_2(x)=\mathcal N(x\mid1,1)$이에요. 현재 혼합비는 $\pi_1=\frac13$, $\pi_2=\frac23$이고 관측은 $x_1=-\frac12\ln2$, $x_2=\frac12\ln2$ 두 개예요.</p>
+      <p>두 성분의 분산이 같아서 밀도비는 아래처럼 정리돼요. 이 식은 증명 없이 써도 돼요.</p>
+      $$\frac{\phi_1(x)}{\phi_2(x)}=e^{-2x}$$
+      <p>책임도는 밀도비 $\rho_n=\dfrac{\phi_1(x_n)}{\phi_2(x_n)}$으로 다음과 같이 쓸 수 있어요.</p>
+      $$r_{n1}=\frac{\pi_1\rho_n}{\pi_1\rho_n+\pi_2}$$
+      $$r_{n2}=1-r_{n1}$$
+      <p>유효 관측 수는 $N_k=r_{1k}+r_{2k}$예요.</p>
+    </div>
+    <div class="ask"><ol class="lettered-subparts">
+      <li>(a) 두 관측의 밀도비 $\rho_1$, $\rho_2$를 구하고, 책임도 $r_{11}$, $r_{21}$을 구해 보세요.</li>
+      <li>(b) (a)의 결과로 유효 관측 수 $N_1$, $N_2$와 새 혼합비 $\pi_1^{\text{new}}=\frac{N_1}{2}$, $\pi_2^{\text{new}}=\frac{N_2}{2}$를 구해 보세요. 관측 $x_1$에서는 두 성분의 밀도가 서로 다른데도 두 책임도 $r_{11}$, $r_{12}$가 같아요. 그 이유를 한 문장으로 설명해 보세요.</li>
+    </ol></div>
+  </div>
+</article>
+
+<article class="card" id="p4" data-source="자작 p4">
+  <h3>P4. 원핫 잠재변수의 사전확률과 사후확률</h3>
+  <div class="problem">
+    <div class="conditions">
+      <p>성분 $3$개짜리 GMM의 혼합비는 $\pi_1=\frac12$, $\pi_2=\frac13$, $\pi_3=\frac16$이에요. 잠재변수 $\mathbf z=(z_1,z_2,z_3)^\top$는 한 자리만 $1$이고 나머지는 $0$인 원핫(one-hot) 벡터이고, $z_k=1$은 성분 $k$가 관측을 만들었다는 뜻이에요. 사전확률은 다음과 같아요.</p>
+      $$p(\mathbf z)=\prod_{k=1}^3\pi_k^{z_k}$$
+      <p>어떤 관측 $x$에서 성분 밀도는 $p(x\mid z_1=1)=\frac1{10}$, $p(x\mid z_2=1)=\frac3{10}$, $p(x\mid z_3=1)=\frac9{10}$이에요. 주변 밀도와 사후확률은 다음과 같아요.</p>
+      $$p(x)=\sum_{k=1}^3\pi_k\,p(x\mid z_k=1)$$
+      $$p(z_k=1\mid x)=\frac{\pi_k\,p(x\mid z_k=1)}{p(x)}$$
+    </div>
+    <div class="ask"><ol class="lettered-subparts">
+      <li>(a) $\mathbf z$가 가질 수 있는 값을 모두 쓰고, 곱 공식으로 $\mathbf z=(0,1,0)^\top$의 확률을 구해 보세요.</li>
+      <li>(b) 주변 밀도 $p(x)$와 사후확률 $p(z_k=1\mid x)$를 $k=1,2,3$에 대해 구해 보세요. 사전확률이 가장 큰 성분과 사후확률이 가장 큰 성분이 같은지 말해 보세요.</li>
+    </ol></div>
+  </div>
+</article>
+
+<article class="card" id="p5" data-source="자작 p5">
+  <h3>P5. 관측 로그우도와 완전 데이터 로그우도 비교하기</h3>
+  <div class="problem">
+    <div class="conditions">
+      <p>성분 $2$개짜리 GMM의 혼합비는 $\pi_1=\frac14$, $\pi_2=\frac34$이에요. 독립인 관측 $3$개의 성분 밀도 $\phi_{nk}$가 아래 표에 있어요. $z_n\in\{1,2\}$는 $x_n$을 만든 성분 번호예요.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">관측</th> <th scope="col">$\phi_{n1}$</th> <th scope="col">$\phi_{n2}$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$x_1$</th> <td>$1$</td> <td>$\frac13$</td></tr>
+          <tr><th scope="row">$x_2$</th> <td>$\frac12$</td> <td>$\frac12$</td></tr>
+          <tr><th scope="row">$x_3$</th> <td>$\frac14$</td> <td>$\frac14$</td></tr>
+        </tbody>
+      </table></div>
+      <p>$\mathbf X=(x_1,x_2,x_3)$, $\mathbf z=(z_1,z_2,z_3)$이고 $\log$는 자연로그예요. 관측 로그우도와 완전 데이터 로그우도는 다음과 같아요.</p>
+      $$\log p(\mathbf X\mid\boldsymbol\theta)=\sum_{n=1}^3\log\left(\pi_1\phi_{n1}+\pi_2\phi_{n2}\right)$$
+      $$\log p(\mathbf X,\mathbf z\mid\boldsymbol\theta)=\sum_{n=1}^3\log\left(\pi_{z_n}\phi_{n,z_n}\right)$$
+    </div>
+    <div class="ask"><ol class="lettered-subparts">
+      <li>(a) 관측마다 주변 밀도 $\pi_1\phi_{n1}+\pi_2\phi_{n2}$를 구하고, 관측 로그우도 $\log p(\mathbf X\mid\boldsymbol\theta)$를 $\log2$의 배수로 구해 보세요.</li>
+      <li>(b) 성분 번호가 $\mathbf z=(1,2,2)$로 알려졌어요. 관측마다 선택된 결합 밀도 $\pi_{z_n}\phi_{n,z_n}$을 구하고, 완전 데이터 로그우도를 분수 하나의 로그 $\log\frac{a}{b}$ 꼴로 구해 보세요. (a)의 관측 로그우도와 비교해 어느 쪽이 더 큰지 말해 보세요.</li>
+    </ol></div>
+  </div>
+</article>
+
+<article class="card" id="p6" data-source="자작 p6">
+  <h3>P6. 성분 번호를 알 때 혼합비 추정하기</h3>
+  <div class="problem">
+    <div class="conditions">
+      <p>성분 $2$개짜리 GMM에서 관측 $5$개와 각 관측을 만든 성분 번호 $z_n$이 모두 기록되어 있어요.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">$n$</th> <th scope="col">$1$</th> <th scope="col">$2$</th> <th scope="col">$3$</th> <th scope="col">$4$</th> <th scope="col">$5$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$x_n$</th> <td>$-2$</td> <td>$0$</td> <td>$1$</td> <td>$3$</td> <td>$5$</td></tr>
+          <tr><th scope="row">$z_n$</th> <td>$1$</td> <td>$1$</td> <td>$1$</td> <td>$2$</td> <td>$2$</td></tr>
+        </tbody>
+      </table></div>
+      <p>$z_n=k$인 관측의 개수를 $M_k$라고 해요. 성분 번호를 모두 알 때 완전 데이터 로그우도를 $\pi_1+\pi_2=1$ 아래에서 최대화하는 혼합비는 다음과 같아요. 이 식은 증명 없이 써도 돼요.</p>
+      $$\pi_k=\frac{M_k}{5}$$
+    </div>
+    <div class="ask"><ol class="lettered-subparts">
+      <li>(a) 표에서 $M_1$, $M_2$를 세고, 혼합비 $\pi_1$, $\pi_2$를 구해 보세요.</li>
+      <li>(b) 기록된 성분 번호를 책임도로 옮겨요. $z_n=k$이면 $r_{nk}=1$, 아니면 $r_{nk}=0$으로 두고 다섯 관측의 $(r_{n1},r_{n2})$를 써 보세요. $N_k=\sum_{n=1}^5 r_{nk}$를 구해 $\dfrac{N_k}{5}$가 (a)의 혼합비와 같은지 확인해 보세요.</li>
+    </ol></div>
+  </div>
+</article>
+
+<article class="card" id="p7" data-source="자작 p7">
+  <h3>P7. 로그우도 변화량으로 반복 멈추기</h3>
+  <div class="problem">
+    <div class="conditions">
+      <p>한 데이터에 GMM을 맞추며 반복마다 관측 로그우도 $L(\boldsymbol\theta^{(t)})$를 기록했어요. 기준값 $\varepsilon=0.01$에 대해 $\bigl|L(\boldsymbol\theta^{(t)})-L(\boldsymbol\theta^{(t-1)})\bigr|\lt\varepsilon$을 처음 만족하는 $t$에서 반복을 멈춰요. 아래 표에는 비교를 위해 멈춤 여부와 관계없이 $t=4$까지 계산한 값을 적었어요.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">$t$</th> <th scope="col">$0$</th> <th scope="col">$1$</th> <th scope="col">$2$</th> <th scope="col">$3$</th> <th scope="col">$4$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$L(\boldsymbol\theta^{(t)})$</th> <td>$-31.20$</td> <td>$-24.85$</td> <td>$-24.31$</td> <td>$-24.305$</td> <td>$-24.304$</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="ask"><ol class="lettered-subparts">
+      <li>(a) $t=1,2,3$에서 변화량 $\bigl|L(\boldsymbol\theta^{(t)})-L(\boldsymbol\theta^{(t-1)})\bigr|$을 구하고, 반복을 멈추는 $t$를 말해 보세요.</li>
+      <li>(b) 같은 데이터에서 초기값만 바꿔 다시 맞췄더니 같은 정지 조건을 만족하며 $L=-22.10$에서 멈췄어요. (a)에서 멈춘 모델과 이 모델 중 데이터를 더 잘 설명하는 모델을 고르고, 이 정지 조건만으로는 가장 좋은 해를 찾았다고 말할 수 없는 이유를 한 문장으로 설명해 보세요.</li>
+    </ol></div>
+  </div>
+</article>

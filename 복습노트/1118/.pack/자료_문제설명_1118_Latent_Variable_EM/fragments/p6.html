@@ -1,36 +1,27 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 성분 번호가 기록된 완전 데이터에서, 로그우도 중 혼합비가 들어 있는 부분을 개수 $M_1$, $M_2$로 쓰고 라그랑주 승수로 최대화해 $\pi_1$, $\pi_2$를 구해요. (b) 기록된 번호를 $0$과 $1$의 책임도로 옮겨 $N_k=M_k$를 확인하고, 번호를 모를 때는 반복이 필요한데 여기서는 한 번에 끝나는 이유를 설명해요.</p>
-  <p>상황으로 보면, 상자 번호가 적힌 공 $5$개를 받은 셈이에요. 상자별 비율은 그냥 세어서 나누면 돼요. 번호가 지워져 있으면 "아마 이 상자"라는 추측이 비율에 따라 달라져서 세는 일 자체가 반복돼요.</p>
+  <p>(a) 성분 번호가 기록된 표에서 개수 $M_1$, $M_2$를 세고, 주어진 식 $\pi_k=\frac{M_k}{5}$로 혼합비 $\pi_1$, $\pi_2$를 구해요. (b) 기록된 번호를 $0$과 $1$의 책임도로 옮겨 다섯 관측의 $(r_{n1},r_{n2})$를 쓰고, $N_k$를 구해 $\frac{N_k}{5}$가 (a)의 혼합비와 같은지 확인해요.</p>
+  <p>상황으로 보면, 상자 번호가 적힌 공 $5$개를 받은 셈이에요. 상자별 비율은 그냥 세어서 나누면 돼요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>완전 데이터 로그우도는 $\sum_n\log\pi_{z_n}+\sum_n\log\phi_{n,z_n}$으로 갈라지고, 뒤 항에는 혼합비가 없어요. 그래서 혼합비를 정할 때는 앞 항만 보면 돼요(<a href="정리노트_1118_Latent_Variable_EM.html#s2-complete-data">성분을 아는 순간 로그 안의 합이 왜 사라지나요?</a>).</p>
-  <p>기호 배역은 <b>고정값</b> $M_1$, $M_2$(센 개수), <b>미지수</b> $\pi_1$, $\pi_2$, <b>도구</b> $\lambda$예요. 최대화 절차는 관측 로그우도에서 쓴 것과 같아요. 제약을 붙이고, $\pi_k$로 미분해 $0$으로 놓고, $\pi_k$를 곱해 모든 $k$에 대해 더해요(<a href="정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint">혼합비의 합을 1로 맞춰 갱신하기</a>). $x_n$의 값은 혼합비 추정에 쓰이지 않아요.</p>
+  <p>성분 번호를 알면 완전 데이터 로그우도는 $\sum_n\log\pi_{z_n}+\sum_n\log\phi_{n,z_n}$으로 갈라지고, 혼합비는 앞 항에만 있어요(<a href="정리노트_1118_Latent_Variable_EM.html#s2-complete-data">성분을 아는 순간 로그 안의 합이 왜 사라지나요?</a>). 앞 항은 $\log\pi_1$이 $M_1$번, $\log\pi_2$가 $M_2$번 더해진 값이라 혼합비는 개수 $M_k$만으로 정해져요. 그 결과가 조건에서 준 $\pi_k=\frac{M_k}{5}$예요.</p>
+  <p>기호 배역은 <b>고정값</b> $z_n$ 행, <b>구할 값</b> $M_k\to\pi_k$예요. $x_n$ 행의 값은 혼합비 계산에 쓰이지 않아요. (b)의 확인은 $\frac{N_k}{5}=\pi_k$이면 "같다", 아니면 "다르다"예요(<a href="정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint">혼합비의 합을 1로 맞춰 갱신하기</a>).</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>표의 $z_n$ 행에서 $1$과 $2$의 개수를 세요. $M_1=3$, $M_2=2$이고, $\sum_n\log\pi_{z_n}$은 $\log\pi_1$이 $3$번, $\log\pi_2$가 $2$번 더해진 값이에요.</p>
+  <p>표의 $z_n$ 행에서 $1$과 $2$가 몇 번 나오는지 세요. $1$은 $n=1,2,3$에서 세 번, $2$는 $n=4,5$에서 두 번이에요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 혼합비 부분과 최대화</h4>
-    <p>혼합비가 들어 있는 부분은 다음과 같아요.</p>
-    $$\sum_{n=1}^5\log\pi_{z_n}=M_1\log\pi_1+M_2\log\pi_2=3\log\pi_1+2\log\pi_2$$
-    <p>합 제약을 붙인 목적식 $J=M_1\log\pi_1+M_2\log\pi_2+\lambda(\pi_1+\pi_2-1)$을 최대화해요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\frac{\partial J}{\partial\pi_k}=\frac{M_k}{\pi_k}+\lambda=0$$</div><div class="deriv-why"><p>$\log\pi_k$의 미분은 $\frac{1}{\pi_k}$</p></div></li>
-      <li><div class="deriv-eq">$$M_k+\lambda\pi_k=0$$</div><div class="deriv-why"><p>양변에 $\pi_k\gt0$을 곱함</p></div></li>
-      <li><div class="deriv-eq">$$(M_1+M_2)+\lambda(\pi_1+\pi_2)=0$$</div><div class="deriv-why"><p>$k=1,2$에 대해 더함</p></div></li>
-      <li><div class="deriv-eq">$$5+\lambda=0$$</div><div class="deriv-why"><p>$M_1+M_2=5$, $\pi_1+\pi_2=1$</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\pi_k=\frac{M_k}{5}$$</div><div class="deriv-why"><p>$\lambda=-5$를 둘째 줄에 대입</p></div></li>
-    </ol></div>
-    <p>값을 넣으면 $\pi_1=\frac35$, $\pi_2=\frac25$예요.</p>
+    <h4>(a) 개수와 혼합비</h4>
+    <p>센 결과는 $M_1=3$, $M_2=2$예요. 주어진 식에 넣어요.</p>
+    $$\pi_1=\frac{M_1}{5}=\frac35,\qquad \pi_2=\frac{M_2}{5}=\frac25$$
   </div>
   <div data-subpart="b">
-    <h4>(b) 0·1 책임도와 한 번에 끝나는 이유</h4>
-    <p>$z_n$이 가리키는 칸에만 $1$을 적어요.</p>
+    <h4>(b) 0·1 책임도와 확인</h4>
+    <p>$z_n$이 가리키는 칸에만 $1$을 적어요. 예를 들어 $z_1=1$이라 $(r_{11},r_{12})=(1,0)$이에요.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">$n$</th> <th scope="col">$1$</th> <th scope="col">$2$</th> <th scope="col">$3$</th> <th scope="col">$4$</th> <th scope="col">$5$</th> <th scope="col">합 $N_k$</th></tr></thead>
@@ -41,24 +32,23 @@
         </tbody>
       </table>
     </div>
-    <p>$N_1=3=M_1$, $N_2=2=M_2$예요. 그래서 $N_k/N$은 (a)의 $\frac35$, $\frac25$와 같아요.</p>
-    <p>한 번에 끝나는 이유는 우변에 미지수가 없기 때문이에요. $M_k$는 기록된 번호를 센 값이라 $\boldsymbol\pi$가 무엇이든 그대로예요. 번호를 모르면 $N_k$를 만드는 책임도 $r_{nk}=\frac{\pi_k\phi_{nk}}{\sum_j\pi_j\phi_{nj}}$가 구하려는 파라미터에 의존해요. 파라미터를 갱신하면 책임도가 바뀌고, 책임도가 바뀌면 $N_k$가 다시 바뀌므로 두 계산을 번갈아 반복해야 해요.</p>
+    <p>$N_1=3$, $N_2=2$라서 $\frac{N_1}{5}=\frac35$, $\frac{N_2}{5}=\frac25$이고 (a)의 혼합비와 같아요. 책임도가 $0$ 또는 $1$이면 책임도를 더하는 일이 개수를 세는 일과 같기 때문이에요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 혼합비 부분은 $M_1\log\pi_1+M_2\log\pi_2=3\log\pi_1+2\log\pi_2$이고, $\frac{M_k}{\pi_k}+\lambda=0$에서 $\lambda=-5$, $\pi_1=\frac35$, $\pi_2=\frac25$예요.</p>
-    <p>(b) $(r_{n1},r_{n2})$는 $n=1,2,3$에서 $(1,0)$, $n=4,5$에서 $(0,1)$이고 $N_1=3=M_1$, $N_2=2=M_2$예요. $M_k$는 $\boldsymbol\pi$와 무관한 개수라 한 번에 끝나고, $N_k$는 책임도를 거쳐 파라미터에 의존해서 반복이 필요해요.</p>
+    <p>(a) $M_1=3$, $M_2=2$이고 $\pi_1=\frac35$, $\pi_2=\frac25$예요.</p>
+    <p>(b) $(r_{n1},r_{n2})$는 $n=1,2,3$에서 $(1,0)$, $n=4,5$에서 $(0,1)$이고 $N_1=3$, $N_2=2$예요. $\frac{N_k}{5}$는 $\frac35$, $\frac25$로 (a)의 혼합비와 같아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 제약과 정상점</h4>
-    <p>$\frac35+\frac25=1$로 제약을 만족해요. 정상점 식에 넣으면 $\frac{M_1}{\pi_1}=\frac{3}{3/5}=5$, $\frac{M_2}{\pi_2}=\frac{2}{2/5}=5$로 둘 다 $-\lambda$와 같아요.</p>
+    <h4>(a) 합 확인</h4>
+    <p>$M_1+M_2=5$로 관측 수와 같고, $\frac35+\frac25=1$로 혼합비의 합 제약을 만족해요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 책임도 표</h4>
-    <p>관측마다 $r_{n1}+r_{n2}=1$이고 $N_1+N_2=5=N$이에요.</p>
+    <p>관측마다 $r_{n1}+r_{n2}=1$이고 $N_1+N_2=5$예요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
@@ -66,24 +56,24 @@
   <p>혼합비를 성분 개수로 나눠 $\frac12$씩으로 두거나, 관측값 $x_n$의 크기를 써서 정하면 안 돼요. 혼합비는 "몇 개가 그 성분인가"만 세요. $x_n$을 $-2,0,1,3,5$가 아닌 다른 수로 바꿔도 $z_n$이 같으면 $\pi_1=\frac35$ 그대로예요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>완전 데이터 로그우도에서 혼합비는 $\sum_n\log\pi_{z_n}=\sum_kM_k\log\pi_k$에만 있어요. 제약을 붙여 미분하고, $\pi_k$를 곱해 $k$에 대해 더해요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$z_n$을 세어 $M_1=3$, $M_2=2$를 구해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $3\log\pi_1+2\log\pi_2$, $\lambda=-5$, $\pi_1=\frac35$, $\pi_2=\frac25$예요.</p><p>(b) $n=1,2,3$은 $(1,0)$, $n=4,5$는 $(0,1)$, $N_k=M_k$이고, $M_k$가 $\boldsymbol\pi$와 무관해 한 번에 끝나요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\frac{M_1}{\pi_1}=\frac{M_2}{\pi_2}=5=-\lambda$예요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>번호를 알면 책임도가 $0$ 또는 $1$인 상수, 모르면 파라미터에 따라 바뀌는 값이에요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>성분 번호를 알면 $\pi_k=\frac{M_k}{5}$예요. $M_k$는 $z_n=k$인 관측의 개수예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$z_n$ 행을 세어 $M_1=3$, $M_2=2$를 구해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $M=(3,2)$, $\pi_1=\frac35$, $\pi_2=\frac25$예요.</p><p>(b) $n=1,2,3$은 $(1,0)$, $n=4,5$는 $(0,1)$, $N=(3,2)$이고 $\frac{N_k}{5}$가 (a)와 같아요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$M_1+M_2=5$, $\frac35+\frac25=1$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>혼합비는 $z_n$의 개수만으로 정해져요. $x_n$의 값은 쓰지 않아요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(우도를 쓰고 미분해 추정량 구하기, 유도 뒤 설명)에 맞춘 자작 문제예요. 수업: 1118 Lecture08 s8의 "성분을 알면 군집별 최대우도 추정이 가능하다"는 대목. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s2-complete-data">성분을 아는 순간 로그 안의 합이 왜 사라지나요?</a></p>
+  <p>중간고사의 난이도 1 문항 형식(주어진 공식 한 번 적용 뒤 확인)에 맞춘 자작 문제예요. 수업: 1118 Lecture08 s8의 "성분을 알면 군집별 최대우도 추정이 가능하다"는 대목. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s2-complete-data">성분을 아는 순간 로그 안의 합이 왜 사라지나요?</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
     <dt>완전 데이터(complete data)</dt>
     <dd>관측 $x_n$과 그 관측을 만든 성분 번호 $z_n$을 함께 기록한 데이터예요.</dd>
-    <dt>최대우도 추정(maximum likelihood estimation)</dt>
-    <dd>로그우도를 가장 크게 만드는 파라미터를 고르는 방법이에요.</dd>
-    <dt>라그랑주 승수(Lagrange multiplier) $\lambda$</dt>
-    <dd>제약 $\pi_1+\pi_2=1$을 목적식에 붙이는 계수예요. 여기서는 $-5$예요.</dd>
+    <dt>혼합비(mixing weight) $\pi_k$</dt>
+    <dd>성분 $k$가 선택될 확률이에요. 성분 번호를 알면 그 성분의 관측 비율 $\frac{M_k}{5}$로 추정해요.</dd>
+    <dt>책임도(responsibility) $r_{nk}$</dt>
+    <dd>관측 $n$이 성분 $k$에서 나왔을 확률이에요. 성분 번호를 알면 $0$ 또는 $1$이에요.</dd>
   </dl>
 </section>

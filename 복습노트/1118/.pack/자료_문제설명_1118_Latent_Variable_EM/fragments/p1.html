@@ -1,6 +1,6 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 밀도 표와 현재 혼합비 $(\pi_1,\pi_2)=\left(\frac14,\frac34\right)$로 네 관측의 책임도(responsibility) $r_{n1}$, $r_{n2}$를 구하고 행 합이 $1$인지 확인해요. (b) 책임도를 열로 모아 유효 관측 수 $N_k$와 새 혼합비 $\pi_k^{\text{new}}$를 구하고, 합이 $1$인지와 어느 성분이 커졌는지 판정해요.</p>
+  <p>(a) 밀도 표와 현재 혼합비 $(\pi_1,\pi_2)=\left(\frac14,\frac34\right)$로 네 관측의 책임도(responsibility) $r_{n1}$, $r_{n2}$를 기약분수로 구해요. (b) 책임도를 열로 모아 유효 관측 수 $N_k$와 새 혼합비 $\pi_k^{\text{new}}$를 구하고, 어느 성분의 혼합비가 커졌는지 말해요.</p>
   <p>상황으로 보면, 관측 하나를 두 성분이 "내 것일 확률"만큼 나눠 갖고(E-step), 성분마다 받은 몫을 모아 전체 관측 중 차지하는 비율로 혼합비를 다시 정해요(M-step).</p>
 </div>
 <div class="layer formal" data-explanation="recall">
@@ -34,14 +34,14 @@
     <h4>(b) 유효 관측 수와 새 혼합비</h4>
     <p>책임도 열을 위에서 아래로 더해요.</p>
     $$N_1=\tfrac12+\tfrac34+\tfrac1{10}+\tfrac1{10}=\tfrac{29}{20},\qquad N_2=\tfrac12+\tfrac14+\tfrac9{10}+\tfrac9{10}=\tfrac{51}{20}$$
-    <p>관측 수 $N=4$로 나누면 새 혼합비예요.</p>
+    <p>관측 수 $4$로 나누면 새 혼합비예요.</p>
     $$\pi_1^{\text{new}}=\frac{29/20}{4}=\frac{29}{80},\qquad \pi_2^{\text{new}}=\frac{51/20}{4}=\frac{51}{80}$$
-    <p>합은 $\frac{29+51}{80}=1$이에요. 분모를 $80$으로 맞추면 $\pi_1$은 $\frac{20}{80}\to\frac{29}{80}$으로 커지고 $\pi_2$는 $\frac{60}{80}\to\frac{51}{80}$으로 줄어요.</p>
+    <p>현재 혼합비와 비교해요. 분모를 $80$으로 맞추면 $\pi_1$은 $\frac{20}{80}\to\frac{29}{80}$으로 커지고 $\pi_2$는 $\frac{60}{80}\to\frac{51}{80}$으로 줄어요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $(r_{n1},r_{n2})$는 차례로 $\left(\frac12,\frac12\right)$, $\left(\frac34,\frac14\right)$, $\left(\frac1{10},\frac9{10}\right)$, $\left(\frac1{10},\frac9{10}\right)$이고 행 합은 모두 $1$이에요.</p>
-    <p>(b) $N_1=\frac{29}{20}$, $N_2=\frac{51}{20}$, $\pi_1^{\text{new}}=\frac{29}{80}$, $\pi_2^{\text{new}}=\frac{51}{80}$이에요. 합은 $1$이고, $\frac{29}{80}\gt\frac{20}{80}$이라 커진 성분은 성분 $1$이에요.</p>
+    <p>(a) $(r_{n1},r_{n2})$는 차례로 $\left(\frac12,\frac12\right)$, $\left(\frac34,\frac14\right)$, $\left(\frac1{10},\frac9{10}\right)$, $\left(\frac1{10},\frac9{10}\right)$이에요.</p>
+    <p>(b) $N_1=\frac{29}{20}$, $N_2=\frac{51}{20}$, $\pi_1^{\text{new}}=\frac{29}{80}$, $\pi_2^{\text{new}}=\frac{51}{80}$이에요. $\frac{29}{80}\gt\frac{20}{80}$이라 커진 성분은 성분 $1$이에요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
@@ -52,7 +52,7 @@
   </div>
   <div data-subpart="b">
     <h4>(b) 전체 몫</h4>
-    <p>$N_1+N_2=\frac{29+51}{20}=4$로 관측 수 $N$과 같아요. 행 합이 $1$인 행이 $4$개이기 때문이에요.</p>
+    <p>$N_1+N_2=\frac{29+51}{20}=4$로 관측 수와 같아요. 행 합이 $1$인 행이 $4$개이기 때문이에요. 그래서 새 혼합비의 합도 $\frac{29+51}{80}=1$이에요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
@@ -60,15 +60,15 @@
   <p>표의 밀도를 혼합비 없이 바로 나누면 틀려요. $\mathbf x_1$에서 밀도만 보면 $\frac{0.6}{0.6+0.2}=\frac34$이지만, 혼합비 $\frac14:\frac34$를 곱한 뒤의 책임도는 $\frac12$이에요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$r_{nk}=\pi_k\phi_{nk}/\sum_j\pi_j\phi_{nj}$, $N_k=\sum_n r_{nk}$, $\pi_k^{\text{new}}=N_k/N$이에요. 행 합은 $1$, 열 합은 $N_k$예요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$r_{nk}=\pi_k\phi_{nk}/\sum_j\pi_j\phi_{nj}$, $N_k=\sum_n r_{nk}$, $\pi_k^{\text{new}}=N_k/4$예요. 행 합은 $1$, 열 합은 $N_k$예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>$\mathbf x_1$의 분자 $\frac14(0.6)=0.15$, $\frac34(0.2)=0.15$와 분모 $0.30$을 만들어요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\left(\frac12,\frac12\right)$, $\left(\frac34,\frac14\right)$, $\left(\frac1{10},\frac9{10}\right)$, $\left(\frac1{10},\frac9{10}\right)$, 행 합은 모두 $1$이에요.</p><p>(b) $N=\left(\frac{29}{20},\frac{51}{20}\right)$, $\pi^{\text{new}}=\left(\frac{29}{80},\frac{51}{80}\right)$, 합 $1$, 커진 성분은 성분 $1$이에요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$N_1+N_2=4=N$이에요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\left(\frac12,\frac12\right)$, $\left(\frac34,\frac14\right)$, $\left(\frac1{10},\frac9{10}\right)$, $\left(\frac1{10},\frac9{10}\right)$이에요.</p><p>(b) $N=\left(\frac{29}{20},\frac{51}{20}\right)$, $\pi^{\text{new}}=\left(\frac{29}{80},\frac{51}{80}\right)$, 커진 성분은 성분 $1$이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>행 합은 모두 $1$, $N_1+N_2=4$, 새 혼합비의 합은 $1$이에요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>밀도 $\phi_{nk}$에 혼합비를 곱한 뒤에 나눠야 책임도예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(계산 뒤 확인·판정)에 맞춘 자작 문제예요. 수업: 1118 Lecture07 s11·s21. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s1-responsibility">책임도를 모으면 무엇을 세나요?</a></p>
+  <p>중간고사 형식(공식을 주고 끝까지 계산한 뒤 판정)에 맞춘 자작 문제예요. 수업: 1118 Lecture07 s11·s21. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s1-responsibility">책임도를 모으면 무엇을 세나요?</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>

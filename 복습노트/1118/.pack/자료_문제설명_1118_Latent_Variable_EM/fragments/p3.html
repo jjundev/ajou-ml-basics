@@ -1,86 +1,81 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 평균이 $-1$, $1$이고 분산이 같은 두 가우시안의 밀도비 $\frac{\phi_1(x)}{\phi_2(x)}$를 지수함수 하나로 정리하고, 그 결과로 $r_{n1}$을 $\pi_1$, $\pi_2$, $x_n$만으로 써요.</p>
-  <p>(b) 현재 혼합비 $(\pi_1,\pi_2)=\left(\frac13,\frac23\right)$과 두 관측으로 책임도, $N_k$, 새 혼합비를 구하고, $x_1$에서 밀도가 $2:1$인데 책임도가 같은 이유를 설명해요.</p>
+  <p>(a) 주어진 밀도비 식 $\frac{\phi_1(x)}{\phi_2(x)}=e^{-2x}$에 두 관측을 넣어 $\rho_1$, $\rho_2$를 구하고, 책임도 $r_{11}$, $r_{21}$을 구해요.</p>
+  <p>(b) 책임도를 성분별로 더해 $N_1$, $N_2$와 새 혼합비를 구하고, $x_1$에서 두 성분의 밀도가 다른데도 두 책임도가 같은 이유를 한 문장으로 말해요.</p>
   <p>상황으로 보면, 왼쪽($-1$)과 오른쪽($1$)에 같은 모양의 종 두 개가 있고, 점이 왼쪽으로 갈수록 왼쪽 종의 밀도가 지수적으로 커져요. 책임도는 여기에 "원래 어느 종이 더 자주 뽑히는가"를 곱해 정해요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>분산이 같으면 두 밀도의 앞 상수 $\frac{1}{\sqrt{2\pi}}$와 지수 속 $x^2$ 항이 모두 약분돼요. 그래서 밀도비는 $x$의 일차식을 지수로 갖는 함수 하나가 돼요.</p>
-  <p>책임도는 분자·분모를 같은 양수로 나눠도 값이 그대로예요. $\phi_2(x_n)$으로 나누면 밀도 자체 대신 밀도비만 남아요. (b)의 관측에 $\ln2$가 들어 있는 것은 $e^{-2x_n}$이 $2$와 $\frac12$로 떨어지게 하려는 단서예요. 그다음은 $r_{nk}\to N_k\to\pi_k^{\text{new}}=N_k/N$ 순서예요(<a href="정리노트_1118_Latent_Variable_EM.html#s1-responsibility">책임도를 모으면 무엇을 세나요?</a>).</p>
+  <p>관측에 $\ln2$가 들어 있는 것은 $e^{-2x_n}$이 $2$와 $\frac12$로 떨어지게 하려는 단서예요. $e^{\ln2}=2$, $e^{-\ln2}=\frac12$을 써요.</p>
+  <p>기호 배역은 <b>고정값</b> $\pi_1=\frac13$, $\pi_2=\frac23$과 두 관측, <b>구할 값</b> $\rho_n\to r_{n1}\to N_k\to\pi_k^{\text{new}}$ 순서예요. 조건의 책임도 식은 원래 식 $\frac{\pi_1\phi_1(x_n)}{\pi_1\phi_1(x_n)+\pi_2\phi_2(x_n)}$의 분자와 분모를 $\phi_2(x_n)$으로 나눈 것이라, 밀도 자체 대신 밀도비 $\rho_n$만 있으면 돼요(<a href="정리노트_1118_Latent_Variable_EM.html#s1-responsibility">책임도를 모으면 무엇을 세나요?</a>).</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>주어진 밀도 식에 $\mu=-1$과 $\mu=1$을 넣어 두 밀도를 쓰고 나눠요. $\phi_1(x)$의 지수는 $-\frac{(x+1)^2}{2}$, $\phi_2(x)$의 지수는 $-\frac{(x-1)^2}{2}$예요.</p>
+  <p>첫 관측의 지수부터 계산해요. $x_1=-\frac12\ln2$이면 $-2x_1=\ln2$라서 $\rho_1=e^{\ln2}=2$예요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 밀도비와 책임도 식</h4>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\frac{\phi_1(x)}{\phi_2(x)}=\exp\!\left(-\frac{(x+1)^2}{2}+\frac{(x-1)^2}{2}\right)$$</div><div class="deriv-why"><p>상수 약분, 지수끼리 뺌</p></div></li>
-      <li><div class="deriv-eq">$$\hphantom{\frac{\phi_1(x)}{\phi_2(x)}}=\exp\!\left(\frac{-4x}{2}\right)$$</div><div class="deriv-why"><p>$(x-1)^2-(x+1)^2=-4x$</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\frac{\phi_1(x)}{\phi_2(x)}}=e^{-2x}$$</div><div class="deriv-why"><p>지수 정리</p></div></li>
-    </ol></div>
-    <p>책임도의 분자와 분모를 $\phi_2(x_n)\gt0$으로 나누고 위 결과를 넣어요.</p>
-    $$r_{n1}=\frac{\pi_1\,\phi_1(x_n)/\phi_2(x_n)}{\pi_1\,\phi_1(x_n)/\phi_2(x_n)+\pi_2}$$
-    $$r_{n1}=\frac{\pi_1e^{-2x_n}}{\pi_1e^{-2x_n}+\pi_2}$$
-  </div>
-  <div data-subpart="b">
-    <h4>(b) 책임도, 새 혼합비, 이유</h4>
-    <p>먼저 밀도비를 숫자로 바꿔요. $x_1=-\frac12\ln2$이면 $e^{-2x_1}=e^{\ln2}=2$이고, $x_2=\frac12\ln2$이면 $e^{-2x_2}=e^{-\ln2}=\frac12$이에요.</p>
+    <h4>(a) 밀도비와 책임도</h4>
+    <p>둘째 관측은 $x_2=\frac12\ln2$라서 $-2x_2=-\ln2$이고 $\rho_2=e^{-\ln2}=\frac12$이에요. 책임도 식에 넣으면 첫 관측은 $r_{11}=\frac{\frac13\cdot2}{\frac13\cdot2+\frac23}=\frac{2/3}{4/3}=\frac12$이에요. 두 관측을 표로 정리해요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">관측</th> <th scope="col">$e^{-2x_n}$</th> <th scope="col">$\pi_1e^{-2x_n}$</th> <th scope="col">$\pi_2$</th> <th scope="col">$r_{n1}$</th> <th scope="col">$r_{n2}$</th></tr></thead>
+        <thead><tr><th scope="col">관측</th> <th scope="col">$\rho_n$</th> <th scope="col">$\pi_1\rho_n$</th> <th scope="col">$\pi_2$</th> <th scope="col">$r_{n1}$</th> <th scope="col">$r_{n2}$</th></tr></thead>
         <tbody>
           <tr><th scope="row">$x_1$</th> <td>$2$</td> <td>$\frac23$</td> <td>$\frac23$</td> <td>$\frac12$</td> <td>$\frac12$</td></tr>
           <tr><th scope="row">$x_2$</th> <td>$\frac12$</td> <td>$\frac16$</td> <td>$\frac23$</td> <td>$\frac15$</td> <td>$\frac45$</td></tr>
         </tbody>
       </table>
     </div>
-    <p>$r_{21}=\frac{1/6}{1/6+4/6}=\frac15$이고, $r_{n2}=1-r_{n1}$이에요. 열로 더하고 $N=2$로 나눠요.</p>
+    <p>둘째 행은 $r_{21}=\frac{1/6}{1/6+4/6}=\frac15$이에요. $r_{n2}$ 열은 $1-r_{n1}$이에요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 새 혼합비와 이유</h4>
+    <p>표의 책임도 열을 위에서 아래로 더하고 관측 수 $2$로 나눠요.</p>
     $$N_1=\tfrac12+\tfrac15=\tfrac7{10},\qquad N_2=\tfrac12+\tfrac45=\tfrac{13}{10}$$
     $$\pi_1^{\text{new}}=\frac{7/10}{2}=\frac7{20},\qquad \pi_2^{\text{new}}=\frac{13/10}{2}=\frac{13}{20}$$
     <p>이유는 책임도가 밀도가 아니라 곱 $\pi_k\phi_k(x_1)$을 비교하기 때문이에요. $x_1$에서 밀도는 $\phi_1:\phi_2=2:1$이지만 혼합비가 $\pi_1:\pi_2=1:2$라서 곱이 $\frac13\cdot2=\frac23\cdot1$로 같아요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $\dfrac{\phi_1(x)}{\phi_2(x)}=e^{-2x}$, $r_{n1}=\dfrac{\pi_1e^{-2x_n}}{\pi_1e^{-2x_n}+\pi_2}$예요.</p>
-    <p>(b) $r_{11}=\frac12$, $r_{21}=\frac15$, $N_1=\frac7{10}$, $N_2=\frac{13}{10}$, $\pi_1^{\text{new}}=\frac7{20}$, $\pi_2^{\text{new}}=\frac{13}{20}$이에요. 밀도비 $2:1$을 혼합비 $1:2$가 상쇄해 $\pi_k\phi_k(x_1)$이 같기 때문에 $r_{11}=r_{12}$예요.</p>
+    <p>(a) $\rho_1=2$, $\rho_2=\frac12$, $r_{11}=\frac12$, $r_{21}=\frac15$이에요.</p>
+    <p>(b) $N_1=\frac7{10}$, $N_2=\frac{13}{10}$, $\pi_1^{\text{new}}=\frac7{20}$, $\pi_2^{\text{new}}=\frac{13}{20}$이에요. 밀도비 $2:1$을 혼합비 $1:2$가 상쇄해 $\pi_k\phi_k(x_1)$이 같기 때문에 $r_{11}=r_{12}$예요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
-    <h4>(a) 한 점 대입</h4>
-    <p>$x=0$은 두 평균의 한가운데라 두 밀도가 같아야 해요. $e^{-2\cdot0}=1$로 맞아요. 이때 $r_{n1}=\frac{\pi_1}{\pi_1+\pi_2}=\pi_1$로 사전확률 그대로예요.</p>
+    <h4>(a) 방향 확인</h4>
+    <p>$x_1$은 음수라 평균이 $-1$인 성분 $1$ 쪽에 가까워요. $\rho_1=2\gt1$로 성분 $1$의 밀도가 더 크게 나와 방향이 맞아요. $x_2$는 양수라 $\rho_2=\frac12\lt1$이에요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 합 확인</h4>
-    <p>$N_1+N_2=\frac{7+13}{10}=2=N$이고 $\frac7{20}+\frac{13}{20}=1$이에요.</p>
+    <p>$N_1+N_2=\frac{7+13}{10}=2$로 관측 수와 같고 $\frac7{20}+\frac{13}{20}=1$이에요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>지수의 부호를 거꾸로 써서 $e^{2x}$로 두기 쉬워요. 성분 $1$의 평균이 $-1$이므로 $x$가 음수일수록 $\phi_1$이 커야 하고, $e^{-2x}$가 그 방향이에요. $e^{2x}$를 쓰면 $x_1$에서 비가 $\frac12$가 되어 $r_{11}=\frac15$로 바뀌어요.</p>
+  <p>지수의 부호를 놓쳐 $e^{2x}$로 계산하기 쉬워요. 그러면 $x_1$에서 밀도비가 $\frac12$가 되어 $r_{11}=\frac15$로 바뀌어요. 또 밀도비 $2$만 보고 $r_{11}=\frac23$이라고 쓰면 혼합비를 빠뜨린 값이에요. $\pi_1\rho_1=\frac23$과 $\pi_2=\frac23$을 비교해야 해요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>분산이 같으면 상수와 $x^2$ 항이 약분돼 밀도비가 지수함수 하나예요. 책임도는 분자·분모를 $\phi_2$로 나눠 밀도비로 써요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\frac{\phi_1(x)}{\phi_2(x)}=\exp\!\left(-\frac{(x+1)^2}{2}+\frac{(x-1)^2}{2}\right)$를 써요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $e^{-2x}$, $r_{n1}=\frac{\pi_1e^{-2x_n}}{\pi_1e^{-2x_n}+\pi_2}$예요.</p><p>(b) $r_{11}=\frac12$, $r_{21}=\frac15$, $N=\left(\frac7{10},\frac{13}{10}\right)$, $\pi^{\text{new}}=\left(\frac7{20},\frac{13}{20}\right)$이고, 밀도비 $2:1$과 혼합비 $1:2$가 상쇄돼요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$x=0$에서 밀도비 $1$, $N_1+N_2=2$예요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\rho_n=e^{-2x_n}$, $r_{n1}=\frac{\pi_1\rho_n}{\pi_1\rho_n+\pi_2}$, $N_k=r_{1k}+r_{2k}$, $\pi_k^{\text{new}}=\frac{N_k}{2}$예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$-2x_1=\ln2$라서 $\rho_1=e^{\ln2}=2$예요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\rho_1=2$, $\rho_2=\frac12$, $r_{11}=\frac12$, $r_{21}=\frac15$이에요.</p><p>(b) $N=\left(\frac7{10},\frac{13}{10}\right)$, $\pi^{\text{new}}=\left(\frac7{20},\frac{13}{20}\right)$이고, 밀도비 $2:1$과 혼합비 $1:2$가 상쇄돼요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$N_1+N_2=2$, 새 혼합비의 합은 $1$이에요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>책임도는 밀도가 아니라 $\pi_k\phi_k$를 비교해요. 지수 부호는 $e^{-2x}$예요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(가우시안 지수 정리, 앞 결과로 계산한 뒤 설명)에 맞춘 자작 문제예요. 수업: 1118 Lecture07 s11·s21. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s1-responsibility">책임도를 모으면 무엇을 세나요?</a></p>
+  <p>중간고사 형식(까다로운 식은 주고 수치를 넣어 계산한 뒤 한 문장 설명)에 맞춘 자작 문제예요. 수업: 1118 Lecture07 s11·s21. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s1-responsibility">책임도를 모으면 무엇을 세나요?</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
-    <dt>밀도비(density ratio)</dt>
-    <dd>같은 점에서 두 성분 밀도를 나눈 값이에요. 여기서는 $\phi_1(x)/\phi_2(x)=e^{-2x}$예요.</dd>
+    <dt>밀도비(density ratio) $\rho_n$</dt>
+    <dd>같은 점에서 두 성분 밀도를 나눈 값 $\phi_1(x_n)/\phi_2(x_n)$이에요. 여기서는 $e^{-2x_n}$이에요.</dd>
     <dt>책임도(responsibility) $r_{nk}$</dt>
     <dd>혼합비와 밀도의 곱 $\pi_k\phi_k(x_n)$을 성분끼리 비교한 비율이에요.</dd>
+    <dt>유효 관측 수 $N_k$</dt>
+    <dd>성분 $k$가 모든 관측에서 받은 책임도의 합이에요.</dd>
   </dl>
 </section>

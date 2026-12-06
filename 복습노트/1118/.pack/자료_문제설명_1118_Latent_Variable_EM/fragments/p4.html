@@ -1,12 +1,12 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 원핫(one-hot) 잠재변수 $\mathbf z$가 가질 수 있는 값을 모두 쓰고, 곱 공식으로 $\mathbf z=(0,1,0)^\top$의 확률을 구한 뒤 전체 합이 $1$인지 확인해요. (b) 한 관측 $x$에서 결합 밀도, 주변 밀도, 사후확률을 차례로 구하고, 사전확률이 가장 큰 성분과 사후확률이 가장 큰 성분이 같은지 판정해요.</p>
+  <p>(a) 원핫(one-hot) 잠재변수 $\mathbf z$가 가질 수 있는 값을 모두 쓰고, 곱 공식으로 $\mathbf z=(0,1,0)^\top$의 확률을 구해요. (b) 한 관측 $x$에서 주변 밀도 $p(x)$와 사후확률 $p(z_k=1\mid x)$를 구하고, 사전확률이 가장 큰 성분과 사후확률이 가장 큰 성분이 같은지 판정해요.</p>
   <p>상황으로 보면, 상자 세 개 중 하나를 먼저 고르고(잠재변수) 그 상자에서 점을 뽑아요. 점만 보고 "어느 상자였을까"를 거꾸로 추측하는 것이 사후확률이에요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
   <p>곱 공식 $p(\mathbf z)=\prod_k\pi_k^{z_k}$에서 지수 $z_k$는 $0$ 아니면 $1$이에요. $\pi_k^0=1$이라 사라지고 $1$이 놓인 자리의 $\pi_k$ 하나만 남아요(<a href="정리노트_1118_Latent_Variable_EM.html#s2-latent">어느 성분에서 뽑혔는지 어떻게 표현하나요?</a>).</p>
-  <p>(b)는 세 양을 순서대로 만들어요. 결합 밀도는 곱 $p(x,z_k=1)=\pi_k\,p(x\mid z_k=1)$, 주변 밀도는 그 합 $p(x)=\sum_kp(x,z_k=1)$, 사후확률은 비 $p(z_k=1\mid x)=\frac{p(x,z_k=1)}{p(x)}$예요(<a href="정리노트_1118_Latent_Variable_EM.html#s2-marginal">성분을 모를 때는 왜 더하나요?</a>). 판정은 $\pi_k$가 최대인 $k$와 사후확률이 최대인 $k$를 비교해, 같으면 "같다", 다르면 "다르다"예요.</p>
+  <p>(b)의 두 공식에는 같은 곱 $\pi_k\,p(x\mid z_k=1)$이 들어 있어서, 이 곱 세 개를 먼저 만들면 돼요. 결합 밀도는 곱 $p(x,z_k=1)=\pi_k\,p(x\mid z_k=1)$, 주변 밀도는 그 합 $p(x)=\sum_kp(x,z_k=1)$, 사후확률은 비 $p(z_k=1\mid x)=\frac{p(x,z_k=1)}{p(x)}$예요(<a href="정리노트_1118_Latent_Variable_EM.html#s2-marginal">성분을 모를 때는 왜 더하나요?</a>). 판정은 $\pi_k$가 최대인 $k$와 사후확률이 최대인 $k$를 비교해, 같으면 "같다", 다르면 "다르다"예요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
@@ -18,11 +18,10 @@
     <h4>(a) 원핫 값과 사전확률</h4>
     <p>가능한 값은 $(1,0,0)^\top$, $(0,1,0)^\top$, $(0,0,1)^\top$ 세 가지예요. 둘째 값을 곱 공식에 넣어요.</p>
     $$p\big((0,1,0)^\top\big)=\pi_1^0\,\pi_2^1\,\pi_3^0=\pi_2=\frac13$$
-    <p>같은 방법으로 나머지는 $\pi_1=\frac12$, $\pi_3=\frac16$이고, 합은 $\frac12+\frac13+\frac16=\frac{3+2+1}{6}=1$이에요.</p>
   </div>
   <div data-subpart="b">
-    <h4>(b) 결합·주변·사후</h4>
-    <p>성분 $1$의 결합 밀도는 $\frac12\cdot\frac1{10}=\frac1{20}$이에요. 세 성분을 표로 정리해요.</p>
+    <h4>(b) 주변 밀도와 사후확률</h4>
+    <p>성분 $1$의 곱(결합 밀도)은 $\pi_1\,p(x\mid z_1=1)=\frac12\cdot\frac1{10}=\frac1{20}$이에요. 세 성분을 표로 정리해요.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">성분 $k$</th> <th scope="col">사전 $\pi_k$</th> <th scope="col">밀도 $p(x\mid z_k=1)$</th> <th scope="col">결합 $p(x,z_k=1)$</th> <th scope="col">사후 $p(z_k=1\mid x)$</th></tr></thead>
@@ -39,15 +38,15 @@
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) 가능한 값은 $(1,0,0)^\top$, $(0,1,0)^\top$, $(0,0,1)^\top$이고 $p\big((0,1,0)^\top\big)=\frac13$, 세 확률의 합은 $\frac12+\frac13+\frac16=1$이에요.</p>
-    <p>(b) 결합 밀도는 $\frac1{20}$, $\frac1{10}$, $\frac3{20}$, 주변 밀도는 $p(x)=\frac3{10}$, 사후확률은 $\frac16$, $\frac13$, $\frac12$이에요. 사전확률 최대는 성분 $1$, 사후확률 최대는 성분 $3$이라 같지 않아요.</p>
+    <p>(a) 가능한 값은 $(1,0,0)^\top$, $(0,1,0)^\top$, $(0,0,1)^\top$이고 $p\big((0,1,0)^\top\big)=\frac13$이에요.</p>
+    <p>(b) 주변 밀도는 $p(x)=\frac3{10}$, 사후확률은 $\frac16$, $\frac13$, $\frac12$이에요. 사전확률 최대는 성분 $1$, 사후확률 최대는 성분 $3$이라 같지 않아요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
   <h4>답 확인</h4>
   <div data-subpart="a">
     <h4>(a) 개수 확인</h4>
-    <p>원핫 벡터의 개수는 성분 수 $K=3$과 같아요. 세 확률이 각각 $\pi_1$, $\pi_2$, $\pi_3$이라 합이 혼합비의 합 $1$이에요.</p>
+    <p>원핫 벡터의 개수는 성분 수 $3$과 같아요. 세 값의 확률은 각각 $\pi_1$, $\pi_2$, $\pi_3$이라 합이 $\frac12+\frac13+\frac16=1$이에요.</p>
   </div>
   <div data-subpart="b">
     <h4>(b) 사후확률의 합</h4>
@@ -61,13 +60,13 @@
 <div class="sum" hidden>
   <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$p(\mathbf z)=\prod_k\pi_k^{z_k}$는 $1$이 놓인 자리의 $\pi_k$ 하나예요. 결합은 곱, 주변은 합, 사후는 그 비예요.</p></div>
   <div class="summary-group"><h4>첫 줄</h4><p>가능한 $\mathbf z$ 세 개를 나열하고 $\pi_1^0\pi_2^1\pi_3^0$을 계산해요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) 세 원핫 벡터, $p\big((0,1,0)^\top\big)=\frac13$, 합 $1$이에요.</p><p>(b) 결합 $\left(\frac1{20},\frac1{10},\frac3{20}\right)$, $p(x)=\frac3{10}$, 사후 $\left(\frac16,\frac13,\frac12\right)$이고, 사전 최대(성분 $1$)와 사후 최대(성분 $3$)가 달라요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) 세 원핫 벡터 $(1,0,0)^\top$, $(0,1,0)^\top$, $(0,0,1)^\top$, $p\big((0,1,0)^\top\big)=\frac13$이에요.</p><p>(b) $p(x)=\frac3{10}$, 사후 $\left(\frac16,\frac13,\frac12\right)$이고, 사전 최대(성분 $1$)와 사후 최대(성분 $3$)가 달라요.</p></div>
   <div class="summary-group"><h4>검산</h4><p>사후확률의 합 $\frac16+\frac13+\frac12=1$이에요.</p></div>
   <div class="summary-group"><h4>조건·구분</h4><p>밀도 $p(x\mid z_k=1)$은 사후확률이 아니에요. 사전확률을 곱하고 $p(x)$로 나눠요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(결합·주변·조건부 확률 계산 뒤 판정)에 맞춘 자작 문제예요. 수업: 1118 Lecture08 s6·s8. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s2-latent">어느 성분에서 뽑혔는지 어떻게 표현하나요?</a></p>
+  <p>중간고사 형식(주변 확률과 사후확률 계산 뒤 판정)에 맞춘 자작 문제예요. 수업: 1118 Lecture08 s6·s8. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s2-latent">어느 성분에서 뽑혔는지 어떻게 표현하나요?</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>

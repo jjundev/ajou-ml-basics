@@ -1,45 +1,41 @@
 <div class="layer eli5" data-explanation="understand">
   <h4>풀이 목표</h4>
-  <p>(a) 합 제약을 붙인 목적식 $\widetilde L$을 혼합비 하나 $\pi_k$로 편미분하고, $0$으로 놓은 식을 $N_k+\lambda\pi_k=0$ 꼴로 바꿔요. (b) $\lambda$의 값을 정해 $\pi_k=N_k/N$을 얻고, 이 식이 닫힌 해(closed-form solution)가 아닌 이유를 말해요.</p>
-  <p>상황으로 보면, 혼합비를 마음대로 키우면 로그우도가 끝없이 커지므로 "합이 $1$"이라는 울타리를 $\lambda$로 붙여 놓고 그 안에서 가장 좋은 비율을 찾는 계산이에요.</p>
+  <p>(a) 주어진 식 $\sum_n\frac{\phi_{nk}}{f_n}+\lambda=0$에 $\pi_k$를 곱해 $N_k+\lambda\pi_k=0$을 보이고, $k=1,2$의 두 식을 더해 $\lambda$의 값을 구해요. (b) $N_1=4$에서 $N_2$를 구하고, $\lambda$를 넣어 새 혼합비 $\pi_1^{\text{new}}$, $\pi_2^{\text{new}}$를 구한 뒤, 책임도를 다시 계산해야 하는 이유를 한 문장으로 말해요.</p>
+  <p>상황으로 보면, 혼합비를 마음대로 키우지 못하게 "합이 $1$"이라는 울타리를 $\lambda$로 붙여 둔 식이에요. 울타리 조건을 쓰면 $\lambda$가 숫자로 정해지고, 새 혼합비는 성분이 가져간 관측 몫의 비율이 돼요.</p>
 </div>
 <div class="layer formal" data-explanation="recall">
   <h4>풀이 단서</h4>
-  <p>기호 배역을 먼저 나눠요. <b>고정값</b>은 성분 밀도 $\phi_{nk}$, <b>미지수</b>는 $\pi_1,\dots,\pi_K$, <b>계산 도구</b>는 $\lambda$예요. $\lambda$는 끝에서 값이 정해져 사라져요(<a href="정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint">혼합비의 합을 1로 맞춰 갱신하기</a>).</p>
-  <p>미분에 쓰는 사실은 두 가지예요. $f_n=\sum_j\pi_j\phi_{nj}$에서 $\pi_k$가 든 항은 하나라 $\frac{\partial f_n}{\partial\pi_k}=\phi_{nk}$이고, 로그는 $\frac{\partial\log f_n}{\partial\pi_k}=\frac{1}{f_n}\frac{\partial f_n}{\partial\pi_k}$예요. 책임도 $r_{nk}=\pi_k\phi_{nk}/f_n$의 분자에는 $\pi_k$가 있으므로, 미분 결과에 $\pi_k$를 곱해야 책임도가 보여요.</p>
+  <p>기호 배역을 먼저 나눠요. <b>고정값</b>은 성분 밀도 $\phi_{nk}$와 관측 수 $10$, <b>미지수</b>는 $\pi_1$, $\pi_2$, <b>계산 도구</b>는 $\lambda$예요. $\lambda$는 값이 정해진 뒤 식에서 사라져요(<a href="정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint">혼합비의 합을 1로 맞춰 갱신하기</a>).</p>
+  <p>책임도 $r_{nk}=\frac{\pi_k\phi_{nk}}{f_n}$의 분자에는 $\pi_k$가 있는데 주어진 식의 분자에는 $\phi_{nk}$만 있어요. 그래서 $\pi_k$를 곱해야 책임도가 보여요. $N_k+\lambda\pi_k=0$ 하나에는 모르는 것이 $\lambda$와 $\pi_k$ 둘이라, 두 식을 더해 $\pi_1+\pi_2=1$과 $N_1+N_2=10$을 써야 $\lambda$가 정해져요.</p>
 </div>
 <div class="layer formal" data-explanation="start">
   <h4>첫 단계</h4>
-  <p>$\widetilde L=\sum_n\log f_n+\lambda\left(\sum_j\pi_j-1\right)$을 $\pi_k$로 편미분해요. 앞 항에서는 관측마다 $\frac{\phi_{nk}}{f_n}$이, 제약 항에서는 $\lambda$가 나와요.</p>
+  <p>주어진 식의 양변에 $\pi_k$를 곱해요. 합 안의 항마다 $\pi_k$가 분자로 들어가고, $\lambda$에는 $\pi_k$가 붙어요.</p>
 </div>
 <div class="layer formal" data-explanation="solve">
   <h4>핵심 풀이</h4>
   <div data-subpart="a">
-    <h4>(a) 편미분과 책임도 찾기</h4>
+    <h4>(a) 책임도 찾기와 승수의 값</h4>
     <p class="deriv-legend">파란색은 이전 줄에서 바뀐 항이에요.</p>
     <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\frac{\partial\widetilde L}{\partial\pi_k}=\sum_{n=1}^N\frac{1}{f_n}\frac{\partial f_n}{\partial\pi_k}+\lambda$$</div><div class="deriv-why"><p>로그의 연쇄법칙, 제약 항은 $\lambda$</p></div></li>
-      <li><div class="deriv-eq">$$\hphantom{\frac{\partial\widetilde L}{\partial\pi_k}}=\sum_{n=1}^N\frac{\textcolor{#3182f6}{\phi_{nk}}}{f_n}+\lambda$$</div><div class="deriv-why"><p>$\frac{\partial f_n}{\partial\pi_k}=\phi_{nk}$ 대입</p></div></li>
-      <li><div class="deriv-eq">$$\sum_{n=1}^N\frac{\phi_{nk}}{f_n}+\lambda=0$$</div><div class="deriv-why"><p>정상점 조건: 편미분을 $0$으로</p></div></li>
-      <li><div class="deriv-eq">$$\sum_{n=1}^N\frac{\textcolor{#3182f6}{\pi_k}\phi_{nk}}{f_n}+\lambda\textcolor{#3182f6}{\pi_k}=0$$</div><div class="deriv-why"><p>양변에 $\pi_k\gt0$을 곱함</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\textcolor{#3182f6}{N_k}+\lambda\pi_k=0$$</div><div class="deriv-why"><p>$\frac{\pi_k\phi_{nk}}{f_n}=r_{nk}$의 합이 $N_k$</p></div></li>
+      <li><div class="deriv-eq">$$\sum_{n=1}^{10}\frac{\phi_{nk}}{f_n}+\lambda=0$$</div><div class="deriv-why"><p>조건에서 준 식</p></div></li>
+      <li><div class="deriv-eq">$$\sum_{n=1}^{10}\frac{\textcolor{#3182f6}{\pi_k}\phi_{nk}}{f_n}+\lambda\textcolor{#3182f6}{\pi_k}=0$$</div><div class="deriv-why"><p>양변에 $\pi_k\gt0$을 곱함</p></div></li>
+      <li><div class="deriv-eq">$$\textcolor{#3182f6}{N_k}+\lambda\pi_k=0$$</div><div class="deriv-why"><p>$\frac{\pi_k\phi_{nk}}{f_n}=r_{nk}$의 합이 $N_k$</p></div></li>
+      <li><div class="deriv-eq">$$(N_1+N_2)+\lambda(\pi_1+\pi_2)=0$$</div><div class="deriv-why"><p>$k=1$과 $k=2$의 식을 더함</p></div></li>
+      <li><div class="deriv-eq">$$\textcolor{#3182f6}{10}+\lambda=0$$</div><div class="deriv-why"><p>$N_1+N_2=10$, $\pi_1+\pi_2=1$</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$\lambda=-10$$</div><div class="deriv-why"><p>$10$을 넘김</p></div></li>
     </ol></div>
   </div>
   <div data-subpart="b">
-    <h4>(b) 승수 소거와 닫힌 해가 아닌 이유</h4>
-    <p>(a)의 마지막 식은 성분마다 하나씩 $K$개예요. 모두 더하면 $\lambda$만 남아요.</p>
-    <div class="deriv-body"><ol class="deriv">
-      <li><div class="deriv-eq">$$\sum_{k=1}^K N_k+\lambda\sum_{k=1}^K\pi_k=0$$</div><div class="deriv-why"><p>$k=1,\dots,K$에 대해 더함</p></div></li>
-      <li><div class="deriv-eq">$$N+\lambda=0$$</div><div class="deriv-why"><p>$\sum_kN_k=N$, $\sum_k\pi_k=1$</p></div></li>
-      <li class="deriv-gen"><div class="deriv-eq">$$\pi_k=-\frac{N_k}{\lambda}=\frac{N_k}{N}$$</div><div class="deriv-why"><p>$\lambda=-N$을 (a)의 식에 대입</p></div></li>
-    </ol></div>
-    <p>$\sum_kN_k=N$인 이유는 관측마다 책임도의 합이 $1$이기 때문이에요. $\sum_k N_k=\sum_n\sum_k r_{nk}=\sum_n 1=N$이에요.</p>
-    <p>닫힌 해가 아닌 이유는 우변에 있어요. $N_k=\sum_n\frac{\pi_k\phi_{nk}}{\sum_j\pi_j\phi_{nj}}$ 안에 구하려는 $\pi_1,\dots,\pi_K$가 다시 들어 있어요. 양변에 같은 미지수가 있어 한 번에 풀리지 않으므로, 이전 값 $\boldsymbol\pi^{(t)}$로 책임도를 계산해 고정한 뒤 $\pi_k^{(t+1)}=N_k/N$으로 갱신하기를 반복해요.</p>
+    <h4>(b) 새 혼합비와 다시 계산하는 이유</h4>
+    <p>조건에서 $N_1+N_2=10$이므로 $N_2=10-4=6$이에요. $\lambda=-10$을 $N_k+\lambda\pi_k=0$에 넣으면 $N_k-10\pi_k=0$이라 $\pi_k=\frac{N_k}{10}$이에요.</p>
+    $$\pi_1^{\text{new}}=\frac4{10}=\frac25,\qquad \pi_2^{\text{new}}=\frac6{10}=\frac35$$
+    <p>책임도를 다시 계산해야 하는 이유는 $N_k$에 있어요. $N_k$는 현재 혼합비로 계산한 책임도의 합이라, 혼합비를 새 값으로 바꾸면 책임도와 $N_k$가 다시 달라져요. 그래서 책임도 계산과 혼합비 갱신을 번갈아 반복해요.</p>
   </div>
   <section class="final-answer">
     <h4>최종 답</h4>
-    <p>(a) $\dfrac{\partial\widetilde L}{\partial\pi_k}=\sum_{n=1}^N\dfrac{\phi_{nk}}{f_n}+\lambda$이고, $0$으로 놓은 뒤 $\pi_k$를 곱하면 $N_k+\lambda\pi_k=0$이에요.</p>
-    <p>(b) $\lambda=-N$, $\pi_k=\dfrac{N_k}{N}$이에요. $N_k$가 책임도를 거쳐 $\boldsymbol\pi$에 의존하므로 닫힌 해가 아니에요.</p>
+    <p>(a) $\pi_k$를 곱하면 합 안의 항이 $r_{nk}$가 되어 $N_k+\lambda\pi_k=0$이고, 두 식을 더하면 $10+\lambda=0$이라 $\lambda=-10$이에요.</p>
+    <p>(b) $N_2=6$, $\pi_1^{\text{new}}=\frac25$, $\pi_2^{\text{new}}=\frac35$이에요. $N_k$가 현재 혼합비로 계산한 책임도에서 나와서, 혼합비가 바뀌면 책임도와 $N_k$도 다시 바뀌기 때문에 책임도를 다시 계산해야 해요.</p>
   </section>
 </div>
 <div class="layer formal" data-explanation="verify">
@@ -50,32 +46,32 @@
   </div>
   <div data-subpart="b">
     <h4>(b) 제약 확인</h4>
-    <p>$\sum_k\pi_k=\frac{1}{N}\sum_kN_k=\frac{N}{N}=1$로 합 제약을 만족하고, $N_k\gt0$이라 $\pi_k\gt0$도 만족해요.</p>
+    <p>$\frac25+\frac35=1$로 합 제약을 만족해요. 원래 식에 넣어도 $4+(-10)\cdot\frac25=0$, $6+(-10)\cdot\frac35=0$이에요.</p>
   </div>
 </div>
 <div class="layer warn" data-explanation="pitfall" data-omit-retry="">
   <h4>주의할 점</h4>
-  <p>제약 항 없이 미분하면 $\sum_n\frac{\phi_{nk}}{f_n}=0$이 되는데, 좌변은 양수의 합이라 해가 없어요. 또 $\lambda$를 구할 때 식 하나만 봐서는 안 돼요. $N_k+\lambda\pi_k=0$ 하나에는 미지수가 $\lambda$와 $\pi_k$ 둘이라, $K$개를 모두 더해 $\sum_k\pi_k=1$을 써야 $\lambda$가 정해져요.</p>
+  <p>$N_k+\lambda\pi_k=0$ 하나만 보고 $\lambda$를 구하려 하면 막혀요. $k=1$의 식 $4+\lambda\pi_1=0$에는 $\lambda$와 $\pi_1$이 함께 남아요. 두 식을 더해야 $\pi_1+\pi_2=1$로 혼합비가 사라져요. 또 $\lambda$의 부호를 놓쳐 $\lambda=10$으로 두면 $\pi_k=-\frac{N_k}{10}$으로 음수가 되어 $\pi_k\gt0$에 어긋나요.</p>
 </div>
 <div class="sum" hidden>
-  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\frac{\partial f_n}{\partial\pi_k}=\phi_{nk}$, $r_{nk}=\pi_k\phi_{nk}/f_n$, $\sum_kN_k=N$이에요. $\phi_{nk}$는 고정값, $\pi_k$는 미지수, $\lambda$는 끝에서 소거되는 도구예요.</p></div>
-  <div class="summary-group"><h4>첫 줄</h4><p>$\frac{\partial\widetilde L}{\partial\pi_k}=\sum_n\frac{\phi_{nk}}{f_n}+\lambda$를 써요.</p></div>
-  <div class="summary-group"><h4>최종 답</h4><p>(a) $\sum_n\frac{\phi_{nk}}{f_n}+\lambda=0$에 $\pi_k$를 곱해 $N_k+\lambda\pi_k=0$이에요.</p><p>(b) $\lambda=-N$, $\pi_k=\frac{N_k}{N}$이고, $N_k$가 $\boldsymbol\pi$에 의존해 닫힌 해가 아니에요.</p></div>
-  <div class="summary-group"><h4>검산</h4><p>$\sum_k\frac{N_k}{N}=1$로 제약을 만족해요.</p></div>
-  <div class="summary-group"><h4>조건·구분</h4><p>$\pi_k\gt0$이라 양변에 곱할 수 있어요. $\lambda$는 $K$개 식을 모두 더해야 정해져요.</p></div>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$r_{nk}=\frac{\pi_k\phi_{nk}}{f_n}$, $N_k=\sum_n r_{nk}$, $N_1+N_2=10$이에요. $\phi_{nk}$는 고정값, $\pi_k$는 미지수, $\lambda$는 값이 정해져 사라지는 도구예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>주어진 식에 $\pi_k$를 곱해 $\sum_n\frac{\pi_k\phi_{nk}}{f_n}+\lambda\pi_k=0$을 써요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $N_k+\lambda\pi_k=0$이고, 두 식을 더해 $\lambda=-10$이에요.</p><p>(b) $N_2=6$, $\pi^{\text{new}}=\left(\frac25,\frac35\right)$이고, 혼합비가 바뀌면 책임도와 $N_k$가 다시 바뀌어서 책임도를 다시 계산해요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$\frac25+\frac35=1$, $4-10\cdot\frac25=0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>$\pi_k\gt0$이라 양변에 곱할 수 있어요. $\lambda$는 두 식을 더해야 정해져요.</p></div>
 </div>
 <section data-problem-panel="provenance">
   <h4>출제 근거</h4>
-  <p>중간고사 형식(유도 뒤 설명)에 맞춘 자작 문제예요. 수업: 1118 Lecture07 s22의 증명. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint">혼합비의 합을 1로 맞춰 갱신하기</a></p>
+  <p>중간고사 형식(공식을 주고 수치와 함께 짧게 유도한 뒤 한 문장 설명)에 맞춘 자작 문제예요. 수업: 1118 Lecture07 s22의 증명. 관련 정리노트: <a href="정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint">혼합비의 합을 1로 맞춰 갱신하기</a></p>
 </section>
 <section data-problem-panel="terms" data-summary-terms="">
   <h4>용어</h4>
   <dl class="terms">
     <dt>라그랑주 승수(Lagrange multiplier) $\lambda$</dt>
-    <dd>제약식 $\sum_j\pi_j=1$을 목적식에 붙일 때 쓰는 계수예요. 이 문제에서는 $-N$으로 정해져요.</dd>
-    <dt>정상점(stationary point)</dt>
-    <dd>모든 편미분이 $0$인 점이에요. 여기서는 $\pi_k\gt0$인 내부에서 찾아요.</dd>
-    <dt>닫힌 해(closed-form solution)</dt>
-    <dd>우변에 미지수가 없어 한 번의 계산으로 값이 나오는 해예요.</dd>
+    <dd>제약식 $\pi_1+\pi_2=1$을 로그우도에 붙일 때 쓰는 계수예요. 이 문제에서는 $-10$으로 정해져요.</dd>
+    <dt>유효 관측 수 $N_k$</dt>
+    <dd>성분 $k$가 모든 관측에서 받은 책임도의 합이에요. 현재 혼합비로 계산해요.</dd>
+    <dt>책임도(responsibility) $r_{nk}$</dt>
+    <dd>관측 $n$을 본 뒤 성분 $k$에서 나왔을 확률 $\frac{\pi_k\phi_{nk}}{f_n}$이에요.</dd>
   </dl>
 </section>
