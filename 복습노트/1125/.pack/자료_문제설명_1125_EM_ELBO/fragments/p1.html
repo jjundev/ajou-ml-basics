@@ -1,0 +1,88 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 현재 혼합비 $\left(\frac12,\frac12\right)$로 관측 $x_1$의 책임도(responsibility)를 구하고, 그 값을 가중치로 넣은 $Q_1$을 $A\log\pi_1+B\log\pi_2+C$ 꼴로 정리해요.</p>
+  <p>(b) $\pi_1+\pi_2=1$ 안에서 $Q_1$을 가장 크게 만드는 새 혼합비를 구하고, $Q_1$이 얼마나 커졌는지 부호를 판정하고, 그동안 책임도를 다시 계산하지 않는 이유를 설명해요.</p>
+  <p>상황으로 보면, 먼저 "지금 생각으로는 이 점이 어느 성분일까"를 비율로 적어 두고(E-step), 그 비율은 그대로 둔 채 혼합비만 다시 골라요(M-step).</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>$Q_1$ 안에는 혼합비가 두 자리에 있어요. 가중치 $r_{1k}^{(t)}$ 속의 $\boldsymbol\pi^{(t)}$는 <b>고정값</b>이고, 로그 안의 $\boldsymbol\pi$가 <b>미지수</b>예요(<a href="정리노트_1125_EM_ELBO.html#s1-q-function">Q 함수의 두 θ</a>). 그래서 책임도를 숫자로 바꾼 뒤에는 로그 안만 보면 돼요.</p>
+  <p>곱의 로그는 $\log(\pi_k\phi_{1k})=\log\pi_k+\log\phi_{1k}$로 쪼개져요. 밀도 $\phi_{1k}$는 고정이라 상수 $C$로 모여요. 제약 $\pi_1+\pi_2=1$은 $\pi_2=1-\pi_1$을 넣어 변수 하나로 줄이면 돼요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>책임도의 분자 두 개를 만들어요. $\pi_1^{(t)}\phi_{11}=\frac12\cdot\frac34=\frac38$, $\pi_2^{(t)}\phi_{12}=\frac12\cdot\frac14=\frac18$이고 분모는 $\frac12$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 책임도와 Q의 정리</h4>
+    <p>분자를 분모 $\frac12$로 나눠요.</p>
+    $$r_{11}^{(t)}=\frac{3/8}{1/2}=\frac34,\qquad r_{12}^{(t)}=\frac{1/8}{1/2}=\frac14$$
+    <p>이 두 수를 가중치로 넣고 로그를 쪼개요.</p>
+    <div class="deriv-body"><ol class="deriv">
+      <li><div class="deriv-eq">$$Q_1=\tfrac34\log\bigl(\tfrac34\pi_1\bigr)+\tfrac14\log\bigl(\tfrac14\pi_2\bigr)$$</div><div class="deriv-why"><p>책임도와 밀도 대입</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{Q_1}=\tfrac34\log\pi_1+\tfrac14\log\pi_2+C$$</div><div class="deriv-why"><p>곱의 로그 = 로그의 합</p></div></li>
+    </ol></div>
+    <p>여기서 상수 $C$는 밀도에서 나온 두 항을 모은 값이에요.</p>
+    $$C=\tfrac34\log\tfrac34+\tfrac14\log\tfrac14$$
+    $$C=\tfrac34(\log3-2\log2)-\tfrac12\log2$$
+    $$C=\tfrac34\log3-2\log2$$
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 최대화, 증가량, 이유</h4>
+    <p>$\pi_2=1-\pi_1$을 넣으면 변수는 $\pi_1$ 하나예요.</p>
+    <div class="deriv-body"><ol class="deriv">
+      <li><div class="deriv-eq">$$\frac{dQ_1}{d\pi_1}=\frac{3}{4\pi_1}-\frac{1}{4(1-\pi_1)}=0$$</div><div class="deriv-why"><p>$\pi_1$로 미분</p></div></li>
+      <li><div class="deriv-eq">$$3(1-\pi_1)=\pi_1$$</div><div class="deriv-why"><p>양변에 $4\pi_1(1-\pi_1)$을 곱함</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$\pi_1=\tfrac34$$</div><div class="deriv-why"><p>$\pi_1$에 대해 풂</p></div></li>
+    </ol></div>
+    <p>두 번 미분한 값 $-\frac{3}{4\pi_1^2}-\frac{1}{4(1-\pi_1)^2}$이 항상 음수라서 이 점이 최댓점이고, $\boldsymbol\pi^{(t+1)}=\left(\frac34,\frac14\right)$이에요.</p>
+    <p>증가량에서는 상수 $C$가 빼면서 사라져요.</p>
+    $$\tfrac34\log\tfrac34+\tfrac14\log\tfrac14-\log\tfrac12=\tfrac34\log3-\log2$$
+    <p>$\frac34\log3-\log2=\frac14(\log27-\log16)$이고 $27\gt16$이라 양수예요.</p>
+    <p>이유: 책임도 $\frac34$, $\frac14$은 고정된 현재 값 $\boldsymbol\pi^{(t)}$로만 계산한 수예요. 최대화에서 움직이는 것은 로그 안의 $\boldsymbol\pi$뿐이라 책임도는 상수로 남아요. 책임도는 다음 반복에서 $\boldsymbol\pi^{(t+1)}$을 현재 값으로 삼을 때 다시 계산해요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $(r_{11}^{(t)},r_{12}^{(t)})=\left(\frac34,\frac14\right)$이고 $Q_1=\frac34\log\pi_1+\frac14\log\pi_2+\frac34\log3-2\log2$예요.</p>
+    <p>(b) $\boldsymbol\pi^{(t+1)}=\left(\frac34,\frac14\right)$이고 증가량은 $\frac34\log3-\log2=\frac14\log\frac{27}{16}\gt0$이에요. 책임도는 고정된 $\boldsymbol\pi^{(t)}$로 계산한 상수이고 최대화 변수는 로그 안의 $\boldsymbol\pi$뿐이라 다시 계산하지 않아요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 합과 대입</h4>
+    <p>$\frac34+\frac14=1$로 책임도의 합이 $1$이에요. $\pi_1=\pi_2=\frac12$을 넣으면 $Q_1=\log\frac12+\frac34\log3-2\log2=\frac34\log3-3\log2$이고, 정의에 바로 넣은 $\frac34\log\frac38+\frac14\log\frac18$과 같아요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 다른 후보와 비교</h4>
+    <p>혼합비 항 $\frac34\log\pi_1+\frac14\log\pi_2$는 $\left(\frac34,\frac14\right)$에서 약 $-0.562$, $\left(\frac12,\frac12\right)$에서 약 $-0.693$, $\left(\frac9{10},\frac1{10}\right)$에서 약 $-0.655$예요. $\left(\frac34,\frac14\right)$이 가장 커요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>새 혼합비 $\left(\frac34,\frac14\right)$을 구한 뒤 그 값으로 책임도를 곧바로 다시 계산해 $Q_1$에 넣으면 안 돼요. 그러면 가중치가 $\left(\frac9{10},\frac1{10}\right)$으로 바뀌어 다른 함수 $Q_1(\boldsymbol\pi\mid\boldsymbol\pi^{(t+1)})$이 돼요. 한 번의 M-step 안에서는 가중치가 $\left(\frac34,\frac14\right)$ 그대로예요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$Q_1=\sum_k r_{1k}^{(t)}\log(\pi_k\phi_{1k})$에서 가중치는 $\boldsymbol\pi^{(t)}$로 계산한 상수, 로그 안의 $\boldsymbol\pi$만 변수예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>분자 $\frac12\cdot\frac34=\frac38$, $\frac12\cdot\frac14=\frac18$과 분모 $\frac12$을 만들어요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $\left(\frac34,\frac14\right)$, $Q_1=\frac34\log\pi_1+\frac14\log\pi_2+\frac34\log3-2\log2$예요.</p><p>(b) $\boldsymbol\pi^{(t+1)}=\left(\frac34,\frac14\right)$, 증가량 $\frac34\log3-\log2\gt0$이고, 책임도는 $\boldsymbol\pi^{(t)}$로 계산한 상수예요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>$27\gt16$이라 $\frac14\log\frac{27}{16}\gt0$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>M-step 안에서는 책임도를 다시 계산하지 않아요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사 형식(계산 뒤 판정·설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s9. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s1-q-function">Q 함수의 두 θ</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>Q 함수(Q function)</dt>
+    <dd>현재 파라미터로 계산한 사후확률을 가중치로 써서 완전 데이터 로그우도를 평균 낸 함수예요.</dd>
+    <dt>책임도(responsibility) $r_{1k}^{(t)}$</dt>
+    <dd>현재 파라미터에서 관측 $x_1$이 성분 $k$에서 나왔을 사후확률이에요. M-step에서는 상수예요.</dd>
+    <dt>혼합비(mixing weight) $\pi_k$</dt>
+    <dd>관측을 보기 전 성분 $k$가 선택될 확률이에요. 합이 $1$이에요.</dd>
+  </dl>
+</section>

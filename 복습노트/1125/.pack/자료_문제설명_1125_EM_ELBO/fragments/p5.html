@@ -1,0 +1,87 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 현재 혼합비 $\left(\frac13,\frac23\right)$로 사후분포 $q^{(t)}$를 구하고, 로그우도와 ELBO가 같은 값인지 확인해요.</p>
+  <p>(b) M-step으로 새 혼합비를 정한 뒤 ELBO와 로그우도를 다시 구하고, 출발 로그우도와 함께 세 값을 크기순으로 놓아 두 부등호의 근거를 말해요.</p>
+  <p>상황으로 보면, 바닥을 천장에 딱 붙이고(E-step), 바닥을 밀어 올리면(M-step), 천장은 바닥보다 아래일 수 없으니 함께 올라가요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>기호 배역은 <b>고정값</b> $\phi_1=1$, $\phi_2=\frac12$, <b>바뀌는 값</b> 혼합비 $\boldsymbol\pi^{(t)}\to\boldsymbol\pi^{(t+1)}$예요. $q^{(t)}$는 E-step에서 한 번 정한 뒤 (b)에서도 그대로 써요.</p>
+  <p>확인할 사슬은 $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요(<a href="정리노트_1125_EM_ELBO.html#s2-monotone">E-step과 M-step이 로그우도를 올리는 이유</a>). 로그 값의 크기 비교는 로그를 벗겨 안의 수를 비교하면 돼요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>현재 혼합비로 결합 밀도를 만들어요. $\pi_1^{(t)}\phi_1=\frac13\cdot1=\frac13$, $\pi_2^{(t)}\phi_2=\frac23\cdot\frac12=\frac13$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) E-step과 틈 없는 하한</h4>
+    <p>두 결합 밀도의 합은 $p(x\mid\boldsymbol\pi^{(t)})=\frac23$이고, 두 값이 같아서 $q^{(t)}=\left(\frac12,\frac12\right)$이에요.</p>
+    $$\log p(x\mid\boldsymbol\pi^{(t)})=\log\tfrac23=\log2-\log3$$
+    <p>ELBO는 두 항의 로그 안이 모두 $\frac{1/3}{1/2}=\frac23$이에요.</p>
+    $$\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})=\left(\tfrac12+\tfrac12\right)\log\tfrac23=\log2-\log3$$
+    <p>두 값이 같아요. $q^{(t)}$가 사후분포라서 틈이 없어요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) M-step과 세 값의 순서</h4>
+    <p>M-step 결과는 $\boldsymbol\pi^{(t+1)}=q^{(t)}=\left(\frac12,\frac12\right)$이에요. 새 결합 밀도는 $\frac12\cdot1=\frac12$, $\frac12\cdot\frac12=\frac14$이에요.</p>
+    $$\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})=\tfrac12\log\frac{1/2}{1/2}+\tfrac12\log\frac{1/4}{1/2}=-\tfrac12\log2$$
+    $$\log p(x\mid\boldsymbol\pi^{(t+1)})=\log\left(\tfrac12+\tfrac14\right)=\log3-2\log2$$
+    <p>세 값을 로그 안의 수로 바꿔 비교해요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">값</th> <th scope="col">정확한 식</th> <th scope="col">로그 안</th> <th scope="col">제곱</th> <th scope="col">근삿값</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">출발 로그우도</th> <td>$\log2-\log3$</td> <td>$\frac23$</td> <td>$\frac49$</td> <td>$-0.405$</td></tr>
+          <tr><th scope="row">M-step 뒤 ELBO</th> <td>$-\frac12\log2$</td> <td>$\frac{1}{\sqrt2}$</td> <td>$\frac12$</td> <td>$-0.347$</td></tr>
+          <tr><th scope="row">새 로그우도</th> <td>$\log3-2\log2$</td> <td>$\frac34$</td> <td>$\frac9{16}$</td> <td>$-0.288$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>$\frac49\lt\frac12$은 $8\lt9$, $\frac12\lt\frac9{16}$도 $8\lt9$라서 위에서 아래로 커져요.</p>
+    <p>근거: 첫 부등호는 M-step이에요. (a)에서 출발 로그우도가 $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})$와 같았고, M-step은 같은 $q^{(t)}$에서 ELBO를 가장 크게 만드는 혼합비를 골랐어요. 둘째 부등호는 KL 발산이 $0$ 이상이라는 사실이에요. 어떤 $q$에서도 ELBO는 로그우도 이하이므로 새 혼합비에서도 성립해요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $q^{(t)}=\left(\frac12,\frac12\right)$이고 $\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})=\log2-\log3$이에요.</p>
+    <p>(b) $\boldsymbol\pi^{(t+1)}=\left(\frac12,\frac12\right)$, $\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})=-\frac12\log2$, $\log p(x\mid\boldsymbol\pi^{(t+1)})=\log3-2\log2$예요. 순서는 $\log2-\log3\lt-\frac12\log2\lt\log3-2\log2$이고, 첫 부등호는 M-step의 ELBO 최대화, 둘째 부등호는 $D_{\mathrm{KL}}\ge0$에서 나와요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 사후분포</h4>
+    <p>$\frac{1/3}{2/3}=\frac12$이 두 성분 모두에서 나오고 합이 $1$이에요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 새 틈의 크기</h4>
+    <p>새 혼합비에서 사후분포는 $\left(\frac{1/2}{3/4},\frac{1/4}{3/4}\right)=\left(\frac23,\frac13\right)$이에요. $q^{(t)}=\left(\frac12,\frac12\right)$과의 KL 발산은 $\frac12\log\frac34+\frac12\log\frac32=\frac12\log\frac98\approx0.059$이고, 둘째 간격 $-0.288-(-0.347)=0.059$와 같아요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>(b)의 ELBO를 구할 때 $q$까지 새 사후분포 $\left(\frac23,\frac13\right)$로 바꾸면 ELBO가 새 로그우도 $\log\frac34$와 같아져서 가운데 값이 사라져요. 사슬의 가운데 값은 $q^{(t)}=\left(\frac12,\frac12\right)$을 그대로 둔 채 혼합비만 바꾼 값이에요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\log p(x\mid\boldsymbol\pi^{(t)})=\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t)})\le\mathrm{ELBO}(q^{(t)},\boldsymbol\pi^{(t+1)})\le\log p(x\mid\boldsymbol\pi^{(t+1)})$예요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>결합 밀도 $\frac13\cdot1=\frac13$, $\frac23\cdot\frac12=\frac13$을 만들어요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $q^{(t)}=\left(\frac12,\frac12\right)$, 두 값 모두 $\log2-\log3$이에요.</p><p>(b) $\boldsymbol\pi^{(t+1)}=\left(\frac12,\frac12\right)$, $-\frac12\log2$, $\log3-2\log2$이고, 첫 부등호는 M-step, 둘째는 $D_{\mathrm{KL}}\ge0$이에요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>제곱하면 $\frac49\lt\frac12\lt\frac9{16}$이에요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>가운데 값은 $q^{(t)}$를 그대로 두고 혼합비만 바꾼 ELBO예요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사 형식(앞 결과를 이어 쓰는 계산 뒤 판정·설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s12. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s2-monotone">E-step과 M-step이 로그우도를 올리는 이유</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>E-step</dt>
+    <dd>$q$를 현재 파라미터의 사후분포로 정해 ELBO를 로그우도에 붙이는 단계예요.</dd>
+    <dt>M-step</dt>
+    <dd>$q$를 고정한 채 ELBO(같은 뜻으로 $Q$)를 파라미터에 대해 최대화하는 단계예요.</dd>
+    <dt>단조 증가(monotone improvement)</dt>
+    <dd>반복마다 관측 로그우도가 줄지 않는 성질이에요.</dd>
+  </dl>
+</section>

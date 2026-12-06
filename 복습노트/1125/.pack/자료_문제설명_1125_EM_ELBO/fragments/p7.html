@@ -1,0 +1,83 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>풀이 목표</h4>
+  <p>(a) 네 관측을 가장 가까운 평균에 통째로 배정하고(하드 배정), 배정된 관측으로 새 평균을 구해요.</p>
+  <p>(b) 표의 소프트 책임도로 새 평균을 구하고, 소프트 배정의 $\mu_1^{\text{new}}$가 하드 배정의 값보다 큰 이유를 설명해요.</p>
+  <p>상황으로 보면, 하드 배정은 아이마다 모둠 하나에만 이름을 올리고, 소프트 배정은 한 아이가 두 모둠에 몫을 나눠 올려요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>풀이 단서</h4>
+  <p>평균 갱신식은 두 배정에서 같아요. 달라지는 것은 책임도 $r_{nk}$뿐이에요. 하드 배정에서는 책임도가 $0$ 또는 $1$이라 갱신식이 배정된 관측의 산술평균이 돼요(<a href="정리노트_1125_EM_ELBO.html#s3-kmeans">분산을 0으로 보내면 K-means가 돼요</a>).</p>
+  <p>하드 배정의 기준은 거리 $|x_n-\mu_k|$예요. 소프트 배정에서는 책임도가 $0$이 아닌 모든 관측이 책임도만큼 그 성분의 평균에 들어가요.</p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 단계</h4>
+  <p>$x_1=0$에서 두 평균까지의 거리를 비교해요. $|0-2|=2$, $|0-6|=6$이라 성분 $1$이에요.</p>
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>핵심 풀이</h4>
+  <div data-subpart="a">
+    <h4>(a) 하드 배정</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">$x_n$</th> <th scope="col">$|x_n-2|$</th> <th scope="col">$|x_n-6|$</th> <th scope="col">$(r_{n1},r_{n2})$</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">$0$</th> <td>$2$</td> <td>$6$</td> <td>$(1,0)$</td></tr>
+          <tr><th scope="row">$1$</th> <td>$1$</td> <td>$5$</td> <td>$(1,0)$</td></tr>
+          <tr><th scope="row">$5$</th> <td>$3$</td> <td>$1$</td> <td>$(0,1)$</td></tr>
+          <tr><th scope="row">$8$</th> <td>$6$</td> <td>$2$</td> <td>$(0,1)$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>$N_1=N_2=2$이고 새 평균은 배정된 관측의 산술평균이에요.</p>
+    $$\mu_1^{\text{new}}=\frac{0+1}{2}=\frac12,\qquad\mu_2^{\text{new}}=\frac{5+8}{2}=\frac{13}{2}$$
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 소프트 배정과 차이의 이유</h4>
+    <p>소프트 책임도를 열로 더하면 $N_1=1+\frac9{10}+\frac1{10}+0=2$, $N_2=2$예요.</p>
+    $$\mu_1^{\text{new}}=\frac{0+\frac9{10}+\frac5{10}+0}{2}=\frac7{10}$$
+    $$\mu_2^{\text{new}}=\frac{0+\frac1{10}+\frac{45}{10}+8}{2}=\frac{63}{10}$$
+    <p>이유: 소프트 배정에서는 멀리 있는 $x_3=5$도 책임도 $\frac1{10}$만큼 성분 $1$의 평균에 들어가요. 분자에 $\frac1{10}\cdot5=\frac12$이 더해지고, $x_2=1$의 몫은 $1$에서 $\frac9{10}$으로 $\frac1{10}$만 줄어요. 분자가 $1$에서 $\frac75$로 커지고 $N_1$은 $2$로 같아서 평균이 $\frac12$에서 $\frac7{10}$으로 커져요. 하드 배정은 $x_3$을 성분 $1$에서 완전히 빼기 때문에 이 끌림이 없어요.</p>
+  </div>
+  <section class="final-answer">
+    <h4>최종 답</h4>
+    <p>(a) $(r_{n1},r_{n2})$는 $n=1,2$에서 $(1,0)$, $n=3,4$에서 $(0,1)$이고 $\mu_1^{\text{new}}=\frac12$, $\mu_2^{\text{new}}=\frac{13}{2}$예요.</p>
+    <p>(b) $\mu_1^{\text{new}}=\frac7{10}$, $\mu_2^{\text{new}}=\frac{63}{10}$이에요. 소프트 배정에서는 $x_3=5$가 책임도 $\frac1{10}$만큼 성분 $1$의 평균을 오른쪽으로 끌어당기기 때문에 하드 배정의 값보다 커요.</p>
+  </section>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>답 확인</h4>
+  <div data-subpart="a">
+    <h4>(a) 동점 여부</h4>
+    <p>두 평균의 한가운데는 $x=4$예요. 네 관측 중 $4$는 없어서 동점이 없고 배정이 하나로 정해져요.</p>
+  </div>
+  <div data-subpart="b">
+    <h4>(b) 전체 합 보존</h4>
+    <p>$N_1\mu_1^{\text{new}}+N_2\mu_2^{\text{new}}$는 관측값의 합 $0+1+5+8=14$와 같아야 해요. 소프트 배정은 $2\cdot\frac7{10}+2\cdot\frac{63}{10}=14$, 하드 배정은 $2\cdot\frac12+2\cdot\frac{13}{2}=14$예요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall" data-omit-retry="">
+  <h4>주의할 점</h4>
+  <p>소프트 배정에서 책임도가 큰 관측만 골라 산술평균을 내면 하드 배정과 같은 $\frac12$이 나와요. 소프트 배정은 책임도가 $\frac1{10}$뿐인 관측도 빼지 않고 가중치로 넣어요. 또 나누는 수는 관측 개수가 아니라 책임도의 합 $N_k$예요.</p>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group"><h4>떠올릴 개념·공식</h4><p>$\mu_k^{\text{new}}=\frac{1}{N_k}\sum_n r_{nk}x_n$이에요. 하드 배정은 $r_{nk}\in\{0,1\}$, 소프트 배정은 $0$과 $1$ 사이 값이에요.</p></div>
+  <div class="summary-group"><h4>첫 줄</h4><p>$|0-2|=2$, $|0-6|=6$을 비교해요.</p></div>
+  <div class="summary-group"><h4>최종 답</h4><p>(a) $n=1,2$는 $(1,0)$, $n=3,4$는 $(0,1)$, $\mu^{\text{new}}=\left(\frac12,\frac{13}{2}\right)$예요.</p><p>(b) $\mu^{\text{new}}=\left(\frac7{10},\frac{63}{10}\right)$이고, $x_3=5$가 책임도 $\frac1{10}$만큼 성분 $1$의 평균을 끌어당겨요.</p></div>
+  <div class="summary-group"><h4>검산</h4><p>두 배정 모두 $N_1\mu_1^{\text{new}}+N_2\mu_2^{\text{new}}=14$예요.</p></div>
+  <div class="summary-group"><h4>조건·구분</h4><p>소프트 배정은 책임도가 작은 관측도 가중치로 넣어요.</p></div>
+</div>
+<section data-problem-panel="provenance">
+  <h4>출제 근거</h4>
+  <p>중간고사의 난이도 1 문항 형식(공식 한 번 적용 뒤 비교·설명)에 맞춘 자작 문제예요. 수업: 1125 Lecture08 s17. 관련 정리노트: <a href="정리노트_1125_EM_ELBO.html#s3-kmeans">분산을 0으로 보내면 K-means가 돼요</a></p>
+</section>
+<section data-problem-panel="terms" data-summary-terms="">
+  <h4>용어</h4>
+  <dl class="terms">
+    <dt>하드 배정(hard assignment)</dt>
+    <dd>한 관측을 가장 가까운 성분 하나에 책임도 $1$로 넣는 배정이에요.</dd>
+    <dt>소프트 배정(soft assignment)</dt>
+    <dd>한 관측을 책임도만큼 여러 성분에 나눠 넣는 배정이에요.</dd>
+    <dt>유효 관측 수 $N_k$</dt>
+    <dd>성분 $k$가 모든 관측에서 받은 책임도의 합이에요.</dd>
+  </dl>
+</section>
