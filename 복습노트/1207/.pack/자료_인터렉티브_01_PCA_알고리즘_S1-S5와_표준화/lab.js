@@ -36,7 +36,7 @@ const CASES = {
 };
 
 function getCase(state) {
-  return CASES[state.caseId] || CASES.toy4;
+  return CASES[state.caseId] || CASES.ta50;
 }
 
 function fmt(v, digits = 2) {
@@ -669,21 +669,21 @@ module.exports = {
   title: 'PCA 알고리즘 S1–S5와 표준화',
   archetype: 'trace',
   cases: [
-    { id: 'toy4', label: CASES.toy4.label },
     { id: 'ta50', label: CASES.ta50.label },
+    { id: 'toy4', label: CASES.toy4.label },
   ],
   modes: [
     {
       key: 'trace',
-      label: 'S1–S5 추적',
+      label: 'S1–S5 추적 (p.7–12)',
       archetype: 'trace',
       traceSteps: [
-        { id: 'raw', label: '원자료 X_raw' },
-        { id: 's1', label: 'S1 중심화' },
-        { id: 's2', label: 'S2 표준화' },
-        { id: 's3', label: 'S3 고유벡터' },
-        { id: 's4', label: 'S4 투영 (M=1)' },
-        { id: 's5', label: 'S5 역변환 (Undo)' },
+        { id: 'raw', label: '원자료 X_raw (p.7)' },
+        { id: 's1', label: 'S1 중심화 (p.7)' },
+        { id: 's2', label: 'S2 표준화 (p.7)' },
+        { id: 's3', label: 'S3 고유벡터 (p.9)' },
+        { id: 's4', label: 'S4 투영 M=1 (p.12)' },
+        { id: 's5', label: 'S5 역변환 Undo (p.12)' },
       ],
       predict: {
         prompt: 'S1 중심화만 마친 상태와 S2 표준화까지 마친 S3 상태를 비교하면, 첫 고유벡터 p₁의 각도는 어떻게 바뀔까요?',

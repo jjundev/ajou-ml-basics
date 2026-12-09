@@ -79,7 +79,7 @@ CASES.ta50.l1 = 1 + CASES.ta50.S[0][1];
 CASES.ta50.l2 = 1 - CASES.ta50.S[0][1];
 
 function getCase(state) {
-  return CASES[state.caseId] || CASES.toy4;
+  return CASES[state.caseId] || CASES.ta50;
 }
 
 function fmt(v, digits = 2) {
@@ -601,13 +601,13 @@ module.exports = {
   title: '투영 최적좌표와 분산-잔차 등가',
   archetype: 'tuner',
   cases: [
-    { id: 'toy4', label: CASES.toy4.label },
     { id: 'ta50', label: CASES.ta50.label },
+    { id: 'toy4', label: CASES.toy4.label },
   ],
   modes: [
     {
       key: 'sweep',
-      label: '각도 스윕',
+      label: '각도 스윕 (p.10–11, 19)',
       archetype: 'tuner',
       predict: {
         prompt: '방향각 θ를 0°에서 첫 고유벡터 방향인 45°로 돌리면, 투영 분산 V와 합 V+J는 어떻게 될까요?',
@@ -623,7 +623,7 @@ module.exports = {
     },
     {
       key: 'coord',
-      label: '최적 좌표',
+      label: '최적 좌표 (p.18)',
       archetype: 'tuner',
       predict: {
         prompt: '직선 위 후보 좌표 z를 z_opt − 1.2에서 직교투영 z_opt = bᵀx로 옮기면 제곱오차 ‖x − zb‖²은 얼마나 줄까요?',
