@@ -6,10 +6,10 @@
   <title>머신러닝기초 정리노트 1111</title>
   <meta name="description" content="정방철 교수님 머신러닝기초 · 11월 11일 · MML 6장 및 11장">
   <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  <link rel="stylesheet" href="../../assets/vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+  <script defer src="../../assets/vendor/katex/contrib/auto-render.min.js"
     onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
   <style>
     /* ---------- 토큰 ---------- */
@@ -476,9 +476,7 @@
 </div>
 $$P(a\le X\le b)=\int_a^b f_X(x)\,dx,\qquad P(X=x)=0$$
 <p class="check-trap"><b>주의.</b> 밀도 높이 $f_X(x)$는 확률 자체가 아니에요. 좁은 구간에 확률이 몰리면 밀도 높이는 $1$을 넘을 수 있어요.</p>
-<details class="check-num"><summary>[검산] $0\le x\le 1$에서 밀도 높이와 누적확률 비교</summary>
-<p>$0\le x\le 1$에서 $f_X(x)=3x^2$(그 밖에서 $0$)이면 $0\le t\le 1$의 누적확률은 $F_X(t)=P(X\le t)=\int_0^t 3x^2\,dx=t^3$이에요. 끝점 $x=1$에서 밀도 높이 $f_X(1)=3$은 $1$을 넘지만 누적확률은 $F_X(1)=1$이에요.</p>
-</details>
+<p><b>먼저 전체 면적을 맞춰요.</b> $0\le x\le1$에서 $f(x)=cx^2$, 그 밖에서는 $0$이면 $\int_0^1cx^2\,dx=c/3=1$이므로 $c=3$이에요. 끝점 높이는 $f(1)=3$이지만 왼쪽 절반의 확률은 $[x^3]_0^{1/2}=1/8$이에요.</p>
 </div>
 <p class="stage-bridge">면적이 1인 확률밀도 여러 개를 합쳐도 전체 면적이 1로 유지되려면 어떻게 섞어야 할까요?</p>
 <div class="sum" hidden>
@@ -534,15 +532,18 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
     <div class="topic-takeaway">
       <p><b>다변량 가우시안은 평균 $\boldsymbol{\mu}_k\in\mathbb{R}^D$로 중심을, 대칭·양의 정부호 공분산 $\Sigma_k\in\mathbb{R}^{D\times D}$로 퍼짐을 정하며 봉우리가 하나뿐이에요.</b></p>
     </div>
-    <p><b>공분산과 제곱 거리.</b> $\Sigma_k$의 $(i,j)$ 칸은 $\operatorname{Cov}(X_i,X_j)$라 대칭이고 대각은 $\operatorname{Var}(X_i)$예요. 관측 열벡터 $\mathbf{x}\in\mathbb{R}^D$의 편차에 $\Sigma_k^{-1}$를 끼워 $(1\times D)(D\times D)(D\times 1)$ 스칼라 제곱 거리 $d_k^2(\mathbf{x})$를 재요. 이 식에서 $\mathbf{x}$는 밀도를 잴 위치이고, $\boldsymbol{\mu}_k,\Sigma_k$는 성분 $k$에 정해 둔 파라미터예요. $\Sigma_k$는 합 기호 $\sum$와 모양만 같은 공분산 행렬이에요.</p>
+    <p>$\Sigma_k$의 대각은 각 좌표의 분산, 나머지 칸은 좌표 쌍의 공분산이에요. 관측 $\mathbf x$와 중심의 차이에 역행렬을 끼워 방향별 퍼짐을 반영한 제곱 거리를 재요.</p>
     $$d_k^2(\mathbf{x})=(\mathbf{x}-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}(\mathbf{x}-\boldsymbol{\mu}_k)$$
     <details class="check-num"><summary>[검산] 대각 공분산 $\operatorname{diag}(4,1)$에서 편차 $(1,1)^\top$의 제곱 거리</summary>
       <p>$\Sigma_k^{-1}=\operatorname{diag}(1/4,1)$이에요. $2\times 2$ 곱을 네 항(편차 $i$ × 행렬 $(i,j)$ 칸 × 편차 $j$)으로 펼치면 대각 밖 칸이 $0$이라 교차항 두 개가 지워져요.</p>
       $$d_k^2=\begin{bmatrix}1&amp;1\end{bmatrix}\begin{bmatrix}1/4&amp;0\\0&amp;1\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=1\cdot\tfrac14\cdot1+1\cdot0\cdot1+1\cdot0\cdot1+1\cdot1\cdot1=\tfrac54$$
       <p>더 넓게 퍼진 첫 좌표 편차가 작게 반영돼요. 대각 밖 칸이 $0$이 아닌 일반 $\Sigma_k$에서는 교차항이 남아요.</p>
     </details>
-    <p><b>양의 정부호와 밀도식.</b> $\Sigma_k$가 양의 정부호여야 역행렬과 $|\Sigma_k|\gt 0$이 존재하고, 중심 밖에서 $d_k^2\gt 0$이라 지수항이 감소해요(1차원에서는 $\sigma_k^2\gt 0$). $c_k$는 전체 적분을 $1$로 맞추는 정규화 상수예요.</p>
+    <p>양의 정부호이면 $|\Sigma_k|>0$이고 중심 밖에서 $d_k^2>0$이에요. $c_k$는 전체 면적을 1로 맞춰요.</p>
     $$c_k=(2\pi)^{-D/2}|\Sigma_k|^{-1/2},\qquad \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_k,\Sigma_k)=c_k\exp(-d_k^2(\mathbf{x})/2)$$
+  <p><b>중심과 꼬리에서 높이를 비교해 봐요.</b> 평균이 0이고 표준편차가 1, 3인 두 밀도 A, B의 비는 정규화 상수의 비에 지수항의 비를 곱해 구해요.</p>
+    $$\frac{f_A(x)}{f_B(x)}=3\exp\!\left(-\frac{x^2}{2}+\frac{x^2}{18}\right)=3e^{-4x^2/9}$$
+    <p>$x=0$에서는 A가 3배 높지만 $x=3$에서는 비가 $3e^{-4}&lt;1$이라 B가 더 높아요. 넓은 분포는 중심이 낮고 꼬리에서 천천히 줄어요.</p>
   </div>
   <p class="stage-bridge">가우시안 하나는 봉우리가 하나뿐인데, 여러 곳에 모인 데이터를 나타내려면 가우시안을 어떻게 합쳐야 할까요?</p>
   <div class="sum" hidden>
@@ -640,26 +641,27 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
   <div class="layer formal">
     <span class="layer-title">정확히 말하면</span>
     <div class="topic-takeaway">
-      <p><b>$D$차원·$K$성분 GMM의 독립 파라미터 수는 성분당 평균 $D$개, 대칭 공분산 $D(D+1)/2$개, 자유 혼합비 $K-1$개의 합이에요.</b></p>
-      <p><b>제약.</b> 앞 $K-1$개 가중치는 비음수·합 $\le 1$($\pi_K=1-\sum_{k=1}^{K-1}\pi_k$), 각 $\Sigma_k$는 양의 정부호예요.</p>
+      <p><b>성분별 평균은 $KD$개, 혼합비는 합이 1이라 $K-1$개가 자유로워요. 여기에 공분산의 독립 원소 수를 더해요.</b></p>
+      <p>마지막 혼합비 $\pi_K=1-\sum_{k=1}^{K-1}\pi_k$도 음수가 되면 안 돼요.</p>
     </div>
-    <p><b>대칭 공분산 원소 수.</b> $D^2$칸을 모두 세면 $D=2$에서 $4$개지만, $\Sigma_{12}=\Sigma_{21}$이라 한쪽을 정하면 다른 쪽이 정해져 $3$개만 독립이에요. 일반적으로 대각 $D$개와 위쪽 삼각형 $D(D-1)/2$개만 정하면 아래쪽이 결정돼요.</p>
-    $$D+\frac{D(D-1)}{2}=\frac{D(D+1)}{2}$$
+    <p>대칭 행렬은 대각 $D$개와 위쪽 $D(D-1)/2$개면 충분해요. 대각 행렬은 대각만 세고, 모든 성분이 공유하면 행렬을 한 번만 세요.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">세는 기준</th><th scope="col">일반식</th><th scope="col">$D=2,\ K=3$</th></tr></thead>
+        <thead><tr><th scope="col">공분산 조건</th><th scope="col">공분산 자유도</th><th scope="col">전체 자유도 ($D=3,\ K=2$)</th></tr></thead>
         <tbody>
-          <tr><th scope="row">기입하는 값</th><td>$K\bigl(D+\frac{D(D+1)}{2}\bigr)+K$</td><td>$3(2+3)+3=18$</td></tr>
-          <tr><th scope="row">독립 파라미터 수</th><td>$K\bigl(D+\frac{D(D+1)}{2}\bigr)+(K-1)$</td><td>$3(2+3)+2=17$</td></tr>
+          <tr><th scope="row">성분별 대칭</th><td>$KD(D+1)/2$</td><td>$6+1+12=19$</td></tr>
+          <tr><th scope="row">성분별 대각</th><td>$KD$</td><td>$6+1+6=13$</td></tr>
+          <tr><th scope="row">공유 대각</th><td>$D$</td><td>$6+1+3=10$</td></tr>
         </tbody>
       </table>
     </div>
+    <p>첫 조건에서 마지막 조건으로 바꾸면 $12-3=9$개가 줄어요. 평균과 혼합비 수는 그대로예요.</p>
   </div>
   <p class="stage-bridge">파라미터 후보 $\boldsymbol{\theta}$를 여러 개 세웠을 때, 주어진 관측 데이터 전체를 어느 모델이 더 잘 설명하는지 어떻게 비교할까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">성분마다 평균 $D$개와 대칭 공분산의 서로 다른 원소를 세고, 합이 1인 가중치에서는 자유롭게 정할 수 있는 $K-1$개를 더해요.</p>
+    <p class="sum-lead">평균 $KD$개와 자유 혼합비 $K-1$개에 공분산 자유도를 더해요. 공유 대각 공분산은 $D$개만 더해요.</p>
     <p class="panel-label">핵심 식</p>
-    <ul class="eq-list"><li><span class="eq-name">독립 파라미터 수</span>$$K\bigl(D+\frac{D(D+1)}{2}\bigr)+(K-1)$$</li></ul>
+    <ul class="eq-list"><li><span class="eq-name">성분별 대칭 공분산일 때</span>$$K\bigl(D+\frac{D(D+1)}{2}\bigr)+(K-1)$$</li></ul>
   </div>
 </article>
     </section>
@@ -700,12 +702,13 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
       <h4 class="note-stage-title" id="s2-likelihood-product"><span class="note-stage-number">1 / 2</span> <span>표본별 밀도의 곱</span></h4>
       <p class="note-stage-goal">독립 표본 $\mathcal{X}=(x_1,x_2)$의 점별 밀도를 곱해 결합 밀도를 비교해요.</p>
       <div>$$p(\mathcal{X}\mid\boldsymbol{\theta}_A)=0.36\cdot 0.44=0.1584,\qquad p(\mathcal{X}\mid\boldsymbol{\theta}_B)=0.28\cdot 0.52=0.1456$$</div>
-      <p><b>우도(likelihood).</b> $\mathcal{X}$를 고정하고 $\boldsymbol{\theta}$의 함수로 보면, 점별로 이긴 횟수(1대 1)로는 가리지 못하던 두 모형이 곱에서는 A가 더 커요. 일반적으로 i.i.d. 관측 열벡터 $\mathbf{x}_n$($n=1,\ldots,N$)의 우도는 개별 혼합 밀도의 곱이에요.</p>
+      <p>두 모형의 밀도 합은 모두 $0.8$이지만 곱은 A가 커요. 관측 $\mathcal X$를 고정하고 독립 표본의 결합 밀도를 모수의 함수로 읽으면 우도예요.</p>
       <div>$$p(\mathbf{x}_n\mid\boldsymbol{\theta})=\sum_{k=1}^K\pi_k\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k),\qquad p(\mathcal{X}\mid\boldsymbol{\theta})=\prod_{n=1}^N p(\mathbf{x}_n\mid\boldsymbol{\theta})$$</div>
     </div>
     <div class="note-stage">
       <h4 class="note-stage-title" id="s2-likelihood-log"><span class="note-stage-number">2 / 2</span> <span>표본별 로그의 합</span></h4>
-      <p class="note-stage-goal">표본이 많으면 밀도 곱이 $0$으로 반올림(언더플로우)되므로, 자연로그를 취해 합으로 바꿔요.</p>
+      <p class="note-stage-goal">작은 수를 계속 곱하면 0으로 반올림될 수 있어 자연로그를 취해 더해요.</p>
+      <p><b>합으로 판단하면 순위가 바뀔까요?</b> 두 점의 밀도가 C에서 $(0.9,0.1)$, D에서 $(0.4,0.4)$라면 합은 C가 크지만 우도는 $0.09&lt;0.16$이에요. C가 둘째 점에 준 낮은 밀도가 곱을 끌어내려요. 로그우도 차이도 $\ell_D-\ell_C=\log(16/9)>0$이에요.</p>
       <details class="check-num"><summary>[검산] 두 점을 500회 반복했을 때 언더플로우와 로그우도 비교</summary>
         <p>64비트 부동소수점에서 $0.1584^{500}$과 $0.1456^{500}$은 모두 $0$이 돼요. 로그 합은 A가 $500(\log 0.36+\log 0.44)\approx -921.3$, B가 $-963.4$로 순위가 유지돼요.</p>
       </details>
@@ -812,7 +815,7 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
     </nav>
     <div class="note-stage">
       <h4 class="note-stage-title" id="s2-responsibility-bayes"><span class="note-stage-number">1 / 2</span> <span>베이즈 식의 분자와 분모</span></h4>
-      <p class="note-stage-goal">75% 설정의 균형($0.15/(0.15+0.15)=1/2$)을 베이즈 정리($A$: 성분 $k$, $B$: $\mathbf{x}_n$의 밀도)로 일반화해요.</p>
+      <p class="note-stage-goal">두 책임도의 분모는 같아요. 첫째 혼합비를 $t$로 놓으면 $0.2t=0.6(1-t)$일 때 동점이므로 $t=0.75$예요. $0.75&lt;t\le1$에서는 첫째가 앞서요.</p>
       <div>$$r_{n1}=\frac{0.15}{0.15+0.15}=\frac{0.15}{0.30}=\frac12$$</div>
       <div class="deriv-body">
         <ol class="deriv">
@@ -822,7 +825,7 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
             <div class="deriv-why"><p>베이즈 정리, $B$ 자리에는 $\mathbf{x}_n$의 밀도</p></div></li>
           <li class="deriv-gen"><div class="deriv-eq">$$r_{nk}=\frac{\textcolor{#3182f6}{\pi_k\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)}}{\textcolor{#3182f6}{\sum_{j=1}^K\pi_j\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_j,\Sigma_j)}}$$</div>
             <div class="deriv-why"><p>분자는 성분 $k$ 가중 밀도, 분모는 전체 혼합 밀도</p>
-              <details><summary>[표기] 베이즈 정리 각 자리의 대입과 합 인덱스 $j$</summary><p>$P(A)=\pi_k$, $P(B\mid A)=\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)$이고 분모는 <a href="#s2-likelihood">표본별 혼합 밀도</a>예요. 인덱스 $j$는 $k$를 포함해 모든 성분을 훑어요.</p></details></div></li>
+              <details><summary>[표기] 합 인덱스 $j$</summary><p>분모는 모든 성분 $j$의 기여를 더한 <a href="#s2-likelihood">표본별 혼합 밀도</a>예요.</p></details></div></li>
         </ol>
       </div>
     </div>
@@ -831,7 +834,7 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
       <p class="note-stage-goal">혼합비 60% 모형 A에서 첫째 점의 책임도를 구해 관측 전·후 순위 역전을 확인해요.</p>
       <div>$$r_{n1}=\frac{0.12}{0.12+0.24}=\frac13,\qquad r_{n2}=\frac{0.24}{0.12+0.24}=\frac23$$</div>
       <p><b>소프트 할당(soft assignment).</b> 관측 전엔 첫째($0.6$)가 앞섰지만 관측 후엔 둘째($2/3$)가 앞서며, 모든 성분의 확률을 함께 남겨요.</p>
-      <p><b>단순한 배정과의 비교.</b> 성분 밀도만 보면 높이 $0.6$인 둘째를 고르지만(1차원에서 두 분산이 같거나 두 성분이 같은 등방 공분산 $\sigma^2\mathbf{I}$일 때는 가까운 중심에 배정하는 판단과 같아요), 80% 설정에서는 가중 밀도가 $0.16$ 대 $0.12$라 책임도는 첫째가 $4/7$로 앞서요. 책임도는 이 역전과 둘째의 몫 $3/7$을 모두 남겨, 각 성분이 관측을 그 비율만큼 나눠 갖게 해요.</p>
+      <p>혼합비를 80%로 바꾸면 밀도는 그대로인데 가중 밀도는 $0.16$ 대 $0.12$가 돼요. 책임도는 $4/7$ 대 $3/7$로 역전돼요.</p>
     </div>
   </div>
   <p class="stage-bridge">한 점의 책임도를 줄로 적고 나면, 여러 관측치의 책임도를 한 표에 모았을 때 행과 열은 각각 무엇을 뜻할까요?</p>
@@ -892,6 +895,8 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
 <tr><td><a href="#s1-mixture">한 점의 혼합 밀도</a></td><td>성분 $k$의 가우시안 밀도 $p_k(\mathbf{x})$에 혼합비 $\pi_k$를 곱해 더해요. $\pi_k\ge0$, $\sum_k\pi_k=1$이에요.</td></tr>
 <tr><td><a href="#s2-likelihood">데이터 전체의 로그우도</a></td><td>독립 표본이면 $\ell(\boldsymbol{\theta})=\sum_n\log p(\mathbf{x}_n\mid\boldsymbol{\theta})$예요. 각 표본에서 성분을 섞은 뒤 로그를 취해요.</td></tr>
 <tr><td><a href="#s2-responsibility">한 관측값의 책임도</a></td><td>성분의 가중 밀도를 그 관측의 혼합 밀도로 나눠요. 분모가 양수일 때 $r_{nk}=\pi_k p_k(\mathbf{x}_n)/p(\mathbf{x}_n\mid\boldsymbol{\theta})$예요.</td></tr>
+<tr><td>독립 파라미터 수</td><td>평균 $KD$개와 혼합비 $K-1$개에 공분산의 독립 원소만 더해요. 공유하는 행렬은 한 번만 세요.</td></tr>
+<tr><td>두 책임도의 대소</td><td>공통 분모를 지우고 $\pi_1p_1(x)$와 $\pi_2p_2(x)$를 비교해요. 두 값이 같아지는 혼합비가 경계예요.</td></tr>
 </tbody></table></div>
 </article>
 <article class="topic" id="s3-next">
@@ -900,6 +905,17 @@ $$\int p(\mathbf{x})\,d\mathbf{x}=\sum_{k=1}^K\pi_k\int p_k(\mathbf{x})\,d\mathb
 </article>
 <article class="topic" id="s3-links">
 <h3>관련 자료</h3>
+  <div class="practice-v2">
+    <p><b>복습문제 v2</b> · <a href="복습문제v2_1111_GMM-문제.pdf" target="_blank" rel="noopener">문제지 PDF</a> · <a href="문제해설v2_1111_GMM.html" target="_blank" rel="noopener">문제해설 HTML</a></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">문항</th><th scope="col">본문 다시 보기</th><th scope="col">풀이 확인</th></tr></thead><tbody>
+      <tr><th scope="row"><a href="복습문제v2_1111_GMM-문제.pdf#page=1" target="_blank" rel="noopener">1번</a></th><td><a href="#s0-pdf">밀도와 확률</a></td><td><a href="문제해설v2_1111_GMM.html#p1" target="_blank" rel="noopener">1번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1111_GMM-문제.pdf#page=2" target="_blank" rel="noopener">2번</a></th><td><a href="#s2-responsibility">혼합비와 소속</a></td><td><a href="문제해설v2_1111_GMM.html#p2" target="_blank" rel="noopener">2번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1111_GMM-문제.pdf#page=3" target="_blank" rel="noopener">3번</a></th><td><a href="#s1-parameters">파라미터 수</a></td><td><a href="문제해설v2_1111_GMM.html#p3" target="_blank" rel="noopener">3번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1111_GMM-문제.pdf#page=4" target="_blank" rel="noopener">4번</a></th><td><a href="#s1-gaussian">높이와 퍼짐</a></td><td><a href="문제해설v2_1111_GMM.html#p4" target="_blank" rel="noopener">4번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1111_GMM-문제.pdf#page=5" target="_blank" rel="noopener">5번</a></th><td><a href="#s2-likelihood">로그우도</a></td><td><a href="문제해설v2_1111_GMM.html#p5" target="_blank" rel="noopener">5번 해설</a></td></tr>
+    </tbody></table></div>
+  </div><!-- /practice-v2 -->
+
 <ul>
 <li><a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1111_Gaussian_Mixture_Models-%EB%AC%B8%EC%A0%9C.pdf">11월 11일 복습문제</a></li>
 <li><a href="문제설명_1111_Gaussian_Mixture_Models.html">11월 11일 문제설명</a></li>

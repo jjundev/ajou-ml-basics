@@ -2,154 +2,7 @@
 
 정방철 교수님 머신러닝기초 · 1125 수업 (Lecture08, MML 11장)
 
->
- 
-`
-정
-리
-노
-트
-_
-1
-1
-2
-5
-_
-E
-M
-_
-E
-L
-B
-O
-.
-h
-t
-m
-l
-`
-를
- 
-마
-크
-다
-운
-으
-로
- 
-옮
-겼
-어
-요
-.
- 
-그
-림
-은
- 
-`
-f
-i
-g
-u
-r
-e
-s
-_
-1
-1
-2
-5
-/
-`
- 
-폴
-더
-의
- 
-S
-V
-G
-,
- 
-위
-젯
-은
- 
-대
-표
- 
-설
-정
-의
- 
-정
-적
- 
-그
-림
-으
-로
- 
-바
-꿨
-어
-요
-.
- 
-수
-식
-은
- 
-`
-$
-…
-$
-`
- 
-/
- 
-`
-$
-$
-…
-$
-$
-`
-라
-서
- 
-G
-i
-t
-H
-u
-b
-,
- 
-O
-b
-s
-i
-d
-i
-a
-n
-,
- 
-T
-y
-p
-o
-r
-a
-에
-서
- 
-보
-여
-요
-.
+[복습문제 v2 문항별 안내](#s4-links) · [HTML 정리노트](../정리노트_1125_EM_ELBO.html)
 
 **목차**
 
@@ -378,6 +231,8 @@ $$
 
 **왜 사전분포가 아니라 사후분포인가요?** 사전분포 $(\frac12,\frac12)$만 쓰면 관측 $x_1=0$의 정보를 버려요. 사후분포 $(\frac23,\frac13)$로 평균 낼 때만 뒤에서 만들 하한이 $\boldsymbol{\theta}^{(t)}$에서 로그우도에 딱 맞닿아요([q에 따른 ELBO와 KL](#s2-kl-gap)).
 
+**후보 비교.** 지금의 $q=(2/3,1/3)$로 두 후보의 결합 로그밀도 $(-2,-5)$와 $(-4,-2)$를 비교해 봐요. $Q_A=(-4-5)/3=-3$, $Q_B=(-8-2)/3=-10/3$이므로 A가 더 커요. 후보마다 사후확률을 다시 계산하면 가중치까지 달라져 같은 Q 함수의 두 값을 비교할 수 없어요.
+
 **교수님 말씀**
 
 > “그냥 내가 나중에 이거 써먹기 좋으라고 정의한 거예요.”
@@ -439,13 +294,15 @@ Q 함수는 사후분포로 평균 낸 완전 데이터 로그우도이며, 가�
 
 **정확히 말하면**
 
-**GMM의 Q 함수는 가중치가 고정된 책임도 $r_{nk}^{(t)}$이고, 곱의 로그를 합으로 쪼개면 혼합비 묶음과 평균·공분산 묶음이 완전히 분리돼요.**
+**GMM의 Q 함수는 결합 로그밀도를 고정된 책임도 $r_{nk}^{(t)}$로 가중해 더한 값이고, 곱의 로그를 합으로 쪼개면 혼합비 묶음과 평균·공분산 묶음이 완전히 분리돼요.**
 
 **결과.** 분리된 묶음을 각각 최대화하면 1116에서 유도한 $\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k, \pi_k$ 갱신식이 그대로 나와요.
 
+[1. 가중치 = 책임도](#s1-gmm-q-resp) · [2. 로그를 쪼개 분리](#s1-gmm-q-split) · [3. 갱신식](#s1-gmm-q-update)
+
 <a id="s1-gmm-q-resp"></a>
 
-#### 1 / 3가중치가 책임도임을 확인하기
+#### 1 / 3 · 가중치가 책임도임을 확인하기
 
 점들이 독립이면 완전 데이터 로그우도가 점별 합으로 갈라져, 각 점 $n$의 가중치를 베이즈 정리로 풀면 1118의 책임도가 나와요.
 
@@ -493,7 +350,7 @@ $$
 
 <a id="s1-gmm-q-split"></a>
 
-#### 2 / 3곱의 로그를 쪼개 파라미터를 분리하기
+#### 2 / 3 · 곱의 로그를 쪼개 파라미터를 분리하기
 
 로그 안의 곱을 합으로 쪼개 혼합비 묶음과 평균·공분산 묶음을 떨어뜨려요.
 
@@ -568,63 +425,19 @@ $$
 
 <a id="s1-gmm-q-update"></a>
 
-#### 3 / 3묶음마다 최대화해 갱신식 얻기
+#### 3 / 3 · 묶음마다 최대화해 갱신식 얻기
 
 분리된 두 묶음을 각각 최대화해 M-step의 갱신식을 얻어요.
 
 **혼합비 묶음.** $\sum_k N_k\log\pi_k$에 제약 $\lambda(\sum_k\pi_k-1)$을 붙여 $\pi_k$로 편미분하면 $N_k/\pi_k+\lambda=0$, 양변에 $\pi_k$를 곱해 [1118의 성분식](../../1118/정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint)과 같은 계산을 밟아요. Q에서는 $r_{nk}^{(t)}$가 처음부터 상수라 별도 고정이 필요 없어요.
 
-$$
-N_k+\lambda\pi_k=0
-$$
-
-↳ 성분 $k$의 정지점 조건
+$N_k+\lambda\pi_k=0$을 모든 성분에 대해 더하면 $N+\lambda=0$이므로 $\pi_k=N_k/N$이에요. 이 값에서 최대가 되는 이유는 [KL 발산의 비음성](#s2-kl-gap)으로 확인할 수 있어요. $w_k=N_k/N>0$이면
 
 $$
-\sum_kN_k+\lambda\sum_k\pi_k=0
+\sum_kN_k\log w_k-\sum_kN_k\log\pi_k=N D_{\mathrm{KL}}(w\|\pi)\ge0
 $$
 
-↳ 모든 성분 $k$에 대해 합산
-
-$$
-N+\lambda=0
-$$
-
-↳ $\sum_k N_k=N$ (행 합 1), $\sum_k\pi_k=1$
-
-$$
-\pi_k=\frac{N_k}{N}
-$$
-
-↳ $\lambda=-N$을 성분식에 대입
-
-**정지점이 최댓값인지 확인.** 라그랑주 조건은 정지점만 알려 줘요. 여기서 $N_k\gt0$과 $N$은 E-step이 정한 고정값, 합이 1인 $\pi_k$가 찾을 미지수이고, [KL 보충](#s2-kl-gap)의 부등식 $\ln u\le u-1$($u\gt0$, 등호는 $u=1$뿐)을 도구로 빌려 상한을 세워요.
-
-$$
-\sum_kN_k\log\pi_k-\sum_kN_k\log\frac{N_k}{N}=\sum_kN_k\log\frac{N\pi_k}{N_k}
-$$
-
-↳ 로그의 차 = 비의 로그
-
-$$
-\hphantom{\sum_kN_k\log\pi_k-\sum_kN_k\log\frac{N_k}{N}}\le\sum_kN_k\Big(\frac{N\pi_k}{N_k}-1\Big)
-$$
-
-↳ 항마다 $u=N\pi_k/N_k$로 $\ln u\le u-1$
-
-$$
-\hphantom{\sum_kN_k\log\pi_k-\sum_kN_k\log\frac{N_k}{N}}=N\sum_k\pi_k-\sum_kN_k=N-N=0
-$$
-
-↳ $\sum_k\pi_k=1$, $\sum_kN_k=N$
-
-$$
-\sum_kN_k\log\pi_k\le\sum_kN_k\log\frac{N_k}{N}
-$$
-
-↳ 등호는 모든 $k$에서 $u=1$, 곧 $\pi_k=N_k/N$
-
-등호 조건을 원래 미지수 $\pi_k$에 돌려 넣으면 상한에 닿는 후보는 $\pi_k=N_k/N$ 하나뿐이라, 정지점이 곧 최댓점이에요. 주 예시($N=2$, $N_1=\frac76$, $N_2=\frac56$)에 대입하면 새 혼합비는 다음과 같아요.
+등호는 $\pi=w$에서만 성립해요. 주 예시에서는 $N_1=7/6,\ N_2=5/6$을 각각 2로 나눠요.
 
 $$
 \pi_1^{(t+1)}=\frac{7/6}{2}=\frac7{12},\qquad\pi_2^{(t+1)}=\frac{5/6}{2}=\frac5{12}
@@ -658,6 +471,14 @@ $$
 
 **세 식 모두 E-step의 고정된 $r_{nk}^{(t)}$와 $N_k$만으로 바로 계산돼요.**
 
+**책임도가 작으면 분산에도 덜 기여할까요?** 별도 예로 점 $1,6$의 첫째 책임도가 $0.8,0.2$라면 $N_1=1$, 새 혼합비는 $1/2$, 새 평균은 $0.8+1.2=2$예요.
+
+$$
+(\sigma_1')^2=0.8(1-2)^2+0.2(6-2)^2=0.8+3.2=4
+$$
+
+둘째 점의 책임도는 첫째의 $1/4$이지만 거리 제곱이 16배라 분산의 분자에 4배 더 보태요.
+
 **교수님 말씀**
 
 칠판 예($N=1, K=3$): Q를 여섯 항 $r_1^{(t)}\log\pi_1+\dots+r_3^{(t)}\log\pi_3+r_1^{(t)}\log\mathcal{N}(x\mid\boldsymbol{\mu}_1,\boldsymbol{\Sigma}_1)+\dots$로 펼쳐 $\boldsymbol{\mu}_1$ 미분 시 해당 항만 남음을 보이셨어요.
@@ -674,7 +495,7 @@ $Q$ 함수를 올렸다는 사실이 원래 관측 로그우도 $\log p(x\mid\bo
 
 **페이지 요약**
 
-GMM의 Q는 가중치가 고정된 책임도 $r_{nk}^{(t)}$이고 곱의 로그가 두 묶음으로 분리되어, 각 묶음을 최대화하면 1116과 같은 M-step 갱신식이 나와요.
+GMM의 Q는 결합 로그밀도를 고정된 책임도 $r_{nk}^{(t)}$로 가중해 더한 값이고 곱의 로그가 두 묶음으로 분리되어, 각 묶음을 최대화하면 1116과 같은 M-step 갱신식이 나와요.
 
 *용어*
 
@@ -749,7 +570,11 @@ $$
 D_{\mathrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big):=\mathbb E_q\Big[\log\frac{q(z)}{p(z\mid x,\boldsymbol{\theta})}\Big]
 $$
 
-**유도 출발점.** 두 사실만 써요. 첫째, $\log p(x\mid\boldsymbol{\theta})$는 $z$와 무관해 $q$로 평균 내도 그대로예요. 둘째, 곱셈 규칙 ${p(x,z\mid\boldsymbol{\theta})=p(z\mid x,\boldsymbol{\theta})\,p(x\mid\boldsymbol{\theta})}$에 로그를 취하면 모든 $z$에서 ${\log p(x\mid\boldsymbol{\theta})=\log p(x,z\mid\boldsymbol{\theta})-\log p(z\mid x,\boldsymbol{\theta})}$예요.
+**유도 출발점.** $\log p(x\mid\theta)$는 $z$와 무관해 $q$로 평균을 내도 같아요. 결합밀도를 관측밀도와 사후확률의 곱으로 쓴 뒤 로그를 취하면, 사후확률이 양수인 각 $z$에 대해 다음 식이 성립해요.
+
+$$
+\log p(x\mid\theta)=\log p(x,z\mid\theta)-\log p(z\mid x,\theta).
+$$
 
 $$
 \log p(x\mid\boldsymbol{\theta})=\mathbb E_q[\log p(x\mid\boldsymbol{\theta})]
@@ -885,7 +710,9 @@ $q(z)$를 바꿀 때 ELBO와 KL의 몫은 어떻게 달라지고, 어느 $q$에�
 
 <a id="widget-elbo-gap"></a>
 
-#### 직접 해 보기: q를 바꾸면 갈라지는 ELBO와 KL *(정적 스냅샷 — 직접 조작은 HTML 버전)*
+#### 직접 해 보기: q를 바꾸면 갈라지는 ELBO와 KL
+
+[HTML에서 직접 조작하기](../정리노트_1125_EM_ELBO.html#widget-elbo-gap)
 
 q(z₁=1)을 움직이면 ELBO 곡선 위의 점이 움직이고, 그 점에서 로그우도 점선까지의 세로 간격이 KL이에요.
 
@@ -967,45 +794,13 @@ KL 발산의 자세한 성질은 다음 학기 인공지능수학 과목으로 �
 
 **보충 · 수업에서 유도하진 않았어요**
 
-**출발 부등식.** 양수 $u\gt 0$에 대해 $\ln u\le u-1$이고 등호는 $u=1$뿐이에요($g(u)=u-1-\ln u$는 $u=1$에서 유일한 최솟값 0, $\ln$은 자연로그).
+자연로그는 $u>0$에서 $\ln u\le u-1$이고 $u=1$일 때만 등호가 성립해요. 사후분포를 $p_z$로 쓰고 $q_z>0$인 항에서 $u=p_z/q_z$를 대입해요.
 
 $$
-\ln u\le u-1\qquad(u\gt0)
+-D_{\mathrm{KL}}(q\|p)=\sum_{q_z>0}q_z\ln\frac{p_z}{q_z}\le\sum_{q_z>0}(p_z-q_z)\le 1-1=0
 $$
 
-$u=p(z\mid x,\boldsymbol{\theta})/q(z)$로 두고 $q(z)\gt 0$인 $z$만 합해요(사후분포가 0인 곳에 $q\gt 0$이면 KL이 무한대라 자명, GMM은 양의 밀도·양의 혼합비에서 사후분포가 항상 양수, 연속 $z$는 합 대신 적분).
-
-$$
--D_{\mathrm{KL}}=\sum_z q(z)\ln\frac{p(z\mid x,\boldsymbol{\theta})}{q(z)}
-$$
-
-↳ KL 정의의 분수를 뒤집어 부호 반전
-
-$$
-\hphantom{-D_{\mathrm{KL}}}\le\sum_z q(z)\Big(\frac{p(z\mid x,\boldsymbol{\theta})}{q(z)}-1\Big)
-$$
-
-↳ 항마다 $\ln u\le u-1$ ($q(z)\gt 0$)
-
-$$
-\hphantom{-D_{\mathrm{KL}}}=\sum_z p(z\mid x,\boldsymbol{\theta})-\sum_z q(z)
-$$
-
-↳ $q(z)$ 분배
-
-$$
-\hphantom{-D_{\mathrm{KL}}}\le1-1=0
-$$
-
-↳ 앞 합은 사후분포 일부라 $\le 1$, 뒤 합 $=1$
-
-$$
-D_{\mathrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big)\ge0
-$$
-
-↳ $-1$ 곱해 부등호 반전
-
-**등호 조건.** 둘째 줄 등호는 $q(z)\gt 0$인 모든 $z$에서 $q(z)=p(z\mid x,\boldsymbol{\theta})$, 넷째 줄 등호는 사후분포 확률이 모두 $q\gt 0$ 안에 있을 때이므로, 모든 $z$에서 두 분포가 같을 때만 $D_{\mathrm{KL}}=0$이에요.
+$q_z$의 합은 1이고 같은 범위의 $p_z$ 합은 최대 1이에요. 두 등호가 함께 성립하려면 두 분포가 같아야 해요. $q_z>0$인데 $p_z=0$인 항이 있으면 KL은 무한대예요.
 
 E-step으로 틈을 0으로 만든 뒤 M-step에서 $\boldsymbol{\theta}$를 바꾸면, 관측 로그우도도 함께 올라갈까요?
 
@@ -1062,20 +857,17 @@ $x_2=\sqrt{8\log 2/3}\approx1.36$은 두 밀도가 같아 책임도가 $(1/2,1/2
 
 </details>
 
-**관찰.** $q^{(t)}$를 고정하고 $\boldsymbol{\theta}^{(t)}\to\boldsymbol{\theta}^{(t+1)}$로 한 바퀴 돌리면 네 값이 줄지 않고 올라가요.
+**한 바퀴를 세 시점으로 나눠요.** 여기서는 두 가우시안의 평균·분산은 고정하고 혼합비만 갱신해요. 하한 $F$에 KL을 더하면 매번 관측 로그우도 $\ell$이 돼요. 아래 표는 출발값과 두 증가량을 각각 소수 넷째 자리로 반올림한 뒤 더했어요.
 
-| 값 | 크기 | 어느 단계 뒤 |
-|---|---|---|
-| $\log p(x\mid\boldsymbol{\theta}^{(t)})$ | $L_0$ | 출발 |
-| $\mathrm{ELBO}(q^{(t)},\boldsymbol{\theta}^{(t)})$ | $L_0$ | E-step |
-| $\mathrm{ELBO}(q^{(t)},\boldsymbol{\theta}^{(t+1)})$ | $L_0+0.0279$ | M-step |
-| $\log p(x\mid\boldsymbol{\theta}^{(t+1)})$ | $L_0+0.0541\approx-2.9957$ | 한 바퀴 끝 |
+| 시점 | 고정 | $F$ | KL | $\ell$ |
+|---|---|---|---|---|
+| 현재 E 직후 | 현재 모수 | $-3.0498$ | $0$ | $-3.0498$ |
+| M 직후 | 현재 $q$ | $-3.0219$ | $0.0262$ | $-2.9957$ |
+| 다음 E 직후 | 새 모수 | $-2.9957$ | $0$ | $-2.9957$ |
 
-$$
-\underbrace{\log p(x\mid\boldsymbol{\theta}^{(t)})}_{L_0}=\underbrace{\mathrm{ELBO}(q^{(t)},\boldsymbol{\theta}^{(t)})}_{L_0}\le\underbrace{\mathrm{ELBO}(q^{(t)},\boldsymbol{\theta}^{(t+1)})}_{L_0+0.0279}\le\underbrace{\log p(x\mid\boldsymbol{\theta}^{(t+1)})}_{L_0+0.0541}
-$$
+다음 E-step은 새 모수를 그대로 두고 $q$만 새 사후분포로 맞춰요. 그래서 KL이 0으로 줄어든 만큼 하한만 올라가고 $\ell$은 그대로예요.
 
-**ELBO와 Q의 최대점 일치.** ${q^{(t)}(z)=p(z\mid x,\boldsymbol{\theta}^{(t)})}$로 고정하면 빼는 엔트로피 항이 자유 변수 $\boldsymbol{\theta}$와 무관한 상수예요.
+**후보를 비교할 때.** 엔트로피 $H(q)=-\mathbb E_q[\log q]$를 쓰면 $F=Q+H(q)$예요. 예컨대 $q=(1/3,2/3)$이면 $H(q)=\log3-\tfrac23\log2$예요. 두 후보의 Q가 $-5,-2$라면 하한은 $-5+H(q),-2+H(q)$라 차이가 그대로 3이에요. $q$도 바뀌면 엔트로피가 상쇄된다고 단정할 수 없어요.
 
 $$
 \mathrm{ELBO}(q^{(t)},\boldsymbol{\theta})=\mathbb E_{q^{(t)}}[\log p(x,z\mid\boldsymbol{\theta})]-\mathbb E_{q^{(t)}}[\log q^{(t)}(z)]
@@ -1139,15 +931,7 @@ $$
 
 **두 간격의 의미.** 첫 간격 $0.0279$는 M-step이 Q(와 ELBO)를 올린 몫, 둘째 간격 $0.0262$는 파라미터가 바뀌며 옛 $q^{(t)}$와 새 사후분포 사이에 생긴 새 KL 틈이에요(다음 E-step에서 다시 0으로 닫힘).
 
-<details><summary>[검산] 두 간격(0.0279 + 0.0262 = 0.0541) 수치 확인</summary>
-
-첫 간격(혼합비 항 변화): $\Delta Q=\tfrac76\log\tfrac76+\tfrac56\log\tfrac56=0.1798-0.1519=0.0279$.
-
-로그우도 증가($x_2$ 항은 두 밀도가 같아 상수, $x_1$에서 $\phi_{11}=2\phi_{12}$): $\log\frac{p(x_1\mid\boldsymbol{\theta}^{(t+1)})}{p(x_1\mid\boldsymbol{\theta}^{(t)})}=\log\frac{14/12+5/12}{1+1/2}=\log\tfrac{19}{18}\approx0.0541$.
-
-둘째 간격(새 사후분포 $x_1:(14/19,5/19)$, $x_2:(7/12,5/12)$와의 KL 합): $x_1$에서 $\tfrac23\log\tfrac{19}{21}+\tfrac13\log\tfrac{19}{15}=0.0121$, $x_2$에서 $\tfrac12\log\tfrac{36}{35}=0.0141$, 합 $0.0262=0.0541-0.0279$.
-
-</details>
+**검산.** 실제 증가량 $0.0541$에서 하한 증가량 $0.0279$를 빼면 M 직후 KL인 $0.0262$가 남아요. 로그우도 후보가 같은 시점의 하한보다 작으면 KL이 음수가 되어 불가능해요.
 
 **주의.** 단조 증가는 전역 최대(MLE) 수렴을 보장하지 않아요. 목적함수가 비볼록(non-convex)해 출발점에 따라 국소 최댓값(local maximum)에 멈출 수 있어요.
 
@@ -1231,18 +1015,6 @@ E-step($D_{\mathrm{KL}}=0$), M-step($\mathrm{ELBO}$ 최대화), $D_{\mathrm{KL}}
 
 **잠재변수 모델(latent variable model)의 일반 EM.** 관측 전체 $x$ 뒤에 숨은 변수 전체 $z$를 두는 모델이면 어떤 분포든 같은 두 단계를 적용해요(GMM은 $z_n\in\{1,\dots,K\}$가 이산이고 점들이 독립이라 적분이 책임도 $r_{nk}^{(t)}$ 가중합으로 바뀌어요, [GMM의 Q](#s1-gmm-q)).
 
-$$
-Q(\boldsymbol{\theta}\mid\boldsymbol{\theta}^{(t)})=\mathbb{E}_{z\mid x,\boldsymbol{\theta}^{(t)}}\big[\log p(x,z\mid\boldsymbol{\theta})\big]=\int\log p(x,z\mid\boldsymbol{\theta})\,p(z\mid x,\boldsymbol{\theta}^{(t)})\,dz
-$$
-
-$$
-\boldsymbol{\theta}^{(t+1)}=\arg\max_{\boldsymbol{\theta}}Q(\boldsymbol{\theta}\mid\boldsymbol{\theta}^{(t)})
-$$
-
-$$
-Q(\boldsymbol{\theta}\mid\boldsymbol{\theta}^{(t)})=\sum_{n=1}^{N}\sum_{k=1}^{K}r_{nk}^{(t)}\log\big(\pi_k\,\mathcal{N}(x_n\mid\boldsymbol{\mu}_k,\boldsymbol{\Sigma}_k)\big)\quad(\text{GMM})
-$$
-
 | 단계 | 일반 EM | GMM의 EM |
 |---|---|---|
 | 숨은 변수 | 관측 $x$ 뒤의 아무 변수 $z$ (이산→합, 연속→적분) | 성분 번호 $z_n\in\{1,\dots,K\}$ |
@@ -1314,9 +1086,7 @@ EM은 모든 잠재변수 모델에 단조 증가를 보장하는 일반 틀이�
 
 **정확히 말하면**
 
-**모든 성분의 공분산을 같은 $\boldsymbol{\Sigma}_k=\sigma^2\mathbf{I}$로 두고 $\sigma^2\to 0$ 극한을 취하면, GMM의 책임도가 0·1 하드 배정으로 굳어 K-means가 돼요.**
-
-**성립 조건.** 가장 가까운 평균 $k^\ast$가 유일하고 모든 $\pi_k\gt 0$이면 혼합비와 무관하게 $r_{nk^\ast}\to 1$이에요(동점이면 혼합비 비로 분배).
+**모든 성분에 같은 공분산 $\sigma^2\mathbf I$를 쓰고 양의 혼합비를 고정해요. $\sigma^2\to0^+$일 때 최근접 평균이 하나이면 그 책임도가 1로 가요. 공동 1위가 있으면 그들끼리 혼합비에 비례해 나눠요.**
 
 **재구성** 주 예시는 두 평균이 모두 0이라 거리 비교가 불가능하므로 보조 예시를 써요. 1차원 $\mu_1=0$, $\mu_2=2$, $\pi_1=\pi_2=\frac12$, 관측 $x=0.8$($d_1=\lvert x-\mu_1\rvert=0.8$, $d_2=1.2$)에서 분산 $\sigma^2$만 줄여 책임도 $r_1, r_2$를 관찰해요.
 
@@ -1353,16 +1123,13 @@ $$
 
 보조 예시($d_2^2-d_1^2=1.44-0.64=0.8$)의 $\sigma^2=1$을 넣으면 $r_1=1/(1+e^{-0.4})\approx0.599$로 표와 같아요. $\sigma^2\to 0$이면 $d_2^2-d_1^2\gt 0$인 지수가 $-\infty$로 가 $r_1\to 1$이 돼요.
 
-<details><summary>[검산] σ²별 지수와 r₁ 수치 확인</summary>
+**최근접 평균이 둘이면?** 다른 예로 관측 0에서 평균 $-2,2,3$까지의 제곱 거리는 $4,4,9$예요. 혼합비가 $0.2,0.6,0.2$이면 공통 인자 $0.2e^{-4/(2\sigma^2)}$를 약분할 수 있어요.
 
-| $\sigma^2$ | $(d_2^2-d_1^2)/(2\sigma^2)$ | $e^{-(d_2^2-d_1^2)/(2\sigma^2)}$ | $r_1$ |
-|---|---|---|---|
-| 1 | 0.4 | 0.6703 | $1/1.6703\approx0.5987$ |
-| 0.25 | 1.6 | 0.2019 | $1/1.2019\approx0.8320$ |
-| 0.1 | 4 | 0.0183 | $1/1.0183\approx0.9820$ |
-| 0.01 | 40 | $\approx4.2\times10^{-18}$ | $\approx1.0000$ |
+$$
+r_1:r_2:r_3=1:3:e^{-5/(2\sigma^2)}
+$$
 
-</details>
+분산이 0에 가까워지면 셋째만 사라져요. 남은 비를 합이 1이 되게 나누면 $(1/4,3/4,0)$이에요.
 
 **$D$차원 $K$개 성분으로 일반화.** $\boldsymbol{\Sigma}_k=\sigma^2\mathbf{I}$이면 앞 상수 $(2\pi\sigma^2)^{-D/2}$가 모두 같아 약분돼요(반복 번호 $(t)$ 생략).
 
@@ -1390,7 +1157,7 @@ GMM은 한 점을 "30%는 이쪽, 50%는 이쪽, 20%는 이쪽"처럼 나눠 맡
 
 **페이지 요약**
 
-모든 성분이 같은 $\boldsymbol{\Sigma}_k=\sigma^2\mathbf{I}$에서 $\sigma^2\to 0$이면(최단 평균 유일, $\pi_k\gt 0$) 책임도가 0·1 하드 배정으로 굳어 K-means가 돼요.
+공통 공분산 $\sigma^2\mathbf I$를 쓰고 혼합비가 양수로 고정되면 $\sigma^2\to0^+$에서 가장 가까운 성분만 남아요. 동점이면 그 성분들의 혼합비에 비례해 나눠요.
 
 *용어*
 
@@ -1450,13 +1217,21 @@ GMM은 한 점을 "30%는 이쪽, 50%는 이쪽, 20%는 이쪽"처럼 나눠 맡
 
 ### 확인문제와 관련 자료
 
+**복습문제 v2** · [문제지 PDF](../복습문제v2_1125_EM_ELBO-문제.pdf) · [문제해설 HTML](../문제해설v2_1125_EM_ELBO.html)
+
+| 문항 | 본문 다시 보기 | 풀이 확인 |
+|---|---|---|
+| [1번](../복습문제v2_1125_EM_ELBO-문제.pdf#page=1) | [Q 비교](#s1-q-function) | [1번 해설](../문제해설v2_1125_EM_ELBO.html#p1) |
+| [2번](../복습문제v2_1125_EM_ELBO-문제.pdf#page=2) | [책임도와 기여](#s1-gmm-q) | [2번 해설](../문제해설v2_1125_EM_ELBO.html#p2) |
+| [3번](../복습문제v2_1125_EM_ELBO-문제.pdf#page=3) | [하한과 간격](#s2-monotone) | [3번 해설](../문제해설v2_1125_EM_ELBO.html#p3) |
+| [4번](../복습문제v2_1125_EM_ELBO-문제.pdf#page=4) | [상수항 판정](#s2-monotone) | [4번 해설](../문제해설v2_1125_EM_ELBO.html#p4) |
+| [5번](../복습문제v2_1125_EM_ELBO-문제.pdf#page=5) | [동점 처리](#s3-kmeans) | [5번 해설](../문제해설v2_1125_EM_ELBO.html#p5) |
+
 - [1125 확인문제](../확인문제_1125_EM_ELBO.html)
 - [1118 정리노트 · 완전 데이터 로그우도](../../1118/정리노트_1118_Latent_Variable_EM.html#s2-complete-data)
 - [1116 정리노트 · E-step과 M-step](../../1116/정리노트_1116_EM_Algorithm.html#s1-em-steps)
 - [1116 인터렉티브 · 로그우도 지형과 EM 발자국](../../1116/인터렉티브_01_로그우도_지형과_EM_발자국.html)
 - [추가 강의 · 통계적 추론 1](../../../강의노트/추가%20강의/eli5_lecture10_statistical_inference_part1.html)
-
-이번 범위는 교과서에서 새로 낼 문제가 없어 복습문제를 만들지 않았어요.
 
 ---
 

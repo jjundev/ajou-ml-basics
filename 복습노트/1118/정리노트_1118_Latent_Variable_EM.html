@@ -460,8 +460,8 @@
         <tr><th scope="row">열 합</th><td>$\frac76$</td><td>$\frac56$</td><td>$2$</td></tr>
       </tbody>
     </table></div>
-    <p><b>관찰에서 첫 식으로.</b> 한 행은 점 하나의 몫을 나눠 합이 $1$이고, 한 열은 같은 성분이 받은 몫을 모은 <b>유효 관측 수</b>예요.</p>
-    $$N_1=\tfrac23+\tfrac12=\tfrac76$$
+    <p>빈칸은 행에서 찾아요. 가령 첫 행의 둘째 값이 가려졌다면 $1-2/3=1/3$이에요. 이제 첫 열을 세로로 더하면 $N_1=2/3+1/2=7/6$이에요.</p>
+    <p><b>가장 큰 값만 남기면?</b> 각 행에서 최대인 성분에 1을 주고 나머지를 0으로 바꿔요. 위 표의 둘째 점은 동점이므로 첫째 성분을 택하면 $N_1=2$, 둘째를 택하면 $N_1=1$이에요. 두 경우 모두 원래와 달라요. 다른 표에서는 바뀐 몫이 상쇄될 수도 있으니 열 합을 확인해요.</p>
     <p>일반적으로 관측 번호 $n$, 성분 번호 $k$, 현재 파라미터 묶음 $\boldsymbol{\theta}$, 성분 $k$(평균 $\mu_k$, 공분산 $\Sigma_k$)의 밀도 $\phi_{nk}$에 대해 <b>책임도</b> $r_{nk}(\boldsymbol{\theta})$는 $x_n$을 본 뒤 성분 $k$였을 확률이에요.</p>
     $$r_{nk}(\boldsymbol{\theta})=\frac{\pi_k\phi_{nk}}{\sum_j\pi_j\phi_{nj}},\qquad N_k(\boldsymbol{\theta})=\sum_{n=1}^N r_{nk}(\boldsymbol{\theta})$$
     <p>관측마다 $\sum_k r_{nk}(\boldsymbol{\theta})=1$이므로 전체 몫의 합은 $\sum_k N_k(\boldsymbol{\theta})=N$이에요.</p>
@@ -518,16 +518,15 @@
         </ol>
       </div>
       $$\pi_k^{(t+1)}=\frac{N_k(\boldsymbol{\theta}^{(t)})}{N}$$
-      <p class="check-trap"><b>주의.</b> 우변 $N_k(\boldsymbol{\theta})$에도 미지 $\boldsymbol{\pi}$가 들어 있어 닫힌 해가 아니에요. EM은 이전 값 $\boldsymbol{\theta}^{(t)}$로 책임도를 고정해 $\pi_k^{(t+1)}$을 계산해요.</p>
-      <details class="check-num"><summary>[검산] 두 점 예시의 혼합비 1회 갱신 ($N=2$)</summary>
-        <p>이전 모형의 유효 관측 수 $N_1=\frac76$, $N_2=\frac56$을 $N=2$로 나누면 $\pi_1^{(t+1)}=\frac{7}{12}$, $\pi_2^{(t+1)}=\frac{5}{12}$이고 합은 $1$이에요.</p>
-      </details>
-      <p class="restore-tip"><b>복원 순서.</b> $\widetilde L=L+\lambda(\sum_j\pi_j-1)$을 $\pi_k$로 미분해 $0$ → 양변 $\pi_k$ 곱해 $N_k+\lambda\pi_k=0$ → $k$에 대해 더해 $\lambda=-N$ → $\pi_k=N_k/N$.</p>
+      <p>앞 표에서는 $N_1=7/6$, $N_2=5/6$을 관측 수 2로 나눠 새 혼합비 $(7/12,5/12)$를 얻어요.</p>
+      <p><b>크기가 다른 묶음 합치기.</b> 같은 모수로 E-step을 한 두 묶음에서 첫 성분이 3점 중 2점, 7점 중 1점만큼 맡았다고 해 봐요. 따로 갱신하면 $2/3$과 $1/7$이에요. 합칠 때는 관측 한 점씩 같은 비중을 줘야 해요.</p>
+      $$\pi_1'=\frac{2+1}{3+7}=\frac3{10},\qquad \frac{2/3+1/7}{2}=\frac{17}{42}$$
+      <p>단순 평균은 작은 묶음에 너무 큰 비중을 줘요. 성분이 둘이면 나머지 혼합비는 $1-3/10=7/10$이에요.</p>
     </div>
   </div>
   <p class="stage-bridge">각 점이 어느 성분에서 뽑혔는지를 변수로 직접 쓰면, 성분을 모를 때와 알 때의 우도는 어떻게 달라질까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">합 제약을 라그랑주 승수로 넣어 풀면 $\lambda=-N$이 되고, 이전 책임도로 센 유효 관측 수를 $N$으로 나눠 $\pi_k^{(t+1)}$을 구해요.</p>
+    <p class="sum-lead">같은 모수로 계산한 책임도를 묶음마다 합친 뒤 전체 관측 수로 나눠요. $\sum_k N_k=N$이므로 혼합비 합은 1이에요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms"><dt>라그랑주 승수</dt><dd>혼합비의 합이 $1$이라는 제약식을 로그우도에 넣는 데 쓰는 공통 계수 $\lambda$예요.</dd></dl>
     <p class="panel-label">핵심 식</p>
@@ -554,9 +553,7 @@
     </ol>
     <p>선택된 자리만 $1$인 <b>원핫</b>(one-hot) 열벡터 $\mathbf z_n$을 쓰면, 모든 $\pi_j\gt 0$일 때 지수가 $1$인 항 하나만 남아 선택 확률이 곱으로 표현돼요.</p>
     $$p(\mathbf z_n\mid\boldsymbol{\theta})=\prod_{j=1}^K\pi_j^{(\mathbf z_n)_j}$$
-    <details class="check-num"><summary>[검산] 성분 2 선택 시 원핫 벡터 $\mathbf z_n=(0,1)^\top$ 대입</summary>
-      <p>$\pi_1^0\pi_2^1=\pi_2=\frac12$로 성분 2를 고를 확률만 남아요.</p>
-    </details>
+    <p>앞 예시에서 $\mathbf z_n=(0,1)^\top$이면 성분 2를 골랐어요. 선택 확률은 $\pi_1^0\pi_2^1=\pi_2=1/2$예요.</p>
   </div>
   <p class="stage-bridge">선택 번호 $z_n$이 기록되지 않고 $x_n$만 남았을 때, 숨은 생성 경로들은 관측 밀도에 어떻게 합쳐질까요?</p>
   <div class="sum" hidden>
@@ -589,12 +586,13 @@
         </tbody>
       </table>
     </div>
-    $$p(0,z_1=2\mid\boldsymbol{\theta})=\frac12\cdot\frac{1}{2c}=\frac{1}{4c},\qquad p(0\mid\boldsymbol{\theta})=\frac{1}{2c}+\frac{1}{4c}=\frac{3}{4c}$$
-    <p>조건부 밀도 $\phi_{nk}=p(x_n\mid z_n=k,\boldsymbol{\theta})$에 선택 확률 $\pi_k$를 곱하면 <b>결합 밀도</b>가 돼요. 한 번에 성분 하나만 선택되므로 서로 겹치지 않는 모든 경로를 더해 숨은 $z_n$을 없애는 연산이 <b>주변화</b>예요.</p>
-    $$p(x_n,z_n=k\mid\boldsymbol{\theta})=\pi_k\phi_{nk},\qquad p(x_n\mid\boldsymbol{\theta})=\sum_{k=1}^K p(x_n,z_n=k\mid\boldsymbol{\theta})=\sum_{k=1}^K\pi_k\phi_{nk}$$
-    <details class="check-num"><summary>[검산] 결합 밀도와 관측 밀도의 비로 책임도 확인</summary>
-      <p>성분 2의 결합 밀도 $1/(4c)$를 관측 밀도 $3/(4c)$로 나누면 <a href="#s1-responsibility">책임도</a> $r_{12}=1/3$이 나와요.</p>
-    </details>
+    <p>성분 2의 기록이 있다면 그 경로의 결합 밀도 $1/(4c)$만 읽어요. 기록이 사라지면 두 경로를 더해 $3/(4c)$를 얻어요. 이때 둘째 성분의 <a href="#s1-responsibility">책임도</a>는 두 값의 비 $1/3$이에요.</p>
+    <p><b>관측이 두 개라면?</b> 독립인 두 점의 가중 밀도가 각각 $(a,b)=(0.1,0.2)$, $(c',d)=(0.3,0.4)$라면 각 점에서 성분을 하나씩 고르는 경로는 네 개예요.</p>
+    $$\begin{aligned}
+    (a+b)(c'+d)&amp;=ac'+ad+bc'+bd\\
+    &amp;=0.03+0.04+0.06+0.08=0.21
+    \end{aligned}$$
+    <p>왼쪽은 점마다 성분을 더한 뒤 곱한 값이고 오른쪽은 경로 $(1,1),(1,2),(2,1),(2,2)$의 우도를 더한 값이에요. 분배법칙 때문에 두 계산이 같아요.</p>
   </div>
   <p class="stage-bridge">성분 번호를 모를 때와 알 때의 밀도 차이는 $N$개 관측의 로그우도 식을 어떻게 바꿔 놓을까요?</p>
   <div class="sum" hidden>
@@ -614,19 +612,11 @@
     <div class="topic-takeaway">
       <p><b>관측 데이터($\mathbf X$)의 로그우도는 $\log$ 안에 성분 합이 남아 파라미터가 얽히지만, 성분 번호까지 아는 완전 데이터($\mathbf X,\mathbf z$)는 점마다 단일 결합 밀도만 남아 $\log\pi_{z_n}+\log\phi_{n,z_n}$으로 갈라져요.</b></p>
     </div>
-    <p><a href="#s2-marginal">두 밀도 비교</a>($x_1=0$, $c=\sqrt{2\pi}$)에서 점만 담은 <b>관측 데이터</b>와 성분 번호까지 담은 <b>완전 데이터</b>의 로그우도를 대조해요.</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th scope="col">기록</th><th scope="col">점 하나의 로그우도</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">$x_1=0$</th><td>$\log\!\left(\frac{1}{2c}+\frac{1}{4c}\right)$</td></tr>
-          <tr><th scope="row">$x_1=0,\ z_1=2$</th><td>$\log\!\left(\frac12\cdot\frac{1}{2c}\right)$</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>첫 식은 합에 로그를 취하지만 둘째 식은 양수의 곱이라 $\log(\frac12)+\log(\frac{1}{2c})$로 나뉘어요. 독립 관측 전체 $\mathbf X$와 성분 번호 전체 $\mathbf z$로 넓히면 관측 로그우도는 아래와 같아요.</p>
+    <p><a href="#s2-marginal">앞의 첫 점</a>에서 $\log p(x_1)=\log(3/(4c))$, $\log p(x_1,z_1=2)=\log(1/(4c))$예요. 빼면 로그 안에서는 나눗셈이 돼요.</p>
+    $$\log p(x_1)-\log p(x_1,z_1=2)=\log 3=-\log r_{12}$$
+    <p>선택한 경로의 책임도가 작을수록 이 차이가 커져요. 로그 밑이 2라면 차이도 $\log_2 3$으로 써요. 독립인 여러 관측에서는 점마다 계산한 로그를 더해요.</p>
     $$\log p(\mathbf X\mid\boldsymbol{\theta})=\sum_{n=1}^N\log\!\left(\sum_{k=1}^K\pi_k\phi_{nk}\right)$$
-    <p>완전 데이터에서는 $z_n$이 주어진 값이라, 결합 밀도 $\pi_k\phi_{nk}$의 일반 번호 $k$ 자리에 그 점의 실제 번호 $z_n$이 들어가 $\pi_{z_n}\phi_{n,z_n}$이 돼요(예: $z_1=2$이면 $\pi_2\phi_{12}$).</p>
+    <p>성분이 기록되면 점마다 그 번호 $z_n$에 해당하는 곱 하나만 남아요.</p>
     <div class="deriv-body">
       <ol class="deriv">
         <li><div class="deriv-eq">$$\log p(\mathbf X,\mathbf z\mid\boldsymbol{\theta})=\log\prod_{n=1}^N\pi_{z_n}\phi_{n,z_n}$$</div><div class="deriv-why"><p>독립인 각 쌍의 결합 밀도 곱($\pi_{z_n}\phi_{n,z_n}\gt 0$)</p></div></li>
@@ -634,11 +624,13 @@
         <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\log p(\mathbf X,\mathbf z\mid\boldsymbol{\theta})}=\sum_{n=1}^N\textcolor{#3182f6}{[\log\pi_{z_n}+\log\phi_{n,z_n}]}$$</div><div class="deriv-why"><p>한 관측 안의 곱을 두 로그의 합으로 분리</p></div></li>
       </ol>
     </div>
-    <p><b>구조 차이.</b> 관측 로그우도는 로그 안에 모든 성분이 섞이지만, 완전 로그우도는 점마다 선택된 성분 하나의 파라미터만 분리돼요.</p>
+    <p>일반적으로 $p(x,z)=p(x)p(z\mid x)$예요. 이 식에 로그를 취하면 관측·완전 로그우도의 차이를 언제든 복원할 수 있어요.</p>
+    $$\log p(x)-\log p(x,z)=-\log p(z\mid x)$$
+    <p>양쪽 밀도가 양수이고 로그 밑이 1보다 크면 오른쪽은 항상 0 이상이에요. 따라서 특정 경로의 로그우도가 모든 경로를 합한 관측 로그우도보다 크게 나오면 합산 순서와 뺄셈 방향을 다시 확인해요.</p>
   </div>
   <p class="stage-bridge">실제로는 성분 번호 $\mathbf z$가 숨겨져 있는데, 완전 데이터 로그우도를 실제 EM 최적화에 쓰려면 어떻게 평균을 낼까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">완전 데이터에서는 점마다 선택된 성분 하나의 결합 밀도만 남아 로그 안 합이 사라지고 $\log\pi_{z_n}+\log\phi_{n,z_n}$으로 분리돼요.</p>
+    <p class="sum-lead">관측 로그우도는 모든 경로를 합친 뒤 로그를 취해요. 선택된 경로의 완전 로그우도를 빼면 그 경로의 사후확률에 음의 로그를 취한 값이 돼요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms"><dt>관측 데이터</dt><dd>점들만 기록한 데이터예요.</dd><dt>완전 데이터</dt><dd>각 점과 그 점을 생성한 성분 번호까지 담은 데이터예요.</dd></dl>
     <p class="panel-label">핵심 식</p>
@@ -670,6 +662,17 @@
 </article>
 <article class="topic" id="s3-links">
   <h3>확인문제와 관련 자료</h3>
+  <div class="practice-v2">
+    <p><b>복습문제 v2</b> · <a href="복습문제v2_1118_Latent_EM-문제.pdf" target="_blank" rel="noopener">문제지 PDF</a> · <a href="문제해설v2_1118_Latent_EM.html" target="_blank" rel="noopener">문제해설 HTML</a></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">문항</th><th scope="col">본문 다시 보기</th><th scope="col">풀이 확인</th></tr></thead><tbody>
+      <tr><th scope="row"><a href="복습문제v2_1118_Latent_EM-문제.pdf#page=1" target="_blank" rel="noopener">1번</a></th><td><a href="#s1-responsibility">책임도 표</a></td><td><a href="문제해설v2_1118_Latent_EM.html#p1" target="_blank" rel="noopener">1번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1118_Latent_EM-문제.pdf#page=2" target="_blank" rel="noopener">2번</a></th><td><a href="#s1-weight-constraint">묶음별 표본 수</a></td><td><a href="문제해설v2_1118_Latent_EM.html#p2" target="_blank" rel="noopener">2번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1118_Latent_EM-문제.pdf#page=3" target="_blank" rel="noopener">3번</a></th><td><a href="#s2-latent">성분 번호와 우도</a></td><td><a href="문제해설v2_1118_Latent_EM.html#p3" target="_blank" rel="noopener">3번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1118_Latent_EM-문제.pdf#page=4" target="_blank" rel="noopener">4번</a></th><td><a href="#s2-marginal">잠재 경로</a></td><td><a href="문제해설v2_1118_Latent_EM.html#p4" target="_blank" rel="noopener">4번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1118_Latent_EM-문제.pdf#page=5" target="_blank" rel="noopener">5번</a></th><td><a href="#s2-complete-data">로그 안의 항</a></td><td><a href="문제해설v2_1118_Latent_EM.html#p5" target="_blank" rel="noopener">5번 해설</a></td></tr>
+    </tbody></table></div>
+  </div><!-- /practice-v2 -->
+
   <ul>
     <li><a href="확인문제_1118_Latent_Variable_EM.html">1118 확인문제 2개</a></li>
     <li><a href="../1116/정리노트_1116_EM_Algorithm.html#s1-em-steps">1116 정리노트 · E-step과 M-step</a></li>

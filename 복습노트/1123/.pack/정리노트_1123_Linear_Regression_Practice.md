@@ -2,6 +2,8 @@
 
 2026년 11월 23일 · 조교 실습 1 · 최대우도, MAP, 베이지안 선형회귀
 
+[복습문제 v2 문항별 안내](#s3-links) · [HTML 정리노트](../정리노트_1123_Linear_Regression_Practice.html)
+
 **목차**
 
 - [1. 최대우도와 과적합](#s0)
@@ -74,9 +76,11 @@
 
 **관찰.** 관측점 10개($x\in[-5,5]$ 균등, 가우시안 잡음 $\sigma=0.2$, 시드 19)에 임의 직선과 ML 직선을 각각 맞추면, 잔차제곱합이 25.62에서 1.62로 줄어요.
 
+[1. 잔차와 설계행렬](#s0-line-design) · [2. 우도와 정규방정식](#s0-line-optimum)
+
 <a id="s0-line-design"></a>
 
-#### 1 / 2 한 점의 잔차를 10개로 모으기
+#### 1 / 2 ·  한 점의 잔차를 10개로 모으기
 
 절편 $b$·기울기 $a$의 점별 잔차를 모아 행렬식 $Q(\boldsymbol{\theta})=\|\mathbf y-\Phi\boldsymbol{\theta}\|^2$로 표현해요.
 
@@ -86,7 +90,9 @@ $$
 Q(b,a)=\sum_{n=1}^{N}\bigl(y_n-(b+ax_n)\bigr)^2
 $$
 
-<details><summary>[검산] 임의 직선($b=0.7, a=0.2$)의 첫 점 잔차와 전체 RSS</summary>
+**[검산] 임의 직선($b=0.7, a=0.2$)의 첫 점 잔차와 전체 RSS**
+
+<details><summary>계산 과정 보기</summary>
 
 첫 관측점 $(-4.170, 0.275)$의 항은 $(0.275-(0.7+0.2(-4.170)))^2=0.409^2$이고, 나머지 9개 항을 더하면 약 25.62예요.
 
@@ -100,7 +106,7 @@ $$
 
 <a id="s0-line-optimum"></a>
 
-#### 2 / 2 가우시안 우도에서 직선의 계수 구하기
+#### 2 / 2 ·  가우시안 우도에서 직선의 계수 구하기
 
 독립·공통 분산 가우시안 잡음 모형 $\mathbf y=\Phi\boldsymbol{\theta}+\boldsymbol{\varepsilon}$($\varepsilon_n\sim\mathcal N(0,\sigma^2)$, $\sigma=0.2$)에서 왜 $Q$ 최소화가 ML 해인지 확인하고 정규방정식을 풀어요.
 
@@ -162,7 +168,7 @@ $$
 
 ↳ 등호는 $\Phi\mathbf d=\mathbf 0$, 열 독립이면 $\boldsymbol{\theta}=\hat{\boldsymbol{\theta}}$뿐
 
-**열이 종속이면.** $\Phi\mathbf d=\mathbf 0$인 $\mathbf d\neq\mathbf 0$이 있어 $\hat{\boldsymbol{\theta}}+t\mathbf d$가 모두 같은 RSS를 가지므로, RSS가 같은 해가 무수히 많아요(해 없음은 아님).
+열이 종속이면 $\Phi\mathbf d=\mathbf 0$인 $\mathbf d\ne\mathbf 0$이 있어, 계수가 달라도 예측값과 최소 RSS가 같아요.
 
 <details><summary>[검산] ML 직선 계수와 NumPy 구현 순서</summary>
 
@@ -196,6 +202,7 @@ $$
   $$
   \Phi^\top\Phi\boldsymbol{\theta}=\Phi^\top\mathbf y
   $$
+
 ---
 
 <a id="s0-degree"></a>
@@ -206,11 +213,13 @@ $$
 
 **정확히 말하면**
 
-**다항식 차수 $M$을 올리면 학습 RSS는 줄어들지만, 잡음까지 따라가면서 관측 구간 끝에서 크게 흔들리는 과적합(overfitting)이 생겨요.**
+**차수를 올리면 학습점에 더 잘 맞출 수 있어요. 새 점에서도 그럴까요?**
 
-**핵심 구분.** 학습점 $y_n$에 맞추는 오차와 잡음 없는 생성 함수 $g(x)$에 가까운지는 다른 기준이에요.
+**작게 계산해 보기.** 학습점 $(0,0),(2,2)$에 $f(x)=x$와 $h(x)=x+x(x-2)$를 대입해 보세요. 두 점에서 추가항이 모두 $0$이라 두 곡선 모두 학습 RSS가 $0$이에요. 따로 남긴 검증점 $(1,1)$에서는 $f(1)=1$, $h(1)=0$이라 제곱오차가 각각 $0,1$이에요. 학습 오차로는 동점이지만 이 검증점에서는 직선이 더 정확해요.
 
-<details><summary>[예시 설정] 10개 관측점과 생성 함수 $g(x)$</summary>
+**[예시 설정] 10개 관측점과 생성 함수 $g(x)$**
+
+<details><summary>설명 보기</summary>
 
 앞 토픽과 같은 10개 관측점에 잡음 없는 생성 함수 $g(x)=-\sin(x/5)+\cos(x)$를 비교 기준으로 쓰며, $g(-5)\approx 1.13$이에요.
 
@@ -227,7 +236,7 @@ $$
 | 6 | 0.184 | 2.210 |
 | 9 | 거의 0 | 21.61 |
 
-**관찰과 수식 연결.** 차수 $M$ 다항식은 설계행렬 각 행을 $(1,x_n,\ldots,x_n^M)$으로 늘려 $M+1$개 계수를 최소제곱으로 구해요. 9차 곡선의 끝점 예측은 학습한 계수 $\hat\theta_0,\ldots,\hat\theta_9$에 $x=-5$를 대입한 결과예요.
+실습에서는 설계행렬의 각 행을 $(1,x_n,\ldots,x_n^M)$으로 늘려 계수 $M+1$개를 구해요. 9차식에 $x=-5$를 대입해 볼게요.
 
 $$
 \hat f_9(-5)=\sum_{k=0}^{9}\hat\theta_k(-5)^k\approx 21.61
@@ -241,7 +250,7 @@ $$
 
 **페이지 요약**
 
-다항식 차수를 높이면 학습 오차는 0에 가까워지지만 잡음까지 맞춰 새 입력에서 크게 빗나가는 과적합이 생겨요.
+차수를 높이면 최소 학습 RSS는 늘지 않아요. 학습점에서는 동점이어도 검증점에서 두 곡선의 오차가 달라질 수 있어요.
 
 *용어*
 
@@ -274,7 +283,9 @@ $$
 
 **필수 조건.** 사전분포 $\mathcal N(\mathbf 0,\gamma^2 I)$와 잡음 분산 $\sigma^2$에서 $\lambda=\sigma^2/\gamma^2\gt 0$이면 $\Phi^\top\Phi+\lambda I$가 양의 정부호라 유일한 해가 존재해요.
 
-<details><summary>[예시 설정] 9차 모델과 입력 스케일링 $z=x/5$</summary>
+**[예시 설정] 9차 모델과 입력 스케일링 $z=x/5$**
+
+<details><summary>설명 보기</summary>
 
 같은 10개 점에 $z=x/5$를 써서 각 행이 $(1,z_n,\ldots,z_n^9)$인 $\Phi$를 만들고, $x=-5$($z=-1$)에서 기준값 $g(-5)\approx 1.13$과 비교해요.
 
@@ -286,7 +297,9 @@ $$
 J_\lambda(\boldsymbol{\theta})=\|\mathbf y-\Phi\boldsymbol{\theta}\|^2+\lambda\|\boldsymbol{\theta}\|^2
 $$
 
-<details><summary>[검산] ML($\lambda=0$)과 MAP($\lambda=0.01$)의 $J_{0.01}$ 비교</summary>
+**[검산] ML($\lambda=0$)과 MAP($\lambda=0.01$)의 $J_{0.01}$ 비교**
+
+<details><summary>계산 과정 보기</summary>
 
 | 계수를 구할 때의 $\lambda$ | 훈련 RSS | 계수 제곱합 | $x=-5$ 예측 |
 |---|---|---|---|
@@ -299,9 +312,11 @@ $$
 
 **기호 배역.** $\Phi$·$\mathbf y$는 관측으로 고정되고 $\boldsymbol{\theta}$가 찾을 미지수 후보이며, $\sigma$·$\gamma$·$\lambda$는 계산 전에 미리 정해 두는 값이에요. 여기서 $\lambda$는 우리가 고르는 정규화 강도라 PCA(1102)에서 분산을 뜻하던 고윳값 $\lambda_i$와 다른 기호예요. 사전 표준편차 $\gamma$는 0928·1014 정리노트의 $b$와 같은 역할이고, 이 노트의 $b$는 직선의 절편이에요.
 
+[1. 사전분포에서 비용으로](#s1-ridge-objective) · [2. 행 미분에서 계수로](#s1-ridge-equation)
+
 <a id="s1-ridge-objective"></a>
 
-#### 1 / 2 가우시안 사전분포에서 비용 읽기
+#### 1 / 2 ·  가우시안 사전분포에서 비용 읽기
 
 관측 $\mathcal D$의 가우시안 우도(표준편차 $\sigma$)와 사전분포 $\mathcal N(\mathbf 0,\gamma^2 I)$의 곱이 왜 $J_\lambda(\boldsymbol{\theta})$가 되는지 확인해요.
 
@@ -327,7 +342,7 @@ $$
 
 <a id="s1-ridge-equation"></a>
 
-#### 2 / 2 미분해 MAP 계수 구하기
+#### 2 / 2 ·  미분해 MAP 계수 구하기
 
 스칼라 비용 $J_\lambda(\boldsymbol{\theta})$의 행벡터 미분을 $0$으로 놓고 전치해 MAP 계수 열벡터를 구해요.
 
@@ -373,19 +388,21 @@ $$
 
 ↳ $\lambda\gt0$이면 양의 정부호라 유일한 해 존재
 
-<details><summary>[조건] $\Phi^\top\Phi+\lambda I$가 항상 가역인 이유</summary>
+**[조건] $\Phi^\top\Phi+\lambda I$가 항상 가역인 이유**
+
+<details><summary>조건 확인하기</summary>
 
 0이 아닌 임의의 열벡터 $\mathbf u$에 대해 $\mathbf u^\top(\Phi^\top\Phi+\lambda I)\mathbf u=\|\Phi\mathbf u\|^2+\lambda\|\mathbf u\|^2\gt 0$이므로 양의 정부호예요.
 
 </details>
 
-**최솟값과 유일성.** 후보를 $\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d$로 옮기면 비용 항이 $\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d\|^2=\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}\|^2+2\lambda\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}^\top\mathbf d+\lambda\|\mathbf d\|^2$로 펼쳐져요. 잔차 쪽 교차항과 합친 $-2\bigl((\mathbf y-\Phi\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})^\top\Phi-\lambda\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}^\top\bigr)\mathbf d$는 위 둘째 줄(행 미분 $=0$)로 지워지고, $\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}\|^2$은 $J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})$에 들어가요.
+**기울기 한 개만 구해 볼까요?** $y=\theta x+\varepsilon$에서 관측 하나가 $(1,6)$이고 잡음 분산이 $1$이면 $J=(6-\theta)^2+\lambda\theta^2$예요.
 
 $$
-J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d)=J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})+\|\Phi\mathbf d\|^2+\lambda\|\mathbf d\|^2
+J^\prime=2(\theta-6)+2\lambda\theta=0\quad\Rightarrow\quad\hat\theta=\frac{6}{1+\lambda}.
 $$
 
-$\lambda\gt0$이면 $\mathbf d\neq\mathbf 0$일 때 늘어나는 양이 항상 양수라, $\Phi$의 열이 종속이어도 MAP 최소점은 하나예요.
+이차항 계수가 양수라 최소점이에요. 사전분산 $\gamma^2$을 $1$에서 $1/2$로 줄이면 $\lambda=1/\gamma^2$는 $1$에서 $2$로 커져요. 기울기는 $3$에서 $2$로, $x_*=3$의 예측값은 $9$에서 $6$으로 내려가요. 사전분포가 $0$ 근처에 더 모여 큰 기울기에 붙는 비용이 커졌기 때문이에요.
 
 **주의.** 이 실습의 $\lambda I$는 상수항 $\theta_0$에도 비용을 붙여요($k=0$부터 합산). 또 $z=x/5$ 스케일링은 거듭제곱 크기를 줄여 수치 계산을 안정화하지만, $x$ 기저와 $z$ 기저에서 같은 $\lambda$를 쓰면 같은 곡선에 매기는 비용이 달라져요.
 
@@ -438,7 +455,9 @@ $\lambda\gt0$이면 $\mathbf d\neq\mathbf 0$일 때 늘어나는 양이 항상 �
 
 **수식과 구현.** 왼쪽 끝 예측은 $f_{\boldsymbol{\theta}}(-5)=\sum_{k=0}^{9}\theta_k(-1)^k$에 각 $\lambda$의 계수를 대입한 값이에요. 코드에서는 반데르몽드 행렬(Vandermonde matrix, `np.vander`)로 $(1,z,\ldots,z^9)$ 행을 만들고, 평가 입력도 똑같이 $5$로 나눠 `np.linalg.solve`로 풀어요.
 
-<details><summary>[검산] $\lambda$별 훈련 RSS·계수 제곱합·양 끝 예측 비교</summary>
+**[검산] $\lambda$별 훈련 RSS·계수 제곱합·양 끝 예측 비교**
+
+<details><summary>계산 과정 보기</summary>
 
 | $\lambda$ | 훈련 RSS | 계수 제곱합 | $x=-5$ 예측 | $x=5$ 예측 |
 |---|---|---|---|---|
@@ -451,14 +470,16 @@ $\lambda\gt0$이면 $\mathbf d\neq\mathbf 0$일 때 늘어나는 양이 항상 �
 
 </details>
 
-`lam = 0.1
+```python
+lam = 0.1
 Phi = np.vander(x / 5, 10, increasing=True)
 lhs = Phi.T @ Phi + lam * np.eye(10)
 rhs = Phi.T @ y
 theta = np.linalg.solve(lhs, rhs)
 x_plot = np.linspace(-5, 5, 300)
 Phi_plot = np.vander(x_plot / 5, 10, increasing=True)
-y_fit = Phi_plot @ theta`
+y_fit = Phi_plot @ theta
+```
 
 λ를 움직여 계수 크기와 MAP 곡선이 어떻게 바뀌는지 [MAP과 정규화 강도 실험](../%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_02_MAP%EA%B3%BC_%EC%A0%95%EA%B7%9C%ED%99%94_%EA%B0%95%EB%8F%84.html)에서 확인해 보세요.
 
@@ -507,9 +528,11 @@ MAP은 계수 한 벌만 고르는데, 같은 가우시안 가정에서 계수�
 
 **배역 전환.** ML·MAP에서 $\boldsymbol{\theta}$는 값 하나를 찾을 미지수였지만, 여기서는 관측 전후로 분포를 갖는 확률변수예요. $\Phi$·$\mathbf y$는 관측으로 고정되고 $\sigma$·$\mathbf m_0$·$S_0$는 관측 전에 미리 정해 두는 값이며, 이번에 계산할 대상은 사후분포의 평균 $\mathbf m_N$과 공분산 $S_N$이에요.
 
+[1. 사후분포 계산](#s2-posterior-fit) · [2. MAP과 평균 비교](#s2-posterior-map)
+
 <a id="s2-posterior-fit"></a>
 
-#### 1 / 2 관측값의 우도와 사전분포 곱하기
+#### 1 / 2 ·  관측값의 우도와 사전분포 곱하기
 
 관측 $\mathcal D_N=\{(x_n,y_n)\}_{n=1}^N$($\Phi$: $10\times 5$, $\mathbf y$: $10\times 1$, 독립 잡음 $\varepsilon_n\sim\mathcal N(0,\sigma^2)$, $\sigma=0.2$)과 양의 정부호 사전분포 $\mathcal N(\mathbf m_0,S_0)$를 결합해 사후분포 $\mathcal N(\mathbf m_N,S_N)$를 구해요.
 
@@ -525,7 +548,7 @@ $$
 
 <a id="s2-posterior-map"></a>
 
-#### 2 / 2 같은 모형에서 MAP 복원하기
+#### 2 / 2 ·  같은 모형에서 MAP 복원하기
 
 실습 설정($\mathbf m_0=\mathbf 0$, $S_0=\gamma^2 I_5$, $\gamma=2$)을 대입해 사후평균 $\mathbf m_N$이 왜 MAP 곡선과 겹치는지($x=0$에서 둘 다 약 $0.078$) 확인해요.
 
@@ -605,7 +628,7 @@ $$
 
 **관찰.** 관측 10개를 고정하고 $x_*=0$에서 비교하면 $f_*$와 $y_*$의 평균은 둘 다 약 $0.078$이지만, 분산은 $f_*$가 약 $0.027$, $y_*$가 새 잡음 분산 $0.04$를 더한 약 $0.067$이에요.
 
-**선형결합의 평균과 분산.** 고정 특성 벡터 $\boldsymbol{\phi}_*=\boldsymbol{\phi}(x_*)$($5\times 1$)로 만든 $f_*=\boldsymbol{\phi}_*^\top\boldsymbol{\theta}$도 가우시안이에요. 스칼라 분산 $\operatorname{Var}(aX)=a^2\operatorname{Var}(X)$를 계수 여러 개로 넓히면 가중치 곱 $\phi_{*,i}\phi_{*,j}$가 공분산 $(S_N)_{ij}$마다 붙어요. 계수 2개로 네 항을 먼저 펼친 뒤 5개로 일반화해요.
+**함수값의 분산.** 고정된 $\boldsymbol{\phi}_*$로 만든 선형결합 $f_*=\boldsymbol{\phi}_*^\top\boldsymbol{\theta}$도 가우시안이에요. 두 계수로 먼저 펼쳐 볼게요.
 
 $$
 \mu_*=\boldsymbol{\phi}_*^\top\mathbf m_N
@@ -655,7 +678,9 @@ $$
 
 **평균 계수 하나만 대입하면.** $\mathbf m_N$ 곡선에 관측 잡음 $\sigma$만 붙이면 구간 폭이 모든 입력에서 $3.92\sigma\approx 0.78$로 같아요. 실제 폭은 $x_*=0$에서 약 $1.01$, 관측 구간 끝인 $x_*=-5$에서 약 $1.95$로, $v_f$가 관측이 드문 곳의 계수 불확실성을 더해 줘요. 그래서 구간이 넓은 입력이 다음 관측을 모으면 효과가 큰 곳을 알려 줘요.
 
-<details><summary>[검산] $x_*=0$에서의 $v_f$와 95% 예측구간 계산</summary>
+**[검산] $x_*=0$에서의 $v_f$와 95% 예측구간 계산**
+
+<details><summary>계산 과정 보기</summary>
 
 $x_*=0$이면 $\boldsymbol{\phi}_*=(1,0,0,0,0)^\top$이라 $f_*=\theta_0$이고, $\mu_*=(\mathbf m_N)_0\approx 0.078$, $v_f=(S_N)_{00}\approx 0.027$이에요. 95% 예측구간은 $0.078\pm 1.96\sqrt{0.027+0.04}\approx[-0.429,0.585]$예요.
 
@@ -722,13 +747,15 @@ $x_*=0$이면 $\boldsymbol{\phi}_*=(1,0,0,0,0)^\top$이라 $f_*=\theta_0$이고,
 | 11개 · $x=-5$ 관측 추가 | 1.06 | 1.20 |
 | 12개 · $x=5$ 관측 추가 | 1.06 | 0.98 |
 
-**구간 폭과 순차 갱신(sequential update).** 95% 예측구간 전체 폭은 $3.92\sqrt{v_f+\sigma^2}$예요. 새 관측 $(x_{\mathrm{new}},y_{\mathrm{new}})$를 추가하면 $\Phi^\top\Phi$에 $\boldsymbol{\phi}(x_{\mathrm{new}})\boldsymbol{\phi}(x_{\mathrm{new}})^\top$가 더해져 그 입력 방향의 $v_f$가 줄고, $y_{\mathrm{new}}$는 $\Phi^\top\mathbf y$에 들어가 평균을 갱신해요. 조건부 독립이므로 직전 사후분포가 새 사전분포 역할을 해요.
+**순차 갱신.** 직전 사후분포를 다음 관측의 사전분포로 써요. 새 입력은 $\Phi^\top\Phi$를 바꿔 분산을 줄여요. 관측한 값은 $\Phi^\top\mathbf y$를 통해 평균에 반영돼요.
 
 $$
 p(\boldsymbol{\theta}\mid\mathcal D_{N+1})\propto p(y_{\mathrm{new}}\mid x_{\mathrm{new}},\boldsymbol{\theta})\,p(\boldsymbol{\theta}\mid\mathcal D_N)
 $$
 
-<details><summary>[검산] $x_*=-5$ 관측 추가 전후 95% 구간 폭</summary>
+**[검산] $x_*=-5$ 관측 추가 전후 95% 구간 폭**
+
+<details><summary>계산 과정 보기</summary>
 
 $x_*=-5$에서 점 하나를 추가하자 $v_f$가 $0.2073\to 0.0335$로 줄어요.
 
@@ -738,7 +765,13 @@ $$
 
 </details>
 
-**주의.** 관측을 추가해 $v_f$를 줄여도, 새 관측값의 분산에는 독립 잡음 분산 $\sigma^2=0.04$가 항상 남아요.
+**한 번 더 관측하면?** $y=\theta+\varepsilon$에서 현재 $\theta\sim\mathcal N(1,2)$이고 매번 독립인 잡음은 $\mathcal N(0,1)$이에요. $y=4$를 관측했어요. 분산의 역수인 정밀도를 더한 뒤 그 비율로 평균을 섞어요.
+
+$$
+v'=(1/2+1)^{-1}=2/3,\qquad m'=v'(1/2+4)=3.
+$$
+
+새 사후분포는 $\mathcal N(3,2/3)$이에요. **다음 관측**의 예측분포는 갱신 전 $\mathcal N(1,3)$에서 갱신 후 $\mathcal N(3,5/3)$으로 바뀌어요. 두 경우 모두 다음 잡음의 분산 $1$을 한 번 더했어요.
 
 관측 수를 30개까지 늘리거나 직접 추가 모드에서 한 점씩 더하며 예측구간의 변화를 [관측 추가와 예측구간 실험](../%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EA%B4%80%EC%B8%A1_%EC%B6%94%EA%B0%80%EC%99%80_%EC%98%88%EC%B8%A1%EA%B5%AC%EA%B0%84.html)에서 비교해 보세요.
 
@@ -782,7 +815,7 @@ $$
 | 9번 · 계수의 분포 | $S_N=(S_0^{-1}+\sigma^{-2}\Phi^\top\Phi)^{-1}$ 계산 → $\mathbf m_N=S_N(S_0^{-1}\mathbf m_0+\sigma^{-2}\Phi^\top\mathbf y)$ 계산. |
 | 10번 · 출력의 분포 | $\mu_*=\boldsymbol{\phi}_*^\top\mathbf m_N$, $v_f=\boldsymbol{\phi}_*^\top S_N\boldsymbol{\phi}_*$ 계산 → 새 관측값 분산에는 $\sigma^2$ 추가. |
 
-**실습 관찰 요약.** 차수를 과하게 올린 9차 ML은 구간 끝에서 크게 휘었고, $\lambda$ 정규화로 이를 억제했으며, 4차 베이지안 회귀에서는 양 끝 관측을 추가하자 해당 위치의 예측구간 폭이 줄었어요.
+**마지막 검산.** 후보끼리는 같은 검증점에서 비교했나요? 사전분산을 줄이면 정규화가 강해지나요? 다음 관측에는 새 잡음 분산을 더했나요?
 
 ---
 
@@ -798,6 +831,14 @@ $$
 <a id="s3-links"></a>
 
 ### 실습 자료와 다시 볼 정리노트
+
+**복습문제 v2** · [문제지 PDF](../복습문제v2_1123_Regression_Practice-문제.pdf) · [문제해설 HTML](../문제해설v2_1123_Regression_Practice.html)
+
+| 문항 | 본문 다시 보기 | 풀이 확인 |
+|---|---|---|
+| [1번](../복습문제v2_1123_Regression_Practice-문제.pdf#page=1) | [학습 오차와 검증 오차](#s0-degree) | [1번 해설](../문제해설v2_1123_Regression_Practice.html#p1) |
+| [2번](../복습문제v2_1123_Regression_Practice-문제.pdf#page=2) | [사전분산과 기울기](#s1-ridge) | [2번 해설](../문제해설v2_1123_Regression_Practice.html#p2) |
+| [3번](../복습문제v2_1123_Regression_Practice-문제.pdf#page=3) | [다음 관측의 불확실성](#s2-update) | [3번 해설](../문제해설v2_1123_Regression_Practice.html#p3) |
 
 - [확인문제 · 1123 선형회귀 실습 즉시 채점](../%ED%99%95%EC%9D%B8%EB%AC%B8%EC%A0%9C_1123_Linear_Regression_Practice.html)
 - [기존 정리노트 · 최대우도 정규방정식 (0928)](../../0928/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0928_Linear_Regression.html#s1-theta-ml)

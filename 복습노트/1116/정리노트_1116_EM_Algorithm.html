@@ -6,10 +6,10 @@
   <title>머신러닝기초 정리노트 1116</title>
   <meta name="description" content="정방철 교수님 머신러닝기초 · 1116 수업 (Lecture07 Density Estimation Part1, MML 11장)">
   <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  <link rel="stylesheet" href="../../assets/vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+  <script defer src="../../assets/vendor/katex/contrib/auto-render.min.js"
     onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
   <style>
     /* ---------- 토큰 ---------- */
@@ -169,7 +169,7 @@
     .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
     .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { position: relative; overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
     th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
     th { color: var(--ink-2); font-weight: 600; }
@@ -427,7 +427,7 @@
 <h3>책임도로 평균·공분산·가중치를 고치는 반복</h3>
 <div class="tags"><span class="tag date">1116 수업</span><span class="tag slide">L07 s12</span></div>
 <div class="layer formal"><span class="layer-title">먼저 큰 그림</span>
-<p data-map="goal"><b>오늘의 질문.</b> 관측치 $N$개($D$차원)와 성분 $K$개로 된 GMM 로그우도 $\mathcal{L}(\boldsymbol{\theta})$를 최대로 만드는 파라미터 ${\boldsymbol{\theta}=\{\pi_k,\boldsymbol{\mu}_k,\Sigma_k\}}$를 어떻게 찾나요? 기울기 0 조건이 닫힌 해로 풀리지 않아 책임도 고정(E-step)과 파라미터 갱신(M-step)을 번갈아 반복하는 <b>EM 알고리즘</b>을 써요.</p>
+<p data-map="goal"><b>오늘의 질문.</b> 관측치 $N$개($D$차원)와 성분 $K$개로 된 GMM 로그우도 $\mathcal{L}(\boldsymbol{\theta})$를 최대로 만드는 파라미터 ${\boldsymbol{\theta}=\{\pi_k,\boldsymbol{\mu}_k,\Sigma_k\}}$를 어떻게 찾나요? 기울기를 0으로 놓아도 해를 바로 구하기 어려워 <b>EM 알고리즘</b>을 써요. 현재 모수로 책임도를 계산하는 E-step과 그 책임도를 고정해 모수를 갱신하는 M-step을 번갈아 반복해요.</p>
 <p data-map="bridge"><b>이전 수업과의 연결.</b> 지난 수업의 사후확률 책임도 $r_{nk}$를 그대로 가져와, 이번에는 성분별 평균·공분산·비율을 다시 계산하는 가중치로 써요($K=1$이면 보통의 표본평균·표본공분산과 같아요).</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">단계</th><th scope="col">고정</th><th scope="col">새로 계산</th><th scope="col">결과 모양</th></tr></thead>
@@ -617,7 +617,7 @@
       <li><b>S1 초기화.</b> $\pi_k, \boldsymbol{\mu}_k, \Sigma_k$의 초기값을 정해요.</li>
       <li><b>S2 E-step.</b> 현재 파라미터를 고정해 모든 $n=1,\ldots,N$, $k=1,\ldots,K$의 책임도와 열 합 $N_k$를 구해요(<a href="../1111/정리노트_1111_Gaussian_Mixture_Models.html#s2-responsibility">1111 책임도 정의</a>).
         $$r_{nk}=\frac{\pi_k\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)}{\sum_{j=1}^K\pi_j\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_j,\Sigma_j)},\qquad N_k=\sum_{n=1}^N r_{nk}$$</li>
-      <li><b>S3 M-step.</b> $r_{nk}$를 고정하고 평균을 먼저 구한 뒤 그 새 평균으로 공분산과 비율을 갱신해요. 수렴할 때까지 S2로 돌아가요.
+      <li><b>S3 M-step.</b> $r_{nk}$를 고정해 새 평균을 구하고 그 평균으로 공분산을 계산해요. 혼합비에는 $N_k$와 $N$만 필요해요. 수렴할 때까지 S2로 돌아가요.
         $$\boldsymbol{\mu}_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}\mathbf{x}_n,\qquad \Sigma_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})^\top,\qquad \pi_k^{\text{new}}=\frac{N_k}{N}$$</li>
     </ol>
 
@@ -632,14 +632,8 @@
       </tbody>
     </table></div>
     <p><b>책임도 표의 행·열 역할.</b> E-step이 채우는 $N\times K$ 표에서 <b>행 합은 항상 $1$</b>(한 점의 확률분포), <b>열 합은 $N_k$</b>(성분 $k$의 유효 점 수, 1보다 큰 실수 가능), <b>전체 합은 $N$</b>이에요.</p>
-    <div class="deriv-body">
-      <ol class="deriv">
-        <li><div class="deriv-eq">$$\sum_{k=1}^K N_k=\sum_{k=1}^K\sum_{n=1}^N r_{nk}=\sum_{n=1}^N\sum_{k=1}^K r_{nk}$$</div>
-          <div class="deriv-why"><p>$N_k$ 정의 대입 후 유한합 순서 교환</p></div></li>
-        <li class="deriv-gen"><div class="deriv-eq">$$\sum_{k=1}^K N_k=\sum_{n=1}^N 1=N$$</div>
-          <div class="deriv-why"><p>각 행의 합 $\sum_k r_{nk}=1$</p></div></li>
-      </ol>
-    </div>
+    <p>모든 행의 합이 1이므로 $\sum_k N_k=\sum_n\sum_k r_{nk}=N$이에요.</p>
+    <p><b>손으로 한 번만 갱신해 봐요.</b> 관측 $2,7$에서 두 성분의 가중 밀도 비가 각각 $4:1,\ 1:4$라면 첫 성분 몫은 $4/5,1/5$예요. $N_1=1$이므로 새 평균은 $(4\cdot2+7)/5=3$이에요. 중간에 책임도를 바꾸면 처음 정한 가중치로 평균을 구할 수 없어요. 새 모수가 모두 정해진 다음 E-step에서 다시 계산해요.</p>
     <details class="check-num"><summary>[검산] 다섯 점 전체 책임도 표와 1회 M-step 수치 결과</summary>
       <div class="table-wrap"><table>
         <thead><tr><th scope="col">관측치</th><th scope="col">$r_{n1}$</th><th scope="col">$r_{n2}$</th><th scope="col">행 합</th></tr></thead>
@@ -747,7 +741,10 @@
           <li class="deriv-gen"><div class="deriv-eq">$$\sum_{n=1}^N\frac{r_{nk}}{N_k}=\frac{N_k}{N_k}=1$$</div>
             <div class="deriv-why"><p>정규화된 가중치 합이 $1$ ($N_k\gt 0$)</p></div></li>
         </ol>
-        <p><b>$N$으로 나누면 안 되는 이유.</b> 위젯 $r=0.50$에서 $N=5$로 나누면 가중치 합이 $4.50/5=0.90$이라 평균이 $15/5=3.00$으로 원점 쪽에 끌려요. 다섯 점을 모두 $+100$ 옮기면 평균은 $103.33$이어야 하는데 $N$으로 나누면 $465/5=93.0$이 나와요. $N_k$로 나누면 가중치 합이 $1$이라 데이터를 옮긴 만큼 평균도 그대로 따라와요.</p>
+        <p>위젯 $r=0.50$에서 $N=5$로 나누면 가중치 합이 $4.5/5=0.9$라 평균이 원점 쪽으로 끌려요.</p>
+        <p><b>가중평균이 왜 최선일까요?</b> 앞의 두 점에서 맡은 몫만큼 제곱오차를 더해요.</p>
+        $$J(m)=\tfrac45(2-m)^2+\tfrac15(7-m)^2,\qquad J'(m)=2(m-3)$$
+        <p>$J''(m)=2>0$이므로 $m=3$에서 최소예요. 단순 평균 $4.5$를 쓰면 $J=6.25$이고, $3$을 쓰면 $J=4$예요. 더 많이 맡은 점 쪽으로 중심을 옮기면 오차가 줄어요.</p>
         <details class="check-num"><summary>[검산] 위젯 $r=0.50$ 대입 확인 ($N_k=4.50$)</summary><p>$N_k=1+1+1+1+0.50=4.50$, $\mu_k^{\text{new}}=(1+2+3+4+0.50\cdot 10)/4.50=10/3\approx 3.33$, 먼 점 가중치 $0.50/4.50\approx 0.11$.</p></details>
       </div>
     </div>
@@ -758,9 +755,12 @@
       <div class="deriv-body">
         <p><b>1차원(가중 분산)과 $D$차원(가중 공분산).</b> 1차원의 편차 제곱 $(x_n-\mu_k^{\text{new}})^2$ 자리에 $D$차원에서는 $(D\times 1)(1\times D)=D\times D$ 외적 $\mathbf{d}_n\mathbf{d}_n^\top$이 들어가요.</p>
         <div>$${\mathbf{d}=\begin{bmatrix}2\\-1\end{bmatrix}},\qquad{\mathbf{d}\mathbf{d}^\top=\begin{bmatrix}4&amp;-2\\-2&amp;1\end{bmatrix}},\qquad [\Sigma_k^{\text{new}}]_{ij}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}\,d_{ni}\,d_{nj}$$</div>
-        <p><b>칸의 의미.</b> 대각($i=j$)은 각 좌표의 가중 분산, 비대각($i\neq j$)은 두 좌표가 함께 움직인 가중 공분산이에요. 같은 벡터의 외적이라 $d_id_j=d_jd_i$로 대칭이에요(서로 다른 벡터의 외적 $\mathbf{u}\mathbf{v}^\top$는 일반적으로 비대칭).</p>
+        <p>대각은 각 좌표의 분산, 비대각은 두 좌표 편차의 곱을 가중평균한 값이에요. 네 관측점이 $(2,-1),(-2,1),(1,1),(-1,-1)$이라고 해 봐요.</p>
+        <p>책임도가 순서대로 $1/2,1/2,1/4,1/4$라면 $N_k=3/2$예요. 원점을 두고 서로 대칭인 두 점씩 같은 가중치를 받아 새 평균은 $(0,0)$이에요. 따라서 편차는 각 점의 좌표와 같고, 두 좌표 편차의 곱은 차례로 $-2,-2,1,1$이에요.</p>
+        $$\Sigma_k'=\frac{1}{3/2}\left(\begin{bmatrix}4&amp;-2\\-2&amp;1\end{bmatrix}+\tfrac12\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}\right)=\begin{bmatrix}3&amp;-1\\-1&amp;1\end{bmatrix}$$
+        <p>부호가 반대인 편차 쌍의 영향이 더 커서 비대각이 음수예요.</p>
         <div>$$\Sigma_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})^\top$$</div>
-        <p class="check-trap"><b>주의(왜 내적이 아닌가).</b> 내적 $\mathbf{d}_n^\top\mathbf{d}_n$은 스칼라($1\times 1$)라 좌표 간 상관 방향을 잃고 $D\times D$ 공분산 행렬이 되지 않아요.</p>
+        <p><b>분산의 중심.</b> 두 점 $2,7$의 예에서 $N_1=1$이라 새 분산은 $J(3)/1=4$예요. 옛 평균이 $2$였다면 $J(2)/1=5$가 나와요. 같은 책임도로 구한 새 평균을 써야 해요. 벡터에서는 편차의 내적을 쓰면 비대각 정보를 잃으므로 외적을 구해요.</p>
         <details class="check-num"><summary>[검산] 위젯 $r=0.50$의 1차원 가중 분산</summary><p>앞 네 점 편차 제곱합 $49/9+16/9+1/9+4/9=70/9$, 먼 점 $0.50(10-10/3)^2=200/9$. 합 $30$을 $N_k=4.50$으로 나누면 $(\sigma_k^{\text{new}})^2=20/3\approx 6.67$이에요.</p></details>
       </div>
     </div>
@@ -802,7 +802,7 @@
     <div class="topic-takeaway">
       <p><b>성분 개수 $K$는 사람이 정하는 하이퍼파라미터이고, EM은 반복마다 $N\times K$ 밀도 평가(E)와 가벼운 가중합(M)으로 겹친 등고선을 각 데이터 덩어리에 맞춰요.</b></p>
     </div>
-    <p><b>파라미터 개수.</b> 2차원($D=2$)에 $K=3$ 성분을 두면($\Sigma_k$의 $D^2$칸을 모두 셀 때) 갱신 대상은 $K(1+D+D^2)=3(1+2+4)=21$개예요(대칭성과 $\sum\pi_k=1$을 반영하면 자유도는 더 작아요).</p>
+    <p>평균·공분산·혼합비의 모든 칸을 쓰면 $K(D+D^2+1)$칸이에요. 독립 변수 수를 셀 때는 대칭인 원소를 한 번만 세고 마지막 혼합비도 빼요.</p>
     <p><b>반복에 따른 등고선 변화.</b></p>
     <div class="table-wrap"><table>
       <thead><tr><th>시점</th><th>등고선 상태</th></tr></thead>
@@ -813,7 +813,9 @@
         <tr><td>62회 뒤</td><td>세 성분이 데이터 덩어리 하나씩을 맡아 수렴</td></tr>
       </tbody>
     </table></div>
-    <p><b>계산 비용.</b> 한 회차에서 무거운 계산은 $N\times K$개의 가우시안 밀도 평가 $\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)$이고, M-step은 고정된 $r_{nk}$의 가중합이라 가벼워요.</p>
+    <p><b>두 성분이 완전히 같은 곳에서 출발하면?</b> 두 성분의 평균과 분산이 각각 같고 혼합비도 절반씩이면, $-2,0,2$ 세 점 모두 책임도가 $(1/2,1/2)$예요. 각 성분은 $N_k=3/2$이고 새 혼합비도 $1/2$예요.</p>
+    $$\mu_k'=\frac{-1+0+1}{3/2}=0,\qquad (\sigma_k')^2=\frac{2+0+2}{3/2}=\frac83$$
+    <p>두 성분은 갱신 뒤에도 모든 값이 같아요. 다음 E-step도 절반씩이므로 반복만으로는 두 중심이 갈라지지 않아요.</p>
   </div>
   <div class="layer prof"><span class="layer-title">교수님 말씀</span>
     <blockquote>"동그라미가 세 개 정도 있으면 될 것 같아서"</blockquote>
@@ -821,7 +823,7 @@
   </div>
   <p class="stage-bridge">그렇다면 지금까지 쓴 평균 갱신식은 로그우도 기울기 0 조건에서 실제로 어떻게 유도될까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">하이퍼파라미터 $K$를 정하면 EM이 $N\times K$ 밀도 평가와 가중합 갱신을 반복해 겹친 성분을 각 데이터 무리에 맞춰요.</p>
+    <p class="sum-lead">성분 수 $K$와 초기값을 먼저 정해요. 모수가 완전히 같은 두 성분은 같은 책임도를 받아 갱신 뒤에도 같아요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
       <dt>하이퍼파라미터(hyperparameter)</dt><dd>EM이 학습하지 않고 사람이 정하는 값(예: 성분 개수 $K$)</dd>
@@ -865,7 +867,7 @@
             <div class="deriv-why"><p>합의 미분 = 항별 미분의 합</p></div></li>
           <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\frac{\partial\mathcal{L}}{\partial\boldsymbol{\mu}_k}}=\sum_{n=1}^N\textcolor{#3182f6}{\frac{1}{p(\mathbf{x}_n\mid\boldsymbol{\theta})}}\frac{\partial p(\mathbf{x}_n\mid\boldsymbol{\theta})}{\partial\boldsymbol{\mu}_k}$$</div>
             <div class="deriv-why"><p>로그 연쇄법칙 $\partial\log f=\frac{1}{f}\,\partial f$</p>
-              <details><summary>[왜?] 스칼라 배율 $1/p$가 행벡터 모양을 바꾸지 않는 이유</summary><p>$p(\mathbf{x}_n\mid\boldsymbol{\theta})\gt 0$은 스칼라이므로 $1\times D$ 행벡터 $\partial p/\partial\boldsymbol{\mu}_k$에 곱해도 $1\times D$가 유지돼요.</p></details></div></li>
+              </div></li>
         </ol>
       </div>
     </div>
@@ -923,7 +925,7 @@
             <div class="deriv-why"><p>$D$차원 가우시안 밀도</p></div></li>
           <li class="deriv-gen"><div class="deriv-eq">$$\log\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)=\textcolor{#3182f6}{-\frac D2\log(2\pi)-\frac12\log|\Sigma_k|}-\frac12(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}(\mathbf{x}_n-\boldsymbol{\mu}_k)$$</div>
             <div class="deriv-why"><p>앞 두 항은 $\boldsymbol{\mu}_k$와 무관해 미분 시 $\mathbf{0}^\top$</p>
-              <details><summary>[표기] $2\pi$의 $\pi$와 혼합비 $\pi_k$</summary><p>$(2\pi)^{D/2}$의 $\pi$는 원주율 $3.14\ldots$인 상수이고, 아래첨자가 붙은 $\pi_k$는 성분 $k$의 혼합비(파라미터)예요. 그래서 $\log(2\pi)$ 항은 어떤 파라미터로 미분해도 $0$이에요.</p></details></div></li>
+              </div></li>
         </ol>
       </div>
     </div>
@@ -939,7 +941,7 @@
               <details><summary>[왜?] 이차형식 미분 2차원 확인</summary><p>성분 전개 확인은 <a href="#s2-quadform">이차형식 미분 공식 확인</a>에 있어요.</p></details></div></li>
           <li><div class="deriv-eq">$$\hphantom{\frac{\partial}{\partial\boldsymbol{\mu}_k}\Big(-\frac12\mathbf{a}^\top\mathbf{A}\mathbf{a}\Big)}=-\frac12\,\textcolor{#3182f6}{2\mathbf{a}^\top\mathbf{A}}\,\textcolor{#3182f6}{(-\mathbf{I})}$$</div>
             <div class="deriv-why"><p>$\mathbf{A}$ 대칭($\mathbf{A}+\mathbf{A}^\top=2\mathbf{A}$) 및 $\partial\mathbf{a}/\partial\boldsymbol{\mu}_k=-\mathbf{I}$</p>
-              <details><summary>[왜?] $\partial\mathbf{a}/\partial\boldsymbol{\mu}_k=-\mathbf{I}$인 이유</summary><p>$a_d=x_{nd}-\mu_{kd}$를 $\mu_{kd}$로 미분하면 $-1$, 다른 성분으로 미분하면 $0$이라 대각선이 $-1$인 $D\times D$ 야코비안이에요.</p></details></div></li>
+              </div></li>
           <li class="deriv-gen"><div class="deriv-eq">$$\frac{\partial\log\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)}{\partial\boldsymbol{\mu}_k}=(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}$$</div>
             <div class="deriv-why"><p>$(-\frac12)\cdot 2\cdot(-1)=+1$로 부호 상쇄 후 원래 기호 복원</p></div></li>
         </ol>
@@ -984,22 +986,12 @@
     <div class="topic-takeaway">
       <p><b>이차형식의 행벡터 미분은 $\frac{\partial(\mathbf{a}^\top\mathbf{A}\mathbf{a})}{\partial\mathbf{a}}=\mathbf{a}^\top(\mathbf{A}+\mathbf{A}^\top)$이며, $\mathbf{A}$가 대칭이면 $2\mathbf{a}^\top\mathbf{A}$예요.</b></p>
     </div>
-    <div>$$\frac{\partial(\mathbf{a}^\top\mathbf{A}\mathbf{a})}{\partial\mathbf{a}}=\mathbf{a}^\top(\mathbf{A}+\mathbf{A}^\top)\in\mathbb{R}^{1\times D},\qquad \mathbf{A}=\mathbf{A}^\top\ \Rightarrow\ 2\mathbf{a}^\top\mathbf{A}$$</div>
     <p>수업에서는 이 공식을 받아들였고, 평균 미분에서는 대칭행렬 $\mathbf{A}=\Sigma_k^{-1}$에 적용해요(<a href="#s2-log-gauss">가우시안 미분</a>).</p>
   </div>
   <div class="layer supp"><span class="badge supp">보충 · 수업에서 유도하진 않았어요</span>
-    <p>2차원 ${\mathbf{a}=\begin{bmatrix}a_1\\ a_2\end{bmatrix}}$, ${\mathbf{A}=\begin{bmatrix}p&amp;q\\ s&amp;t\end{bmatrix}}$로 성분 전개해 확인해요($q\neq s$ 허용).</p>
-    <div class="deriv-body">
-      <ol class="deriv">
-        <li><div class="deriv-eq">$$\mathbf{a}^\top\mathbf{A}\mathbf{a}=pa_1^2+\textcolor{#3182f6}{(q+s)a_1a_2}+ta_2^2$$</div>
-          <div class="deriv-why"><p>$\mathbf{A}\mathbf{a}$ 계산 후 내적 전개</p></div></li>
-        <li><div class="deriv-eq">$$\frac{\partial(\mathbf{a}^\top\mathbf{A}\mathbf{a})}{\partial\mathbf{a}}=\begin{bmatrix}2pa_1+(q+s)a_2&amp;(q+s)a_1+2ta_2\end{bmatrix}$$</div>
-          <div class="deriv-why"><p>$a_1, a_2$ 편미분을 $1\times 2$ 행벡터로 배치</p></div></li>
-        <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\frac{\partial(\mathbf{a}^\top\mathbf{A}\mathbf{a})}{\partial\mathbf{a}}}=\begin{bmatrix}a_1&amp;a_2\end{bmatrix}\textcolor{#3182f6}{\begin{bmatrix}2p&amp;q+s\\ q+s&amp;2t\end{bmatrix}}=\mathbf{a}^\top(\mathbf{A}+\mathbf{A}^\top)$$</div>
-          <div class="deriv-why"><p>행벡터 × 행렬로 묶으면 $\mathbf{A}+\mathbf{A}^\top$ ($q=s$이면 $2\mathbf{A}$)</p>
-            <details><summary>[표기] 열벡터 관례 책과의 차이</summary><p>열벡터 관례에서는 이 행벡터를 전치한 $(\mathbf{A}+\mathbf{A}^\top)\mathbf{a}$로 써요.</p></details></div></li>
-      </ol>
-    </div>
+    <p>대칭행렬 $\mathbf A=\begin{bmatrix}p&amp;q\\q&amp;t\end{bmatrix}$라면 이차식은 $pa_1^2+2qa_1a_2+ta_2^2$예요. 교차항은 위아래 두 칸에서 한 번씩 나와요.</p>
+    $$\left[2pa_1+2qa_2,\ 2qa_1+2ta_2\right]=2\mathbf a^\top\mathbf A$$
+    <p>왼쪽은 두 좌표로 편미분한 값을 나란히 놓은 행벡터예요. 열벡터로 쓰는 책에서는 이 결과를 전치해요.</p>
   </div>
   <p class="stage-bridge">이제 준비한 조각들을 혼합 로그우도 기울기에 합치면 책임도와 평균 갱신식이 어떻게 나타날까요?</p>
   <div class="sum" hidden>
@@ -1032,7 +1024,7 @@
             <div class="deriv-why"><p>$\partial\mathcal{N}=\mathcal{N}\,\partial\log\mathcal{N}$ (<a href="#s2-log-gauss-back">밀도 되돌리기</a>)</p></div></li>
           <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\frac{\partial\mathcal{L}}{\partial\boldsymbol{\mu}_k}}=\sum_{n=1}^N\textcolor{#3182f6}{r_{nk}}\,\frac{\partial\log\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)}{\partial\boldsymbol{\mu}_k}$$</div>
             <div class="deriv-why"><p>스칼라 $\pi_k\mathcal{N}/p$가 바로 책임도 $r_{nk}$ (공분산 유도에도 공통)</p>
-              <details><summary>[왜?] $\boldsymbol{\mu}_k$든 $\Sigma_k$든 이 줄까지 같은 이유</summary><p>지금까지 $\boldsymbol{\mu}_k$ 고유의 성질을 한 번도 쓰지 않았어요. 가우시안 안의 임의 파라미터 $\theta_k\in\{\boldsymbol{\mu}_k,\Sigma_k\}$에 그대로 성립해요.</p></details></div></li>
+              </div></li>
           <li class="deriv-gen"><div class="deriv-eq">$$\frac{\partial\mathcal{L}}{\partial\boldsymbol{\mu}_k}=\sum_{n=1}^N r_{nk}\textcolor{#3182f6}{(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}}$$</div>
             <div class="deriv-why"><p><a href="#s2-log-gauss-quad">이차식 미분 결과</a> 대입 ($1\times D$ 행벡터)</p></div></li>
         </ol>
@@ -1052,7 +1044,7 @@
             <div class="deriv-why"><p>$\Sigma_k^{-1}\Sigma_k=\mathbf{I}$, $\mathbf{0}^\top\Sigma_k=\mathbf{0}^\top$</p></div></li>
           <li class="deriv-gen"><div class="deriv-eq">$$\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})=\mathbf{0}$$</div>
             <div class="deriv-why"><p>양변 전치: 스칼라 $r_{nk}$ 유지, $D\times 1$ 열벡터 식</p>
-              <details><summary>[왜?] 전치 후 부호와 차원</summary><p>합의 전치는 전치의 합이고 $(\mathbf{v}^\top)^\top=\mathbf{v}$, $(\mathbf{0}^\top)^\top=\mathbf{0}$($D\times 1$)이에요.</p></details></div></li>
+              </div></li>
         </ol>
       </div>
     </div>
@@ -1137,31 +1129,14 @@
       <h4 class="note-stage-title" id="s3-matrix-deriv-def"><span class="note-stage-number">1 / 3</span> <span>칸마다 미분하는 정의</span></h4>
       <p class="note-stage-goal">행렬 미분의 결과 모양은 입력과 같은 $D\times D$이고, 비대칭일 때 전치가 붙는 이유를 $2\times 2$로 확인해요.</p>
       <div>$$\frac{\partial f}{\partial\Sigma_k}\in\mathbb{R}^{D\times D},\qquad \left[\frac{\partial f}{\partial\Sigma_k}\right]_{ij}=\frac{\partial f}{\partial[\Sigma_k]_{ij}}$$</div>
-      <p><span class="badge">재구성</span> 그림의 $2\times 2$ 행렬에서 오른쪽 위 칸 $b$만 $1$(대칭)에서 $0$(비대칭)으로 바꿔 $f(\Sigma)=\log|\Sigma|$의 편미분과 $\Sigma^{-1}$의 같은 칸을 비교해요.</p>
-      <div class="table-wrap"><table>
-        <thead><tr><th scope="col">오른쪽 위 칸 $b$</th><th scope="col">$\partial\log|\Sigma|/\partial b$</th><th scope="col">$[\Sigma^{-1}]_{12}$</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">$1$ (대칭)</th><td>$-1$</td><td>$-1$</td></tr>
-          <tr><th scope="row">$0$ (비대칭)</th><td>$-1/2$</td><td>$0$ (전치 칸 $[\Sigma^{-1}]_{21}$이 $-1/2$)</td></tr>
-        </tbody>
-      </table></div>
-      <div class="deriv-body">
-        <ol class="deriv">
-          <li><div class="deriv-eq">$$f=\log|\Sigma|=\log(ad-bc)$$</div>
-            <div class="deriv-why"><p>$\Sigma=\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}$ 행렬식 전개</p></div></li>
-          <li><div class="deriv-eq">$$\frac{\partial f}{\partial\Sigma}=\frac{1}{ad-bc}\begin{bmatrix}\textcolor{#3182f6}{d}&amp;\textcolor{#3182f6}{-c}\\\textcolor{#3182f6}{-b}&amp;\textcolor{#3182f6}{a}\end{bmatrix}$$</div>
-            <div class="deriv-why"><p>네 칸 각각 로그 미분 후 원래 자리에 배치</p>
-              <details><summary>[왜?] $a,b,c,d$ 칸별 편미분 계산</summary><p>$\partial f/\partial a=d/(ad-bc)$, $\partial f/\partial b=-c/(ad-bc)$, $\partial f/\partial c=-b/(ad-bc)$, $\partial f/\partial d=a/(ad-bc)$예요.</p></details></div></li>
-          <li class="deriv-gen"><div class="deriv-eq">$$\frac{\partial\log|\Sigma|}{\partial\Sigma}=\left(\Sigma^{-1}\right)^\top$$</div>
-            <div class="deriv-why"><p>$\Sigma^{-1}=\frac{1}{ad-bc}\begin{bmatrix}d&amp;-b\\-c&amp;a\end{bmatrix}$의 전치 (대칭이면 $\Sigma^{-1}$)</p></div></li>
-        </ol>
-      </div>
+      <p>$X=\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}$에서 $ad-bc>0$이면 $\log|X|=\log(ad-bc)$예요. 오른쪽 위 칸 $b$로 미분하면 $-c/(ad-bc)$로, 역행렬의 왼쪽 아래 칸과 같아요.</p>
+      $$\frac{\partial\log|X|}{\partial X}=\frac1{ad-bc}\begin{bmatrix}d&amp;-c\\-b&amp;a\end{bmatrix}=(X^{-1})^\top$$
+      <p>공분산처럼 $b=c$인 경우에는 두 칸이 같아 전치해도 값이 같아요.</p>
     </div>
     <div class="note-stage">
       <h4 class="note-stage-title" id="s3-matrix-deriv-identities"><span class="note-stage-number">2 / 3</span> <span>받아들인 항등식 두 개</span></h4>
       <p class="note-stage-goal">일반 정방행렬 $X$의 항등식에 대칭·양의 정부호 조건($(\Sigma_k^{-1})^\top=\Sigma_k^{-1}$, $|\Sigma_k|\gt 0$)을 적용해 슬라이드 공식을 얻어요.</p>
       <div>$$\frac{\partial\log|\Sigma_k|}{\partial\Sigma_k}=\Sigma_k^{-1},\qquad \frac{\partial}{\partial\Sigma_k}\left[(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}(\mathbf{x}_n-\boldsymbol{\mu}_k)\right]=-\Sigma_k^{-1}(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}$$</div>
-      <details class="check-num"><summary>[조건] 가역이고 $|X|\gt 0$인 일반 행렬 $X$의 원래 전치 공식</summary><p>$\frac{\partial\log|X|}{\partial X}=(X^{-1})^\top$, $\frac{\partial\,\mathbf{a}^\top X^{-1}\mathbf{b}}{\partial X}=-(X^{-1})^\top\mathbf{a}\mathbf{b}^\top(X^{-1})^\top$. 공분산은 대칭·양의 정부호라 전치가 모두 사라져요.</p></details>
     </div>
     <div class="note-stage">
       <h4 class="note-stage-title" id="s3-matrix-deriv-logn"><span class="note-stage-number">3 / 3</span> <span>로그 가우시안에 넣기</span></h4>
@@ -1207,7 +1182,7 @@
     <span class="layer-title">정확히 말하면</span>
     <div class="topic-takeaway">
       <p><b>공통 기울기 식에 $\partial\log\mathcal{N}/\partial\Sigma_k$를 넣고 영행렬로 둔 뒤, 양변 오른쪽과 왼쪽에 $\Sigma_k$를 한 번씩 곱하면 가중 표본 공분산이 나와요.</b></p>
-      <p><b>임시 기호.</b> ${S_n=(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\in\mathbb{R}^{D\times D}}$은 점 $n$ 하나의 편차 외적으로, 1102의 데이터 공분산 $\mathbf{S}$와 다른 기호예요.</p>
+      <p><b>임시 기호.</b> ${S_n=(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top}$은 점 $n$ 하나의 $D\times D$ 편차 외적으로, 1102의 데이터 공분산 $\mathbf{S}$와 다른 기호예요.</p>
     </div>
     <nav class="note-stage-nav" aria-label="공분산 갱신식 유도 단계">
       <a href="#s3-sigma-gradient" aria-current="step">1. 로그우도의 기울기</a>
@@ -1250,7 +1225,7 @@
             <div class="deriv-why"><p>양변 오른쪽에 $\Sigma_k$ 곱함</p></div></li>
           <li><div class="deriv-eq">$$-N_k\textcolor{#3182f6}{\mathbf{I}}+\Sigma_k^{-1}\left(\sum_{n=1}^N r_{nk}S_n\right)=\mathbf{0}$$</div>
             <div class="deriv-why"><p>$\Sigma_k^{-1}\Sigma_k=\mathbf{I}$ ($D\times D$ 단위행렬)</p>
-              <details><summary>[왜?] 왼쪽부터 곱해도 결과가 같은 이유</summary><p>왼쪽에 먼저 곱하면 $-N_k\mathbf{I}+(\sum_n r_{nk}S_n)\Sigma_k^{-1}=\mathbf{0}$이 되고, 이어 오른쪽에 곱하면 같은 식이 나와요.</p></details></div></li>
+              </div></li>
           <li><div class="deriv-eq">$$\textcolor{#3182f6}{\Sigma_k}\left(-N_k\mathbf{I}\right)+\textcolor{#3182f6}{\Sigma_k}\Sigma_k^{-1}\left(\sum_{n=1}^N r_{nk}S_n\right)=\textcolor{#3182f6}{\Sigma_k}\,\mathbf{0}$$</div>
             <div class="deriv-why"><p>양변 왼쪽에 $\Sigma_k$ 곱함</p></div></li>
           <li><div class="deriv-eq">$$N_k\Sigma_k^{\text{new}}=\sum_{n=1}^N r_{nk}S_n$$</div>
@@ -1260,13 +1235,12 @@
         </ol>
         <p class="check-trap"><b>주의.</b> $S_n$ 속 평균은 방금 갱신한 새 평균 $\boldsymbol{\mu}_k^{\text{new}}$예요. 평균 해에는 $\Sigma_k$가 없으므로 평균을 먼저 구한 뒤 공분산에 대입해요. 옛 평균을 그대로 쓰면 <a href="#s1-em-steps">다섯 점 예시</a>의 성분 1 분산이 $5.177$ 대신 $5.385$로 커지는데, 옛 평균은 평균의 정지 조건 $\sum_n r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k)=\mathbf{0}$을 만족하지 않아 M-step 해가 아니에요.</p>
         <details><summary>[왜?] 다른 중심 $c$로 재면 가중 분산이 커지는 이유(1차원)</summary>
-          <p>편차를 $x_n-c=(x_n-\mu_k^{\text{new}})+(\mu_k^{\text{new}}-c)$로 쪼개 제곱하면 세 항이 나와요.</p>
-          $$\sum_{n=1}^N r_{nk}(x_n-c)^2=\sum_{n=1}^N r_{nk}(x_n-\mu_k^{\text{new}})^2+2(\mu_k^{\text{new}}-c)\sum_{n=1}^N r_{nk}(x_n-\mu_k^{\text{new}})+N_k(\mu_k^{\text{new}}-c)^2$$
-          <p>가운데 교차항은 평균 조건 $\sum_n r_{nk}(x_n-\mu_k^{\text{new}})=0$(<a href="#s2-mu-proof-transpose">전치 후 열벡터 식</a>)이라 사라져요. 양변을 $N_k$로 나누면</p>
+          <p>$x_n-c=(x_n-\mu_k^{\text{new}})+(\mu_k^{\text{new}}-c)$로 쪼갠 뒤 제곱해서 책임도만큼 더해요.</p>
+          <p><a href="#s2-mu-proof-transpose">평균 조건</a> $\sum_n r_{nk}(x_n-\mu_k^{\text{new}})=0$ 때문에 교차항은 사라져요. $N_k$로 나누면</p>
           $$\frac{1}{N_k}\sum_{n=1}^N r_{nk}(x_n-c)^2=(\sigma_k^{\text{new}})^2+(\mu_k^{\text{new}}-c)^2\ \ge\ (\sigma_k^{\text{new}})^2$$
           <p>등호는 $c=\mu_k^{\text{new}}$일 때만 성립해요. 다섯 점 예시에서 $c=2.5$이면 $5.1771+(2.9556-2.5)^2\approx 5.385$예요.</p>
         </details>
-        <details class="check-num"><summary>[검산] 1차원($D=1$) 가중 분산 일치 확인</summary><p>$D=1$이면 $S_n=(x_n-\mu_k)^2$이므로 $(\sigma_k^{\text{new}})^2=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(x_n-\mu_k)^2$로 <a href="#s1-meaning-cov">1차원 가중 분산</a>과 같아요.</p></details>
+        <p>첫 항이 바로 <a href="#s1-meaning-cov">1차원 가중 분산</a>이에요.</p>
       </div>
     </div>
     <p class="restore-tip"><b>복원 순서.</b> 기울기 $\frac12\sum_n r_{nk}(-\Sigma_k^{-1}+\Sigma_k^{-1}S_n\Sigma_k^{-1})=\mathbf{0}$에서 2 곱함 - 오른쪽·왼쪽 $\Sigma_k$ 곱 - $N_k$로 나눔.</p>
@@ -1332,6 +1306,17 @@ $$\frac{\partial\mathcal{L}}{\partial\theta_k}=\sum_{n=1}^N r_{nk}\frac{\partial
 </article>
 <article class="topic" id="s4-links">
 <h3>관련 자료</h3>
+  <div class="practice-v2">
+    <p><b>복습문제 v2</b> · <a href="복습문제v2_1116_EM_Updates-문제.pdf" target="_blank" rel="noopener">문제지 PDF</a> · <a href="문제해설v2_1116_EM_Updates.html" target="_blank" rel="noopener">문제해설 HTML</a></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">문항</th><th scope="col">본문 다시 보기</th><th scope="col">풀이 확인</th></tr></thead><tbody>
+      <tr><th scope="row"><a href="복습문제v2_1116_EM_Updates-문제.pdf#page=1" target="_blank" rel="noopener">1번</a></th><td><a href="#s1-em-steps">고정하는 값</a></td><td><a href="문제해설v2_1116_EM_Updates.html#p1" target="_blank" rel="noopener">1번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1116_EM_Updates-문제.pdf#page=2" target="_blank" rel="noopener">2번</a></th><td><a href="#s1-update-meaning">가중평균</a></td><td><a href="문제해설v2_1116_EM_Updates.html#p2" target="_blank" rel="noopener">2번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1116_EM_Updates-문제.pdf#page=3" target="_blank" rel="noopener">3번</a></th><td><a href="#s1-update-meaning">분산의 중심</a></td><td><a href="문제해설v2_1116_EM_Updates.html#p3" target="_blank" rel="noopener">3번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1116_EM_Updates-문제.pdf#page=4" target="_blank" rel="noopener">4번</a></th><td><a href="#s1-update-meaning">공분산의 부호</a></td><td><a href="문제해설v2_1116_EM_Updates.html#p4" target="_blank" rel="noopener">4번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1116_EM_Updates-문제.pdf#page=5" target="_blank" rel="noopener">5번</a></th><td><a href="#s1-em-example">대칭 초기화</a></td><td><a href="문제해설v2_1116_EM_Updates.html#p5" target="_blank" rel="noopener">5번 해설</a></td></tr>
+    </tbody></table></div>
+  </div><!-- /practice-v2 -->
+
 <ul>
 <li><a href="복습문제_1116_EM_Algorithm-문제.pdf">11월 16일 복습문제</a></li>
 <li><a href="../1111/정리노트_1111_Gaussian_Mixture_Models.html">11월 11일 정리노트: GMM과 책임도</a></li>

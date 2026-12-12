@@ -6,10 +6,10 @@
   <title>머신러닝기초 정리노트 1123</title>
   <meta name="description" content="2026년 11월 23일 · 조교 실습 1 · 최대우도, MAP, 베이지안 선형회귀">
   <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  <link rel="stylesheet" href="../../assets/vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+  <script defer src="../../assets/vendor/katex/contrib/auto-render.min.js"
     onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
   <style>
     /* ---------- 토큰 ---------- */
@@ -523,7 +523,7 @@
           </li>
         </ol>
       </div>
-      <p><b>열이 종속이면.</b> $\Phi\mathbf d=\mathbf 0$인 $\mathbf d\neq\mathbf 0$이 있어 $\hat{\boldsymbol{\theta}}+t\mathbf d$가 모두 같은 RSS를 가지므로, RSS가 같은 해가 무수히 많아요(해 없음은 아님).</p>
+      <p>열이 종속이면 $\Phi\mathbf d=\mathbf 0$인 $\mathbf d\ne\mathbf 0$이 있어, 계수가 달라도 예측값과 최소 RSS가 같아요.</p>
       <details class="check-num">
         <summary>[검산] ML 직선 계수와 NumPy 구현 순서</summary>
         <p>서로 다른 $x_n$이 있어 두 열이 독립이에요. 해는 $(\hat b,\hat a)\approx(-0.5324,-0.1281)$, RSS $\approx 1.62$예요. <code>np.column_stack((np.ones(N), x))</code>는 $[b,a]$ 순서이고, <code>np.polyfit(x, y, 1)</code>과 <code>np.polyval</code>은 높은 차수부터 $[a,b]$ 순서예요.</p>
@@ -553,8 +553,8 @@
   <div class="tags"><span class="tag date">1123 조교 실습</span><span class="tag slide">실습자료 11쪽</span></div>
   <div class="layer formal"><span class="layer-title">정확히 말하면</span>
     <div class="topic-takeaway">
-      <p><b>다항식 차수 $M$을 올리면 학습 RSS는 줄어들지만, 잡음까지 따라가면서 관측 구간 끝에서 크게 흔들리는 과적합(overfitting)이 생겨요.</b></p>
-      <p><b>핵심 구분.</b> 학습점 $y_n$에 맞추는 오차와 잡음 없는 생성 함수 $g(x)$에 가까운지는 다른 기준이에요.</p>
+      <p><b>차수를 올리면 학습점에 더 잘 맞출 수 있어요. 새 점에서도 그럴까요?</b></p>
+      <p><b>작게 계산해 보기.</b> 학습점 $(0,0),(2,2)$에 $f(x)=x$와 $h(x)=x+x(x-2)$를 대입해 보세요. 두 점에서 추가항이 모두 $0$이라 두 곡선 모두 학습 RSS가 $0$이에요. 따로 남긴 검증점 $(1,1)$에서는 $f(1)=1$, $h(1)=0$이라 제곱오차가 각각 $0,1$이에요. 학습 오차로는 동점이지만 이 검증점에서는 직선이 더 정확해요.</p>
     </div>
     <details class="example-ctx">
       <summary>[예시 설정] 10개 관측점과 생성 함수 $g(x)$</summary>
@@ -691,7 +691,7 @@
         <tr><th scope="row">9</th><td>거의 0</td><td>21.61</td></tr>
       </tbody>
     </table></div>
-    <p><b>관찰과 수식 연결.</b> 차수 $M$ 다항식은 설계행렬 각 행을 $(1,x_n,\ldots,x_n^M)$으로 늘려 $M+1$개 계수를 최소제곱으로 구해요. 9차 곡선의 끝점 예측은 학습한 계수 $\hat\theta_0,\ldots,\hat\theta_9$에 $x=-5$를 대입한 결과예요.</p>
+    <p>실습에서는 설계행렬의 각 행을 $(1,x_n,\ldots,x_n^M)$으로 늘려 계수 $M+1$개를 구해요. 9차식에 $x=-5$를 대입해 볼게요.</p>
     $$\hat f_9(-5)=\sum_{k=0}^{9}\hat\theta_k(-5)^k\approx 21.61$$
     <p><b>과적합(overfitting)의 원인.</b> 새 계수를 $0$으로 두면 낮은 차수를 포함하므로 최소 학습 RSS는 차수가 커질수록 늘지 않아요. 서로 다른 10개 점에 9차(계수 10개)를 쓰면 잡음까지 통과해 구간 끝에서 $g(-5)\approx 1.13$과 크게 벌어져요.</p>
   </div>
@@ -699,7 +699,7 @@
   <p class="stage-bridge">9차 모델의 표현력은 그대로 두면서, 계수를 고르는 기준만 바꿔 구간 끝의 흔들림을 줄일 수 있을까요?</p>
 
   <div class="sum" hidden>
-    <p class="sum-lead">다항식 차수를 높이면 학습 오차는 0에 가까워지지만 잡음까지 맞춰 새 입력에서 크게 빗나가는 과적합이 생겨요.</p>
+    <p class="sum-lead">차수를 높이면 최소 학습 RSS는 늘지 않아요. 학습점에서는 동점이어도 검증점에서 두 곡선의 오차가 달라질 수 있어요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
       <dt>다항식 차수(degree)</dt><dd>가장 높은 거듭제곱의 지수예요. $M$차에서는 절편을 포함해 계수 $M+1$개를 맞춰요.</dd>
@@ -773,9 +773,7 @@
             <details><summary>[조건] $\Phi^\top\Phi+\lambda I$가 항상 가역인 이유</summary><p>0이 아닌 임의의 열벡터 $\mathbf u$에 대해 $\mathbf u^\top(\Phi^\top\Phi+\lambda I)\mathbf u=\|\Phi\mathbf u\|^2+\lambda\|\mathbf u\|^2\gt 0$이므로 양의 정부호예요.</p></details></div></li>
         </ol>
       </div>
-      <p><b>최솟값과 유일성.</b> 후보를 $\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d$로 옮기면 비용 항이 $\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d\|^2=\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}\|^2+2\lambda\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}^\top\mathbf d+\lambda\|\mathbf d\|^2$로 펼쳐져요. 잔차 쪽 교차항과 합친 $-2\bigl((\mathbf y-\Phi\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})^\top\Phi-\lambda\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}^\top\bigr)\mathbf d$는 위 둘째 줄(행 미분 $=0$)로 지워지고, $\lambda\|\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}\|^2$은 $J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})$에 들어가요.</p>
-      $$J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}}+\mathbf d)=J_\lambda(\widehat{\boldsymbol{\theta}}_{\mathrm{MAP}})+\|\Phi\mathbf d\|^2+\lambda\|\mathbf d\|^2$$
-      <p>$\lambda\gt0$이면 $\mathbf d\neq\mathbf 0$일 때 늘어나는 양이 항상 양수라, $\Phi$의 열이 종속이어도 MAP 최소점은 하나예요.</p>
+      <p><b>기울기 한 개만 구해 볼까요?</b> $y=\theta x+\varepsilon$에서 관측 하나가 $(1,6)$이고 잡음 분산이 $1$이면 $J=(6-\theta)^2+\lambda\theta^2$예요. $$J^\prime=2(\theta-6)+2\lambda\theta=0\quad\Rightarrow\quad\hat\theta=\frac{6}{1+\lambda}.$$ 이차항 계수가 양수라 최소점이에요. 사전분산 $\gamma^2$을 $1$에서 $1/2$로 줄이면 $\lambda=1/\gamma^2$는 $1$에서 $2$로 커져요. 기울기는 $3$에서 $2$로, $x_*=3$의 예측값은 $9$에서 $6$으로 내려가요. 사전분포가 $0$ 근처에 더 모여 큰 기울기에 붙는 비용이 커졌기 때문이에요.</p>
       <p class="check-trap"><b>주의.</b> 이 실습의 $\lambda I$는 상수항 $\theta_0$에도 비용을 붙여요($k=0$부터 합산). 또 $z=x/5$ 스케일링은 거듭제곱 크기를 줄여 수치 계산을 안정화하지만, $x$ 기저와 $z$ 기저에서 같은 $\lambda$를 쓰면 같은 곡선에 매기는 비용이 달라져요.</p>
     </div>
   </div>
@@ -1061,7 +1059,7 @@ y_fit = Phi_plot @ theta</code></pre>
       <p><b>새 입력 $x_*$에서 함수값 $f_*$와 새 관측값 $y_*$는 예측평균 $\mu_*=\boldsymbol{\phi}_*^\top\mathbf m_N$이 같지만, $y_*$의 분산에는 계수 불확실성 $v_f=\boldsymbol{\phi}_*^\top S_N\boldsymbol{\phi}_*$에 관측 잡음 분산 $\sigma^2$가 더해져요.</b></p>
     </div>
     <p><b>관찰.</b> 관측 10개를 고정하고 $x_*=0$에서 비교하면 $f_*$와 $y_*$의 평균은 둘 다 약 $0.078$이지만, 분산은 $f_*$가 약 $0.027$, $y_*$가 새 잡음 분산 $0.04$를 더한 약 $0.067$이에요.</p>
-    <p><b>선형결합의 평균과 분산.</b> 고정 특성 벡터 $\boldsymbol{\phi}_*=\boldsymbol{\phi}(x_*)$($5\times 1$)로 만든 $f_*=\boldsymbol{\phi}_*^\top\boldsymbol{\theta}$도 가우시안이에요. 스칼라 분산 $\operatorname{Var}(aX)=a^2\operatorname{Var}(X)$를 계수 여러 개로 넓히면 가중치 곱 $\phi_{*,i}\phi_{*,j}$가 공분산 $(S_N)_{ij}$마다 붙어요. 계수 2개로 네 항을 먼저 펼친 뒤 5개로 일반화해요.</p>
+    <p><b>함수값의 분산.</b> 고정된 $\boldsymbol{\phi}_*$로 만든 선형결합 $f_*=\boldsymbol{\phi}_*^\top\boldsymbol{\theta}$도 가우시안이에요. 두 계수로 먼저 펼쳐 볼게요.</p>
     <div>$$\mu_*=\boldsymbol{\phi}_*^\top\mathbf m_N$$</div>
     <div class="deriv-body">
       <ol class="deriv">
@@ -1211,14 +1209,16 @@ y_fit = Phi_plot @ theta</code></pre>
         <tr><td>12개 · $x=5$ 관측 추가</td><td>1.06</td><td>0.98</td></tr>
       </tbody>
     </table></div>
-    <p><b>구간 폭과 순차 갱신(sequential update).</b> 95% 예측구간 전체 폭은 $3.92\sqrt{v_f+\sigma^2}$예요. 새 관측 $(x_{\mathrm{new}},y_{\mathrm{new}})$를 추가하면 $\Phi^\top\Phi$에 $\boldsymbol{\phi}(x_{\mathrm{new}})\boldsymbol{\phi}(x_{\mathrm{new}})^\top$가 더해져 그 입력 방향의 $v_f$가 줄고, $y_{\mathrm{new}}$는 $\Phi^\top\mathbf y$에 들어가 평균을 갱신해요. 조건부 독립이므로 직전 사후분포가 새 사전분포 역할을 해요.</p>
+    <p><b>순차 갱신.</b> 직전 사후분포를 다음 관측의 사전분포로 써요. 새 입력은 $\Phi^\top\Phi$를 바꿔 분산을 줄여요. 관측한 값은 $\Phi^\top\mathbf y$를 통해 평균에 반영돼요.</p>
     <div>$$p(\boldsymbol{\theta}\mid\mathcal D_{N+1})\propto p(y_{\mathrm{new}}\mid x_{\mathrm{new}},\boldsymbol{\theta})\,p(\boldsymbol{\theta}\mid\mathcal D_N)$$</div>
     <details class="check-num">
       <summary>[검산] $x_*=-5$ 관측 추가 전후 95% 구간 폭</summary>
       <p>$x_*=-5$에서 점 하나를 추가하자 $v_f$가 $0.2073\to 0.0335$로 줄어요.</p>
       <div>$$3.92\sqrt{0.2073+0.04}\approx 1.95,\qquad 3.92\sqrt{0.0335+0.04}\approx 1.06$$</div>
     </details>
-    <p class="check-trap"><b>주의.</b> 관측을 추가해 $v_f$를 줄여도, 새 관측값의 분산에는 독립 잡음 분산 $\sigma^2=0.04$가 항상 남아요.</p>
+    <p><b>한 번 더 관측하면?</b> $y=\theta+\varepsilon$에서 현재 $\theta\sim\mathcal N(1,2)$이고 매번 독립인 잡음은 $\mathcal N(0,1)$이에요. $y=4$를 관측했어요. 분산의 역수인 정밀도를 더한 뒤 그 비율로 평균을 섞어요.</p>
+    <div>$$v'=(1/2+1)^{-1}=2/3,\qquad m'=v'(1/2+4)=3.$$</div>
+    <p>새 사후분포는 $\mathcal N(3,2/3)$이에요. <b>다음 관측</b>의 예측분포는 갱신 전 $\mathcal N(1,3)$에서 갱신 후 $\mathcal N(3,5/3)$으로 바뀌어요. 두 경우 모두 다음 잡음의 분산 $1$을 한 번 더했어요.</p>
   </div>
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EA%B4%80%EC%B8%A1_%EC%B6%94%EA%B0%80%EC%99%80_%EC%98%88%EC%B8%A1%EA%B5%AC%EA%B0%84.html">관측 수를 30개까지 늘리거나 직접 추가 모드에서 한 점씩 더하며 예측구간의 변화를 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EA%B4%80%EC%B8%A1_%EC%B6%94%EA%B0%80%EC%99%80_%EC%98%88%EC%B8%A1%EA%B5%AC%EA%B0%84.html" target="_self">관측 추가와 예측구간 실험</a>에서 비교해 보세요.</p>
   <p class="stage-bridge">지금까지 실습으로 확인한 ML·MAP·베이지안 회귀의 핵심 식을 중간고사 풀이 순서대로 한 번에 복원해 볼까요?</p>
@@ -1246,7 +1246,7 @@ y_fit = Phi_plot @ theta</code></pre>
       <tr><th scope="row">10번 · 출력의 분포</th><td>$\mu_*=\boldsymbol{\phi}_*^\top\mathbf m_N$, $v_f=\boldsymbol{\phi}_*^\top S_N\boldsymbol{\phi}_*$ 계산 → 새 관측값 분산에는 $\sigma^2$ 추가.</td></tr>
     </tbody>
   </table></div>
-  <p class="restore-tip"><b>실습 관찰 요약.</b> 차수를 과하게 올린 9차 ML은 구간 끝에서 크게 휘었고, $\lambda$ 정규화로 이를 억제했으며, 4차 베이지안 회귀에서는 양 끝 관측을 추가하자 해당 위치의 예측구간 폭이 줄었어요.</p>
+  <p><b>마지막 검산.</b> 후보끼리는 같은 검증점에서 비교했나요? 사전분산을 줄이면 정규화가 강해지나요? 다음 관측에는 새 잡음 분산을 더했나요?</p>
 </article>
 <article class="topic" id="s3-next">
   <h3>다음 실습 예고</h3>
@@ -1254,6 +1254,15 @@ y_fit = Phi_plot @ theta</code></pre>
 </article>
 <article class="topic" id="s3-links">
   <h3>실습 자료와 다시 볼 정리노트</h3>
+  <div class="practice-v2">
+    <p><b>복습문제 v2</b> · <a href="복습문제v2_1123_Regression_Practice-문제.pdf" target="_blank" rel="noopener">문제지 PDF</a> · <a href="문제해설v2_1123_Regression_Practice.html" target="_blank" rel="noopener">문제해설 HTML</a></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">문항</th><th scope="col">본문 다시 보기</th><th scope="col">풀이 확인</th></tr></thead><tbody>
+      <tr><th scope="row"><a href="복습문제v2_1123_Regression_Practice-문제.pdf#page=1" target="_blank" rel="noopener">1번</a></th><td><a href="#s0-degree">학습 오차와 검증 오차</a></td><td><a href="문제해설v2_1123_Regression_Practice.html#p1" target="_blank" rel="noopener">1번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1123_Regression_Practice-문제.pdf#page=2" target="_blank" rel="noopener">2번</a></th><td><a href="#s1-ridge">사전분산과 기울기</a></td><td><a href="문제해설v2_1123_Regression_Practice.html#p2" target="_blank" rel="noopener">2번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1123_Regression_Practice-문제.pdf#page=3" target="_blank" rel="noopener">3번</a></th><td><a href="#s2-update">다음 관측의 불확실성</a></td><td><a href="문제해설v2_1123_Regression_Practice.html#p3" target="_blank" rel="noopener">3번 해설</a></td></tr>
+    </tbody></table></div>
+  </div><!-- /practice-v2 -->
+
   <ul>
     <li><a href="%ED%99%95%EC%9D%B8%EB%AC%B8%EC%A0%9C_1123_Linear_Regression_Practice.html">확인문제 · 1123 선형회귀 실습 즉시 채점</a></li>
     <li><a href="../0928/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0928_Linear_Regression.html#s1-theta-ml">기존 정리노트 · 최대우도 정규방정식 (0928)</a></li>

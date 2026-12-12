@@ -6,10 +6,10 @@
   <title>머신러닝기초 정리노트 1104</title>
   <meta name="description" content="정방철 교수님 머신러닝기초 · 1104 수업 (Lecture05–06, MML 10장)">
   <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  <link rel="stylesheet" href="../../assets/vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+  <script defer src="../../assets/vendor/katex/contrib/auto-render.min.js"
     onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
   <style>
     /* ---------- 토큰 ---------- */
@@ -491,21 +491,13 @@
 <h4 class="note-stage-title" id="s0-weights-variance"><span class="note-stage-number">1 / 3</span> <span>퍼짐을 숫자 하나로 쓰기</span></h4>
 <p class="note-stage-goal">방향을 바꿀 때마다 표본 $N$개를 다시 읽지 않도록 데이터 계산과 방향 계산을 분리해요.</p>
 <div class="deriv-body">
-<p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
-<ol class="deriv">
-<li><div class="deriv-eq">$$z_n=\mathbf b^\top\mathbf x_n$$</div>
-<div class="deriv-why"><p>$n$번째 점을 자 $\mathbf b$로 읽은 눈금</p></div></li>
-<li><div class="deriv-eq">$$V(\mathbf b)=\frac1N\sum_{n=1}^N(\mathbf b^\top\mathbf x_n)^2$$</div>
-<div class="deriv-why"><p>평균이 0이라 분산은 제곱의 평균</p>
-<details><summary>[왜?] 평균을 뺀 식이 간단한 이유</summary><p>표본 평균이 $\mathbf 0$이라 눈금 평균도 $0$이에요. 이 식 그대로는 $\mathbf b$를 바꿀 때마다 $N$개를 다시 계산해야 해서 아래처럼 분리해요.</p></details></div></li>
-<li><div class="deriv-eq">$$(\mathbf b^\top\mathbf x_n)^2=(\mathbf b^\top\mathbf x_n)\textcolor{#3182f6}{(\mathbf x_n^\top\mathbf b)}=\mathbf b^\top\textcolor{#3182f6}{(\mathbf x_n\mathbf x_n^\top)}\mathbf b$$</div>
-<div class="deriv-why"><p>실수 하나는 전치해도 같아요</p>
-<details><summary>[왜?] 가운데 두 벡터를 묶는 이유</summary><p>한쪽 $\mathbf b^\top\mathbf x_n$을 전치해 $\mathbf x_n^\top\mathbf b$로 바꾼 뒤 결합법칙으로 가운데 외적 $\mathbf x_n\mathbf x_n^\top$을 묶어요.</p></details></div></li>
-<li class="deriv-gen"><div class="deriv-eq">$$V(\mathbf b)=\mathbf b^\top\textcolor{#3182f6}{\left[\frac1N\sum_{n=1}^N\mathbf x_n\mathbf x_n^\top\right]}\mathbf b=\mathbf b^\top\mathbf S\,\mathbf b$$</div>
-<div class="deriv-why"><p>$\mathbf b$는 표본과 무관해 합 밖으로</p>
-<details><summary>[조건] 공분산 행렬 $\mathbf S$가 대칭인 이유</summary><p>$(i,j)$ 원소가 $x_{in}x_{jn}$의 평균이라 $i,j$를 바꿔도 같아요. 이 대칭성을 2단계에서 써요.</p></details></div></li>
-</ol>
-<p class="note-stage-result"><b>데이터는 $\mathbf S$에 한 번만 모으고, 방향을 바꿀 때는 $\mathbf b$만 갈아 끼워요.</b></p>
+<p>중심화한 점을 단위축 $\mathbf b$에 내리면 좌표 $z_n=\mathbf b^\top\mathbf x_n$의 평균도 0이에요. 좌표를 제곱할 때 뒤의 숫자를 전치하면 가운데에 외적이 생겨요.</p>
+$$\begin{aligned}
+V(\mathbf b)&amp;=\frac1N\sum_n z_n^2\\
+&amp;=\mathbf b^\top\left(\frac1N\sum_n\mathbf x_n\mathbf x_n^\top\right)\mathbf b\\
+&amp;=\mathbf b^\top\mathbf S\mathbf b.
+\end{aligned}$$
+<p class="note-stage-result">표본은 한 번만 읽어 $\mathbf S$에 모으고, 그다음부터는 $\mathbf b$만 바꿔요.</p>
 <p class="check-trap"><b>주의.</b> 방향 길이를 $\alpha$배 하면 $V(\alpha\mathbf b)=\alpha^2 V(\mathbf b)$로 커지므로 방향 비교 시 반드시 $\|\mathbf b\|=1$로 맞춰요.</p>
 <details class="check-num"><summary>[검산] 네 점의 공분산 행렬 $\mathbf S$와 두 방향의 분산</summary>
 $$\mathbf S=\frac14\left(2\begin{bmatrix}3&3\\3&3\end{bmatrix}+2\begin{bmatrix}1&-1\\-1&1\end{bmatrix}\right)=\begin{bmatrix}2&1\\1&2\end{bmatrix}$$
@@ -517,63 +509,22 @@ $$\mathbf S=\frac14\left(2\begin{bmatrix}3&3\\3&3\end{bmatrix}+2\begin{bmatrix}1
 <h4 class="note-stage-title" id="s0-weights-coordinates"><span class="note-stage-number">2 / 3</span> <span>방향을 고유벡터로 다시 쓰기</span></h4>
 <p class="note-stage-goal">$\mathbf b^\top\mathbf S\mathbf b$의 행렬 곱이 숫자 곱으로 바뀌는 고유벡터 축을 골라 $\mathbf b$를 표현해요. 여기서 $\mathbf S$는 데이터로 이미 정해진 <b>고정 행렬</b>, $\mathbf b$는 아직 답을 모르는 <b>후보 방향(미지수)</b>, $\mathbf p_i$는 $\mathbf b$를 계산하기 쉽게 적으려고 빌려 온 <b>기준축(도구)</b>이에요.</p>
 <div class="deriv-body">
-<ol class="deriv">
-<li><div class="deriv-eq">$$\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$$</div>
-<div class="deriv-why"><p>고유벡터 방향에서는 $\mathbf S$ 곱이 숫자 $\lambda_i$ 곱</p></div></li>
-<li><div class="deriv-eq">$$\mathbf S\begin{bmatrix}1\\1\end{bmatrix}=3\begin{bmatrix}1\\1\end{bmatrix},\qquad \mathbf S\begin{bmatrix}1\\-1\end{bmatrix}=1\begin{bmatrix}1\\-1\end{bmatrix}$$</div>
-<div class="deriv-why"><p>예에서 $\lambda_1=3$, $\lambda_2=1$</p>
-<details><summary>[검산] 단위 고유벡터와 가로축 비교</summary><p>단위벡터는 $\mathbf p_1=(1,1)^\top/\sqrt2$, $\mathbf p_2=(1,-1)^\top/\sqrt2$예요. 반면 가로축은 $\mathbf S(1,0)^\top=(2,1)^\top$이라 숫자배가 되지 않아요.</p></details></div></li>
-<li><div class="deriv-eq">$$\mathbf p_i^\top\mathbf p_i=1,\qquad \mathbf p_i^\top\mathbf p_j=0\quad(i\ne j)$$</div>
-<div class="deriv-why"><p>$\mathbf S$가 실수 대칭이라 정규직교로 선택 가능</p>
-<details><summary>[조건] 일반 행렬과의 차이</summary><p>일반 행렬의 고유벡터는 수직 보장이 없지만, 실수 대칭행렬 $\mathbf S$는 항상 서로 수직이고 길이 1로 고를 수 있어요.</p></details></div></li>
-<li><div class="deriv-eq">$$\lambda_1\ge\cdots\ge\lambda_D\ge0$$</div>
-<div class="deriv-why"><p>큰 순서로 번호, 모두 0 이상</p>
-<details><summary>[왜?] 고윳값이 음수가 아닌 이유</summary><p>$\lambda_i=\mathbf p_i^\top\mathbf S\mathbf p_i$는 $\mathbf p_i$ 방향의 분산이고 분산은 항상 $0$ 이상이에요.</p></details></div></li>
-<li><div class="deriv-eq">$$\mathbf b=\sum_{i=1}^D c_i\mathbf p_i$$</div>
-<div class="deriv-why"><p>$\mathbf b$를 고유벡터의 가중합으로</p>
-<details><summary>[표기] 계수 $c_i$의 뜻</summary><p>$c_i$는 방향 $\mathbf b$가 $i$번째 고유벡터 $\mathbf p_i$ 쪽으로 향하는 성분 크기예요.</p></details></div></li>
-<li><div class="deriv-eq">$$c_i=\mathbf p_i^\top\mathbf b$$</div>
-<div class="deriv-why"><p>양변에 $\mathbf p_i^\top$를 곱하면 수직인 항은 0</p></div></li>
-<li><div class="deriv-eq">$$\|\mathbf b\|^2=\mathbf b^\top\mathbf b=(c_1\mathbf p_1^\top+c_2\mathbf p_2^\top)(c_1\mathbf p_1+c_2\mathbf p_2)$$</div>
-<div class="deriv-why"><p>$D=2$로 $\mathbf b=c_1\mathbf p_1+c_2\mathbf p_2$ 대입</p></div></li>
-<li><div class="deriv-eq">$$\hphantom{\|\mathbf b\|^2}=c_1^2\underbrace{\mathbf p_1^\top\mathbf p_1}_{1}+c_1c_2\underbrace{\mathbf p_1^\top\mathbf p_2}_{0}+c_2c_1\underbrace{\mathbf p_2^\top\mathbf p_1}_{0}+c_2^2\underbrace{\mathbf p_2^\top\mathbf p_2}_{1}$$</div>
-<div class="deriv-why"><p>네 항 전개: 같은 축 내적 1, 다른 축 0</p></div></li>
-<li class="deriv-gen"><div class="deriv-eq">$$\|\mathbf b\|^2=\sum_{i=1}^D c_i^2=1$$</div>
-<div class="deriv-why"><p>$D$개 축에서도 같은 소거, $\|\mathbf b\|=1$</p>
-<details><summary>[검산] 가로 방향의 계수 제곱합</summary><p>가로 방향 $(1,0)^\top$은 $c_1=c_2=1/\sqrt2$이고 $\frac12+\frac12=1$이에요.</p></details></div></li>
-</ol>
-<h5 class="note-subheading">행렬로 모아 쓰면</h5>
-<ol class="deriv">
-<li><div class="deriv-eq">$$\mathbf S\mathbf P=\mathbf P\boldsymbol\Lambda$$</div>
-<div class="deriv-why"><p>$\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$를 열마다 모아요</p>
-<details><summary>[표기] 행렬 $\mathbf P$와 $\boldsymbol\Lambda$</summary><p>$\mathbf P=[\mathbf p_1,\ldots,\mathbf p_D]$이고 $\boldsymbol\Lambda$는 같은 순서로 고윳값을 대각에 놓은 행렬이에요.</p></details></div></li>
-<li><div class="deriv-eq">$$\mathbf P^\top\mathbf P=\mathbf I_D,\qquad \mathbf P^{-1}=\mathbf P^\top$$</div>
-<div class="deriv-why"><p>$(i,j)$ 칸이 $\mathbf p_i^\top\mathbf p_j$이고 $\mathbf P$는 정방행렬</p></div></li>
-<li class="deriv-gen"><div class="deriv-eq">$$\mathbf S=\mathbf P\boldsymbol\Lambda\mathbf P^\top$$</div>
-<div class="deriv-why"><p>오른쪽에 $\mathbf P^\top$를 곱해요</p></div></li>
-</ol>
+<p>공분산 행렬은 대칭이라 길이가 1이고 서로 수직인 고유벡터를 고를 수 있어요. 각 고윳값은 그 방향의 분산이므로 0 이상이에요.</p>
+<p>앞의 네 점에서는 $p_1=(1,1)^\top/\sqrt2$, $p_2=(1,-1)^\top/\sqrt2$가 각각 $Sp_1=3p_1$, $Sp_2=p_2$를 만족해요. 열을 모으면 다음 식이 돼요.</p>
+$$SP=P\Lambda,\qquad P^\top P=I,\qquad S=P\Lambda P^\top.$$
+<p>단위 방향 $\mathbf b$를 이 축들로 펼치면 각 축의 좌표는 내적이에요. 직교하므로 피타고라스 정리를 쓸 수 있어요.</p>
+$$\mathbf b=\sum_i c_i\mathbf p_i,\qquad c_i=\mathbf p_i^\top\mathbf b,\qquad \sum_i c_i^2=1.$$
+<p>예컨대 가로축 $(1,0)^\top$과 두 고유벡터를 각각 내적하면 둘 다 $1/\sqrt2$라서 제곱합이 $\tfrac12+\tfrac12=1$이에요.</p>
 </div>
 </div>
 <div class="note-stage">
 <h4 class="note-stage-title" id="s0-weights-average"><span class="note-stage-number">3 / 3</span> <span>분산이 가중평균이 되는 이유</span></h4>
 <p class="note-stage-goal">$\mathbf b$의 고유기저 전개를 분산식에 대입해, 교차항이 사라지고 가중평균만 남는지 확인해요.</p>
 <div class="deriv-body">
-<ol class="deriv">
-<li><div class="deriv-eq">$$V(\mathbf b)=\mathbf b^\top\mathbf S\,\mathbf b$$</div>
-<div class="deriv-why"><p>1단계에서 만든 식(먼저 $D=2$로 전개)</p></div></li>
-<li><div class="deriv-eq">$$\hphantom{V(\mathbf b)}=\textcolor{#3182f6}{(c_1\mathbf p_1^\top+c_2\mathbf p_2^\top)}\,\mathbf S\,\textcolor{#3182f6}{(c_1\mathbf p_1+c_2\mathbf p_2)}$$</div>
-<div class="deriv-why"><p>$\mathbf b=c_1\mathbf p_1+c_2\mathbf p_2$ 대입</p></div></li>
-<li><div class="deriv-eq">$$\hphantom{V(\mathbf b)}=(c_1\mathbf p_1^\top+c_2\mathbf p_2^\top)\,\textcolor{#3182f6}{(\lambda_1c_1\mathbf p_1+\lambda_2c_2\mathbf p_2)}$$</div>
-<div class="deriv-why"><p>$\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$ 적용</p>
-<details><summary>[왜?] 고유벡터를 고른 효과가 나오는 자리</summary><p>오른쪽 괄호에 $\mathbf S$를 먼저 곱하면 행렬 곱이 숫자 $\lambda_i$ 곱으로 바뀌어요.</p></details></div></li>
-<li><div class="deriv-eq">$$\hphantom{V(\mathbf b)}=\lambda_1c_1^2\underbrace{\mathbf p_1^\top\mathbf p_1}_{1}+\lambda_2c_1c_2\underbrace{\mathbf p_1^\top\mathbf p_2}_{0}+\lambda_1c_2c_1\underbrace{\mathbf p_2^\top\mathbf p_1}_{0}+\lambda_2c_2^2\underbrace{\mathbf p_2^\top\mathbf p_2}_{1}$$</div>
-<div class="deriv-why"><p>괄호 전개 후 정규직교 성질 적용</p></div></li>
-<li><div class="deriv-eq">$$\hphantom{V(\mathbf b)}=\lambda_1c_1^2+\lambda_2c_2^2$$</div>
-<div class="deriv-why"><p>0인 교차항 두 개가 사라져요</p></div></li>
-<li class="deriv-gen"><div class="deriv-eq">$$V(\mathbf b)=\sum_{i=1}^D\lambda_i c_i^2,\qquad \sum_{i=1}^D c_i^2=1$$</div>
-<div class="deriv-why"><p>축이 $D$개일 때 일반화</p>
-<details><summary>[조건] $D\times D$ 항 중 $D$개만 남는 이유</summary><p>번호가 같은 $D$개 항만 살아남고, 제곱 가중치 합이 1인 것은 2단계의 $\|\mathbf b\|=1$ 조건 덕분이에요.</p></details></div></li>
-</ol>
+<p>두 축으로 확인해 봐요. $\mathbf b=c_1\mathbf p_1+c_2\mathbf p_2$라면 $\mathbf S\mathbf b=\lambda_1c_1\mathbf p_1+\lambda_2c_2\mathbf p_2$예요. 이 둘을 내적해요.</p>
+$$V(\mathbf b)=\lambda_1c_1^2+(\lambda_1+\lambda_2)c_1c_2\,\mathbf p_1^\top\mathbf p_2+\lambda_2c_2^2.$$
+<p>두 축이 수직이라 가운데 항은 0이에요. 축이 더 많아도 서로 다른 축의 내적은 모두 사라져요.</p>
+$$V(\mathbf b)=\sum_i\lambda_i c_i^2,\qquad \sum_i c_i^2=1.$$
 <p class="note-stage-result"><b>방향 분산은 고윳값들을 $c_i^2$ 비율로 섞은 가중평균이에요.</b> 평균은 가장 큰 값 $\lambda_1$을 넘지 못하므로 예에서 3보다 큰 분산은 없어요.</p>
 <details class="check-num"><summary>[검산] 가로 방향 분산의 가중평균 확인</summary><p>가로 방향은 $c_1^2=c_2^2=\frac12$이므로 $V((1,0)^\top)=3\cdot\frac12+1\cdot\frac12=2$로 1단계 값과 같아요.</p></details>
 <p class="restore-tip"><b>복원 순서.</b> $V(\mathbf b)=\mathbf b^\top\mathbf S\mathbf b$에서 출발해 $\mathbf b=\sum_i c_i\mathbf p_i$를 넣고, $\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$와 정규직교성($\mathbf p_i^\top\mathbf p_i=1$, $\mathbf p_i^\top\mathbf p_j=0$)을 쓰면 가중평균 식이 바로 나와요.</p>
@@ -666,27 +617,10 @@ $$\mathbf S=\frac14\left(2\begin{bmatrix}3&3\\3&3\end{bmatrix}+2\begin{bmatrix}1
 </div>
 <h4 id="s0-directions-joint">여러 축을 함께 고를 때의 결론</h4>
 <p><b>동시 선택도 같은 결론.</b> 축 $M$개를 한꺼번에 골라도 상위 $M$개 고유방향을 남길 때 보존 분산 $\sum_{i=1}^M\lambda_i$가 최대예요.</p>
-<details><summary>[왜?] 여러 축을 한꺼번에 골라도 상위 $M$개가 최적인 증명</summary>
-<p>임의의 정규직교 단위축 $\mathbf q_1,\ldots,\mathbf q_M\in\mathbb R^D$를 열로 모은 행렬을 $\mathbf C=[\mathbf q_1,\ldots,\mathbf q_M]\in\mathbb R^{D\times M}$이라 해요. 앞의 숫자 계수 $c_i$와 구별하려고 축 벡터에는 $\mathbf q_m$을 써요.</p>
-<p>$\mathbf C^\top\mathbf p_i$의 $m$번째 값은 $\mathbf q_m^\top\mathbf p_i$예요. 따라서 $i$번째 고유방향을 선택한 부분공간에 얼마나 담는지 나타내는 가중치는 다음과 같아요.</p>
-$$w_i=\|\mathbf C^\top\mathbf p_i\|^2=\sum_{m=1}^M(\mathbf q_m^\top\mathbf p_i)^2.$$
-<ol class="steps">
-<li><p><b>가중치의 범위와 합을 구해요.</b> 선택한 축을 전체 정규직교 기저로 보태면, 단위벡터 $\mathbf p_i$의 전체 좌표 제곱합은 1이에요. $w_i$는 그중 $M$개만 더하므로 $0\le w_i\le1$이에요. 반대로 $m$을 고정하면, $\mathbf p_i^\top\mathbf q_m$은 단위축 $\mathbf q_m$의 전체 고유기저 좌표예요.</p>
-$$\sum_{i=1}^D(\mathbf p_i^\top\mathbf q_m)^2=\|\mathbf q_m\|^2=1.$$
-<p>내적은 실수라 $\mathbf q_m^\top\mathbf p_i=\mathbf p_i^\top\mathbf q_m$예요. 유한한 두 합의 순서를 바꾸면 다음과 같아요.</p>
-$$\sum_{i=1}^D w_i=\sum_{m=1}^M\sum_{i=1}^D(\mathbf p_i^\top\mathbf q_m)^2=\sum_{m=1}^M1=M.$$
-</li>
-<li><p><b>축별 분산을 더해요.</b> 앞의 방향 분산식에서 $\mathbf b=\mathbf q_m$, $c_i=\mathbf p_i^\top\mathbf q_m$을 대입해요.</p>
-$$V(\mathbf q_m)=\sum_{i=1}^D\lambda_i(\mathbf p_i^\top\mathbf q_m)^2.$$
-<p>모든 선택 축에 대해 더하고 합의 순서를 바꾸면 괄호 안이 $w_i$예요.</p>
-$$\sum_{m=1}^M V(\mathbf q_m)=\sum_{i=1}^D\lambda_i\left[\sum_{m=1}^M(\mathbf p_i^\top\mathbf q_m)^2\right]=\sum_{i=1}^D\lambda_i w_i.$$
-</li>
-<li><p><b>상위 고유축 선택과 비교해요.</b> $\sum_iw_i=M$을 앞뒤로 나누어 옮기면, 앞쪽에서 비운 가중치와 뒤쪽에 둔 가중치가 같아요.</p>
-$$\sum_{i=1}^M(1-w_i)=M-\sum_{i=1}^M w_i=\sum_{i=M+1}^D w_i.$$
-<p>상위 $M$축을 모두 담을 때의 분산에서 임의 선택의 분산을 빼요. 앞쪽에서는 $\lambda_i\ge\lambda_M$, 뒤쪽에서는 $\lambda_i\le\lambda_M$이고 각 가중치는 음수가 아니에요.</p>
-$$\begin{aligned}\sum_{i=1}^M\lambda_i-\sum_{i=1}^D\lambda_iw_i&=\sum_{i=1}^M\lambda_i(1-w_i)-\sum_{i=M+1}^D\lambda_iw_i\\&\ge\lambda_M\left[\sum_{i=1}^M(1-w_i)-\sum_{i=M+1}^D w_i\right]\\&=0.\end{aligned}$$
-</li></ol>
-<p>따라서 앞 $M$개의 고유방향에 가중치를 1씩 두는 선택이 전체 보존 분산도 최대로 만들어요. $M=D$라면 뒤쪽 합은 빈 합인 0이고 모든 방향을 보존해요.</p>
+<details><summary>[왜?] 여러 축을 함께 골라도 같은 이유</summary>
+<p>정규직교 축을 열로 모은 행렬 $C$에 대해 고유방향 $p_i$가 선택한 공간에 남는 비율을 $w_i=\|C^\top p_i\|^2$라 해요. 단위벡터를 사영한 제곱 길이니 0에서 1 사이예요.</p>
+<p>선택한 축마다 전체 고유기저에 대한 좌표 제곱합이 1이라서 $M$개 축을 더하면 $\sum_iw_i=M$이에요. 위의 방향별 분산을 합한 값은 $\sum_i\lambda_iw_i$예요.</p>
+<p>작은 고윳값에서 큰 고윳값으로 가중치를 옮겨도 합은 줄지 않아요. 따라서 큰 순서로 $M$개에 1씩 채운 값이 상한이에요. 실제로 그 고유축들을 고르면 상한에 닿아요.</p>
 </details>
 </div>
 <p class="interactive-note" data-ml-interactive="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EA%B3%A0%EC%9C%A0%EA%B8%B0%EC%A0%80_%EA%B0%80%EC%A4%91%ED%8F%89%EA%B7%A0%EA%B3%BC_%EC%A3%BC%EC%84%B1%EB%B6%84_%EC%84%A0%ED%83%9D.html">상한 도달과 둘째 축 직교 제약을 유도하고, 각도에 따른 남긴 분산과 버린 오차의 분할을 <a href="%EC%9D%B8%ED%84%B0%EB%A0%89%ED%8B%B0%EB%B8%8C_03_%EA%B3%A0%EC%9C%A0%EA%B8%B0%EC%A0%80_%EA%B0%80%EC%A4%91%ED%8F%89%EA%B7%A0%EA%B3%BC_%EC%A3%BC%EC%84%B1%EB%B6%84_%EC%84%A0%ED%83%9D.html" target="_self">고유기저 가중평균과 주성분 선택 실험</a>에서 비교해 보세요.</p>
@@ -808,6 +742,14 @@ $$\begin{aligned}\sum_{i=1}^M\lambda_i-\sum_{i=1}^D\lambda_iw_i&=\sum_{i=1}^M\la
 <div class="deriv-why"><p>$D\times D$: 남긴 공간으로 보내는 사영행렬</p>
 <details><summary>[조건] $\tilde{\mathbf x}_n=\mathbf x_n$이 되는 경우</summary><p>위 검산에서도 $(1,-1)$이 $(1,0)$으로 바뀌었어요. 표본이 처음부터 남긴 공간 안에 있을 때만 원래 벡터와 같아요.</p></details></div></li>
 </ol>
+<p><b>한 축이면 완전제곱으로도 풀려요.</b> 한 점 $x=(1,3)^T$와 단위축 $b=(1,1)^T/\sqrt2$를 고정해요. 여기서 $J$는 이 한 점의 오차예요.</p>
+$$\begin{aligned}
+J(z)&amp;=\|x-bz\|^2\\
+&amp;=\|x\|^2-2z\,b^\top x+z^2\\
+&amp;=10-4\sqrt2z+z^2\\
+&amp;=(z-2\sqrt2)^2+2.
+\end{aligned}$$
+<p>제곱항이 0일 때 $z^*=2\sqrt2$이고 최소오차는 2예요. 복원점은 $(2,2)^T$, 잔차는 $(-1,1)^T$라서 축에 수직이에요. 코드를 $\delta$만큼 옮기면 제곱오차가 $\delta^2$만큼 늘어요. 예컨대 2만큼 옮기면 오차는 $2+4=6$이에요.</p>
 </div>
 </div>
 </div>
@@ -818,7 +760,7 @@ $$\begin{aligned}\sum_{i=1}^M\lambda_i-\sum_{i=1}^D\lambda_iw_i&=\sum_{i=1}^M\la
 </div>
 <p class="stage-bridge">같은 표본에서 남길 축을 바꾸면 복원오차는 실제로 얼마나 달라지고, 버린 축의 분산과는 어떤 관계가 있을까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">직교 정규 축을 고정하면 각 축과의 내적으로 좌표를 구하고, 그 좌표로 축을 가중합해 가장 가까운 점을 복원해요.</p>
+<p class="sum-lead">직교 정규 축을 고정하면 각 축과의 내적으로 좌표를 구하고, 그 좌표로 축을 가중합해 가장 가까운 점을 복원해요. 단위축 하나에서 최적 좌표를 $\delta$만큼 바꾸면 그 점의 제곱오차가 $\delta^2$ 늘어요.</p>
 <p class="panel-label">용어</p><dl class="terms"><dt>직교사영(orthogonal projection)</dt><dd>잔차가 부분공간의 모든 축과 수직이 되는 가장 가까운 점을 찾는 연산.</dd></dl>
 <p class="panel-label">핵심 식</p>
 <ul class="eq-list"><li><span class="eq-name">선형독립인 일반 기저에서 좌표</span>$$\mathbf z_n=(\mathbf B^\top\mathbf B)^{-1}\mathbf B^\top\mathbf x_n$$</li><li><span class="eq-name">직교 정규 기저에서 좌표</span>$$\mathbf z_n=\mathbf B^\top\mathbf x_n,\qquad z_{in}=\mathbf b_i^\top\mathbf x_n$$</li>
@@ -930,7 +872,12 @@ $$J_1=\frac14(0+0+2+2)=1.$$
 <div class="deriv-why"><p>최소 복원오차는 버린 고윳값의 합</p></div></li>
 </ol>
 <details class="check-num"><summary>[검산] 네 점에서 $M=1$ 최소오차와 전체 분산</summary><p>전체 분산은 $\operatorname{tr}\mathbf S=2+2=4$이고, $M=1$이면 버린 고윳값 $\lambda_2=1$만 남아 $J_1^\star=1$이에요.</p></details>
-<p class="restore-tip"><b>복원 순서.</b> 잔차를 버린 축 합으로 쓰고 → 직교성으로 제곱합을 풀고 → 합 순서를 바꿔 버린 축 분산 합으로 읽으면 $J_M^\star=\sum_{j=M+1}^D\lambda_j$가 바로 나와요.</p>
+<p><b>총오차에 제한이 있을 때.</b> 표본 6개로 계산한 공분산의 고윳값이 $7,4,2$라면 전체 분산은 13이에요. 분모가 6이므로 평균 오차에 6을 곱해야 총오차가 돼요.</p>
+<div class="table-wrap"><table><thead><tr><th>남긴 축의 고윳값</th><th>보존 분산</th><th>평균 오차</th><th>총오차</th></tr></thead>
+<tbody><tr><td>7</td><td>7</td><td>6</td><td>36</td></tr>
+<tr><td>7, 2</td><td>9</td><td>4</td><td>24</td></tr>
+<tr><td>7, 4</td><td>11</td><td>2</td><td>12</td></tr></tbody></table></div>
+<p>총오차가 15 이하여야 한다면 이 중 $7,4$를 남기는 경우만 가능해요. 한 축으로는 가장 좋은 선택도 36이라서 조건을 만족할 수 없어요.</p>
 </div>
 </div>
 </div>
@@ -941,7 +888,7 @@ $$J_1=\frac14(0+0+2+2)=1.$$
 </div>
 <p class="stage-bridge">좌표를 2개로 줄이고 다시 복원하는 과정을 실제 784차원 손글씨 이미지에 적용하면 어떤 모습이 나올까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">직교 정규 축에서 평균 제곱 복원오차는 버린 축의 분산 합이며, 상위 $M$개 고유벡터를 남길 때 최소오차 $J_M^\star=\sum_{j=M+1}^D\lambda_j$를 얻어요.</p>
+<p class="sum-lead">직교 정규 축에서 평균 제곱 복원오차는 버린 축의 분산 합이며, 상위 $M$개 고유벡터를 남길 때 최소오차 $J_M^\star=\sum_{j=M+1}^D\lambda_j$를 얻어요. 공분산의 분모가 $N$일 때 총오차는 $NJ_M$이에요.</p>
 <p class="panel-label">용어</p><dl class="terms"><dt>직교여공간(orthogonal complement)</dt><dd>남긴 부분공간의 모든 벡터에 수직인 벡터들의 공간.</dd></dl>
 <p class="panel-label">핵심 식</p>
 <ul class="eq-list">
@@ -1058,24 +1005,13 @@ $$\mathbf z_n=(\mathbf b_1^\top\mathbf x_n,\ \mathbf b_2^\top\mathbf x_n)^\top\i
 <thead><tr><th scope="col">비교 항목</th><th scope="col">PCA (공분산 고유분해)</th><th scope="col">SVD (데이터 행렬 분해)</th><th scope="col">대응 관계</th></tr></thead>
 <tbody>
 <tr><td>분해 대상</td><td>공분산 $\mathbf S=\frac{1}{N}\mathbf X\mathbf X^\top$ ($D\times D$ 대칭)</td><td>중심화 데이터 $\mathbf X$ ($D\times N$ 직사각)</td><td>$\mathbf S=\frac{1}{N}\mathbf X\mathbf X^\top$</td></tr>
-<tr><td>적용 범위</td><td>대칭 정방행렬 ($\mathbf S$)</td><td>모든 행렬 (정방·직사각 무관, 항상 존재)</td><td>고유분해를 일반 행렬로 확장</td></tr>
-<tr><td>먼저 도출되는 식</td><td>$\mathbf S\mathbf P=\mathbf P\boldsymbol\Lambda$ ($\mathbf S\mathbf p_i=\lambda_i\mathbf p_i$)</td><td>$\mathbf X\mathbf V=\mathbf U\mathbf\Sigma$ ($\mathbf X\mathbf v_i=\sigma_i\mathbf u_i$)</td><td>같은 축 유지 대 입력축에서 출력축</td></tr>
-<tr><td>최종 분해 식</td><td>$\mathbf S=\mathbf P\boldsymbol\Lambda\mathbf P^\top$</td><td>$\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top$</td><td>$\mathbf S=\mathbf U(\mathbf\Sigma\mathbf\Sigma^\top/N)\mathbf U^\top$</td></tr>
 <tr><td>주성분 축 행렬</td><td>$\mathbf P$ ($\mathbf S$ 고유벡터를 열로 세움)</td><td>$\mathbf U$ ($\mathbf X\mathbf X^\top$ 고유벡터를 열로 세움)</td><td>$\mathbf P\leftrightarrow\mathbf U$ (부호·중복축 제외 동일)</td></tr>
 <tr><td>대각 스케일</td><td>$\boldsymbol\Lambda$ ($D\times D$, 대각에 분산 $\lambda_i$)</td><td>$\mathbf\Sigma$ ($D\times N$, 대각에 특잇값 $\sigma_i=\sqrt{\mu_i}$, 남는 행·열은 $0$)</td><td>$\boldsymbol\Lambda=\mathbf\Sigma\mathbf\Sigma^\top/N$</td></tr>
 <tr><td>축별 분산</td><td>$\lambda_i$ (바로 분산)</td><td>$\sigma_i$ (데이터 길이 스케일, $\sigma_i^2$는 제곱합)</td><td>$\lambda_i=\sigma_i^2/N$</td></tr>
 <tr><td>표본 좌표 ($\mathbf Z$)와 $\mathbf V$</td><td>$\mathbf Z=\mathbf P^\top\mathbf X$ (축을 구한 뒤 직접 곱함)</td><td>$\mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top$ ($\mathbf V$는 정규화된 표본 위치)</td><td>$\mathbf V$는 좌표에 남고 $\mathbf S$에서 $\mathbf V^\top\mathbf V=\mathbf I_N$으로 소거</td></tr>
-<tr><td>컴퓨터 계산 특징</td><td>개념이 직관적</td><td>$D\times D$ 공분산 행렬을 안 만들어 메모리 절약 · 제곱 오차 없이 수치 정밀도 우수</td><td>실무 라이브러리는 SVD를 기본 사용</td></tr>
 </tbody></table></div>
-<p><b>분산 식 1대1 비교.</b> $\mathbf X$에는 아직 $1/N$이 들어 있지 않아 $\sigma_i^2$는 분산에 $N$이 곱해진 제곱합(Sum of Squares)이에요.</p>
-<div class="table-wrap"><table aria-label="PCA와 SVD 분산 식 비교">
-<thead><tr><th scope="col">구분</th><th scope="col">PCA (공분산 행렬 $\mathbf S$)</th><th scope="col">SVD (데이터 행렬 $\mathbf X$)</th></tr></thead>
-<tbody>
-<tr><td>분해하는 행렬</td><td>$\mathbf S=\frac{1}{N}\mathbf X\mathbf X^\top$ (이미 $N$으로 나눔)</td><td>$\mathbf X$ (아직 $N$으로 안 나눔)</td></tr>
-<tr><td>행렬 식</td><td>$\lambda_i=\mathbf u_i^\top\mathbf S\mathbf u_i=\mathbf u_i^\top\left(\frac{1}{N}\mathbf X\mathbf X^\top\right)\mathbf u_i$</td><td>$\sigma_i^2=\mathbf u_i^\top(\mathbf X\mathbf X^\top)\mathbf u_i=\|\mathbf X^\top\mathbf u_i\|^2$</td></tr>
-<tr><td>합($\Sigma$)으로 풀면</td><td>$\lambda_i=\frac{1}{N}\sum_{n=1}^{N}(\mathbf u_i^\top\mathbf x_n)^2$</td><td>$\sigma_i^2=\sum_{n=1}^{N}(\mathbf u_i^\top\mathbf x_n)^2$</td></tr>
-<tr><td>통계적 의미</td><td>제곱의 <b>평균</b> (= 분산)</td><td>제곱의 <b>합</b> ($N\times$분산)</td></tr>
-</tbody></table></div>
+<p><b>표본의 자리를 먼저 찾아요.</b> 앞의 네 점을 열로 놓은 $X$는 $2\times4$예요. 공분산 $S=XX^\top/4=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$의 고윳값은 3과 1이에요. 직접 곱하면 $S(1,1)^\top=3(1,1)^\top$이므로 첫 방향은 $(1,1)^\top/\sqrt2$예요. $X$의 특잇값은 $\sqrt{4\cdot3}=2\sqrt3$과 $\sqrt{4\cdot1}=2$예요.</p>
+<p>같은 표본을 행으로 저장한 $Y=X^\top$는 $4\times2$예요. 특징 두 개의 공분산은 $Y^\top Y/4=XX^\top/4$예요. 따라서 특징 방향은 $X$의 <b>왼쪽</b> 특이벡터이자 $Y$의 <b>오른쪽</b> 특이벡터예요. 어느 쪽이든 성분이 두 개여야 해요.</p>
 <p>그래서 분산 값 자체가 필요할 때만 $\lambda_i=\sigma_i^2/N$으로 나누면 되고, 주성분 순서나 설명 분산 비율($\frac{\lambda_i}{\sum_j\lambda_j}=\frac{\sigma_i^2}{\sum_j\sigma_j^2}$)을 볼 때는 $N$이 약분돼 그대로 같아요.</p>
 <p class="check-trap"><b>주의.</b> $\mathbf X$는 반드시 평균을 뺀 중심화 데이터여야 $\mathbf X\mathbf X^\top/N=\mathbf S$가 성립해요. $\mathbf\Sigma$ 대각에는 $\mathbf X\mathbf X^\top$의 고윳값 $\mu_i$ 자체가 아니라 제곱근 $\sigma_i=\sqrt{\mu_i}$가 들어가고, $N\lt D$이면 특잇값은 $N$개뿐이라 나머지 방향의 분산은 $0$이에요. 고유분해와 SVD의 축은 부호가 반대일 수 있고, 중복 고윳값 공간에서는 축을 다르게 고를 수 있어요.</p>
 <details class="check-num"><summary>[검산] 앞의 네 점 데이터 행렬에서 특잇값과 분산 확인</summary><p>네 점을 열로 모은 $\mathbf X$의 특잇값 제곱은 $12$와 $4$이고, $N=4$로 나누면 공분산 고윳값 $12/4=3$과 $4/4=1$을 되찾아요.</p></details>
@@ -1091,7 +1027,7 @@ $$\mathbf z_n=(\mathbf b_1^\top\mathbf x_n,\ \mathbf b_2^\top\mathbf x_n)^\top\i
 
 <div class="layer prof"><span class="layer-title">교수님 말씀</span><blockquote>“$\mathbf{X}$를 그냥 놓고 singular value decomposition을 해도 똑같은 결과가 나온다.”</blockquote></div>
 <p class="stage-bridge">SVD로 찾은 성분 중 큰 것부터 $M$개만 남기면 데이터 행렬 전체를 어떻게 복원하고, 버린 오차는 얼마가 될까요?</p>
-<div class="sum" hidden><p class="sum-lead">중심화 데이터 행렬 $\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top$의 왼쪽 특이벡터가 주성분 축이고, 각 축의 분산은 $\lambda_i=\sigma_i^2/N$이에요.</p><p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">선행 관계와 SVD</span>$$\mathbf X\mathbf V=\mathbf U\mathbf\Sigma\;\Longrightarrow\;\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top$$</li><li><span class="eq-name">공분산의 직교 분해</span>$$\mathbf S=\mathbf U\left(\frac{\mathbf\Sigma\mathbf\Sigma^\top}{N}\right)\mathbf U^\top$$</li><li><span class="eq-name">축 분산과 표본 좌표</span>$$\lambda_i=\frac{\sigma_i^2}{N},\qquad \mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top$$</li></ul><p>특잇값은 $\mathbf X\mathbf X^\top$ 고윳값의 제곱근($\sigma_i=\sqrt{\mu_i}$)이며, 제곱한 $\sigma_i^2$는 $N$개 표본의 제곱합($N\times$분산)이라 $N$으로 나눠야 분산이에요. 중심화 조건이 필요하고 부호나 중복 고윳값 공간의 축은 다르게 고를 수 있어요.</p></div>
+<div class="sum" hidden><p class="sum-lead">표본을 열로 모은 중심화 데이터 행렬 $\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top$의 왼쪽 특이벡터가 주성분 축이고, 표본이 행이면 오른쪽 특이벡터를 읽어요. 각 축의 분산은 $\lambda_i=\sigma_i^2/N$이에요.</p><p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">선행 관계와 SVD</span>$$\mathbf X\mathbf V=\mathbf U\mathbf\Sigma\;\Longrightarrow\;\mathbf X=\mathbf U\mathbf\Sigma\mathbf V^\top$$</li><li><span class="eq-name">공분산의 직교 분해</span>$$\mathbf S=\mathbf U\left(\frac{\mathbf\Sigma\mathbf\Sigma^\top}{N}\right)\mathbf U^\top$$</li><li><span class="eq-name">축 분산과 표본 좌표</span>$$\lambda_i=\frac{\sigma_i^2}{N},\qquad \mathbf Z=\mathbf U^\top\mathbf X=\mathbf\Sigma\mathbf V^\top$$</li></ul><p>특잇값은 $\mathbf X\mathbf X^\top$ 고윳값의 제곱근($\sigma_i=\sqrt{\mu_i}$)이며, 제곱한 $\sigma_i^2$는 $N$개 표본의 제곱합($N\times$분산)이라 $N$으로 나눠야 분산이에요. 중심화 조건이 필요하고 부호나 중복 고윳값 공간의 축은 다르게 고를 수 있어요.</p></div>
 </article>
 
 <article class="topic" id="s2-low-rank">
@@ -1387,6 +1323,12 @@ $$\|\mathbf A-\tilde{\mathbf A}_M\|_F^2=\sum_{i\gt M}\sigma_i^2.$$
 <div class="deriv-why"><p>$N$이 약분돼요</p></div></li>
 </ol>
 <p class="check-trap"><b>주의.</b> 상위 $M$겹은 랭크 $M$ 이하인 모든 행렬 중 Frobenius 오차가 가장 작고(에카르트–영 정리), $\mathbf X$의 원래 랭크가 $M$ 이하이면 오차 $0$으로 정확히 복원돼요.</p>
+<p><b>손으로 두 겹을 나눠 봐요.</b> $A=\begin{bmatrix}0&amp;3\\-9&amp;0\end{bmatrix}$의 오른쪽 특이벡터를 $v_1=e_1$, $v_2=e_2$로 잡아요. $Av_i$의 길이가 특잇값이고, 길이로 나눈 벡터가 $u_i$예요.</p>
+$$Av_1=(0,-9)^\top=9(-e_2),\qquad Av_2=(3,0)^\top=3e_1.$$
+<p>첫 겹만 남긴 근사와 버린 부분은 각각 다음과 같아요.</p>
+$$A_1=9(-e_2)e_1^\top=\begin{bmatrix}0&amp;0\\-9&amp;0\end{bmatrix},\qquad A-A_1=3e_1e_2^\top=\begin{bmatrix}0&amp;3\\0&amp;0\end{bmatrix}.$$
+<p>첫 겹만 남기면 제곱오차가 9, 둘째 겹만 남기면 81이에요. 첫 겹이 보존하는 제곱합의 비율은 $81/(81+9)=90\%$예요.</p>
+<p><b>부호 검산.</b> $u_1$만 뒤집으면 첫 겹의 $-9$가 $9$로 바뀌어요. $v_1$까지 함께 뒤집으면 $(-u_1)(-v_1)^\top=u_1v_1^\top$이라 같은 겹이에요.</p>
 <details class="check-num"><summary>[검산] 하트에서 2겹만 남겼을 때의 오차</summary><p>세 번째 특잇값 $\sigma_3=\sqrt{2}$까지 버리므로 오차는 $\sigma_3^2+\sigma_4^2=2+0.534\approx2.534$로 위 표와 일치해요.</p></details>
 </div>
 </div>
@@ -1396,7 +1338,7 @@ $$\|\mathbf A-\tilde{\mathbf A}_M\|_F^2=\sum_{i\gt M}\sigma_i^2.$$
 <div class="layer warn"><span class="layer-title">꼭 기억해요</span><blockquote>“low-rank matrix approximation이라는 것도 있는데 여러분 이게 요, 진짜 중요해요.”</blockquote></div>
 <p class="stage-bridge">지금까지는 평균을 이미 뺀 데이터로 계산했는데, 평균과 단위가 제각각인 실제 데이터에서는 앞뒤로 어떤 처리를 더해야 할까요?</p>
 <div class="sum" hidden>
-<p class="sum-lead">상위 $M$개 특이성분으로 만든 저랭크 근사 $\tilde{\mathbf X}_M=\mathbf U_M\mathbf\Sigma_M\mathbf V_M^\top$의 전체 제곱오차는 버린 특잇값 제곱합 $\sum_{i\gt M}\sigma_i^2$이에요.</p>
+<p class="sum-lead">상위 $M$개 특이성분으로 만든 저랭크 근사 $\tilde{\mathbf X}_M=\mathbf U_M\mathbf\Sigma_M\mathbf V_M^\top$의 전체 제곱오차는 버린 특잇값 제곱합 $\sum_{i\gt M}\sigma_i^2$이에요. 각 겹에서 두 특이벡터의 부호를 함께 바꾸면 같은 행렬이 돼요.</p>
 <p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">전체 표본의 좌표</span>$$\mathbf U_M^\top\mathbf X=\mathbf\Sigma_M\mathbf V_M^\top\in\mathbb R^{M\times N}$$</li><li><span class="eq-name">랭크 제한 복원 ($M\le\min(D,N)$)</span>$$\tilde{\mathbf X}_M=\mathbf U_M\mathbf\Sigma_M\mathbf V_M^\top=\sum_{i=1}^M\sigma_i\mathbf u_i\mathbf v_i^\top$$</li><li><span class="eq-name">전체 샘플의 제곱오차</span>$$\|\mathbf X-\tilde{\mathbf X}_M\|_F^2=NJ_M^\star=\sum_{i\gt M}\sigma_i^2$$</li></ul><p>실제 랭크가 $M$ 이하이면 오차 없이 정확히 복원돼요.</p></div>
 </article>
 
@@ -1471,7 +1413,18 @@ $$\|\mathbf A-\tilde{\mathbf A}_M\|_F^2=\sum_{i\gt M}\sigma_i^2.$$
 <tr><td>원래 단위 복원하기</td><td>표준화한 데이터로 학습했다면 복원 벡터에 표준편차를 곱하고 평균을 더해요.</td></tr>
 </tbody></table></div></article>
 <article class="topic" id="s3-next"><h3>다음 시간 예고</h3><ul><li>다음 주 월요일 중간고사 문제 풀이</li><li>다음 주 수요일 밀도 추정</li><li>11월 중 PCA 실습 예정</li></ul></article>
-<article class="topic" id="s3-links"><h3>함께 보면 좋은 자료</h3><ul>
+<article class="topic" id="s3-links"><h3>함께 보면 좋은 자료</h3>
+  <div class="practice-v2">
+    <p><b>복습문제 v2</b> · <a href="복습문제v2_1104_PCA_Reconstruction-문제.pdf" target="_blank" rel="noopener">문제지 PDF</a> · <a href="문제해설v2_1104_PCA_Reconstruction.html" target="_blank" rel="noopener">문제해설 HTML</a></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">문항</th><th scope="col">본문 다시 보기</th><th scope="col">풀이 확인</th></tr></thead><tbody>
+      <tr><th scope="row"><a href="복습문제v2_1104_PCA_Reconstruction-문제.pdf#page=1" target="_blank" rel="noopener">1번</a></th><td><a href="#s1-projection">최적 코드</a></td><td><a href="문제해설v2_1104_PCA_Reconstruction.html#p1" target="_blank" rel="noopener">1번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1104_PCA_Reconstruction-문제.pdf#page=2" target="_blank" rel="noopener">2번</a></th><td><a href="#s1-discarded">평균 복원오차</a></td><td><a href="문제해설v2_1104_PCA_Reconstruction.html#p2" target="_blank" rel="noopener">2번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1104_PCA_Reconstruction-문제.pdf#page=3" target="_blank" rel="noopener">3번</a></th><td><a href="#s2-svd">표본의 배치</a></td><td><a href="문제해설v2_1104_PCA_Reconstruction.html#p3" target="_blank" rel="noopener">3번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1104_PCA_Reconstruction-문제.pdf#page=4" target="_blank" rel="noopener">4번</a></th><td><a href="#s2-low-rank">특이벡터의 부호</a></td><td><a href="문제해설v2_1104_PCA_Reconstruction.html#p4" target="_blank" rel="noopener">4번 해설</a></td></tr>
+      <tr><th scope="row"><a href="복습문제v2_1104_PCA_Reconstruction-문제.pdf#page=5" target="_blank" rel="noopener">5번</a></th><td><a href="#s2-low-rank">저랭크 근사</a></td><td><a href="문제해설v2_1104_PCA_Reconstruction.html#p5" target="_blank" rel="noopener">5번 해설</a></td></tr>
+    </tbody></table></div>
+  </div><!-- /practice-v2 -->
+<ul>
 <li><a href="%EB%B3%B5%EC%8A%B5%EB%AC%B8%EC%A0%9C_1104_PCA_Part2-%EB%AC%B8%EC%A0%9C.pdf">1104 복습문제</a></li>
 <li><a href="../1102/정리노트_1102_PCA.html#s4-v1">1102 정리노트에서 사영 분산 다시 보기</a></li>
 </ul><div class="review-pdf-links" data-range="1104"><p>복습문제 10문항</p><ul><li><a href="복습문제_1104_PCA_Part2-문제.pdf">문제지 PDF</a></li><li><a href="복습문제_1104_PCA_Part2-답안.pdf">해설지 PDF</a></li></ul></div></article>

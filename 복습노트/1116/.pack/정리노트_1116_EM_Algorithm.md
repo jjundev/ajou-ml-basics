@@ -2,7 +2,7 @@
 
 정방철 교수님 머신러닝기초 · 1116 수업 (Lecture07 Density Estimation Part1, MML 11장)
 
-> `정리노트_1116_EM_Algorithm.html`를 마크다운으로 옮겼어요. 그림은 `figures_1116/` 폴더의 SVG, 위젯은 대표 설정의 정적 그림으로 바꿨어요. 수식은 `$…$` / `$$…$$`라서 GitHub, Obsidian, Typora에서 보여요.
+[복습문제 v2 문항별 안내](#s4-links) · [HTML 정리노트](../정리노트_1116_EM_Algorithm.html)
 
 **목차**
 
@@ -38,7 +38,7 @@
 
 **먼저 큰 그림**
 
-**오늘의 질문.** 관측치 $N$개($D$차원)와 성분 $K$개로 된 GMM 로그우도 $\mathcal{L}(\boldsymbol{\theta})$를 최대로 만드는 파라미터 ${\boldsymbol{\theta}=\{\pi_k,\boldsymbol{\mu}_k,\Sigma_k\}}$를 어떻게 찾나요? 기울기 0 조건이 닫힌 해로 풀리지 않아 책임도 고정(E-step)과 파라미터 갱신(M-step)을 번갈아 반복하는 **EM 알고리즘**을 써요.
+**오늘의 질문.** 관측치 $N$개($D$차원)와 성분 $K$개로 된 GMM 로그우도 $\mathcal{L}(\boldsymbol{\theta})$를 최대로 만드는 파라미터 ${\boldsymbol{\theta}=\{\pi_k,\boldsymbol{\mu}_k,\Sigma_k\}}$를 어떻게 찾나요? 기울기를 0으로 놓아도 해를 바로 구하기 어려워 **EM 알고리즘**을 써요. 현재 모수로 책임도를 계산하는 E-step과 그 책임도를 고정해 모수를 갱신하는 M-step을 번갈아 반복해요.
 
 **이전 수업과의 연결.** 지난 수업의 사후확률 책임도 $r_{nk}$를 그대로 가져와, 이번에는 성분별 평균·공분산·비율을 다시 계산하는 가중치로 써요($K=1$이면 보통의 표본평균·표본공분산과 같아요).
 
@@ -105,9 +105,11 @@
 | 가우시안 하나 ($K=1$) | 항상 $1$ | 평균 후보와 무관, 한 번에 계산 |
 | 가우시안 둘 ($\sigma^2=16, \pi=0.5$) | $\mu=(2.5,6.5)$이면 $0.2018$ / $\mu=(2.5,2.5)$이면 $0.5$ | 구하려는 평균에 따라 몫이 변함 |
 
+[1. 로그우도와 필요조건](#s0-why-iterate-goal) · [2. 가우시안 하나](#s0-why-iterate-single) · [3. 혼합 모델](#s0-why-iterate-mixture) · [4. 번갈아 고치기](#s0-why-iterate-alternate)
+
 <a id="s0-why-iterate-goal"></a>
 
-#### 1 / 4 로그우도와 필요조건
+#### 1 / 4 ·  로그우도와 필요조건
 
 i.i.d. 관측 ${\mathcal{X}=\{\mathbf{x}_1,\ldots,\mathbf{x}_N\}}$($\mathbf{x}_n\in\mathbb{R}^D$)의 혼합 로그우도와 정지점 조건을 세워요([1111 로그우도 전개](../../1111/정리노트_1111_Gaussian_Mixture_Models.html#s2-likelihood)).
 
@@ -162,7 +164,7 @@ $$
 
 <a id="s0-why-iterate-single"></a>
 
-#### 2 / 4 가우시안 하나면 바로 풀려요
+#### 2 / 4 ·  가우시안 하나면 바로 풀려요
 
 $K=1$($\pi_1=1$)이면 로그 안의 합이 사라져 지수가 바로 벗겨져요($\Sigma$는 $D\times D$ 대칭·양의 정부호).
 
@@ -198,7 +200,7 @@ $$
 
 <a id="s0-why-iterate-mixture"></a>
 
-#### 3 / 4 혼합이면 책임도가 끼어들어요
+#### 3 / 4 ·  혼합이면 책임도가 끼어들어요
 
 로그 안의 합 때문에 미분 시 분모 $p(\mathbf{x}_n\mid\boldsymbol{\theta})$가 남아 책임도 $r_{nk}$가 나타나요.
 
@@ -218,9 +220,9 @@ $$
 
 <a id="s0-why-iterate-alternate"></a>
 
-#### 4 / 4 책임도를 고정하고 번갈아 고쳐요
+#### 4 / 4 ·  책임도를 고정하고 번갈아 고쳐요
 
-순환 고리를 끊기 위해 **교대 최적화(alternating optimization)**를 써요.
+순환 고리를 끊기 위해 <strong>교대 최적화(alternating optimization)</strong>를 써요.
 
 **풀이 전략.** 현재 $\boldsymbol{\theta}$로 $r_{nk}$를 숫자로 고정(E-step)하면 우변에 데이터와 상수만 남아 $\boldsymbol{\mu}_k$를 바로 계산(M-step)할 수 있어요. 새 파라미터로 다시 $r_{nk}$를 구하며 반복해요.
 
@@ -294,7 +296,7 @@ $$
    $$
    r_{nk}=\frac{\pi_k\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)}{\sum_{j=1}^K\pi_j\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_j,\Sigma_j)},\qquad N_k=\sum_{n=1}^N r_{nk}
    $$
-3. **S3 M-step.** $r_{nk}$를 고정하고 평균을 먼저 구한 뒤 그 새 평균으로 공분산과 비율을 갱신해요. 수렴할 때까지 S2로 돌아가요.
+3. **S3 M-step.** $r_{nk}$를 고정해 새 평균을 구하고 그 평균으로 공분산을 계산해요. 혼합비에는 $N_k$와 $N$만 필요해요. 수렴할 때까지 S2로 돌아가요.
 
    $$
    \boldsymbol{\mu}_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}\mathbf{x}_n,\qquad \Sigma_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})^\top,\qquad \pi_k^{\text{new}}=\frac{N_k}{N}
@@ -315,19 +317,11 @@ $$
 | 첫 E-step · 초기값 | 0.008598 | 0.034007 | **0.2018** |
 | 다음 E-step · 1회 갱신 후 | 0.000780 | 0.021121 | **0.0356** |
 
-**책임도 표의 행·열 역할.** E-step이 채우는 $N\times K$ 표에서 **행 합은 항상 $1$**(한 점의 확률분포), **열 합은 $N_k$**(성분 $k$의 유효 점 수, 1보다 큰 실수 가능), **전체 합은 $N$**이에요.
+**책임도 표의 행·열 역할.** E-step이 채우는 $N\times K$ 표에서 **행 합은 항상 $1$**(한 점의 확률분포), **열 합은 $N_k$**(성분 $k$의 유효 점 수, 1보다 큰 실수 가능), <strong>전체 합은 $N$</strong>이에요.
 
-$$
-\sum_{k=1}^K N_k=\sum_{k=1}^K\sum_{n=1}^N r_{nk}=\sum_{n=1}^N\sum_{k=1}^K r_{nk}
-$$
+모든 행의 합이 1이므로 $\sum_k N_k=\sum_n\sum_k r_{nk}=N$이에요.
 
-↳ $N_k$ 정의 대입 후 유한합 순서 교환
-
-$$
-\sum_{k=1}^K N_k=\sum_{n=1}^N 1=N
-$$
-
-↳ 각 행의 합 $\sum_k r_{nk}=1$
+**손으로 한 번만 갱신해 봐요.** 관측 $2,7$에서 두 성분의 가중 밀도 비가 각각 $4:1,\ 1:4$라면 첫 성분 몫은 $4/5,1/5$예요. $N_1=1$이므로 새 평균은 $(4\cdot2+7)/5=3$이에요. 중간에 책임도를 바꾸면 처음 정한 가중치로 평균을 구할 수 없어요. 새 모수가 모두 정해진 다음 E-step에서 다시 계산해요.
 
 <details><summary>[검산] 다섯 점 전체 책임도 표와 1회 M-step 수치 결과</summary>
 
@@ -417,7 +411,9 @@ EM은 E-step에서 $N\times K$ 책임도 표와 열 합 $N_k$를 구하고, M-st
 
 <a id="widget-pull"></a>
 
-#### 직접 해 보기: 먼 점을 얼마나 맡으면 평균과 분산이 어떻게 바뀔까 *(정적 스냅샷 — 직접 조작은 HTML 버전)*
+#### 직접 해 보기: 먼 점을 얼마나 맡으면 평균과 분산이 어떻게 바뀔까
+
+[HTML에서 직접 조작하기](../정리노트_1116_EM_Algorithm.html#widget-pull)
 
 먼 점 $x_5=10$의 책임도 $r$을 $0$, $0.50$, $1$에 두고, 같은 축에서 평균선의 위치와 표준편차 막대의 폭을 비교해요.
 
@@ -443,9 +439,11 @@ $N_k$ = **4.50**, $\mu_k^{\text{new}}$ = **3.33**, $(\sigma_k^{\text{new}})^2$ =
 | $0.50$ | $4.50$ | $3.33$ | $6.67$ | $0.11$ |
 | $1.00$ | $5.00$ | $4.00$ | $10.00$ | $0.20$ |
 
+[1. 평균](#s1-meaning-mean) · [2. 공분산](#s1-meaning-cov) · [3. 비율](#s1-meaning-pi)
+
 <a id="s1-meaning-mean"></a>
 
-#### 1 / 3 평균: 합이 1인 가중치로 낸 평균
+#### 1 / 3 ·  평균: 합이 1인 가중치로 낸 평균
 
 전체 점 수 $N$이 아니라 이 성분이 맡은 총량 $N_k$로 나누어야 가중치 합이 $1$이 돼요.
 
@@ -461,9 +459,19 @@ $$
 
 ↳ 정규화된 가중치 합이 $1$ ($N_k\gt 0$)
 
-**$N$으로 나누면 안 되는 이유.** 위젯 $r=0.50$에서 $N=5$로 나누면 가중치 합이 $4.50/5=0.90$이라 평균이 $15/5=3.00$으로 원점 쪽에 끌려요. 다섯 점을 모두 $+100$ 옮기면 평균은 $103.33$이어야 하는데 $N$으로 나누면 $465/5=93.0$이 나와요. $N_k$로 나누면 가중치 합이 $1$이라 데이터를 옮긴 만큼 평균도 그대로 따라와요.
+위젯 $r=0.50$에서 $N=5$로 나누면 가중치 합이 $4.5/5=0.9$라 평균이 원점 쪽으로 끌려요.
 
-<details><summary>[검산] 위젯 $r=0.50$ 대입 확인 ($N_k=4.50$)</summary>
+**가중평균이 왜 최선일까요?** 앞의 두 점에서 맡은 몫만큼 제곱오차를 더해요.
+
+$$
+J(m)=\tfrac45(2-m)^2+\tfrac15(7-m)^2,\qquad J'(m)=2(m-3)
+$$
+
+$J''(m)=2>0$이므로 $m=3$에서 최소예요. 단순 평균 $4.5$를 쓰면 $J=6.25$이고, $3$을 쓰면 $J=4$예요. 더 많이 맡은 점 쪽으로 중심을 옮기면 오차가 줄어요.
+
+**[검산] 위젯 $r=0.50$ 대입 확인 ($N_k=4.50$)**
+
+<details><summary>계산 과정 보기</summary>
 
 $N_k=1+1+1+1+0.50=4.50$, $\mu_k^{\text{new}}=(1+2+3+4+0.50\cdot 10)/4.50=10/3\approx 3.33$, 먼 점 가중치 $0.50/4.50\approx 0.11$.
 
@@ -471,7 +479,7 @@ $N_k=1+1+1+1+0.50=4.50$, $\mu_k^{\text{new}}=(1+2+3+4+0.50\cdot 10)/4.50=10/3\ap
 
 <a id="s1-meaning-cov"></a>
 
-#### 2 / 3 공분산: 편차 외적의 가중 평균
+#### 2 / 3 ·  공분산: 편차 외적의 가중 평균
 
 새 평균 기준 편차 ${\mathbf{d}_n=\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}}}$($D\times 1$)의 외적을 같은 가중치 $r_{nk}/N_k$로 평균해요.
 
@@ -481,15 +489,25 @@ $$
 {\mathbf{d}=\begin{bmatrix}2\\-1\end{bmatrix}},\qquad{\mathbf{d}\mathbf{d}^\top=\begin{bmatrix}4&-2\\-2&1\end{bmatrix}},\qquad [\Sigma_k^{\text{new}}]_{ij}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}\,d_{ni}\,d_{nj}
 $$
 
-**칸의 의미.** 대각($i=j$)은 각 좌표의 가중 분산, 비대각($i\neq j$)은 두 좌표가 함께 움직인 가중 공분산이에요. 같은 벡터의 외적이라 $d_id_j=d_jd_i$로 대칭이에요(서로 다른 벡터의 외적 $\mathbf{u}\mathbf{v}^\top$는 일반적으로 비대칭).
+대각은 각 좌표의 분산, 비대각은 두 좌표 편차의 곱을 가중평균한 값이에요. 네 관측점이 $(2,-1),(-2,1),(1,1),(-1,-1)$이라고 해 봐요.
+
+책임도가 순서대로 $1/2,1/2,1/4,1/4$라면 $N_k=3/2$예요. 원점을 두고 서로 대칭인 두 점씩 같은 가중치를 받아 새 평균은 $(0,0)$이에요. 따라서 편차는 각 점의 좌표와 같고, 두 좌표 편차의 곱은 차례로 $-2,-2,1,1$이에요.
+
+$$
+\Sigma_k'=\frac{1}{3/2}\left(\begin{bmatrix}4&-2\\-2&1\end{bmatrix}+\tfrac12\begin{bmatrix}1&1\\1&1\end{bmatrix}\right)=\begin{bmatrix}3&-1\\-1&1\end{bmatrix}
+$$
+
+부호가 반대인 편차 쌍의 영향이 더 커서 비대각이 음수예요.
 
 $$
 \Sigma_k^{\text{new}}=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})(\mathbf{x}_n-\boldsymbol{\mu}_k^{\text{new}})^\top
 $$
 
-**주의(왜 내적이 아닌가).** 내적 $\mathbf{d}_n^\top\mathbf{d}_n$은 스칼라($1\times 1$)라 좌표 간 상관 방향을 잃고 $D\times D$ 공분산 행렬이 되지 않아요.
+**분산의 중심.** 두 점 $2,7$의 예에서 $N_1=1$이라 새 분산은 $J(3)/1=4$예요. 옛 평균이 $2$였다면 $J(2)/1=5$가 나와요. 같은 책임도로 구한 새 평균을 써야 해요. 벡터에서는 편차의 내적을 쓰면 비대각 정보를 잃으므로 외적을 구해요.
 
-<details><summary>[검산] 위젯 $r=0.50$의 1차원 가중 분산</summary>
+**[검산] 위젯 $r=0.50$의 1차원 가중 분산**
+
+<details><summary>계산 과정 보기</summary>
 
 앞 네 점 편차 제곱합 $49/9+16/9+1/9+4/9=70/9$, 먼 점 $0.50(10-10/3)^2=200/9$. 합 $30$을 $N_k=4.50$으로 나누면 $(\sigma_k^{\text{new}})^2=20/3\approx 6.67$이에요.
 
@@ -497,7 +515,7 @@ $$
 
 <a id="s1-meaning-pi"></a>
 
-#### 3 / 3 비율: 전체 몫 중 성분 k의 몫
+#### 3 / 3 ·  비율: 전체 몫 중 성분 k의 몫
 
 성분 $k$의 유효 점 수 $N_k$를 전체 점 수 $N$으로 나눈 비율이에요($\sum_k N_k/N=1$).
 
@@ -507,7 +525,9 @@ $$
 
 **주의.** 위젯의 $r=1$ 끝점처럼 다른 성분의 총 책임도가 $N_j=0$이 되면 분모가 $0$이라 그 성분의 평균·공분산을 갱신할 수 없어요.
 
-<details><summary>[검산] 위젯 $r=0, 0.50, 1$일 때의 혼합비</summary>
+**[검산] 위젯 $r=0, 0.50, 1$일 때의 혼합비**
+
+<details><summary>계산 과정 보기</summary>
 
 $r=0.50$이면 $4.50/5=0.90$, $r=0$이면 $0.80$, $r=1$이면 $1.00$이에요.
 
@@ -571,7 +591,7 @@ M-step은 합이 1인 가중치 $r_{nk}/N_k$로 평균과 편차 외적(공분�
 
 **성분 개수 $K$는 사람이 정하는 하이퍼파라미터이고, EM은 반복마다 $N\times K$ 밀도 평가(E)와 가벼운 가중합(M)으로 겹친 등고선을 각 데이터 덩어리에 맞춰요.**
 
-**파라미터 개수.** 2차원($D=2$)에 $K=3$ 성분을 두면($\Sigma_k$의 $D^2$칸을 모두 셀 때) 갱신 대상은 $K(1+D+D^2)=3(1+2+4)=21$개예요(대칭성과 $\sum\pi_k=1$을 반영하면 자유도는 더 작아요).
+평균·공분산·혼합비의 모든 칸을 쓰면 $K(D+D^2+1)$칸이에요. 독립 변수 수를 셀 때는 대칭인 원소를 한 번만 세고 마지막 혼합비도 빼요.
 
 **반복에 따른 등고선 변화.**
 
@@ -582,7 +602,13 @@ M-step은 합이 1인 가중치 $r_{nk}/N_k$로 평균과 편차 외적(공분�
 | 10회 뒤 | 오른쪽 두 성분의 중심과 방향이 갈라지기 시작함 |
 | 62회 뒤 | 세 성분이 데이터 덩어리 하나씩을 맡아 수렴 |
 
-**계산 비용.** 한 회차에서 무거운 계산은 $N\times K$개의 가우시안 밀도 평가 $\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)$이고, M-step은 고정된 $r_{nk}$의 가중합이라 가벼워요.
+**두 성분이 완전히 같은 곳에서 출발하면?** 두 성분의 평균과 분산이 각각 같고 혼합비도 절반씩이면, $-2,0,2$ 세 점 모두 책임도가 $(1/2,1/2)$예요. 각 성분은 $N_k=3/2$이고 새 혼합비도 $1/2$예요.
+
+$$
+\mu_k'=\frac{-1+0+1}{3/2}=0,\qquad (\sigma_k')^2=\frac{2+0+2}{3/2}=\frac83
+$$
+
+두 성분은 갱신 뒤에도 모든 값이 같아요. 다음 E-step도 절반씩이므로 반복만으로는 두 중심이 갈라지지 않아요.
 
 **교수님 말씀**
 
@@ -594,7 +620,7 @@ M-step은 합이 1인 가중치 $r_{nk}/N_k$로 평균과 편차 외적(공분�
 
 **페이지 요약**
 
-하이퍼파라미터 $K$를 정하면 EM이 $N\times K$ 밀도 평가와 가중합 갱신을 반복해 겹친 성분을 각 데이터 무리에 맞춰요.
+성분 수 $K$와 초기값을 먼저 정해요. 모수가 완전히 같은 두 성분은 같은 책임도를 받아 갱신 뒤에도 같아요.
 
 *용어*
 
@@ -641,9 +667,11 @@ $$
 
 **주의($\pi_k$ 예외).** $\pi_k$는 제약 없이 편미분하면 $\partial\mathcal{L}/\partial\pi_k=N_k/\pi_k\gt 0$이라 0으로 놓을 수 없어요. 합=1 제약을 포함한 유도는 [다음 수업](#s4-next)에서 다뤄요.
 
+[1. 로그 벗기기](#s2-zero-gradient-log) · [2. k번째 항만 남기기](#s2-zero-gradient-kth)
+
 <a id="s2-zero-gradient-log"></a>
 
-#### 1 / 2 로그 벗기기
+#### 1 / 2 ·  로그 벗기기
 
 로그 안의 합을 바로 못 쪼개므로 바깥 로그부터 연쇄법칙으로 벗겨요.
 
@@ -659,15 +687,9 @@ $$
 
 ↳ 로그 연쇄법칙 $\partial\log f=\frac{1}{f}\,\partial f$
 
-<details><summary>[왜?] 스칼라 배율 $1/p$가 행벡터 모양을 바꾸지 않는 이유</summary>
-
-$p(\mathbf{x}_n\mid\boldsymbol{\theta})\gt 0$은 스칼라이므로 $1\times D$ 행벡터 $\partial p/\partial\boldsymbol{\mu}_k$에 곱해도 $1\times D$가 유지돼요.
-
-</details>
-
 <a id="s2-zero-gradient-kth"></a>
 
-#### 2 / 2 k번째 항만 남기기
+#### 2 / 2 ·  k번째 항만 남기기
 
 혼합 합 $j=1,\ldots,K$ 중 $\boldsymbol{\mu}_k$가 들어 있는 $j=k$ 항만 남아요.
 
@@ -732,9 +754,11 @@ $$
 
 **전술.** $\boldsymbol{\mu}_k$가 지수 안 이차식에만 있으므로 로그를 먼저 미분한 뒤 $\partial\mathcal{N}=\mathcal{N}\,\partial\log\mathcal{N}$으로 되돌려요.
 
+[1. 로그 전개](#s2-log-gauss-expand) · [2. 이차식 미분](#s2-log-gauss-quad) · [3. 밀도로 되돌리기](#s2-log-gauss-back)
+
 <a id="s2-log-gauss-expand"></a>
 
-#### 1 / 3 로그 전개
+#### 1 / 3 ·  로그 전개
 
 로그로 지수를 벗겨 $\boldsymbol{\mu}_k$가 들어 있는 이차식 항만 남아요($\Sigma_k$: $D\times D$ 대칭·양의 정부호).
 
@@ -750,15 +774,9 @@ $$
 
 ↳ 앞 두 항은 $\boldsymbol{\mu}_k$와 무관해 미분 시 $\mathbf{0}^\top$
 
-<details><summary>[표기] $2\pi$의 $\pi$와 혼합비 $\pi_k$</summary>
-
-$(2\pi)^{D/2}$의 $\pi$는 원주율 $3.14\ldots$인 상수이고, 아래첨자가 붙은 $\pi_k$는 성분 $k$의 혼합비(파라미터)예요. 그래서 $\log(2\pi)$ 항은 어떤 파라미터로 미분해도 $0$이에요.
-
-</details>
-
 <a id="s2-log-gauss-quad"></a>
 
-#### 2 / 3 이차식 미분
+#### 2 / 3 ·  이차식 미분
 
 임시 기호 ${\mathbf{a}=\mathbf{x}_n-\boldsymbol{\mu}_k}$($D\times 1$)와 대칭행렬 ${\mathbf{A}=\Sigma_k^{-1}}$($D\times D$)로 두고 연쇄법칙을 적용해요.
 
@@ -786,19 +804,15 @@ $$
 
 ↳ $\mathbf{A}$ 대칭($\mathbf{A}+\mathbf{A}^\top=2\mathbf{A}$) 및 $\partial\mathbf{a}/\partial\boldsymbol{\mu}_k=-\mathbf{I}$
 
-<details><summary>[왜?] $\partial\mathbf{a}/\partial\boldsymbol{\mu}_k=-\mathbf{I}$인 이유</summary>
-
-$a_d=x_{nd}-\mu_{kd}$를 $\mu_{kd}$로 미분하면 $-1$, 다른 성분으로 미분하면 $0$이라 대각선이 $-1$인 $D\times D$ 야코비안이에요.
-
-</details>
-
 $$
 \frac{\partial\log\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_k,\Sigma_k)}{\partial\boldsymbol{\mu}_k}=(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}
 $$
 
 ↳ $(-\frac12)\cdot 2\cdot(-1)=+1$로 부호 상쇄 후 원래 기호 복원
 
-<details><summary>[검산] 1차원($D=1$) 부호 확인</summary>
+**[검산] 1차원($D=1$) 부호 확인**
+
+<details><summary>계산 과정 보기</summary>
 
 $-(x_n-\mu_k)^2/(2\sigma_k^2)$를 $\mu_k$로 미분하면 $(x_n-\mu_k)/\sigma_k^2$예요. $x_n=3, \mu_k=1, \sigma_k^2=2$이면 $+1$로 평균을 $x_n$ 쪽으로 옮길 때 밀도가 커져요.
 
@@ -806,7 +820,7 @@ $-(x_n-\mu_k)^2/(2\sigma_k^2)$를 $\mu_k$로 미분하면 $(x_n-\mu_k)/\sigma_k^
 
 <a id="s2-log-gauss-back"></a>
 
-#### 3 / 3 밀도로 되돌리기
+#### 3 / 3 ·  밀도로 되돌리기
 
 로그 연쇄법칙을 거꾸로 써서 임의 파라미터 미분에 공통으로 쓰는 항등식 $\partial\mathcal{N}=\mathcal{N}\,\partial\log\mathcal{N}$을 얻어요.
 
@@ -864,39 +878,17 @@ $\mathbf{a}=\mathbf{x}_n-\boldsymbol{\mu}_k$의 안쪽 미분 $-\mathbf{I}$가 �
 
 **이차형식의 행벡터 미분은 $\frac{\partial(\mathbf{a}^\top\mathbf{A}\mathbf{a})}{\partial\mathbf{a}}=\mathbf{a}^\top(\mathbf{A}+\mathbf{A}^\top)$이며, $\mathbf{A}$가 대칭이면 $2\mathbf{a}^\top\mathbf{A}$예요.**
 
-$$
-\frac{\partial(\mathbf{a}^\top\mathbf{A}\mathbf{a})}{\partial\mathbf{a}}=\mathbf{a}^\top(\mathbf{A}+\mathbf{A}^\top)\in\mathbb{R}^{1\times D},\qquad \mathbf{A}=\mathbf{A}^\top\ \Rightarrow\ 2\mathbf{a}^\top\mathbf{A}
-$$
-
 수업에서는 이 공식을 받아들였고, 평균 미분에서는 대칭행렬 $\mathbf{A}=\Sigma_k^{-1}$에 적용해요([가우시안 미분](#s2-log-gauss)).
 
 **보충 · 수업에서 유도하진 않았어요**
 
-2차원 ${\mathbf{a}=\begin{bmatrix}a_1\\ a_2\end{bmatrix}}$, ${\mathbf{A}=\begin{bmatrix}p&q\\ s&t\end{bmatrix}}$로 성분 전개해 확인해요($q\neq s$ 허용).
+대칭행렬 $\mathbf A=\begin{bmatrix}p&q\\q&t\end{bmatrix}$라면 이차식은 $pa_1^2+2qa_1a_2+ta_2^2$예요. 교차항은 위아래 두 칸에서 한 번씩 나와요.
 
 $$
-\mathbf{a}^\top\mathbf{A}\mathbf{a}=pa_1^2+\textcolor{#3182f6}{(q+s)a_1a_2}+ta_2^2
+\left[2pa_1+2qa_2,\ 2qa_1+2ta_2\right]=2\mathbf a^\top\mathbf A
 $$
 
-↳ $\mathbf{A}\mathbf{a}$ 계산 후 내적 전개
-
-$$
-\frac{\partial(\mathbf{a}^\top\mathbf{A}\mathbf{a})}{\partial\mathbf{a}}=\begin{bmatrix}2pa_1+(q+s)a_2&(q+s)a_1+2ta_2\end{bmatrix}
-$$
-
-↳ $a_1, a_2$ 편미분을 $1\times 2$ 행벡터로 배치
-
-$$
-\hphantom{\frac{\partial(\mathbf{a}^\top\mathbf{A}\mathbf{a})}{\partial\mathbf{a}}}=\begin{bmatrix}a_1&a_2\end{bmatrix}\textcolor{#3182f6}{\begin{bmatrix}2p&q+s\\ q+s&2t\end{bmatrix}}=\mathbf{a}^\top(\mathbf{A}+\mathbf{A}^\top)
-$$
-
-↳ 행벡터 × 행렬로 묶으면 $\mathbf{A}+\mathbf{A}^\top$ ($q=s$이면 $2\mathbf{A}$)
-
-<details><summary>[표기] 열벡터 관례 책과의 차이</summary>
-
-열벡터 관례에서는 이 행벡터를 전치한 $(\mathbf{A}+\mathbf{A}^\top)\mathbf{a}$로 써요.
-
-</details>
+왼쪽은 두 좌표로 편미분한 값을 나란히 놓은 행벡터예요. 열벡터로 쓰는 책에서는 이 결과를 전치해요.
 
 이제 준비한 조각들을 혼합 로그우도 기울기에 합치면 책임도와 평균 갱신식이 어떻게 나타날까요?
 
@@ -924,9 +916,11 @@ $$
 
 **앞 두 토픽의 결과를 합치면 $1/p$와 $\pi_k\mathcal{N}$이 책임도 $r_{nk}$로 묶이고, 영 행벡터 식에 오른쪽 $\Sigma_k$ 곱과 양변 전치를 거치면 평균 갱신식이 나와요.**
 
+[1. 책임도가 나타나요](#s2-mu-proof-resp) · [2. 영 행벡터에서 열벡터 식으로](#s2-mu-proof-transpose) · [3. 평균 꺼내기](#s2-mu-proof-solve)
+
 <a id="s2-mu-proof-resp"></a>
 
-#### 1 / 3 책임도가 나타나요
+#### 1 / 3 ·  책임도가 나타나요
 
 [k번째 항 결과](#s2-zero-gradient-kth)에 $\partial\mathcal{N}=\mathcal{N}\,\partial\log\mathcal{N}$을 넣어 책임도 $r_{nk}$를 꺼내요.
 
@@ -948,12 +942,6 @@ $$
 
 ↳ 스칼라 $\pi_k\mathcal{N}/p$가 바로 책임도 $r_{nk}$ (공분산 유도에도 공통)
 
-<details><summary>[왜?] $\boldsymbol{\mu}_k$든 $\Sigma_k$든 이 줄까지 같은 이유</summary>
-
-지금까지 $\boldsymbol{\mu}_k$ 고유의 성질을 한 번도 쓰지 않았어요. 가우시안 안의 임의 파라미터 $\theta_k\in\{\boldsymbol{\mu}_k,\Sigma_k\}$에 그대로 성립해요.
-
-</details>
-
 $$
 \frac{\partial\mathcal{L}}{\partial\boldsymbol{\mu}_k}=\sum_{n=1}^N r_{nk}\textcolor{#3182f6}{(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}}
 $$
@@ -962,7 +950,7 @@ $$
 
 <a id="s2-mu-proof-transpose"></a>
 
-#### 2 / 3 영 행벡터에서 열벡터 식으로
+#### 2 / 3 ·  영 행벡터에서 열벡터 식으로
 
 E-step에서 옛 파라미터로 계산한 $r_{nk}$는 숫자로 고정하고, 괄호 $(\mathbf{x}_n-\boldsymbol{\mu}_k)$ 안의 $\boldsymbol{\mu}_k$만 미지수로 남겨 그 해를 $\boldsymbol{\mu}_k^{\text{new}}$로 불러요. 기울기를 $\mathbf{0}^\top$으로 놓고 $\Sigma_k^{-1}$을 지운 뒤 양변 전치로 열벡터 식을 만들어요.
 
@@ -978,7 +966,9 @@ $$
 
 ↳ 양변 오른쪽에 $\Sigma_k$를 곱해 역행렬 소거
 
-<details><summary>[왜?] 왼쪽이 아니라 오른쪽에 $\Sigma_k$를 곱하는 이유</summary>
+**[왜?] 왼쪽이 아니라 오른쪽에 $\Sigma_k$를 곱하는 이유**
+
+<details><summary>이유 확인하기</summary>
 
 $1\times D$ 행벡터 오른쪽 끝에 $\Sigma_k^{-1}$이 붙어 있어 오른쪽에 곱해야 크기가 맞고 $\Sigma_k^{-1}\Sigma_k=\mathbf{I}$가 돼요($\Sigma_k$ 양의 정부호).
 
@@ -996,15 +986,9 @@ $$
 
 ↳ 양변 전치: 스칼라 $r_{nk}$ 유지, $D\times 1$ 열벡터 식
 
-<details><summary>[왜?] 전치 후 부호와 차원</summary>
-
-합의 전치는 전치의 합이고 $(\mathbf{v}^\top)^\top=\mathbf{v}$, $(\mathbf{0}^\top)^\top=\mathbf{0}$($D\times 1$)이에요.
-
-</details>
-
 <a id="s2-mu-proof-solve"></a>
 
-#### 3 / 3 평균 꺼내기
+#### 3 / 3 ·  평균 꺼내기
 
 $n$과 무관한 $\boldsymbol{\mu}_k^{\text{new}}$를 합 밖으로 꺼내 $N_k$로 나눠요.
 
@@ -1094,9 +1078,11 @@ $1/p$와 $\pi_k\mathcal{N}$이 책임도로 딱 묶이는 순간의 반응이에
 
 **핵심 조건.** 일반 정방행렬로 미분하면 역행렬의 전치가 붙지만, $\Sigma_k$가 대칭·양의 정부호라 $(\Sigma_k^{-1})^\top=\Sigma_k^{-1}$로 전치가 사라져요.
 
+[1. 칸마다 미분하는 정의](#s3-matrix-deriv-def) · [2. 받아들인 항등식 두 개](#s3-matrix-deriv-identities) · [3. 로그 가우시안에 넣기](#s3-matrix-deriv-logn)
+
 <a id="s3-matrix-deriv-def"></a>
 
-#### 1 / 3 칸마다 미분하는 정의
+#### 1 / 3 ·  칸마다 미분하는 정의
 
 행렬 미분의 결과 모양은 입력과 같은 $D\times D$이고, 비대칭일 때 전치가 붙는 이유를 $2\times 2$로 확인해요.
 
@@ -1104,40 +1090,17 @@ $$
 \frac{\partial f}{\partial\Sigma_k}\in\mathbb{R}^{D\times D},\qquad \left[\frac{\partial f}{\partial\Sigma_k}\right]_{ij}=\frac{\partial f}{\partial[\Sigma_k]_{ij}}
 $$
 
-**재구성** 그림의 $2\times 2$ 행렬에서 오른쪽 위 칸 $b$만 $1$(대칭)에서 $0$(비대칭)으로 바꿔 $f(\Sigma)=\log|\Sigma|$의 편미분과 $\Sigma^{-1}$의 같은 칸을 비교해요.
-
-| 오른쪽 위 칸 $b$ | $\partial\log\vert \Sigma\vert /\partial b$ | $[\Sigma^{-1}]_{12}$ |
-|---|---|---|
-| $1$ (대칭) | $-1$ | $-1$ |
-| $0$ (비대칭) | $-1/2$ | $0$ (전치 칸 $[\Sigma^{-1}]_{21}$이 $-1/2$) |
+$X=\begin{bmatrix}a&b\\c&d\end{bmatrix}$에서 $ad-bc>0$이면 $\log|X|=\log(ad-bc)$예요. 오른쪽 위 칸 $b$로 미분하면 $-c/(ad-bc)$로, 역행렬의 왼쪽 아래 칸과 같아요.
 
 $$
-f=\log|\Sigma|=\log(ad-bc)
+\frac{\partial\log|X|}{\partial X}=\frac1{ad-bc}\begin{bmatrix}d&-c\\-b&a\end{bmatrix}=(X^{-1})^\top
 $$
 
-↳ $\Sigma=\begin{bmatrix}a&b\\c&d\end{bmatrix}$ 행렬식 전개
-
-$$
-\frac{\partial f}{\partial\Sigma}=\frac{1}{ad-bc}\begin{bmatrix}\textcolor{#3182f6}{d}&\textcolor{#3182f6}{-c}\\\textcolor{#3182f6}{-b}&\textcolor{#3182f6}{a}\end{bmatrix}
-$$
-
-↳ 네 칸 각각 로그 미분 후 원래 자리에 배치
-
-<details><summary>[왜?] $a,b,c,d$ 칸별 편미분 계산</summary>
-
-$\partial f/\partial a=d/(ad-bc)$, $\partial f/\partial b=-c/(ad-bc)$, $\partial f/\partial c=-b/(ad-bc)$, $\partial f/\partial d=a/(ad-bc)$예요.
-
-</details>
-
-$$
-\frac{\partial\log|\Sigma|}{\partial\Sigma}=\left(\Sigma^{-1}\right)^\top
-$$
-
-↳ $\Sigma^{-1}=\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$의 전치 (대칭이면 $\Sigma^{-1}$)
+공분산처럼 $b=c$인 경우에는 두 칸이 같아 전치해도 값이 같아요.
 
 <a id="s3-matrix-deriv-identities"></a>
 
-#### 2 / 3 받아들인 항등식 두 개
+#### 2 / 3 ·  받아들인 항등식 두 개
 
 일반 정방행렬 $X$의 항등식에 대칭·양의 정부호 조건($(\Sigma_k^{-1})^\top=\Sigma_k^{-1}$, $|\Sigma_k|\gt 0$)을 적용해 슬라이드 공식을 얻어요.
 
@@ -1145,15 +1108,9 @@ $$
 \frac{\partial\log|\Sigma_k|}{\partial\Sigma_k}=\Sigma_k^{-1},\qquad \frac{\partial}{\partial\Sigma_k}\left[(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}(\mathbf{x}_n-\boldsymbol{\mu}_k)\right]=-\Sigma_k^{-1}(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\Sigma_k^{-1}
 $$
 
-<details><summary>[조건] 가역이고 $|X|\gt 0$인 일반 행렬 $X$의 원래 전치 공식</summary>
-
-$\frac{\partial\log|X|}{\partial X}=(X^{-1})^\top$, $\frac{\partial\,\mathbf{a}^\top X^{-1}\mathbf{b}}{\partial X}=-(X^{-1})^\top\mathbf{a}\mathbf{b}^\top(X^{-1})^\top$. 공분산은 대칭·양의 정부호라 전치가 모두 사라져요.
-
-</details>
-
 <a id="s3-matrix-deriv-logn"></a>
 
-#### 3 / 3 로그 가우시안에 넣기
+#### 3 / 3 ·  로그 가우시안에 넣기
 
 [로그 가우시안 전개식](#s2-log-gauss-expand)에서 $\Sigma_k$가 들어 있는 두 항($-\frac12\log|\Sigma_k|$와 이차형식)을 미분해요.
 
@@ -1222,11 +1179,13 @@ $$
 
 **공통 기울기 식에 $\partial\log\mathcal{N}/\partial\Sigma_k$를 넣고 영행렬로 둔 뒤, 양변 오른쪽과 왼쪽에 $\Sigma_k$를 한 번씩 곱하면 가중 표본 공분산이 나와요.**
 
-**임시 기호.** ${S_n=(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top\in\mathbb{R}^{D\times D}}$은 점 $n$ 하나의 편차 외적으로, 1102의 데이터 공분산 $\mathbf{S}$와 다른 기호예요.
+**임시 기호.** ${S_n=(\mathbf{x}_n-\boldsymbol{\mu}_k)(\mathbf{x}_n-\boldsymbol{\mu}_k)^\top}$은 점 $n$ 하나의 $D\times D$ 편차 외적으로, 1102의 데이터 공분산 $\mathbf{S}$와 다른 기호예요.
+
+[1. 로그우도의 기울기](#s3-sigma-gradient) · [2. 영행렬로 놓고 묶기](#s3-sigma-tidy) · [3. 역행렬 지우고 풀기](#s3-sigma-cancel)
 
 <a id="s3-sigma-gradient"></a>
 
-#### 1 / 3 로그우도의 기울기
+#### 1 / 3 ·  로그우도의 기울기
 
 가우시안 안의 파라미터 $\theta_k\in\{\boldsymbol{\mu}_k,\Sigma_k\}$에 공통으로 성립하는 [책임도 분해식](#s2-mu-proof-resp)에 $\theta_k=\Sigma_k$를 대입해요.
 
@@ -1244,7 +1203,7 @@ $$
 
 <a id="s3-sigma-tidy"></a>
 
-#### 2 / 3 영행렬로 놓고 묶기
+#### 2 / 3 ·  영행렬로 놓고 묶기
 
 기울기를 $D\times D$ 영행렬로 놓고 $n$과 무관한 $\Sigma_k^{-1}$을 합 밖으로 꺼내요(이미 $D\times D$라 전치 불필요). $r_{nk}$·$N_k$와 $S_n$ 속 평균(방금 구한 $\boldsymbol{\mu}_k^{\text{new}}$)은 고정값이고, 남은 미지수는 $\Sigma_k$ 하나예요.
 
@@ -1274,7 +1233,7 @@ $$
 
 <a id="s3-sigma-cancel"></a>
 
-#### 3 / 3 역행렬 지우고 풀기
+#### 3 / 3 ·  역행렬 지우고 풀기
 
 행렬은 나눌 수 없으므로, 양변의 오른쪽과 왼쪽에 $\Sigma_k$를 차례로 곱해 $\Sigma_k^{-1}$을 소거해요.
 
@@ -1289,12 +1248,6 @@ $$
 $$
 
 ↳ $\Sigma_k^{-1}\Sigma_k=\mathbf{I}$ ($D\times D$ 단위행렬)
-
-<details><summary>[왜?] 왼쪽부터 곱해도 결과가 같은 이유</summary>
-
-왼쪽에 먼저 곱하면 $-N_k\mathbf{I}+(\sum_n r_{nk}S_n)\Sigma_k^{-1}=\mathbf{0}$이 되고, 이어 오른쪽에 곱하면 같은 식이 나와요.
-
-</details>
 
 $$
 \textcolor{#3182f6}{\Sigma_k}\left(-N_k\mathbf{I}\right)+\textcolor{#3182f6}{\Sigma_k}\Sigma_k^{-1}\left(\sum_{n=1}^N r_{nk}S_n\right)=\textcolor{#3182f6}{\Sigma_k}\,\mathbf{0}
@@ -1316,15 +1269,13 @@ $$
 
 **주의.** $S_n$ 속 평균은 방금 갱신한 새 평균 $\boldsymbol{\mu}_k^{\text{new}}$예요. 평균 해에는 $\Sigma_k$가 없으므로 평균을 먼저 구한 뒤 공분산에 대입해요. 옛 평균을 그대로 쓰면 [다섯 점 예시](#s1-em-steps)의 성분 1 분산이 $5.177$ 대신 $5.385$로 커지는데, 옛 평균은 평균의 정지 조건 $\sum_n r_{nk}(\mathbf{x}_n-\boldsymbol{\mu}_k)=\mathbf{0}$을 만족하지 않아 M-step 해가 아니에요.
 
-<details><summary>[왜?] 다른 중심 $c$로 재면 가중 분산이 커지는 이유(1차원)</summary>
+**[왜?] 다른 중심 $c$로 재면 가중 분산이 커지는 이유(1차원)**
 
-편차를 $x_n-c=(x_n-\mu_k^{\text{new}})+(\mu_k^{\text{new}}-c)$로 쪼개 제곱하면 세 항이 나와요.
+<details><summary>이유 확인하기</summary>
 
-$$
-\sum_{n=1}^N r_{nk}(x_n-c)^2=\sum_{n=1}^N r_{nk}(x_n-\mu_k^{\text{new}})^2+2(\mu_k^{\text{new}}-c)\sum_{n=1}^N r_{nk}(x_n-\mu_k^{\text{new}})+N_k(\mu_k^{\text{new}}-c)^2
-$$
+$x_n-c=(x_n-\mu_k^{\text{new}})+(\mu_k^{\text{new}}-c)$로 쪼갠 뒤 제곱해서 책임도만큼 더해요.
 
-가운데 교차항은 평균 조건 $\sum_n r_{nk}(x_n-\mu_k^{\text{new}})=0$([전치 후 열벡터 식](#s2-mu-proof-transpose))이라 사라져요. 양변을 $N_k$로 나누면
+[평균 조건](#s2-mu-proof-transpose) $\sum_n r_{nk}(x_n-\mu_k^{\text{new}})=0$ 때문에 교차항은 사라져요. $N_k$로 나누면
 
 $$
 \frac{1}{N_k}\sum_{n=1}^N r_{nk}(x_n-c)^2=(\sigma_k^{\text{new}})^2+(\mu_k^{\text{new}}-c)^2\ \ge\ (\sigma_k^{\text{new}})^2
@@ -1334,11 +1285,7 @@ $$
 
 </details>
 
-<details><summary>[검산] 1차원($D=1$) 가중 분산 일치 확인</summary>
-
-$D=1$이면 $S_n=(x_n-\mu_k)^2$이므로 $(\sigma_k^{\text{new}})^2=\frac{1}{N_k}\sum_{n=1}^N r_{nk}(x_n-\mu_k)^2$로 [1차원 가중 분산](#s1-meaning-cov)과 같아요.
-
-</details>
+첫 항이 바로 [1차원 가중 분산](#s1-meaning-cov)이에요.
 
 **복원 순서.** 기울기 $\frac12\sum_n r_{nk}(-\Sigma_k^{-1}+\Sigma_k^{-1}S_n\Sigma_k^{-1})=\mathbf{0}$에서 2 곱함 - 오른쪽·왼쪽 $\Sigma_k$ 곱 - $N_k$로 나눔.
 
@@ -1410,12 +1357,22 @@ $D=1$이면 $S_n=(x_n-\mu_k)^2$이므로 $(\sigma_k^{\text{new}})^2=\frac{1}{N_k
 
 ### 관련 자료
 
+**복습문제 v2** · [문제지 PDF](../복습문제v2_1116_EM_Updates-문제.pdf) · [문제해설 HTML](../문제해설v2_1116_EM_Updates.html)
+
+| 문항 | 본문 다시 보기 | 풀이 확인 |
+|---|---|---|
+| [1번](../복습문제v2_1116_EM_Updates-문제.pdf#page=1) | [고정하는 값](#s1-em-steps) | [1번 해설](../문제해설v2_1116_EM_Updates.html#p1) |
+| [2번](../복습문제v2_1116_EM_Updates-문제.pdf#page=2) | [가중평균](#s1-update-meaning) | [2번 해설](../문제해설v2_1116_EM_Updates.html#p2) |
+| [3번](../복습문제v2_1116_EM_Updates-문제.pdf#page=3) | [분산의 중심](#s1-update-meaning) | [3번 해설](../문제해설v2_1116_EM_Updates.html#p3) |
+| [4번](../복습문제v2_1116_EM_Updates-문제.pdf#page=4) | [공분산의 부호](#s1-update-meaning) | [4번 해설](../문제해설v2_1116_EM_Updates.html#p4) |
+| [5번](../복습문제v2_1116_EM_Updates-문제.pdf#page=5) | [대칭 초기화](#s1-em-example) | [5번 해설](../문제해설v2_1116_EM_Updates.html#p5) |
+
 - [11월 16일 복습문제](../복습문제_1116_EM_Algorithm-문제.pdf)
 - [11월 11일 정리노트: GMM과 책임도](../../1111/정리노트_1111_Gaussian_Mixture_Models.html)
 - [통계적 추론 1](../../../강의노트/추가%20강의/eli5_lecture10_statistical_inference_part1.html)
 - [통계적 추론 2](../../../강의노트/추가%20강의/eli5_lecture11_statistical_inference_part2.html)
 
-복습문제 8문항
+기존 복습문제 8문항
 
 - [문제지 PDF](../복습문제_1116_EM_Algorithm-문제.pdf)
 - [해설지 PDF](../복습문제_1116_EM_Algorithm-답안.pdf)
