@@ -19,7 +19,8 @@ def english_template(repo:Path,layout:Layout,config):
  for v in provenance['templates'].values():
   if sha(assets/v['local_path'])!=v['sha256']:raise ValueError('pinned PDF template hash mismatch')
  text=load_template('problems',layout)
- for old,new in [('lang="ko"','lang="en"'),('<title>문제집</title>',f'<title>Midterm Practice {config.round_number:02d}</title>'),("block('문제 원문'","block('Original problem'"),("block('조건'","block('Given'"),("block('구할 것'","block('Tasks'"),('문제 데이터를 읽지 못했습니다:','Unable to read problem data:'),('content: "넘침"','content: "Overflow"')]:
+ title=getattr(config,'section_en',f'Midterm Practice {config.round_number:02d}')
+ for old,new in [('lang="ko"','lang="en"'),('<title>문제집</title>',f'<title>{title}</title>'),("block('문제 원문'","block('Original problem'"),("block('조건'","block('Given'"),("block('구할 것'","block('Tasks'"),('문제 데이터를 읽지 못했습니다:','Unable to read problem data:'),('content: "넘침"','content: "Overflow"')]:
   if text.count(old)!=1:raise ValueError('English template replacement mismatch: '+old)
   text=text.replace(old,new)
  from mpe_render import resolve_vendor_dir
@@ -55,7 +56,7 @@ def build_problems(repo,problems,stage,config):
  stage=Path(stage);stage.mkdir(parents=True,exist_ok=True);counter=0
  def payload(pages):
   data=english_payload(problems,config,pages)
-  data['problems'][0]['html']['conditions']='<p>'+INSTRUCTIONS+'</p>'+data['problems'][0]['html']['conditions']
+  data['problems'][0]['html']['conditions']='<p>'+getattr(config,'instructions',INSTRUCTIONS)+'</p>'+data['problems'][0]['html']['conditions']
   return data
  def measure(pages):
   nonlocal counter
@@ -64,7 +65,7 @@ def build_problems(repo,problems,stage,config):
   return render_english(repo,data,stage/f'measure-{counter}.html',typography=scales,config=config)[0]
  pages=paginate(problems,'problems',measure);data=payload(pages)
  _,scales=render_english(repo,data,stage/'a4-final.html',layout='a4',config=config)
- pdf=stage/(config.stem+'-문제-English.pdf')
+ pdf=stage/getattr(config,'pdf_name',config.stem+'-문제-English.pdf')
  report,_=render_english(repo,data,stage/'english.html',pdf,typography=scales,config=config)
  from build_review_pdf import _verify_pdf
  import fitz

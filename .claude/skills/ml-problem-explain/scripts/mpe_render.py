@@ -44,7 +44,8 @@ def vendor_relpath(pack, repo):
     return Path(os.path.relpath(vendor_root, pack.directory.resolve())).as_posix()
 
 def names(pack):
-    stem = {'homework': f'과제{pack.range}_문제설명_{pack.slug}',
+    stem = {'forecast': f'문제해설_{pack.range}_{pack.slug}',
+            'homework': f'과제{pack.range}_문제설명_{pack.slug}',
             'midterm': f'중간고사_{pack.range}_문제설명_{pack.slug}'}.get(pack.profile, f'문제설명_{pack.range}_{pack.slug}')
     range_ = {'homework': f'hw{pack.range}', 'midterm': f'exam{pack.range}'}.get(pack.profile, pack.range)
     # 복습문제 설명의 부속 자료는 날짜 폴더의 .pack/에 둔다.
@@ -154,7 +155,7 @@ def resources(markup, problem, pack, repo, stage, fig_name, destination, scope="
             node.attrs['href'] = quote(Path(os.path.relpath(target, destination)).as_posix(), safe='/') + (f'#{url.fragment}' if url.fragment else '')
     return inner(root)
 
-def build_explanation(pack, fragments, stage: Path, repo: Path) -> Artifacts:
+def build_explanation(pack, fragments, stage: Path, repo: Path, *, forecast_pages=None) -> Artifacts:
     stage = Path(stage).resolve()
     if stage.exists() and any(stage.iterdir()):
         raise ExplainError('stage는 비어 있어야 해요: ' + str(stage))
@@ -176,7 +177,10 @@ def build_explanation(pack, fragments, stage: Path, repo: Path) -> Artifacts:
     toc = []
     pdf_href = None
     pages = {}
-    if pack.path.name.endswith('.cards.json'):
+    if pack.profile == 'forecast':
+        pdf_href = quote(f'문제지_{pack.range}_{pack.slug}.pdf')
+        pages = {p.id: forecast_pages[p.id][0] for p in pack.problems}
+    elif pack.path.name.endswith('.cards.json'):
         from review_sources import source_pdf
         from review_pdf_links import problem_pages
         pdf = source_pdf(pack.path, '문제')
@@ -204,6 +208,8 @@ def build_explanation(pack, fragments, stage: Path, repo: Path) -> Artifacts:
         (data_dir / 'fragments').mkdir(exist_ok=True)
         (data_dir / 'fragments' / f'{p.id}.html').write_text(normalized, encoding='utf-8', newline='\n')
     title = f'머신러닝기초 {({"homework": "과제", "midterm": "중간고사"}).get(pack.profile, "복습")} {pack.range} 문제설명'
+    if pack.profile == 'forecast':
+        title = f'머신러닝기초 {pack.range} 예상문제 {int(pack.slug)}회 해설'
     values = {'PAGE_TITLE': html.escape(title), 'BRAND': '문제풀이 입문 설명', 'DESCRIPTION': '첫 줄부터 완성 답과 검산까지 설명해요.',
               'TOC': '<ul class="toc-list">' + ''.join(toc) + '</ul>', 'TITLE': html.escape(title),
               'SUBTITLE': '주어진 조건을 읽고, 첫 줄을 쓰고, 이유를 따라가며 답을 확인해요.',
@@ -330,7 +336,7 @@ def check_artifacts(pack, artifacts):
                 else:
                     path = root / unquote(url.path)
             elif node.tag == 'a':
-                path = pack.directory / unquote(url.path)
+                path = (root if pack.profile == 'forecast' else pack.directory) / unquote(url.path)
             else:
                 path = root / unquote(url.path)
             if not path.is_file():

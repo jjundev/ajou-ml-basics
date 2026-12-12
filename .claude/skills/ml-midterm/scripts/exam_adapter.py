@@ -60,7 +60,8 @@ def load_exam_source(cards_path,blueprint_path,repo,config):
  if Path(repo).resolve()!=config.repo:raise ValueError('repository/config mismatch')
  cards_path=resolve(repo,cards_path);blueprint_path=resolve(repo,blueprint_path)
  if unicodedata.normalize('NFC',cards_path.name)!=config.stem+'.html':raise ValueError('source identity mismatch')
- b=json.loads(Path(blueprint_path).read_text(encoding='utf-8'));errors=validate_blueprint(b,repo,config)
+ b=json.loads(Path(blueprint_path).read_text(encoding='utf-8'))
+ errors=config.validate_blueprint(b) if config.profile.name=='forecast' else validate_blueprint(b,repo,config)
  if errors:raise ValueError('; '.join(errors))
  pack=read_cards(cards_path,config.profile);norm=normalize_cards(pack,None,cards_path)
  nodes=list(parse(Path(cards_path).read_text(encoding='utf-8')).find_all(lambda n:n.tag=='article' and 'card' in n.classes))
@@ -71,7 +72,7 @@ def load_exam_source(cards_path,blueprint_path,repo,config):
   parts=subparts(q.ask_html,q.card.original_html)
   if list(parts)!=x['subparts']:raise ValueError(q.card.id+': subparts mismatch')
   c=q.card;problems.append(Problem(c.id,int(c.id[1:]),c.title,c.source,c.original_html,q.conditions_html,q.ask_html,tuple(f.html for f in c.figures),c.steps,c.answer_html,parts))
- return SourcePack('exam',pack.range,pack.slug,Path(cards_path).resolve(),sha(cards_path),tuple(problems))
+ return SourcePack(config.profile.name,pack.range,pack.slug,Path(cards_path).resolve(),sha(cards_path),tuple(problems))
 
 def assemble_cards(card_dir,target,config):
  cards='\n'.join((Path(card_dir)/f'p{i}.html').read_text(encoding='utf-8') for i in range(1,11))

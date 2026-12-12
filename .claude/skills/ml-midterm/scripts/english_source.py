@@ -42,7 +42,7 @@ def english_payload(problems,config,pages=None):
  data['meta']['title']=config.title_en
  for p in data['problems']:
   base=p['id'].split('-')[0]
-  p.update(kind='Practice',number='Problem '+base[1:]+(' (continued)' if '-c' in p['id'] else ''),section=f'Midterm Practice {config.round_number:02d}')
+  p.update(kind='Practice',number='Problem '+base[1:]+(' (continued)' if '-c' in p['id'] else ''),section=getattr(config,'section_en',f'Midterm Practice {config.round_number:02d}'))
   p['html']['original']='';p['hints']=[]
  return data
 

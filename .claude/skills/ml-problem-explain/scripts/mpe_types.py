@@ -38,6 +38,8 @@ class SourcePack:
     @property
     def directory(self):
         from review_sources import review_dir
+        if self.profile == 'forecast':
+            return self.path.parent.parent  # assembled source lives under .pack/
         return review_dir(self.path)
 
 @dataclass(frozen=True)

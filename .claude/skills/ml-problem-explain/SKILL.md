@@ -1,6 +1,6 @@
 ---
 name: ml-problem-explain
-description: 머신러닝기초의 기존 복습문제·과제·중간고사 예상문제의 문제설명 HTML과 MD를 만든다. 문제해설, 과제 풀이 설명 또는 /ml-problem-explain [날짜|기간|과제번호|중간고사 N회|문항원고경로|HTML경로]에 사용한다. 새 출제는 ml-midterm 등 별도 스킬이다.
+description: 머신러닝기초의 기존 복습문제·과제·예상문제의 해설을 만들거나 수정한다. 문제해설, 과제 풀이 설명 또는 /ml-problem-explain [날짜|기간|과제번호|중간고사 N회|문항원고경로|HTML경로]에 사용한다. 새 출제는 ml-exam-forecast로 보낸다.
 ---
 
 # 머신러닝기초 문제설명
@@ -15,7 +15,8 @@ description: 머신러닝기초의 기존 복습문제·과제·중간고사 예
 
 - `1007`: 해당 날짜 복습문제. `0909-0916`: 기간의 날짜별 팩을 각각 처리한다.
 - `과제1` 또는 `hw1`: 저장된 과제1 카드.
-- `중간고사 N회` 또는 예상문제 원본/문제설명 HTML: [ml-midterm 해설 전용 경로](../ml-midterm/references/explanation-rules.md#해설만-처리)를 사용한다. 같은 폴더의 유일한 원본과 blueprint를 전용 resolver로 확인한다. 일반 extract/load_source는 EXAM을 지원하지 않는다. base/english를 실행하거나 문제·PDF를 바꾸지 않는다. 새 출제는 [ml-midterm](../ml-midterm/SKILL.md)으로 보낸다.
+- `시험대비/<범위>/예상문제_N회/문제해설_*.html` 대상은 [ml-exam-forecast 해설 수정](../ml-exam-forecast/SKILL.md#해설만-수정)을 우선 적용한다. 일반 extract·rerender에 보내지 않고 날짜 자동 선택에서도 제외한다.
+- `중간고사 N회` 또는 중간고사대비의 구형 예상문제 원본/문제설명 HTML: [ml-midterm 해설 전용 경로](../ml-midterm/references/explanation-rules.md#해설만-처리)를 사용한다. 같은 폴더의 유일한 원본과 blueprint를 전용 resolver로 확인한다. 일반 extract/load_source는 EXAM을 지원하지 않는다. base/english를 실행하거나 문제·PDF를 바꾸지 않는다. 새 출제는 [ml-exam-forecast](../ml-exam-forecast/SKILL.md)로 보낸다.
 - 복습팩은 `.pack/복습문제_<range>_<slug>.cards.json`을 지정할 수 있다. 과제는 카드 HTML 경로를 지정한다.
 - 실제 시험(채점된 시험지): 스캔을 전사해 `시험결과/중간고사/중간고사_<MMDD>_<slug>.html` 카드(`data-source="Midterm <MMDD> Q<n>"`)를 먼저 만들고, 그 HTML 경로를 `--target`으로 명시한다. 프로필 이름은 `midterm`이다(ml-midterm 예상문제 어댑터의 `exam`과 구별). 산출물은 과제처럼 카드 HTML 옆에 `중간고사_<MMDD>_문제설명_<slug>.html/.md`, `figures_문제설명_exam<MMDD>_<slug>/`, `자료_문제설명_exam<MMDD>_<slug>/`로 둔다. `all`·날짜 대상으로는 선택되지 않는다. 예: `시험결과/중간고사/.pack/`(transcript·scan crop·검산 스크립트).
 - 인자 없음: 파일명 날짜 기준 최신 복습문제. 과제는 자동 선택하지 않는다.
