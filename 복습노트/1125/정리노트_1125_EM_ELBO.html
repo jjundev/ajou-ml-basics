@@ -702,9 +702,39 @@
     <div class="note-stage">
       <h4 class="note-stage-title" id="s1-gmm-q-update"><span class="note-stage-number">3 / 3</span><span>묶음마다 최대화해 갱신식 얻기</span></h4>
       <p class="note-stage-goal">분리된 두 묶음을 각각 최대화해 M-step의 갱신식을 얻어요.</p>
-      <p><b>혼합비 묶음.</b> $\sum_k N_k\log\pi_k$에 제약 $\lambda(\sum_k\pi_k-1)$을 붙여 $\pi_k$로 편미분하면 $N_k/\pi_k+\lambda=0$, 양변에 $\pi_k$를 곱해 <a href="../1118/정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint">1118의 성분식</a>과 같은 계산을 밟아요. Q에서는 $r_{nk}^{(t)}$가 처음부터 상수라 별도 고정이 필요 없어요.</p>
-      <p>$N_k+\lambda\pi_k=0$을 모든 성분에 대해 더하면 $N+\lambda=0$이에요. 따라서 $\lambda=-N$을 대입해 $\pi_k=N_k/N$을 얻어요. 두 점의 예에서는 각 성분의 유효 관측 수를 2로 나눠요.</p>
+      <p><b>로그 항이 나뉘었으니 혼합비도 따로 정할 수 있을까요?</b> 이번 M-step에서는 앞에서 구한 책임도를 고정해요. 따라서 $N_1=7/6$, $N_2=5/6$도 상수예요. 두 점의 예에서 혼합비에 따라 달라지는 부분만 다시 써 볼게요.</p>
+      $$Q_\pi=\frac76\log\pi_1+\frac56\log\pi_2$$
+      <p>각각 편미분해서 0이 되는 곳을 찾아볼까요?</p>
+      $$\frac{\partial Q_\pi}{\partial\pi_1}=\frac{7}{6\pi_1}>0,\qquad \frac{\partial Q_\pi}{\partial\pi_2}=\frac{5}{6\pi_2}>0$$
+      <p>다른 값을 그대로 두면 어느 쪽이든 키울수록 $Q_\pi$가 커져요. 그런데 둘 다 1로 올리면 어떻게 될까요?</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">$\pi_1$</th><th scope="col">$\pi_2$</th><th scope="col">합</th><th scope="col">가능한 혼합비인가요?</th></tr></thead><tbody>
+        <tr><td>0.5</td><td>0.5</td><td>1</td><td>가능해요</td></tr>
+        <tr><td>0.7</td><td>0.3</td><td>1</td><td>가능해요</td></tr>
+        <tr><td>1</td><td>1</td><td>2</td><td>불가능해요</td></tr>
+      </tbody></table></div>
+      <p>혼합비는 각 성분이 선택될 확률이라 합이 1이어야 해요. $\pi_1$을 0.5에서 0.7로 올리면 $\pi_2$는 0.5에서 0.3으로 내려야 해요. <b>로그 항은 나뉘어도 두 혼합비는 함께 움직여요.</b> 그래서 성분이 $K$개일 때 우리가 풀 문제는 다음과 같아요.</p>
+      $$\max_{\boldsymbol{\pi}}\sum_{k=1}^K N_k\log\pi_k \quad\text{단,}\quad \sum_{k=1}^K\pi_k=1,\quad \pi_k\ge 0$$
+      <p><b>합이 1이라는 조건을 어떻게 미분에 반영할까요?</b> 성분이 둘이면 $\pi_2=1-\pi_1$을 대입할 수 있어요. 이때 $\pi_1$을 조금 늘려 얻는 만큼 $\pi_2$를 줄여 잃는 지점에서 두 효과가 상쇄돼요.</p>
+      $$\frac{d}{d\pi_1}Q_\pi(\pi_1,1-\pi_1)=\frac{7}{6\pi_1}-\frac{5}{6(1-\pi_1)}=0$$
+      <p>즉, 최적점에서는 두 항의 기울기 $\frac{7}{6\pi_1}$과 $\frac{5}{6\pi_2}$가 같아요. 성분이 더 많아도 어느 두 성분 사이에서 비율을 조금 옮겨 이득을 볼 수 있다면 아직 최대점이 아니에요. 여기서는 모든 $N_k>0$이라 어느 $\pi_k$든 0에 가까워지면 해당 로그 항이 $-\infty$로 가요. 따라서 모든 혼합비가 양수인 곳에서 공통 기울기를 찾으면 돼요.</p>
+      <p><b>여기서 $\lambda$가 등장해요.</b> <a href="../1118/정리노트_1118_Latent_Variable_EM.html#s1-weight-constraint">1118에서 배운 라그랑주 승수법</a>으로 이 공통 기울기를 $-\lambda$라고 쓸게요. 합 조건을 $\sum_k\pi_k-1=0$으로 옮겨 쓰고, 왼쪽에 미지수 $\lambda$를 곱해 목적함수에 더해요.</p>
+      $$\mathcal L(\boldsymbol\pi,\lambda)=\underbrace{\sum_k N_k\log\pi_k}_{\text{혼합비 묶음}}+\underbrace{\lambda\left(\sum_k\pi_k-1\right)}_{\text{합 조건을 반영하는 항}}$$
+      <p>합이 1이면 추가한 항의 값은 0이라 원래 $Q_\pi$ 값이 유지돼요. 이 식을 $\lambda$로 편미분하면 합 조건이 돌아오고, 각 $\pi_k$로 편미분하면 똑같이 $\lambda$가 더해져요. 두 조건을 함께 풀어 볼게요.</p>
+      <div class="deriv-body">
+        <ol class="deriv">
+          <li><div class="deriv-eq">$$\frac{\partial\mathcal L}{\partial\lambda}=\sum_k\pi_k-1=0$$</div><div class="deriv-why"><p>혼합비의 합이 1이어야 해요.</p></div></li>
+          <li><div class="deriv-eq">$$\frac{\partial\mathcal L}{\partial\pi_k}=\frac{N_k}{\pi_k}+\lambda=0$$</div><div class="deriv-why"><p>모든 성분의 기울기 $N_k/\pi_k$가 $-\lambda$로 같아요.</p></div></li>
+          <li><div class="deriv-eq">$$N_k+\lambda\pi_k=0$$</div><div class="deriv-why"><p>양변에 $\pi_k$를 곱해 분모를 없애요.</p></div></li>
+          <li><div class="deriv-eq">$$\sum_k N_k+\lambda\sum_k\pi_k=0$$</div><div class="deriv-why"><p>모든 성분의 식을 더해요. $\lambda$는 공통이라 합 밖으로 나와요.</p></div></li>
+          <li><div class="deriv-eq">$$N+\lambda=0\quad\Rightarrow\quad\lambda=-N$$</div><div class="deriv-why"><p>각 점의 책임도 합이 1이라 $\sum_k N_k=\sum_n\sum_k r_{nk}^{(t)}=N$이고, $\sum_k\pi_k=1$이에요.</p></div></li>
+          <li><div class="deriv-eq">$$N_k-N\pi_k=0$$</div><div class="deriv-why"><p>성분별 식에 $\lambda=-N$을 대입해요.</p></div></li>
+          <li class="deriv-gen"><div class="deriv-eq">$$\boxed{\pi_k^{(t+1)}=\frac{N_k}{N}}$$</div><div class="deriv-why"><p>성분별 유효 관측 수를 전체 관측 수로 나눠요.</p></div></li>
+        </ol>
+      </div>
+      <p><b>두 점의 예로 돌아가 볼게요.</b> 두 성분이 나눠 맡은 관측 수는 $7/6+5/6=2$예요. 각각을 전체 관측 수 2로 나누면 새 혼합비가 돼요.</p>
       $$\pi_1^{(t+1)}=\frac{7/6}{2}=\frac7{12},\qquad\pi_2^{(t+1)}=\frac{5/6}{2}=\frac5{12}$$
+      <p>첫째 성분이 두 점 중 절반보다 조금 더 맡았으니 혼합비도 $1/2$에서 $7/12$로 늘었어요. 둘째 성분은 그만큼 줄어서 합은 여전히 1이에요.</p>
       <details class="check-num"><summary>2장을 읽은 뒤 · 이 혼합비가 최대점인 이유</summary>
         <p>모든 $N_k$가 양수일 때 $w_k=N_k/N$으로 두고 다른 양의 혼합비 $\pi$와 비교해요. 로그의 차이를 묶고 $N_k=Nw_k$를 넣으면 <a href="#s2-kl-gap">KL 발산의 비음성</a>을 쓸 수 있어요.</p>
         $$\sum_k N_k\log\frac{w_k}{\pi_k}=N D_{\mathrm{KL}}(w\|\pi)\ge 0.$$
