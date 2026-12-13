@@ -7,19 +7,19 @@
 **목차**
 
 - [시작](#s0)
-  - [초평면 하나로 두 클래스를 가장 안전하게 가르는 법](#s0-learning-map)
-- [1. 초평면과 부호 점수](#s1)
-  - [직선에서 D차원 초평면과 반공간 분리까지](#s1-hyperplane-def)
-  - [점수 함수와 부호 점수로 정분류 판정하기](#s1-score-signed)
+  - [마진을 키우는데 왜 법선 길이를 줄일까요?](#s0-learning-map)
+- [1. 네 점과 결정 경계](#s1)
+  - [좌표가 늘어나도 경계의 두 쪽을 어떻게 구분할까요?](#s1-hyperplane-def)
+  - [네 점 중 어느 점이 마진을 결정할까요?](#s1-score-signed)
 - [2. 평행 초평면과 최단 거리](#s2)
-  - [2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖](#s2-distance-2d)
-  - [일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명](#s2-distance-proof)
+  - [점수 차이 2, 절편 차이 1, 실제 거리는 얼마일까요?](#s2-distance-2d)
+  - [도착점을 옮겨도 변하지 않는 값은 뭘까요?](#s2-distance-proof)
 - [3. Hard-Margin SVM 주문제](#s3)
-  - [단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)](#s3-formulation-1)
-  - [단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)](#s3-formulation-2)
+  - [마진 √5보다 넓은 경계가 없다는 걸 어떻게 보일까요?](#s3-formulation-1)
+  - [마진 r은 어디로 가고 왜 최소화가 남을까요?](#s3-formulation-2)
 - [4. 요약 · 예고](#s4)
-  - [초평면 · 최단 거리 · Hard SVM 한눈에](#s4-cheatsheet)
-  - [다음 수업 일정과 이번 학기 범위 안내](#s4-next)
+  - [최단 거리에서 두 정식화까지](#s4-cheatsheet)
+  - [두 무리를 직선 하나로 가를 수 없다면 어떻게 할까요?](#s4-next)
   - [관련 자료](#s4-links)
 
 <a id="s0"></a>
@@ -28,335 +28,162 @@
 
 <a id="s0-learning-map"></a>
 
-### 초평면 하나로 두 클래스를 가장 안전하게 가르는 법
+### 마진을 키우는데 왜 법선 길이를 줄일까요?
 
 *1202 수업 · L09 s6–16*
 
 **먼저 큰 그림**
 
-**점에서 가장 가까운 경계까지 어떻게 이동할까요?** 이동 방향과 길이를 구하면, 두 무리 사이에 확보할 수 있는 최대 마진도 계산할 수 있어요.
+[1130의 두 점 예시](../../1130/정리노트_1130_SVM_Part1.html#s3-formulation-2)에서 $2x_1-5$를 $3$으로 나누자 마진은 $3/2$로 유지됐지만 목적함수는 $2$에서 $2/9$로 줄었어요. 그렇다면 **목적함수를 줄이는 게 언제 마진을 키우는 것과 같아질까요?**
 
-**앞선 회귀·확률 모델처럼 목적함수를 최적화해 파라미터를 찾지만, 확률분포 가정 대신 고차원 공간의 기하학적 거리와 내적만으로 결정 경계를 설계해요.** 모든 훈련 데이터를 오류 0으로 가를 수 있으면 Hard SVM을, 데이터가 섞여 일부 오류를 허용해야 하면 다음 수업의 Soft SVM을 써요.
+[점수와 거리의 관계](../../1130/정리노트_1130_SVM_Part1.html#s2-parallel-distance)를 이용해 마진을 쓰면 $\frac{\text{최소 부호 점수}}{\text{법선 길이}}$예요. 어느 쪽을 $1$로 맞추느냐에 따라 비교할 값이 달라져요.
 
-| 단계 · 정식화 | 핵심 식과 대상 | 구하는 결과 (종류) | 다음 계산 용도와 성립 조건 |
-|---|---|---|---|
-| 1. 초평면 · 부호 점수 | 점수 함수 ${g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b}$, 부호 점수(signed score) $t_n=y_n g(\mathbf{x}_n)$ | 정분류 판정 부호 (스칼라, $t_n\gt 0$) | 입력 $\mathbf{x}_n\in\mathbb{R}^D$와 라벨 $y_n\in\{+1,-1\}$ ($n=1,\dots,N$)의 정분류 조건을 한 줄로 통합 ($\mathbf{w}\neq\mathbf{0}$) |
-| 2. 평행 초평면 거리 | 평행 초평면 $H_0:\mathbf{w}^\top\mathbf{x}+b=0$, $H_r:\mathbf{w}^\top\mathbf{x}+b=r$ | 두 초평면 사이 최단 유클리드 거리 $\frac{r}{\Vert \mathbf{w}\Vert }$ (양수 스칼라) | 점수 상수항 차이 $r\gt 0$을 실제 기하학적 마진으로 환산 |
-| 3. Hard SVM (Formulation 1) | $\max_{\mathbf{w},b,r} r$, 제약 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r$, $\Vert \mathbf{w}\Vert =1$, $r\gt 0$ | 단위 법선·편향·최대 마진 $(\mathbf{w}^*, b^*, r^*)$ | $\Vert \mathbf{w}\Vert =1$로 스케일을 고정해 마진 직접 최대화 (단, 비볼록 제약) |
-| 4. Hard SVM (Formulation 2 · QP) | $\min_{\mathbf{w},b}\frac{1}{2}\Vert \mathbf{w}\Vert ^2$, 제약 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$ | $(\mathbf{w}, b)$ ($\Vert \mathbf{w}\Vert =\frac{1}{r^*}$, 재스케일된 최적 파라미터) | 볼록 이차함수와 아핀 제약의 QP 표준형으로 전역 최적해 계산 (선형 분리 가능) |
+| 같은 경계를 쓰는 방법 | 1로 맞추는 것 | 비교할 값 |
+|---|---|---|
+| Formulation 1 | 법선 길이 | 한쪽 마진 |
+| Formulation 2 | 부호 점수의 하한 | 법선 길이 |
 
-**결정 경계는 $\mathbf w^\top\mathbf x+b=0$이에요.** 법선 $\mathbf w\ne\mathbf 0$은 경계 위 두 점의 차벡터에 수직이에요. 법선을 고정하고 편향 $b$만 바꾸면 경계가 평행이동해요.
+고차원에서도 최단 거리 공식이 성립하는지 확인하고, 새로운 네 점에서 최대 마진을 구해요.
 
-**핵심은 비볼록 단위벡터 제약을 변수 재스케일링으로 없애 볼록 이차 계획법(Quadratic Programming, QP)으로 바꾸는 거예요.** 마진 거리 $\frac{r}{\|\mathbf{w}\|}$를 직접 키우는 대신, 훈련 데이터 $N$개 모두의 부호 점수 $t_n$ 하한을 1로 맞춰 아래 표준형에서 전역 최적해를 구해요.
+그 경계의 식을 마진 $r$로 나눠 두 정식화가 어떻게 연결되는지 살펴봐요.
 
-$$
-\min_{\mathbf{w}, b}\;\frac{1}{2}\|\mathbf{w}\|^2 \quad \text{subject to} \quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1 \;\; (\forall n=1,\dots,N)
-$$
+Formulation 2에서 모든 **부호 점수**가 $1$ 이상이어도 실제 최솟값은 더 클 수 있어요.
 
-**한쪽인지 양쪽인지 먼저 확인하세요.** 점수 $0$에서 $1$까지의 거리는 $1/\|\mathbf w\|$, $-1$에서 $1$까지의 전체 폭은 그 두 배예요.
-
-눈에 보이지 않는 4차원 이상의 공간에서는 두 클래스를 가르는 경계인 초평면과 두 영역을 어떻게 정의할까요?
+경계를 따라 움직일 때와 법선 방향으로 움직일 때 점수는 각각 어떻게 달라질까요?
 
 **페이지 요약**
 
-Hard-Margin SVM은 선형 분리 가능한 두 클래스의 부호 점수 $t_n$과 평행 초평면 최단 거리 $\frac{r}{\|\mathbf{w}\|}$를 결합해, 볼록 QP인 $\min_{\mathbf{w},b}\frac{1}{2}\|\mathbf{w}\|^2$로 최대 마진 초평면 $\mathbf{w}^\top\mathbf{x}+b=0$을 구해요.
+두 정식화에서 1로 맞춘 값이 달라요. 같은 경계를 두 눈금으로 읽어 봐요.
 
 *용어*
 
-- **초평면(hyperplane)** — $D$차원 공간에서 $\mathbf{w}^\top\mathbf{x}+b=0$ ($\mathbf{w}\neq\mathbf{0}$)으로 두 영역을 가르는 결정 경계.
-- **마진(margin)** — 결정 경계에서 양쪽 클래스의 가장 가까운 훈련 데이터까지의 최단 유클리드 여유 거리.
-- **부호 점수(signed score)** — 점수 함수 $g(\mathbf{x}_n)$에 정답 라벨 $y_n\in\{+1,-1\}$을 곱한 $t_n=y_n g(\mathbf{x}_n)$로, $t_n\gt 0$이면 정분류.
-- **Hard SVM / Soft SVM** — 선형 분리 가능(오류 0 가능)이면 Hard SVM, 데이터가 섞여 일부 오류를 허용해야 하면 Soft SVM을 적용.
-- **이차 계획법(Quadratic Programming, QP)** — 볼록 이차 목적함수와 아핀 제약으로 이루어져 전역 최적해를 구할 수 있는 최적화 표준형.
-
-*핵심 식*
-
-- 결정 경계 초평면
-
-  $$
-  \mathbf{w}^\top\mathbf{x}+b=0 \quad (\mathbf{w}\neq\mathbf{0})
-  $$
-- 점수 함수와 부호 점수
-
-  $$
-  g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b,\quad t_n=y_n g(\mathbf{x}_n)
-  $$
-- 평행 초평면 최단 거리
-
-  $$
-  \frac{r}{\|\mathbf{w}\|} \quad (r\gt 0,\;\mathbf{w}\neq\mathbf{0})
-  $$
-- Hard SVM Formulation 2 (QP)
-
-  $$
-  \min_{\mathbf{w}, b}\;\frac{1}{2}\|\mathbf{w}\|^2 \quad \text{subject to} \quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1 \;\; (\forall n=1,\dots,N)
-  $$
+- **한쪽 마진** — 결정 경계와 가장 가까운 훈련 점 사이의 거리
 
 ---
 
 <a id="s1"></a>
 
-## 1. 초평면과 부호 점수
+## 1. 네 점과 결정 경계
 
 <a id="s1-hyperplane-def"></a>
 
-### 직선에서 D차원 초평면과 반공간 분리까지
+### 좌표가 늘어나도 경계의 두 쪽을 어떻게 구분할까요?
 
 *1202 수업 · L09 s10*
 
 **쉽게 말하면**
 
-평평한 칸막이 하나로 공간을 딱 두 구역으로 갈라요.
+종이를 가르는 선을 세워 방을 나누는 벽으로 바꿔 봐요. 벽을 따라 걸으면 같은 자리에 머물지 않아도 계속 벽에 손이 닿아요.
 
 ![대각선 경계선 하나가 공간을 두 구역으로 나누고, 한쪽에는 색칠된 점들이, 반대쪽에는 테두리만 있는 원들이 모여 있으며 경계선에 수직인 기준 방향 화살표가 그려진 그림](figures_1202/fig-hyperplane-halfspace.svg)
 
-*종이에서는 선, 방에서는 벽이 경계가 되듯 칸막이 하나로 두 편을 나눠요.*
+*선 위를 따라가는 움직임과 선을 가로지르는 움직임을 구분해 보세요.*
 
 **정확히 말하면**
 
-**눈에 보이지 않는 $D$차원 초평면은 일차 내적 방정식 $\mathbf{w}^\top\mathbf{x}+b=0$을 만족하는 점들의 집합으로 정의해요.**
+**경계 위에서는 점수가 0**이에요. 점수의 부호로 어느 쪽인지, 점수의 값으로 어느 평행선 위인지 알 수 있어요.
 
-특징 열벡터 $\mathbf{x}\in\mathbb{R}^D$, 법선 벡터(가중치) $\mathbf{w}\in\mathbb{R}^D$($\mathbf{w}\neq\mathbf{0}$), 편향 스칼라 $b\in\mathbb{R}$이며, $\mathbf{w}^\top\mathbf{x}+b$의 부호(내적과 상수의 대소)만으로 $\mathbb{R}^D$를 두 반공간으로 나눠요.
+**재구성** 오늘은 $g_0(\mathbf x)=x_1+2x_2-2$를 써요. $g_0=0$인 직선을 $H_0$, 점수가 $c$로 일정한 곳을 $H_c$라고 부를게요. 법선은 $\mathbf w_0=(1,2)^\top$이에요. 식 안의 $x_1,x_2$는 입력 하나의 두 좌표예요.
 
-직선부터 시작해 차원을 늘려 볼게요.
+| $(0,1)^\top$에서 | 도착점 | 점수 |
+|---|---|---|
+| 그대로 두면 | $(0,1)^\top$ | $0$ |
+| 경계를 따라 $(2,-1)^\top$ 이동 | $(2,0)^\top$ | $2+0-2=0$ |
+| 법선 방향으로 $(1,2)^\top$ 이동 | $(1,3)^\top$ | $1+6-2=5$ |
 
-$$
-y = ax + b
-$$
+첫 이동에서는 $2+2(-1)=0$이라 두 좌표의 효과가 상쇄돼요. 일반적으로 $\mathbf v$만큼 움직일 때 점수 변화는 $\mathbf w^\top\mathbf v$예요. 좌표가 늘어도 이 내적 하나만 계산하면 돼요.
 
-↳ 익숙한 2차원 직선의 방정식에서 출발해요
-
-$$
-ax_1 - x_2 + b = 0
-$$
-
-↳ $x$를 $x_1$, $y$를 $x_2$로 두고 한쪽으로 이항해요
-
-$$
-\mathbf{w}^\top\mathbf{x}+b=0
-$$
-
-↳ $\mathbf{w}=(a,-1)^\top$, $\mathbf{x}=(x_1,x_2)^\top$의 내적으로 묶어요
-
-$$
-\{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b=0\} \quad (\mathbf{w}\neq\mathbf{0})
-$$
-
-↳ $D$차원 초평면의 집합 정의예요
-
-**차원이 늘어나도 내적 꼴은 그대로예요.** 3차원 평면 $w_1 x_1 + w_2 x_2 + w_3 x_3 + b = 0$도 같은 내적 식이므로, 4차원 이상에서는 기하학적 그림 대신 위 집합을 초평면으로 정의해요. 만약 $\mathbf{w}=\mathbf{0}$이면 모든 $\mathbf{x}$에 대해 좌변이 상수 $b$로 고정되어 공간을 가르는 경계가 사라지므로 $\mathbf{w}\neq\mathbf{0}$ 조건이 꼭 필요해요.
-
-그렇다면 계수 벡터 $\mathbf{w}$는 초평면과 어떤 기하학적 관계를 가질까요? **우변 상수 표기와 법선 벡터.** 같은 초평면을 우변 상수 꼴 $\mathbf{a}^\top\mathbf{x}=c$($\mathbf{a}\in\mathbb{R}^D$, $\mathbf{a}\neq\mathbf{0}$, $c\in\mathbb{R}$)로 적으면 $\mathbf{a}\leftrightarrow\mathbf{w}$, $c\leftrightarrow -b$가 정확히 대응해요. 이때 초평면 위의 기준점 $\mathbf{x}_0$($\mathbf{a}^\top\mathbf{x}_0=c$)을 대입해 양변에서 빼면 계수 벡터의 방향이 바로 드러나요.
-
-$$
-\{\mathbf{x}\mid\mathbf{a}^\top\mathbf{x}=c\}=\{\mathbf{x}\mid\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0\} \qquad (\mathbf{a}\neq\mathbf{0},\; \mathbf{a}^\top\mathbf{x}_0=c)
-$$
-
-$\mathbf a$는 경계를 따라가는 모든 방향 $\mathbf x-\mathbf x_0$과 직교해요. 한 점의 위치벡터 $\mathbf x$ 자체와 내적하면 $c$가 남으니 두 벡터를 구분하세요.
-
-**기준 직선으로 확인해요.** 2차원 직선 $H_0:\; x_1+2x_2-2=0$은 법선 벡터 $\mathbf{w}_0=(1,2)^\top$, 편향 $b_0=-2$인 초평면이에요(우변 상수 표기 $\mathbf{a}^\top\mathbf{x}=2$와 같아요).
-
-**[검산] 기준 직선 $H_0$ 위의 두 점으로 법선 수직성 확인**
-
-<details><summary>계산 과정 보기</summary>
-
-$H_0: x_1+2x_2-2=0$ 위의 두 점 $\mathbf{x}_0=(0,1)^\top$, $\mathbf{p}=(2,0)^\top$을 잡으면 차벡터는 다음과 같아요.
-
-$$
-\mathbf{p}-\mathbf{x}_0 = \begin{bmatrix}2\\0\end{bmatrix}-\begin{bmatrix}0\\1\end{bmatrix}=\begin{bmatrix}2\\-1\end{bmatrix}
-$$
-
-법선 벡터 $\mathbf{w}_0=(1,2)^\top$와 내적하면 $0$이 되어 $\mathbf{w}_0$는 직선 $H_0$에 수직이에요.
-
-$$
-\mathbf{w}_0^\top(\mathbf{p}-\mathbf{x}_0)=1\cdot 2 + 2\cdot(-1)=0
-$$
-
-</details>
-
-**반공간.** 점수가 $0$인 경계를 양성 쪽에 포함할 때 두 영역은 다음과 같아요.
-
-$$
-\{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b\ge 0\} \qquad \text{vs.} \qquad \{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b\lt 0\}
-$$
-
-우변 표기로는 각각 $\mathbf a^\top\mathbf x\ge c$와 $\mathbf a^\top\mathbf x\lt c$예요.
-
-**검산.** 경계 위 두 점을 빼면 편향이 사라지고, 그 차벡터에 법선을 내적하면 $0$이 돼요.
+$D$차원에서 $\mathbf w\ne\mathbf0$일 때 $g(\mathbf x)=\mathbf w^\top\mathbf x+b=0$은 가중치가 0이 아닌 한 좌표를 나머지 좌표로 정할 수 있는 $D-1$차원 초평면이에요. $g\gt0$과 $g\lt0$이 그 양쪽의 열린 반공간이에요.
 
 **교수님 말씀**
 
 > "편의상 내가 위아래, 위아래 뭐 이렇게 얘기한 거지, 그건 이제 잊어라."
 
-땅과 하늘이 있는 지구 중력 때문에 평면을 위·아래로 떠올리기 쉽지만, 방을 나누는 벽이나 고차원 초평면에는 위·아래가 없으니 $\mathbf{w}^\top\mathbf{x}+b$의 부호(내적과 상수의 대소)로만 두 쪽을 구분하라는 강조예요.
-
-초평면이 공간을 두 반공간으로 가른다면, 정답 라벨이 $+1$인 점과 $-1$인 점이 모두 올바른 쪽에 놓였는지 식 한 줄로 어떻게 판정할까요?
+방금 도착한 점의 점수가 5라면, 반대편에서도 똑같은 여유를 가진 훈련 점이 있을까요?
 
 **페이지 요약**
 
-$D$차원 초평면은 $\mathbf{w}^\top\mathbf{x}+b=0$($\mathbf{w}\neq\mathbf{0}$)을 만족하는 점들의 집합이며, $\mathbf{w}^\top\mathbf{x}+b$의 부호(내적과 상수의 대소)만으로 공간 전체를 두 반공간으로 나눠요.
+경계를 따라 움직이면 점수가 유지되고, 법선 방향으로 움직이면 점수가 달라져요.
 
 *용어*
 
-- **초평면(hyperplane)** — $\mathbf{w}^\top\mathbf{x}+b=0$($\mathbf{w}\neq\mathbf{0}$)을 만족하는 $D$차원 공간의 경계 점 집합
-- **법선 벡터(normal vector)** — 초평면 위의 모든 차벡터 $\mathbf{x}-\mathbf{x}_0$과 내적이 $0$이 되어 경계에 수직인 계수 벡터 $\mathbf{w}$(또는 $\mathbf{a}$)
-- **반공간(halfspace)** — 초평면을 경계로 $\mathbf{w}^\top\mathbf{x}+b\ge 0$과 $\lt 0$(우변 표기 $\mathbf{a}^\top\mathbf{x}\le c$와 $\gt c$)에 따라 나뉘는 두 영역
+- **평행 초평면** — 법선이 같고 점수 $c$가 서로 다른 $H_c$들
 
 *핵심 식*
 
-- 초평면 정의 (SVM 표기)
+- 점수의 변화
 
   $$
-  \{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b=0\}\quad(\mathbf{w}\neq\mathbf{0})
-  $$
-- 법선 직교 표현
-
-  $$
-  \{\mathbf{x}\mid\mathbf{a}^\top\mathbf{x}=c\}=\{\mathbf{x}\mid\mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0\}\quad(\mathbf{a}\leftrightarrow\mathbf{w},\; c\leftrightarrow -b,\; \mathbf{a}^\top\mathbf{x}_0=c)
-  $$
-- 반공간 분할
-
-  $$
-  \{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b\ge 0\},\qquad \{\mathbf{x}\in\mathbb{R}^D \mid \mathbf{w}^\top\mathbf{x}+b\lt 0\}
+  g(\mathbf x+\mathbf v)-g(\mathbf x)=\mathbf w^\top\mathbf v
   $$
 
 ---
 
 <a id="s1-score-signed"></a>
 
-### 점수 함수와 부호 점수로 정분류 판정하기
+### 네 점 중 어느 점이 마진을 결정할까요?
 
 *1202 수업 · L09 s6–7, s9–10*
 
 **쉽게 말하면**
 
-자기 편 구역에 들어가면 가산점, 반대쪽에 들어가면 감점을 줘서 맞혔는지 한눈에 확인해요.
+서로 다른 편에 있어도 줄에서 같은 만큼 떨어져 있을 수 있어요. 양쪽에서 줄에 가장 가까운 점을 찾아보세요.
 
 ![왼쪽 그림은 파란 경계선 양쪽으로 색칠된 점 둘과 테두리 원 둘이 각자 구역에 나뉜 모습이고, 오른쪽 그림은 빨간 경계선 때문에 색칠된 점 하나와 테두리 원 하나가 반대쪽 구역에 놓여 빨간 점선 테두리로 표시된 그림](figures_1202/fig-signed-score-1202.svg)
 
-*어느 편이든 자기 구역에 있으면 통과, 반대쪽에 있으면 오답으로 똑같이 판정해요.*
+*점을 어느 편에 놓았는지와 그 편이 맞는지를 함께 살펴봐요.*
 
 **정확히 말하면**
 
-**점수 함수 $g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$에 정답 라벨 $y_n\in\{+1,-1\}$을 곱한 부호 점수 $t_n=y_n g(\mathbf{x}_n)$을 쓰면, 두 클래스의 정분류 조건이 $t_n\gt 0$ 한 줄로 통일돼요.**
+1130에서 구한 **부호 점수** $t_n=y_ng_0(\mathbf x_n)$을 쓰면 같은 경계에서 두 편을 바로 비교할 수 있어요.
 
-훈련 데이터 $\{(\mathbf{x}_n,y_n)\}_{n=1}^N$($\mathbf{x}_n\in\mathbb{R}^D$, $\mathbf{w}\neq\mathbf{0}$)을 오류 $0$으로 가를 수 있으면 Hard SVM, 불가능하면 Soft SVM을 선택해요.
+**재구성** 방금 도착한 $(1,3)^\top$을 첫째 점으로 두고 세 점을 추가해요. 아래 네 점은 마지막까지 그대로 써요.
 
-예측할 때는 점수의 부호를 보고, 정답이 있을 때는 그 부호가 맞았는지 확인해요.
+| 점 | 좌표 | 라벨 | $g_0$ | $t_n$ |
+|---|---|---|---|---|
+| $\mathbf x_1$ | $(1,3)^\top$ | $+1$ | $5$ | $5$ |
+| $\mathbf x_2$ | $(3,3)^\top$ | $+1$ | $7$ | $7$ |
+| $\mathbf x_3$ | $(-1,-1)^\top$ | $-1$ | $-5$ | $5$ |
+| $\mathbf x_4$ | $(-3,-1)^\top$ | $-1$ | $-7$ | $7$ |
 
-**재구성** 앞의 기준 직선 $H_0:\; g_0(\mathbf{x})=x_1+2x_2-2$와 오분류가 생기는 대조 경계 $g_{\text{bad}}(\mathbf{x})=x_1-x_2+1$에 2차원 4점을 대입해, 원점수 $g(\mathbf{x}_n)$만 볼 때와 라벨 $y_n$을 곱한 값 $y_n g(\mathbf{x}_n)$을 볼 때의 차이를 비교해 보세요.
+첫째 점은 $H_5$, 셋째 점은 $H_{-5}$에 있어요. 셋째 점은 $(-1)(-5)=5$이므로 두 점이 같은 최소 부호 점수를 가져요.
 
-| 점 · 라벨 ($y_n$) | $H_0$ 원점수 $g_0$ | $H_0$ 부호 점수 $t_n$ | $g_{\text{bad}}$ 원점수 | $g_{\text{bad}}$ 부호 점수 | $g_{\text{bad}}$ 판정 |
-|---|---|---|---|---|---|
-| $\mathbf{x}_1=(1,3)^\top,\; y_1=+1$ | $+5$ | $+5$ | $-1$ | $-1$ | 오분류 |
-| $\mathbf{x}_2=(3,3)^\top,\; y_2=+1$ | $+7$ | $+7$ | $+1$ | $+1$ | 정분류 |
-| $\mathbf{x}_3=(-1,-1)^\top,\; y_3=-1$ | $-5$ | $+5$ | $+1$ | $-1$ | 오분류 |
-| $\mathbf{x}_4=(-3,-1)^\top,\; y_4=-1$ | $-7$ | $+7$ | $-1$ | $+1$ | 정분류 |
-
-**원점수 $g$는 클래스마다 원하는 부호가 반대지만, $y_n$을 곱하면 정분류는 항상 양수, 오분류는 항상 음수로 통일돼요.** 예를 들어 $-1$ 클래스인 $\mathbf{x}_3=(-1,-1)^\top$에 $t_n=y_n g(\mathbf{x}_n)$을 대입하면, 올바른 경계 $H_0$에서는 $t_3=(-1)(-5)=+5\gt 0$이 되고 오분류한 $g_{\text{bad}}$에서는 $(-1)(+1)=-1\lt 0$이 돼요.
-
-**[검산] 나머지 세 점의 $g$와 $t_n$ 대입 확인**
-
-<details><summary>계산 과정 보기</summary>
-
-기준 경계 $g_0(\mathbf{x})=x_1+2x_2-2$에 대입해요.
+**1130의 직선 B에서도 부호 점수가 $5,7,5,7$이었는데, 이번에도 마진이 $5$일까요?** 그때는 법선 길이를 이미 $1$로 맞췄어요. 이번에는 $\mathbf w_0=(1,2)^\top$이므로 같은 숫자를 $\sqrt5$로 나눠야 해요.
 
 $$
-g_0(\mathbf{x}_1)=1+2(3)-2=+5,\qquad t_1=(+1)(+5)=+5\gt 0
+\frac{\min_n t_n}{\|\mathbf w_0\|}=\frac{5}{\sqrt{1^2+2^2}}=\sqrt5
 $$
 
-$$
-g_0(\mathbf{x}_2)=3+2(3)-2=+7,\qquad t_2=(+1)(+7)=+7\gt 0
-$$
-
-$$
-g_0(\mathbf{x}_4)=-3+2(-1)-2=-7,\qquad t_4=(-1)(-7)=+7\gt 0
-$$
-
-대조 경계 $g_{\text{bad}}(\mathbf{x})=x_1-x_2+1$에 대입해요.
-
-$$
-g_{\text{bad}}(\mathbf{x}_1)=1-3+1=-1,\qquad t_1=(+1)(-1)=-1\lt 0
-$$
-
-$$
-g_{\text{bad}}(\mathbf{x}_2)=3-3+1=+1,\qquad t_2=(+1)(+1)=+1\gt 0
-$$
-
-$$
-g_{\text{bad}}(\mathbf{x}_4)=-3-(-1)+1=-1,\qquad t_4=(-1)(-1)=+1\gt 0
-$$
-
-</details>
-
-**예측하기.** 경계 식의 좌변이 점수예요.
-
-$$
-g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b \qquad (\mathbf{w}\neq\mathbf{0})
-$$
-
-$g\gt0$이면 양성, $g\lt0$이면 음성이에요. $g=0$이면 문제에 주어진 동점 규칙을 따르세요.
-
-**채점하기.** 정답 $y_n\in\{+1,-1\}$을 곱해요.
-
-$$
-t_n=y_n g(\mathbf{x}_n)=y_n(\mathbf{w}^\top\mathbf{x}_n+b)
-$$
-
-경계 밖에서는 $t_n\gt0$이면 정분류, $t_n\lt0$이면 오분류예요. 경계 위 정분류까지 포함하면 다음은 필요조건이에요.
-
-$$
-y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0
-$$
-
-그렇다면 모든 훈련 데이터에서 $t_n\gt 0$을 만족하는 초평면이 항상 존재할까요? **데이터의 선형 분리 가능 여부에 따라 두 가지 SVM으로 갈라져요.**
-
-- **Hard SVM**은 모든 점에서 $t_n\gt0$이 가능할 때 가장 가까운 점까지의 거리를 키워요.
-- **Soft SVM**은 마진을 침범하는 점에 비용을 매겨요. 선형 분리가 불가능해도 쓸 수 있어요.
-
-**검산.** 점수의 크기를 거리와 비교하려면 먼저 법선의 길이로 나누세요.
+이 값은 **지금 고른 $H_0$의 마진**이에요. 먼저 이 공식이 최단 거리를 주는 이유를 밝히고, 다른 경계가 $\sqrt5$보다 큰 마진을 낼 수 있는지 따져 볼게요.
 
 **교수님 말씀**
 
-**칠판 수치 예.** 나쁜 점수 함수에서는 $g(\mathbf{x}_1)=+3.7$($y_1=-1$)일 때 $t_1=(-1)(+3.7)=-3.7\lt 0$, $g(\mathbf{x}_2)=-4.1$($y_2=+1$)일 때 $t_2=(+1)(-4.1)=-4.1\lt 0$으로 둘 다 음수가 나와요. 반대로 개선된 점수 함수에서는 $g(\mathbf{x}_1)=-1.6$($y_1=-1$)일 때 $t_1=(-1)(-1.6)=+1.6\gt 0$, $g(\mathbf{x}_2)=+3.3$($y_2=+1$)일 때 $t_2=(+1)(+3.3)=+3.3\gt 0$으로 둘 다 양수가 돼요.
+<details><summary>[검산] 칠판 예시에서 두 라벨의 부호 점수 확인하기</summary>
 
-**지표 이름의 방향.** 잘할수록 커지는 긍정적 지표는 점수(score)라 불러 최대화하고, 틀릴수록 커지는 부정적 지표는 손실(loss)이나 위험(risk)이라 불러 최소화해요.
+라벨이 $(-1,+1)$일 때 원점수 $(3.7,-4.1)$에 각각의 라벨을 곱하면 $(-3.7,-4.1)$이에요. 원점수가 $(-1.6,3.3)$으로 바뀌면 두 부호 점수는 $(1.6,3.3)$이 돼요.
+
+</details>
 
 **꼭 기억해요**
 
-> "세상에 존재하는 모든 classification 문제에서 loss function이든 어떤 스코어 펑션이든 항상 이런 식으로 정의를 해."
+$t_n=0$인 점은 경계에 있어요. 동점을 어느 쪽에 배정하든 양의 마진을 확보할 수 없어요.
 
-**$y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0$은 양쪽 동치($\iff$)가 아니라 한쪽 함의($\implies$)예요.** 동점(tie)인 $g(\mathbf{x}_n)=0$을 $+1$로 배정하는 규칙에서 경계 위 $y_n=-1$ 점은 오분류인데도 $(-1)\cdot 0=0\ge 0$을 만족해요. 따라서 모든 점을 엄격히 정분류하려면 $t_n\gt 0$이 필요하며, Hard SVM에서는 경계와 일정 거리를 띄우기 위해 우변을 양수 하한으로 높여요.
-
-오류 $0$인 초평면이 무수히 많을 때 양쪽 데이터와의 여유 폭을 재려면, 나란한 두 초평면 사이의 가장 짧은 거리는 어떻게 구할까요?
+기울어진 두 직선 사이를 세로로 재면 왜 실제 거리보다 길게 나올까요?
 
 **페이지 요약**
 
-점수 함수 $g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$에 정답 라벨 $y_n\in\{+1,-1\}$을 곱한 부호 점수 $t_n=y_n g(\mathbf{x}_n)$을 비교하면, 클래스와 무관하게 $t_n\gt 0$이 정분류이고 $t_n\lt 0$이 오분류로 통일돼요.
+첫째와 셋째 점의 부호 점수는 각각 $5$예요. 이번에는 법선 길이가 $\sqrt5$이므로 두 점은 경계에서 $\sqrt5$만큼 떨어져 있어요.
 
 *용어*
 
-- **점수 함수(score function)** — 입력 $\mathbf{x}$에 대해 초평면 좌변 값을 계산하는 실수 함수 $g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$($\mathbf{w}\neq\mathbf{0}$)
-- **부호 점수(signed score)** — 학습 시 정답 라벨과 원점수를 곱한 $t_n=y_n g(\mathbf{x}_n)$으로, 양수면 정분류, 음수면 오분류
-- **동점(tie)** — $g(\mathbf{x})=0$으로 경계 위에 놓여 별도 배정 규칙이 필요한 경우
-- **Hard SVM / Soft SVM** — 선형 분리 가능해 오류 $0$과 최대 마진을 추구하면 Hard SVM, 분리 불가능해 일부 오류를 허용하면 Soft SVM
+- **최소 부호 점수** — 모든 점이 엄격히 정분류된 경계에서 가장 가까운 점의 부호 점수
 
 *핵심 식*
 
-- 점수 함수
+- 후보 경계의 마진
 
   $$
-  g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b\quad(\mathbf{w}\neq\mathbf{0})
-  $$
-- 부호 점수
-
-  $$
-  t_n=y_n g(\mathbf{x}_n)
-  $$
-- 한 줄 분류 조건 (단방향 함의)
-
-  $$
-  y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0\quad(\text{엄격 정분류는 } t_n\gt 0)
+  \min_n t_n/\|\mathbf w_0\|=\sqrt5
   $$
 
 ---
@@ -367,107 +194,85 @@ $$
 
 <a id="s2-distance-2d"></a>
 
-### 2차원 평행 직선으로 확인하는 최단 거리 r/‖w‖
+### 점수 차이 2, 절편 차이 1, 실제 거리는 얼마일까요?
 
 *1202 수업 · L09 s8, s11*
 
 **쉽게 말하면**
 
-나란히 기울어진 두 길 사이를 가장 짧게 건너려면 세로로 똑바로 올라가는 대신 길과 직각을 이루며 건너야 해요.
+길이 기울어져 있으면 지도에서 위쪽으로 곧장 가는 길과 길을 직각으로 건너는 방향이 달라요.
 
 ![나란히 기울어진 두 직선 사이에서 세로로 잇는 빨간 선은 비스듬한 빗변이고, 직선과 직각을 이루며 두 강조색 점을 잇는 파란 선이 가장 짧다는 그림](figures_1202/fig-parallel-2d-1202.svg)
 
-*기울어진 길에서는 세로 선이 빗변이 되어 길어지고, 두 색칠된 점을 직각으로 잇는 파란 선이 가장 짧아요.*
+*빨간 선은 세로로 이은 길이고, 파란 선은 두 직선에 수직인 길이에요.*
 
 **정확히 말하면**
 
-**평행한 두 초평면 사이의 최단 거리는 상수항 차이 $r$이나 축 방향 절편 차이가 아니라 직각으로 잰 수직 거리 $\frac{r}{\|\mathbf{w}\|}$예요.**
+**세로로 이동하면 절편 차이**를 재게 돼요. 기울어진 직선에서는 수직으로 가는 길이 더 짧아요.
 
-조건: 같은 법선 벡터 $\mathbf{w}\neq\mathbf{0}$를 공유하고 상수항만 $r\gt 0$만큼 다른 두 평행 초평면 $H_0:\mathbf{w}^\top\mathbf{x}+b=0$과 $H_r:\mathbf{w}^\top\mathbf{x}+b=r$에 적용해요.
-
-평행한 두 직선 $H_0: x_1+2x_2-2=0$과 $H_2: x_1+2x_2-2=2$ 사이에서, 상수항 차이 $r=2$나 $x_2$절편 차이 $1$은 왜 실제 최단 거리가 아니고 진짜 거리는 얼마일까요? 두 직선은 같은 법선 벡터 $\mathbf{w}_0=(1,2)^\top$($\|\mathbf{w}_0\|=\sqrt{1^2+2^2}=\sqrt{5}$)과 편향 $b_0=-2$를 공유하고 우변 상수만 $r=2$만큼 다르므로, 기울기가 $-\frac{1}{2}$로 같은 평행 직선 쌍($H_0: x_2=-\frac{1}{2}x_1+1$, $H_2: x_2=-\frac{1}{2}x_1+2$)이에요.
-
-| 재는 방향 | 두 직선 위 양 끝점 | 선분 길이 | 최단 거리 여부 |
-|---|---|---|---|
-| 가로 ($x_1$절편 차) | $(2,0)^\top$과 $(4,0)^\top$ | $2$ | 아니요 (비스듬히 건넘) |
-| 세로 ($x_2$절편 차) | $(0,1)^\top$과 $(0,2)^\top$ | $1$ | 아니요 (작은 직각삼각형의 빗변) |
-| 수직 (직각 선분) | $(0,1)^\top$과 $\mathbf{x}_1^*=\left(\frac{2}{5},\frac{9}{5}\right)^\top$ | $\frac{2}{\sqrt{5}}\approx 0.8944$ | 예 (두 직선에 수직) |
-
-**세로선은 빗변이에요.** $H_0$의 두 절편이 $2,1$이어서 가로축과 이루는 예각 $\alpha$의 코사인은 $2/\sqrt5$예요. 세로선과 법선도 같은 각을 이뤄요. 두 방향을 각각 직각으로 돌린 셈이니까요. 세로 간격 $1$을 법선 방향으로 투영해요.
+$H_0$에서 출발해 점수가 $2$인 $H_2$까지만 가 볼게요. $H_2$는 거리를 비교하려고 고른 평행선이에요. 첫째 훈련 점이 있는 곳은 더 먼 $H_5$예요.
 
 $$
-\text{최단 거리} = 1\cdot\cos\alpha = \frac{2}{\sqrt{5}} = \frac{r}{\|\mathbf{w}_0\|} \qquad (r=2,\; \|\mathbf{w}_0\|=\sqrt{5})
+H_0:\ x_1+2x_2-2=0,\qquad H_2:\ x_1+2x_2-2=2
 $$
 
-**최단 이동 벡터도 구해 볼까요?** 법선 $(1,2)^\top$을 따라 $t(1,2)^\top$만큼 가면 점수가 $t+4t=5t$만큼 바뀌어요. $H_0$에서 $H_2$로 가려면 $5t=2$예요. 따라서 $(0,1)^\top$에서 $(2/5,4/5)^\top$만큼 움직여 $(2/5,9/5)^\top$에 도착해요.
-
-**[검산] 수선의 발 $\mathbf{x}_1^*=\left(\frac{2}{5},\frac{9}{5}\right)^\top$에서 직접 잰 유클리드 거리**
-
-<details><summary>계산 과정 보기</summary>
-
-$\mathbf{x}_1^*$을 $H_2$ 식에 대입하면 $\frac{2}{5}+2\cdot\frac{9}{5}-2=\frac{20}{5}-2=2$이므로 $H_2$ 위의 점이에요.
-
-기준점 $\mathbf{x}_0=(0,1)^\top$과의 차벡터는 $\mathbf{x}_1^*-\mathbf{x}_0=\left(\frac{2}{5},\frac{4}{5}\right)^\top=\frac{2}{5}\mathbf{w}_0$로 법선 방향과 평행해요.
+$x_1=0$으로 고정하면 $(0,1)^\top$에서 $(0,2)^\top$까지 길이 $1$이에요. 이번엔 법선 $(1,2)^\top$을 따라 $a(1,2)^\top$만큼 가 볼게요.
 
 $$
-\|\mathbf{x}_1^*-\mathbf{x}_0\|=\sqrt{\left(\frac{2}{5}\right)^2+\left(\frac{4}{5}\right)^2}=\sqrt{\frac{4+16}{25}}=\sqrt{\frac{4}{5}}=\frac{2}{\sqrt{5}}\approx 0.8944
+a+2(2a)=5a=2
 $$
 
-</details>
+↳ 목표 점수까지 $2$만큼 올라야 하므로 $a=2/5$예요.
 
-직각삼각형을 그릴 수 없는 4차원 이상의 일반 $D$차원에서도 두 평행 초평면 사이의 최단 거리가 항상 $\frac{r}{\|\mathbf{w}\|}$임을 어떻게 증명할까요?
+$$
+\mathbf v=(2/5,4/5)^\top
+$$
+
+↳ 출발점에 더하면 도착점은 $(2/5,9/5)^\top$이에요.
+
+$$
+\|\mathbf v\|=\tfrac25\sqrt5=\tfrac2{\sqrt5}\approx0.8944
+$$
+
+↳ 세로로 갈 때보다 짧고, 1130의 거리 공식과도 일치해요.
+
+다른 어느 점으로 가도 이보다 짧아질 수 없다는 걸 그림 없이 어떻게 보일까요?
 
 **페이지 요약**
 
-평행한 두 직선 사이의 최단 거리는 상수항 차이 $r$이나 절편 차이가 아니라 직각으로 잰 수직 거리 $\frac{r}{\|\mathbf{w}\|}$예요.
+같은 두 선을 세로로 이으면 1, 법선 방향으로 이으면 약 0.8944예요.
 
 *용어*
 
-- **평행 초평면(parallel hyperplanes)** — 같은 법선 벡터 $\mathbf{w}\neq\mathbf{0}$를 공유하고 우변 상수항만 $r\gt 0$만큼 다른 두 초평면이에요.
-- **수직 거리(perpendicular distance)** — 두 평행 초평면 위의 모든 점 쌍 거리 중 가장 짧은 길이로, 직각 방향으로 건널 때 얻어요.
+- **수선의 발** — 출발점에서 직각으로 내려 $H_2$와 만나는 점
 
 *핵심 식*
 
-- 2차원 평행 직선 예시의 수직 거리
+- 수직 거리
 
   $$
-  1\cdot\cos\alpha=\frac{2}{\sqrt{5}}=\frac{r}{\|\mathbf{w}_0\|}\quad(r=2,\;\|\mathbf{w}_0\|=\sqrt{5})
-  $$
-- 평행 초평면 최단 거리 공식
-
-  $$
-  \text{최단 거리}=\frac{r}{\|\mathbf{w}\|}
+  d=2/\sqrt5
   $$
 
 ---
 
 <a id="s2-distance-proof"></a>
 
-### 일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명
+### 도착점을 옮겨도 변하지 않는 값은 뭘까요?
 
 *1202 수업 · L09 s11*
 
 **정확히 말하면**
 
-**일반 $D$차원에서 두 평행 초평면 위의 어떤 두 점을 잡아도 내적 $\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=r$이 일정하므로, 법선 벡터 $\mathbf{w}$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각 $\alpha$가 $0$($\cos\alpha=1$)일 때 최단 거리 $\frac{r}{\|\mathbf{w}\|}$가 달성돼요.**
+$H_2$ 위에서 도착점을 어디로 옮겨도 점수는 $2$예요. **이동 벡터와 법선의 내적**은 그 점수 변화와 같으므로 길이와 각도가 달라져도 일정해요.
 
-조건: 법선 벡터 $\mathbf{w}\neq\mathbf{0}$, 상수항 차이 $r\gt 0$인 $H_0:\mathbf{w}^\top\mathbf{x}+b=0$과 $H_r:\mathbf{w}^\top\mathbf{x}+b=r$에서 $\mathbf{x}_0\in H_0$, $\mathbf{x}_1\in H_r$을 잡아요. 이 토픽의 $\alpha$는 앞 토픽의 축 예각이 아니라 법선 벡터 $\mathbf{w}$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각이에요.
+아래 그림에서 $r=2$는 두 선의 **점수 차이**이고 거리는 $r/\|\mathbf w_0\|=2/\sqrt5$예요.
 
-**[표기] 관찰에 쓰는 평행 직선 $H_0, H_2$와 고정 기준점 $\mathbf{x}_0$**
-
-<details><summary>기호 설명 보기</summary>
-
-앞 토픽의 평행 직선 $H_0: x_1+2x_2-2=0$과 $H_2: x_1+2x_2-2=2$($\mathbf{w}_0=(1,2)^\top$, $\|\mathbf{w}_0\|=\sqrt{5}$, $r=2$)에서 $H_0$ 위의 기준점 $\mathbf{x}_0=(0,1)^\top$을 고정하고, $H_2$ 위의 점 $\mathbf{x}_1(t)=\left(t,\,2-\frac{t}{2}\right)^\top$을 움직여 비교해요.
-
-</details>
-
-이제 두 식을 빼서 어떤 이동에서도 같은 값이 남는지 살펴볼게요.
+출발점은 $\mathbf x_0=(0,1)^\top$이에요. 그림의 $\mathbf x_1(t)$는 $H_2$ 위의 이동점이고, 첫째 훈련 점 $\mathbf x_1$은 $H_5$ 위에 있어요. $t=0$에서 수선의 발인 $t=0.4$를 지나도록 움직여 보세요.
 
 <a id="widget-parallel-angle"></a>
 
-#### 직접 해 보기: 이동점 위치에 따른 각도와 선분 길이
-
-[HTML에서 직접 조작하기](../정리노트_1202_SVM_Part1.html#widget-parallel-angle)
+#### 직접 해 보기: 이동점 위치에 따른 각도와 선분 길이 *(정적 스냅샷 — 직접 조작은 HTML 버전)*
 
 슬라이더로 $H_2$ 위의 점 $\mathbf{x}_1(t)=(t,\,2-t/2)^\top$을 옮기며 불변 내적 $\mathbf{w}_0^\top(\mathbf{x}_1-\mathbf{x}_0)=2$, 법선 $\mathbf{w}_0$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각 $\alpha$, $\cos\alpha$, 선분 길이 $\|\mathbf{x}_1-\mathbf{x}_0\|$를 관찰해요.
 
@@ -498,110 +303,69 @@ $$
 | $0.4$ (수선의 발) | $(0.4,\,1.8)^\top$ | $2$ | $0.00^\circ$ | $1.0000$ | $0.8944$ (최단 하한 $\frac{2}{\sqrt{5}}$) |
 | $2.0$ | $(2.0,\,1.0)^\top$ | $2$ | $63.43^\circ$ | $0.4472$ | $2.0000$ |
 
-**어느 점을 고르든 내적 $\mathbf{w}_0^\top(\mathbf{x}_1-\mathbf{x}_0)=2$는 일정하고, 법선 $\mathbf{w}_0$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 사잇각 $\alpha$만 선분 길이를 늘려요.** 내적의 기하학적 정의를 관찰값에 대입하면 선분 길이가 $\cos\alpha$에 반비례함을 바로 읽을 수 있고, $t=0.4$($\cos\alpha=1$)에서 최단 하한 $\frac{2}{\sqrt{5}}\approx 0.8944$에 닿아요.
+이동 벡터를 $\mathbf v$, 법선과 이루는 각을 $\alpha$라고 해요. 내적이 $2$로 고정되니 선분이 길어지면 그만큼 $\cos\alpha$가 작아져야 해요.
 
 $$
-\|\mathbf{w}_0\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha = 2 \implies \|\mathbf{x}_1-\mathbf{x}_0\| = \frac{2}{\sqrt{5}\cos\alpha} \ge \frac{2}{\sqrt{5}}
+\sqrt5\,\|\mathbf v\|\cos\alpha=2\quad\Rightarrow\quad\|\mathbf v\|=\frac{2}{\sqrt5\cos\alpha}
 $$
 
-##### 일반 $D$차원 벡터 내적 증명
+$t=0.4$에서 $\cos\alpha=1$이 되어 분모가 가장 커져요. 이때의 길이 $2/\sqrt5$가 최솟값이에요.
 
-파란색은 바로 윗줄에서 바뀐 부분이에요.
-
-$\mathbf{w}$, $b$, $r$은 두 초평면을 정하는 고정값이고, $\mathbf{x}_0\in H_0$와 $\mathbf{x}_1\in H_r$은 거리를 재려고 아무렇게나 집은 도구 점이에요. 찾는 것은 두 점을 어떻게 골라도 내려갈 수 없는 거리 하한과 그 하한에 닿는 점이에요.
+**일반적인 두 평행 초평면에서도 같은가요?** 앞에서 $2$였던 점수 차이를 임의의 $r\gt0$으로 놓아요. $g(\mathbf p)=0$, $g(\mathbf q)=r$, $\mathbf v=\mathbf q-\mathbf p$이고 $\mathbf w\ne\mathbf0$이에요.
 
 $$
-\mathbf{w}^\top\mathbf{x}_1+b=r,\qquad \mathbf{w}^\top\mathbf{x}_0+b=0
+\mathbf w^\top\mathbf v=g(\mathbf q)-g(\mathbf p)=r
 $$
 
-↳ $\mathbf{x}_1\in H_r$, $\mathbf{x}_0\in H_0$의 초평면 조건
+↳ 두 식에서 같은 편향 $b$가 없어져요.
 
 $$
-\mathbf{w}^\top\textcolor{#3182f6}{(\mathbf{x}_1-\mathbf{x}_0)}=r
+r=\|\mathbf w\|\|\mathbf v\|\cos\alpha\le\|\mathbf w\|\|\mathbf v\|
 $$
 
-↳ 두 식을 변끼리 빼 편향 $b$를 소거해요
+↳ 따라서 어느 경로든 길이가 $r/\|\mathbf w\|$ 이상이에요.
 
-**[왜?] $-b$ 규약에서도 결과가 같은 이유**
+$$
+\mathbf v_*=\frac{r}{\|\mathbf w\|}\frac{\mathbf w}{\|\mathbf w\|}
+$$
 
-<details><summary>이유 확인하기</summary>
+↳ 하한만큼 법선 방향으로 가 봐요. 앞은 길이, 뒤는 단위 방향이에요.
 
-$\mathbf{w}^\top\mathbf{x}_1-b=r$과 $\mathbf{w}^\top\mathbf{x}_0-b=0$을 빼도 $-b$가 상쇄되어 동일한 $\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=r$이 남아요.
+$$
+g(\mathbf p+\mathbf v_*)=0+\frac{r}{\|\mathbf w\|^2}\mathbf w^\top\mathbf w=r
+$$
+
+↳ 실제로 목표 초평면에 닿으므로 하한이 곧 최단 거리예요.
+
+**점에서 경계로 돌아가려면** 필요한 점수 변화가 $-g(\mathbf x)$예요. 그래서 최단 이동 벡터는 $-\frac{g(\mathbf x)}{\|\mathbf w\|^2}\mathbf w$, 그 길이는 $\frac{|g(\mathbf x)|}{\|\mathbf w\|}$예요. 방향까지 구할 때는 부호를 남겨 두세요.
+
+<details><summary>[검산] 가중치가 0인 좌표는 어떻게 될까요?</summary>
+
+$g=x_1+x_3-1$에서 $(2,5,1)^\top$의 점수는 $2$예요. 최단 이동은 $-\tfrac22(1,0,1)^\top=(-1,0,-1)^\top$이므로 둘째 좌표는 그대로 두고 $(1,5,0)^\top$에서 경계에 닿아요.
 
 </details>
 
-$$
-\textcolor{#3182f6}{\|\mathbf{w}\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha}=r
-$$
-
-↳ 내적의 기하 정의 ($\alpha$는 $\mathbf{w}$와 $\mathbf{x}_1-\mathbf{x}_0$의 사잇각, $0\lt\cos\alpha\le 1$)
-
-$$
-\|\mathbf{x}_1-\mathbf{x}_0\|=\textcolor{#3182f6}{\frac{r}{\|\mathbf{w}\|\cos\alpha}}\ge\frac{r}{\|\mathbf{w}\|}
-$$
-
-↳ 양변을 $\|\mathbf{w}\|\cos\alpha\gt 0$로 나눈 뒤 $\cos\alpha\le 1$을 적용해 하한 도출
-
-$$
-\textcolor{#3182f6}{\mathbf{x}_1^*=\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|}\frac{\mathbf{w}}{\|\mathbf{w}\|}=\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|^2}\mathbf{w}}\implies\|\mathbf{x}_1^*-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|}
-$$
-
-↳ $\mathbf{x}_0$에서 단위 법선 $\frac{\mathbf{w}}{\|\mathbf{w}\|}$ 방향으로 거리 $\frac{r}{\|\mathbf{w}\|}$만큼 이동해 $\cos\alpha=1$ 달성
-
-**[검산] $\mathbf{x}_1^*\in H_r$ 대입 및 길이 확인**
-
-<details><summary>계산 과정 보기</summary>
-
-$\mathbf{w}^\top\mathbf{x}_1^*+b=(\mathbf{w}^\top\mathbf{x}_0+b)+\frac{r}{\|\mathbf{w}\|^2}(\mathbf{w}^\top\mathbf{w})=0+r=r$이므로 $\mathbf{x}_1^*\in H_r$이고, $\|\mathbf{x}_1^*-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|^2}\|\mathbf{w}\|=\frac{r}{\|\mathbf{w}\|}$로 하한과 일치해요.
-
-</details>
-
-$$
-\min_{\mathbf{x}_0\in H_0,\;\mathbf{x}_1\in H_r}\|\mathbf{x}_1-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|}
-$$
-
-↳ 하한과 달성점이 일치해 최단 거리 확정
-
-**출발점에서 목표 점수까지.** 출발점이 $\mathbf p$이고 도착할 평면이 $g=c$이면 점수를 $c-g(\mathbf p)$만큼 바꿔야 해요. 법선 방향으로만 움직이면 이만큼 변하면서 길이가 가장 짧아요.
-
-$$
-\Delta\mathbf x=\frac{c-g(\mathbf p)}{\|\mathbf w\|^2}\mathbf w,\qquad d=\frac{|c-g(\mathbf p)|}{\|\mathbf w\|}.
-$$
-
-**부호를 남겨 두세요.** 거리에는 절댓값을 쓰지만 이동 벡터에는 방향이 필요해요. 정분류 점에서 경계 $g=0$까지의 거리는 $yg/\|\mathbf w\|$예요.
-
-**빠진 좌표는 어떤 역할을 할까요?** $g=x_1+x_3-1$에서 $(2,0,1)^\top$과 $(2,5,1)^\top$의 점수는 모두 $2$예요. 둘째 가중치가 $0$이라 그 좌표는 달라도 돼요. 경계까지의 거리는 $2/\sqrt2=\sqrt2$예요.
-
-**검산.** $\mathbf w=(1,0,1)^\top$이므로 최단 이동 벡터는 $(-2/2)\mathbf w=(-1,0,-1)^\top$이에요. 두 점에 각각 더하면 $(1,0,0)^\top$과 $(1,5,0)^\top$이고 둘 다 $g=0$이에요.
-
-모든 훈련 점이 결정 경계에서 거리 $\frac{r}{\|\mathbf{w}\|}$ 이상 떨어지게 하면서 그 마진을 최대화하려면, 최적화 식에 왜 $\|\mathbf{w}\|=1$ 제약을 함께 걸어야 할까요?
+네 점을 가르는 다른 방향을 골라도 마진이 $\sqrt5$보다 커지지 않는다는 걸 어떻게 보일까요?
 
 **페이지 요약**
 
-출발점에서 목표 평면까지 점수 차를 구해요. 최단 이동은 그 차에 $\mathbf w/\|\mathbf w\|^2$을 곱하고, 거리는 점수 차의 절댓값을 $\|\mathbf w\|$로 나눠요.
+이동점이 달라져도 내적은 일정해요. 법선과 같은 방향으로 갈 때 최단 거리의 하한에 닿아요.
 
 *용어*
 
-- **차벡터($\mathbf{x}_1-\mathbf{x}_0$)** — $H_0$ 위의 점과 $H_r$ 위의 점을 잇는 선분 벡터로, 법선 벡터 $\mathbf{w}$와의 내적이 항상 $r$로 일정해요.
-- **사잇각($\alpha$)** — 법선 벡터 $\mathbf{w}$와 차벡터 $\mathbf{x}_1-\mathbf{x}_0$ 사이의 각도로, $\cos\alpha=1$일 때 두 초평면을 수직으로 건너요.
-- **수선의 발($\mathbf{x}_1^*$)** — $\mathbf{x}_0$에서 단위 법선 $\frac{\mathbf{w}}{\|\mathbf{w}\|}$ 방향으로 거리 $\frac{r}{\|\mathbf{w}\|}$만큼 이동한 $\mathbf{x}_0+\frac{r}{\|\mathbf{w}\|^2}\mathbf{w}$로, $H_r$ 위 최단 거리 달성점이에요.
+- **점수 차이** — 여기서 $r$은 두 평행 초평면의 점수 차이예요.
 
 *핵심 식*
 
-- 내적 불변식과 코사인 전개
+- 평행 초평면 사이
 
   $$
-  \mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=\|\mathbf{w}\|\|\mathbf{x}_1-\mathbf{x}_0\|\cos\alpha=r
+  d=\frac r{\|\mathbf w\|}
   $$
-- 최단 거리 하한과 달성
+- 경계로 가는 최단 이동
 
   $$
-  \|\mathbf{x}_1-\mathbf{x}_0\|=\frac{r}{\|\mathbf{w}\|\cos\alpha}\ge\frac{r}{\|\mathbf{w}\|}\quad(\cos\alpha=1\text{에서 등호})
-  $$
-- 정분류 점과 경계 사이 거리
-
-  $$
-  \text{거리}=\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}
+  -\frac{g(\mathbf x)}{\|\mathbf w\|^2}\mathbf w
   $$
 
 ---
@@ -612,340 +376,236 @@ $$
 
 <a id="s3-formulation-1"></a>
 
-### 단위 법선 벡터로 마진 r을 직접 키우기 (Formulation 1)
+### 마진 √5보다 넓은 경계가 없다는 걸 어떻게 보일까요?
 
 *1202 수업 · L09 s12–14*
 
 **정확히 말하면**
 
-**법선 벡터의 길이를 $\|\mathbf{w}\|=1$로 고정해야 부호 점수 하한 $r$이 곧 실제 유클리드 마진이 되어 마진 최대화 문제를 잘 정의할 수 있어요.** 선형 분리 가능한 데이터에서 결정 변수 $(\mathbf{w}, b, r)$을 고르며, $r\gt 0$은 모든 훈련 점이 결정 경계로부터 떨어져야 하는 최소 거리 하한이에요.
+**어떤 후보도 넘을 수 없는 상한**을 먼저 구해요. $H_0$의 마진이 그 값에 닿으면 다른 방향을 일일이 확인할 필요가 없어요.
 
-**[표기] 주 예시 4점 데이터셋과 기준 경계 $H_0$**
-
-<details><summary>기호 설명 보기</summary>
-
-**재구성** $+1$ 클래스 $\mathbf{x}_1=(1,3)^\top$, $\mathbf{x}_2=(3,3)^\top$과 $-1$ 클래스 $\mathbf{x}_3=(-1,-1)^\top$, $\mathbf{x}_4=(-3,-1)^\top$, 그리고 기준 경계 $H_0:\; x_1+2x_2-2=0$ ($\mathbf{w}_0=(1,2)^\top$, $b_0=-2$, $\|\mathbf{w}_0\|=\sqrt{5}$)을 그대로 이어서 써요.
-
-</details>
-
-모든 훈련 점이 결정 경계에서 일정 거리 이상 떨어지도록 마진을 최대화하려 할 때, 왜 부호 점수 하한 $r$만 키우면 안 되고 $\|\mathbf{w}\|=1$ 제약을 함께 걸어야 할까요? 주 예시 4점과 기준 경계 $H_0$를 고정한 채, 파라미터 $(\mathbf{w}_0, b_0)$에 양수 배율 $c$만 곱해 보며 최소 부호 점수 $\min_n t_n$과 실제 유클리드 거리를 비교해요.
-
-| 배율 $c$ | 파라미터 $(\mathbf{w}, b)$ · $\Vert \mathbf{w}\Vert $ | 최소 부호 점수 $\min_n t_n$ | 실제 거리 $\frac{\min_n t_n}{\Vert \mathbf{w}\Vert }$ |
-|---|---|---|---|
-| $c=1$ | $((1,2)^\top,-2)$, $\Vert \mathbf{w}\Vert =\sqrt{5}$ | $5$ | $\sqrt{5}\approx 2.2361$ |
-| $c=2$ | $((2,4)^\top,-4)$, $\Vert \mathbf{w}\Vert =2\sqrt{5}$ | $10$ | $\sqrt{5}\approx 2.2361$ |
-| $c=\frac{1}{\sqrt{5}}$ | $\frac{1}{\sqrt{5}}((1,2)^\top,-2)$, $\Vert \mathbf{w}\Vert =1$ | $\sqrt{5}\approx 2.2361$ | $\sqrt{5}\approx 2.2361$ |
-
-**경계 $H_0$는 한 치도 움직이지 않았지만, 배율 $c$를 키우기만 해도 $\min_n t_n$이 $5$에서 $10$으로 커지며 실제 거리 $\sqrt{5}$는 변하지 않아요.** $\|\mathbf{w}\|$ 크기를 제한하지 않으면 $(\mathbf{w}, b)$만 무한히 불려 부호 점수 하한을 끝없이 발산시킬 수 있어요. 반면 법선 벡터의 길이를 $1$로 맞추면 비로소 최소 부호 점수가 실제 유클리드 거리 $\sqrt{5}$와 정확히 일치해요.
-
-이 관찰을 [일반 D차원에서 두 평행 초평면 사이의 최단 거리 증명](#s2-distance-proof)의 점-경계 거리 공식에 연결해요. 정분류된 점 $\mathbf{x}_n$에서 경계까지의 거리는 $\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}$이므로, 모든 점이 경계에서 거리 $\frac{r}{\|\mathbf{w}\|}$ 이상 떨어질 조건은 양수 $\|\mathbf{w}\|$를 소거한 부등식과 동치예요.
+[네 훈련 점](#s1-score-signed)으로 돌아가 볼게요. 앞에서 두 평행선의 점수 차이가 $r$이면 거리는 $r/\|\mathbf w\|$였어요. Formulation 1에서는 $\|\mathbf w\|=1$이므로 $r$은 한쪽 거리의 하한이 돼요. 네 점은 고정하고 $\mathbf w,b,r$을 바꿔요.
 
 $$
-\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}\ge\frac{r}{\|\mathbf{w}\|} \iff y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r
+\max_{\mathbf w,b,r}r\quad\text{subject to}\quad y_n(\mathbf w^\top\mathbf x_n+b)\ge r\gt0\quad(\forall n),\quad\|\mathbf w\|=1
 $$
 
-**방향만 중요한 법선 벡터의 스케일 자유도를 $\|\mathbf{w}\|=1$로 잠그면, 마진 폭 $\frac{r}{\|\mathbf{w}\|}$가 곧 $r$ 자신이 돼요.** 따라서 모든 훈련 점의 실제 거리를 $r$ 이상으로 띄우면서 $r$을 최대화하는 **Hard SVM Formulation 1**을 다음과 같이 세워요.
+**왜 두 점만 먼저 볼까요?** 양성 한 점과 음성 한 점의 제약을 더하면 $b$가 사라져요. 어느 쌍으로도 상한을 얻을 수 있으니 가장 가까운 쌍인 $\mathbf x_1=(1,3)^\top$, $\mathbf x_3=(-1,-1)^\top$으로 가장 작은 상한을 구해요.
 
 $$
-\max_{\mathbf{w},b,r}\; r
+\mathbf w^\top\mathbf x_1+b\ge r,\quad -\mathbf w^\top\mathbf x_3-b\ge r
 $$
 
-$$
-\text{subject to}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r\quad(n=1,\dots,N)
-$$
+↳ 두 점이 서로 반대쪽에 최소 $r$씩 떨어져야 해요.
 
 $$
-\|\mathbf{w}\|=1,\qquad r\gt 0
+2r\le\mathbf w^\top(\mathbf x_1-\mathbf x_3)\le\|(2,4)^\top\|=2\sqrt5
 $$
 
-**결정 변수는 단위 법선 방향 $\mathbf{w}\in\mathbb{R}^D$, 평행이동 편향 $b\in\mathbb{R}$, 마진 하한 $r\in\mathbb{R}$ 세 개예요.** 훈련 데이터 $(\mathbf{x}_n, y_n)$은 고정값이에요. [거리 증명](#s2-distance-proof)에서 $r$은 주어진 두 초평면의 상수항 차이(고정값)였고 $\mathbf{x}_1$은 $H_r$ 위에서 아무렇게나 집은 도구 점이었지만, 여기서 $r$은 최적화가 고를 미지수이고 $\mathbf{x}_1=(1,3)^\top$은 고정된 훈련 점이에요. 유한한 데이터셋이 선형 분리 가능하면 $r\gt 0$인 실행가능해가 최소 하나 존재해요. 모든 훈련 점이 제약을 지키도록 유지하며 $r$을 서서히 키우다가, 어느 한 점이라도 제약을 위반(violation)하기 직전에 멈추는 지점이 최대 마진 해가 되며 가장 가까운 점들이 부등식의 등호($=r$)에 닿아요.
-
-이제 $\|\mathbf{w}\|=1$로 크기를 고정한 상태에서 주 예시 4점에 대해 단위 법선 방향을 바꿔 보며 중앙 경계가 얻는 마진 $r$을 비교해요.
-
-| 단위 법선 방향 ($\Vert \mathbf{w}\Vert =1$) | 중앙 편향 $b$ | 달성 마진 $r$ |
-|---|---|---|
-| 수직 경계 $\mathbf{w}=(1,0)^\top$ | $0$ | $1$ |
-| 수평 경계 $\mathbf{w}=(0,1)^\top$ | $-1$ | $2$ |
-| $45^\circ$ 경계 $\mathbf{w}=\frac{1}{\sqrt{2}}(1,1)^\top$ | $-\frac{1}{\sqrt{2}}\approx -0.7071$ | $\frac{3}{\sqrt{2}}\approx 2.1213$ |
-| 최적 경계 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$ | $-\frac{2}{\sqrt{5}}\approx -0.8944$ | $\sqrt{5}\approx 2.2361$ |
-
-**네 후보 모두 오류 $0$인데 왜 마진이 큰 경계를 골라야 할까요?** **재구성** 새 $+1$ 점 $\mathbf{q}=(-0.2,\,3)^\top$은 훈련 점 $\mathbf{x}_1$에서 $1.2$만 옮긴 점이에요. 마진 $1$인 수직 경계는 점수 $-0.2\lt 0$으로 이 점을 틀리지만, 아래에서 구할 경계는 점수 $\frac{3.8}{\sqrt{5}}\gt 0$으로 맞혀요. 마진이 $r$이면 훈련 점에서 $r$보다 덜 흔들린 새 점은 언제나 같은 쪽에 남으므로, 마진이 클수록 새 데이터의 잡음을 더 넓게 견뎌요.
-
-**재구성** **표의 네 후보만 비교해서는 $\sqrt{5}$보다 큰 마진이 없다고 단정할 수 없어요.** 답을 모르는 상태에서는 $+1$ 점 $\mathbf{x}_i$ 하나와 $-1$ 점 $\mathbf{x}_j$ 하나의 제약을 함께 써서, 어떤 단위 법선으로도 넘을 수 없는 상한부터 세워요.
+↳ 단위 법선에 사영한 길이는 원래 두 점 사이의 거리보다 클 수 없어요.
 
 $$
-\mathbf{w}^\top\mathbf{x}_i+b\ge r,\qquad -(\mathbf{w}^\top\mathbf{x}_j+b)\ge r
+r\le\sqrt5,\qquad \mathbf w^*=\frac{(2,4)^\top}{2\sqrt5}=\frac{(1,2)^\top}{\sqrt5}
 $$
 
-↳ $y_i=+1$, $y_j=-1$을 마진 제약에 넣어요
+↳ 오른쪽 등호에 닿으려면 법선이 두 점의 차벡터와 같은 방향이어야 해요.
 
 $$
-\textcolor{#3182f6}{\mathbf{w}^\top(\mathbf{x}_i-\mathbf{x}_j)}\ge \textcolor{#3182f6}{2r}
+b^*=\sqrt5-\frac{1+2\cdot3}{\sqrt5}=-\frac2{\sqrt5}
 $$
 
-↳ 같은 방향 부등식 두 개를 더하면 $b$가 소거돼요
+↳ 왼쪽도 등호가 되려면 두 점 모두 마진 경계에 닿아야 해요. 첫째 점을 대입해요.
+
+**나머지 점도 확인해야 해요.** 구한 식은 $g_0/\sqrt5$이므로 네 점의 부호 점수는 차례대로
 
 $$
-2r\le\mathbf{w}^\top(\mathbf{x}_i-\mathbf{x}_j)\le\textcolor{#3182f6}{\|\mathbf{w}\|\|\mathbf{x}_i-\mathbf{x}_j\|}=\textcolor{#3182f6}{\|\mathbf{x}_i-\mathbf{x}_j\|}
+\frac1{\sqrt5}(5,7,5,7)=\left(\sqrt5,\frac7{\sqrt5},\sqrt5,\frac7{\sqrt5}\right).
 $$
 
-↳ $\mathbf{w}$와 $\mathbf{x}_i-\mathbf{x}_j$의 사잇각 $\theta$에 대해 $\cos\theta\le 1$, 그리고 $\|\mathbf{w}\|=1$ ([거리 증명](#s2-distance-proof)과 같은 부등식)
-
-$$
-r\le\frac{1}{2}\min_{i,j}\|\mathbf{x}_i-\mathbf{x}_j\|=\frac{1}{2}\|\mathbf{x}_1-\mathbf{x}_3\|=\frac{1}{2}\cdot 2\sqrt{5}=\sqrt{5}
-$$
-
-↳ 네 쌍 거리 $2\sqrt{5}$, $4\sqrt{2}$, $4\sqrt{2}$, $2\sqrt{13}$의 절반이 모두 $r$의 상한이라 가장 가까운 쌍이 가장 빡빡해요
-
-$$
-\mathbf{w}=\frac{\mathbf{x}_1-\mathbf{x}_3}{\|\mathbf{x}_1-\mathbf{x}_3\|}=\frac{(2,4)^\top}{2\sqrt{5}}=\textcolor{#3182f6}{\frac{1}{\sqrt{5}}(1,2)^\top}
-$$
-
-↳ 등호 조건 ①: $\cos\theta=1$, 즉 $\mathbf{w}$가 $\mathbf{x}_1-\mathbf{x}_3$과 같은 방향
-
-$$
-\frac{1\cdot 1+2\cdot 3}{\sqrt{5}}+b=\sqrt{5}\;\Rightarrow\;\textcolor{#3182f6}{b=-\frac{2}{\sqrt{5}}}
-$$
-
-↳ 등호 조건 ②: 둘째 줄 등호에는 두 제약이 모두 등호여야 하므로 $\mathbf{x}_1$ 제약을 $=\sqrt{5}$로 놓아 $b$를 역대입해요
-
-$$
-(\mathbf{w}^*,\,b^*,\,r^*)=\left(\frac{1}{\sqrt{5}}(1,2)^\top,\;-\frac{2}{\sqrt{5}},\;\sqrt{5}\right)
-$$
-
-↳ 상한 $\sqrt{5}$에 닿는 유일한 후보예요
-
-**판정은 두 갈래예요.** 상한을 세울 때 $\mathbf{x}_1$, $\mathbf{x}_3$의 제약만 썼으므로, 이 후보가 나머지 점 $\mathbf{x}_2$, $\mathbf{x}_4$의 제약도 지키면 최댓값 $r^*=\sqrt{5}$로 확정돼요. 하나라도 어기면 어떤 경계도 상한 $\sqrt{5}$에 닿지 못하므로, 최댓값을 직접 구하려면 다음 토픽의 QP solver가 필요해요. 이 예에서는 두 점 모두 $\frac{7}{\sqrt{5}}\gt\sqrt{5}$라 첫째 갈래예요.
-
-<details><summary>[검산] 나머지 3개 점의 마진 제약 확인</summary>
-
-최적해 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$, $b^*=-\frac{2}{\sqrt{5}}$를 나머지 세 점에 대입해요.
-
-- $\mathbf{x}_2=(3,3)^\top$, $y_2=+1$:
-
-  $$
-  (+1)\!\left(\frac{1\cdot 3+2\cdot 3-2}{\sqrt{5}}\right)=\frac{7}{\sqrt{5}}\approx 3.1305\gt \sqrt{5}
-  $$
-- $\mathbf{x}_3=(-1,-1)^\top$, $y_3=-1$ (등호 타이트):
-
-  $$
-  (-1)\!\left(\frac{1(-1)+2(-1)-2}{\sqrt{5}}\right)=(-1)\!\left(-\frac{5}{\sqrt{5}}\right)=\sqrt{5}=r^*
-  $$
-- $\mathbf{x}_4=(-3,-1)^\top$, $y_4=-1$:
-
-  $$
-  (-1)\!\left(\frac{1(-3)+2(-1)-2}{\sqrt{5}}\right)=\frac{7}{\sqrt{5}}\approx 3.1305\gt \sqrt{5}
-  $$
-
-두 점의 차벡터에서 부호를 빼고 보면 $(2,4)$, $(4,4)$, $(4,4)$, $(6,4)$예요. 제곱합의 제곱근을 구하면 각각 $2\sqrt5$, $4\sqrt2$, $4\sqrt2$, $2\sqrt{13}$이에요.
-
-</details>
-
-**최적성 확인.** 두 제약을 더해 편향을 지우고, 상한에 닿는 법선과 편향을 구해요. 점이 추가되면 그 점도 기존 해의 제약을 지키는지 확인하세요. 지킨다면 같은 상한을 여전히 달성해요.
+모두 $\sqrt5$ 이상이에요. 따라서 $r^*=\sqrt5$이고 $H_0$가 최대 마진 경계예요. 다른 데이터에서 한 점이라도 이 띠 안으로 들어온다면 두 점으로 얻은 상한만으로는 최댓값을 확정할 수 없어요.
 
 **꼭 기억해요**
 
 > “이 수식을 딱 눈에 봤을 때 이게 뭔 뜻이야?”
 
-단위벡터와 그 반대 벡터의 중점은 영벡터예요. 따라서 $\|\mathbf w\|=1$은 비볼록 제약이고, Formulation 1을 일반 선형 계획법으로 바로 풀 수 없어요.
+식의 뜻은 분명하지만 $\|\mathbf w\|=1$이라는 제약은 최적화할 때 까다로워요. 단위벡터와 그 반대 벡터는 모두 길이 조건을 만족해도 중점인 영벡터는 만족하지 못해요. 이런 제약을 비볼록 제약이라고 해요.
 
-비선형·비볼록 등식 제약 $\|\mathbf{w}\|=1$을 없애고 표준 최적화기가 전역 최적해를 바로 찾을 수 있는 볼록 문제로 어떻게 바꿀 수 있을까요?
+단위 법선 조건을 없애면서도 방금 구한 최대 마진 경계를 그대로 얻을 수 있을까요?
 
 **페이지 요약**
 
-법선 길이를 $\|\mathbf{w}\|=1$로 고정해 스케일 발산을 막으면 부호 점수 하한 $r$이 실제 유클리드 마진이 되지만, $\|\mathbf{w}\|=1$은 비볼록 등식 제약이라 표준 LP로 바로 풀 수 없어요. 마진이 클수록 훈련 점 근처의 흔들린 새 점을 더 넓게 견디며, 최댓값은 이종 클래스 쌍의 상한과 등호 조건 역대입으로 확정해요.
+서로 다른 두 클래스의 점으로 상한을 구한 뒤, 그 값에 닿는 후보가 나머지 점의 제약도 만족하는지 확인해요.
 
 *용어*
 
-- **Hard SVM Formulation 1** — 단위 법선 제약 $\|\mathbf{w}\|=1$ 아래 모든 훈련 점의 마진 하한 $r\gt 0$을 직접 최대화하는 정식화
-- **스케일 불변성(scale invariance)** — $(\mathbf{w},b)$에 양수 배율을 곱해도 경계 초평면과 실제 거리 $\frac{r}{\|\mathbf{w}\|}$는 변하지 않는 성질
-- **비볼록 제약(non-convex constraint)** — 제약을 만족하는 두 점의 중점이 제약 집합 밖에 놓일 수 있는 조건(예: $\|\mathbf{w}\|=1$)
+- **상한** — 어떤 가능한 마진도 넘을 수 없는 값
 
 *핵심 식*
 
-- 마진 거리 제약
+- Formulation 1의 제약
 
   $$
-  \frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\|\mathbf{w}\|}\ge\frac{r}{\|\mathbf{w}\|} \iff y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r
+  \|\mathbf w\|=1,\quad y_ng(\mathbf x_n)\ge r\gt0
   $$
-- Hard SVM Formulation 1
+- 두 점이 주는 상한
 
   $$
-  \max_{\mathbf{w},b,r}\; r\quad\text{s.t.}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r,\;\|\mathbf{w}\|=1,\;r\gt 0
-  $$
-- 이종 클래스 쌍의 마진 상한 ($y_i=+1$, $y_j=-1$)
-
-  $$
-  2r\le\mathbf{w}^\top(\mathbf{x}_i-\mathbf{x}_j)\le\|\mathbf{x}_i-\mathbf{x}_j\|
-  $$
-- 단위벡터 제약의 비볼록성 반례
-
-  $$
-  \left\|\frac{(1,0)^\top+(0,1)^\top}{2}\right\|=\frac{1}{\sqrt{2}}\neq 1
+  2r\le\|\mathbf x_1-\mathbf x_3\|
   $$
 
 ---
 
 <a id="s3-formulation-2"></a>
 
-### 단위벡터 제약을 없애 볼록 이차 계획법(QP)으로 바꾸기 (Formulation 2)
+### 마진 r은 어디로 가고 왜 최소화가 남을까요?
 
 *1202 수업 · L09 s15–16*
 
 **정확히 말하면**
 
-**법선을 ${\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}}$로 치환해 $\|\mathbf{w}\|=1$을 없앤 뒤 양변을 $r\gt 0$으로 재스케일하면, 같은 최적 경계를 주는 볼록 이차 계획법(QP) $\min_{\mathbf{w},b}\frac{1}{2}\|\mathbf{w}\|^2$로 바뀌어요.** 최종 식의 $\mathbf{w}$는 단위벡터가 아니라 $\|\mathbf{w}\|=\frac{1}{r}$인 재스케일 법선 벡터이며, 두 클래스 데이터가 모두 있고 선형 분리 가능할 때 전역 최적해를 구할 수 있어요.
+**법선 길이를 1로 고정하던 제약을 풀고 부호 점수의 하한을 1로 맞춰요.** 그러면 거리의 하한 $r$이 새 법선 길이의 역수로 나타나요.
 
-<details><summary>[표기] 주 예시 4점 데이터셋과 Formulation 1 최적해</summary>
+| 같은 $H_0$ | Formulation 1 | Formulation 2 |
+|---|---|---|
+| 점수 함수 | $g_0/\sqrt5$ | $g_0/5$ |
+| 최소 부호 점수 | $\sqrt5$ | $1$ |
+| 법선 길이 | $1$ | $1/\sqrt5$ |
+| 한쪽 마진 | $\sqrt5/1$ | $1/(1/\sqrt5)$ |
 
-**재구성** $+1$ 클래스 $\mathbf{x}_1=(1,3)^\top$, $\mathbf{x}_2=(3,3)^\top$과 $-1$ 클래스 $\mathbf{x}_3=(-1,-1)^\top$, $\mathbf{x}_4=(-3,-1)^\top$에서 Formulation 1의 최적해는 ${\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top}$, $b^*=-\frac{2}{\sqrt{5}}$, 최대 마진 $r^*=\sqrt{5}$예요.
+<a id="s3-formulation-2-rescale"></a>
+
+#### 1 / 3 왜 편향까지 함께 나눌까요?
+
+표에서 왼쪽 점수 전체를 $\sqrt5$로 나누면 오른쪽이 돼요. 같은 연산을 임의의 $r\gt0$에 적용해 봐요.
+
+$$
+y_n(\mathbf w^\top\mathbf x_n+b)\ge r
+$$
+
+↳ Formulation 1의 제약에서 출발해요. $\|\mathbf w\|=1$이에요.
+
+$$
+y_n\left[\left(\frac{\mathbf w}{r}\right)^\top\mathbf x_n+\frac br\right]\ge1
+$$
+
+↳ 양변을 양수 $r$로 나누면 부등호 방향이 유지돼요.
+
+$$
+\mathbf w''=\frac{\mathbf w}{r},\qquad b''=\frac br
+$$
+
+↳ 새 계수로 쓴 점수는 원래 점수의 $1/r$배예요. 점수가 0인 위치도, 양쪽의 부호도 그대로예요.
+
+법선만 나누면 새 경계는 $\mathbf w^\top\mathbf x+rb=0$이 돼요. 일반적으로 원래 경계에서 벗어나므로 $b$도 함께 나눠야 해요.
+
+<details><summary>[표기] 강의의 $\mathbf w'$는 어디에 쓰였나요?</summary>
+
+수업에서는 영벡터가 아닌 $\mathbf w'$로 단위 법선을 $\mathbf w=\mathbf w'/\|\mathbf w'\|$라고 썼어요. 이를 그대로 넣으면 $\mathbf w''=\mathbf w'/(\|\mathbf w'\|r)$예요. 두 번 나누는 이유는 각각 길이를 $1$로 맞추고 점수 하한을 $1$로 맞추기 위해서예요.
 
 </details>
 
-비볼록 제약 $\|\mathbf{w}\|=1$을 없애면서도 Formulation 1과 완전히 같은 결정 경계를 얻으려면 어떤 변수 치환을 써야 할까요? 영벡터가 아닌 임의의 벡터 $\mathbf{w}'$로 단위벡터를 자동 표현한 뒤 양수 마진 $r$을 새 변수에 흡수하면, 마진 최대화가 볼록 이차함수 최소화로 바뀌어요.
+<a id="s3-formulation-2-objective"></a>
+
+#### 2 / 3 왜 최대화가 최소화로 바뀔까요?
+
+제약의 오른쪽에서 사라진 $r$을 새 법선의 길이에서 찾아봐요.
 
 $$
-\max_{\mathbf{w},b,r}\; r \quad\text{s.t.}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r,\; \|\mathbf{w}\|=1,\; r\gt 0
+\|\mathbf w''\|=\frac{\|\mathbf w\|}{r}=\frac1r
 $$
 
-↳ [Formulation 1](#s3-formulation-1)의 목적함수와 제약에서 출발해요 ($n=1,\dots,N$)
+↳ 원래 법선의 길이가 $1$이므로 $r$이 커질수록 새 길이는 작아져요.
 
 $$
-y_n\!\left(\textcolor{#3182f6}{\frac{\mathbf{w}'^\top}{\|\mathbf{w}'\|}}\mathbf{x}_n+b\right)\ge r
+\frac12\|\mathbf w''\|^2=\frac1{2r^2}
 $$
 
-↳ ${\mathbf{w}=\frac{\mathbf{w}'}{\|\mathbf{w}'\|}}$ ($\mathbf{w}'\neq\mathbf{0}$) 대입으로 $\|\mathbf{w}\|=1$ 제약을 없애요
+↳ 길이는 음수가 아니므로 제곱하고 양수 $1/2$을 곱해도 순서가 보존돼요.
 
-<details><summary>[왜?] 단위벡터를 굳이 다시 나누어 쓰는 이유</summary>
+따라서 **Formulation 2**는 다음과 같아요. 강의의 마지막 식에서는 새 변수에 붙은 두 개의 프라임을 떼고 다시 $\mathbf w,b$라고 써요.
 
-영벡터가 아닌 어떤 $\mathbf{w}'$을 넣어도 $\frac{\mathbf{w}'}{\|\mathbf{w}'\|}$의 길이는 자동으로 $1$이에요. 이 치환 덕분에 비볼록 등식 제약 $\|\mathbf{w}\|=1$을 제약 목록에서 지울 수 있어요.
+$$
+\min_{\mathbf w'',b''}\frac12\|\mathbf w''\|^2 \quad\text{subject to}\quad y_n({\mathbf w''}^\top\mathbf x_n+b'')\ge1\quad(\forall n)
+$$
+
+**거꾸로도 돌아갈 수 있나요?** 두 클래스가 모두 있다면 $\mathbf w''=\mathbf0$은 $b''\ge1$과 $b''\le-1$을 동시에 요구해서 불가능해요. 따라서 $s=\|\mathbf w''\|\gt0$으로 모든 제약을 나눌 수 있어요.
+
+$$
+y_n\left[\left(\frac{\mathbf w''}{s}\right)^\top\mathbf x_n+\frac{b''}{s}\right]\ge\frac1s
+$$
+
+법선 길이가 $1$이고 거리의 하한이 $r=1/s$인 Formulation 1로 돌아왔어요. 두 방향으로 변환해도 경계는 같고, $r$이 클수록 $1/(2r^2)$은 작아져요. 그래서 두 문제의 최적해가 같은 경계를 정해요.
+
+<details><summary>[조건] 한 클래스만 있을 때 역변환이 막히는 경우</summary>
+
+전부 양성이면 $\mathbf w''=\mathbf0$, $b''=1$로 모든 제약을 만족하고 목적값도 $0$이에요. 이때는 두 무리를 가르는 경계가 없고 $s=0$이라 법선 길이로 나눌 수도 없어요.
 
 </details>
 
-$$
-y_n\!\left(\textcolor{#3182f6}{\frac{\mathbf{w}'^\top}{\|\mathbf{w}'\|r}\mathbf{x}_n+\frac{b}{r}}\right)\ge \textcolor{#3182f6}{1}
-$$
+**식은 왜 바꿨을까요?** 이제 목적함수는 볼록한 이차함수이고 각 훈련 점의 제약은 선형 부등식이에요. 단위 구면 위에서 방향을 찾던 문제를 표준 볼록 이차계획법(QP)으로 풀 수 있어요.
 
-↳ 양수 $r\gt 0$으로 양변을 나눠 부등호 방향을 유지해요
+<a id="s3-formulation-2-verify"></a>
 
-$$
-y_n(\textcolor{#3182f6}{\mathbf{w}''}^\top\mathbf{x}_n+\textcolor{#3182f6}{b''})\ge 1,\qquad \mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r},\quad b''=\frac{b}{r}
-$$
+#### 3 / 3 하한이 1이면 최솟값도 꼭 1일까요?
 
-↳ 재스케일 변수 $(\mathbf{w}'',b'')$로 묶어 $r$을 흡수해요
+1130에서는 최소 부호 점수가 $3$이라 식 전체를 $3$으로 나눴어요. 지금의 $g_0$는 어디까지 줄일 수 있을까요?
 
-**[왜?] 양변을 $r$로 나눠도 경계가 유지되는 이유**
-
-<details><summary>이유 확인하기</summary>
-
-초평면 방정식 $\mathbf{w}^\top\mathbf{x}+b=0$에 양수 $\frac{1}{r}$을 곱해도 $\mathbf{w}''^\top\mathbf{x}+b''=0$을 만족하는 점들의 집합(경계)은 똑같이 보존돼요.
-
-</details>
+$g_0$의 최소 부호 점수는 $5$예요. 양수 $c$를 곱하면 $5c\ge1$이어야 하므로 가장 작은 배율은 $c=1/5$예요. 목적함수에는 법선 길이의 제곱이 들어가서 값이 $1/25$배가 돼요.
 
 $$
-\|\mathbf{w}''\|=\frac{1}{r}\left\|\frac{\mathbf{w}'}{\|\mathbf{w}'\|}\right\|=\textcolor{#3182f6}{\frac{1}{r}}
+\mathbf w''=\tfrac15(1,2)^\top,\qquad b''=-\tfrac25,\qquad \tfrac12\|\mathbf w''\|^2=\tfrac12\cdot\tfrac5{25}=\tfrac1{10}
 $$
 
-↳ 단위벡터 노름이 $1$이라 $\|\mathbf{w}''\|=\frac{1}{r}$이 성립해요
+네 점의 부호 점수는 $1,7/5,1,7/5$예요. 새 경계의 식에 $5$를 곱하면 원래 경계 $x_1+2x_2-2=0$이 돌아와요.
+
+**왜 최적해에서는 최소 부호 점수가 꼭 $1$일까요?** 최솟값이 $m\gt1$이면 계수 전체를 $m$으로 나눠도 제약을 지키면서 목적값을 더 낮출 수 있어요. 따라서 경계마다 최소 부호 점수를 $1$로 맞춘 후보끼리 비교하면 충분해요.
 
 $$
-\max_{\mathbf{w},b,r}\; r \iff \max_{\mathbf{w},b,r}\;\textcolor{#3182f6}{r^2} = \max_{\mathbf{w}'',b''}\;\textcolor{#3182f6}{\frac{1}{\|\mathbf{w}''\|^2}}
+\text{한쪽 마진}=\frac{\text{최소 부호 점수}}{\|\mathbf w''\|}=\frac{1}{\|\mathbf w''\|}
 $$
 
-↳ $r\gt 0$ 단조 제곱 뒤 5번째 줄의 $r=\frac{1}{\|\mathbf{w}''\|}$을 대입해요
+이제 분자가 모두 $1$이므로 법선이 짧을수록 마진이 커져요. $g_0/5$에서는 $1/(1/\sqrt5)=\sqrt5$예요.
 
-$$
-\iff \min_{\mathbf{w}'',b''}\;\textcolor{#3182f6}{\|\mathbf{w}''\|^2} \iff \min_{\mathbf{w}'',b''}\;\textcolor{#3182f6}{\frac{1}{2}\|\mathbf{w}''\|^2}
-$$
+**등호만으로 최적임을 보일 수는 없어요.** 예를 들어 $g=x_1$도 네 점의 부호 점수가 $1,3,1,3$이지만 마진은 $1$이에요. 반면 $g_0/5$는 앞에서 구한 상한 $\sqrt5$에 닿으므로 최적이에요.
 
-↳ $\|\mathbf{w}''\|\gt 0$ 역수 변환으로 최소화로 바꾸고 양수 $\frac{1}{2}$을 곱해요
-
-**[왜?] 목적함수에 $\frac{1}{2}$을 곱하는 이유**
-
-<details><summary>이유 확인하기</summary>
-
-양수 상수 $\frac{1}{2}$은 최적해 위치를 바꾸지 않으면서, 제곱을 미분할 때 내려오는 계수 $2$를 상쇄해 계산을 깔끔하게 만들어요.
-
-</details>
-
-$$
-\min_{\mathbf{w},b}\;\frac{1}{2}\|\mathbf{w}\|^2 \quad\text{subject to}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1\quad(n=1,\dots,N)
-$$
-
-↳ 기호를 $(\mathbf{w},b)$로 정리한 최종 Formulation 2예요 (이제 $\|\mathbf{w}\|=\frac{1}{r}$)
+<details><summary>[검산] 두 마진 경계에서 결정 경계와 띠의 폭 복원하기</summary>
 
 **거꾸로 두 마진 경계만 주어지면?** $u=2x_1+x_2$라 두고 $u=6$에서 $g=1$, $u=2$에서 $g=-1$이라고 해요. $g=au+b$에 대입하면 $6a+b=1$, $2a+b=-1$이에요. 빼면 $4a=2$이므로 $a=1/2$, $b=-2$예요.
 
 결정 경계는 두 값의 중간인 $u=4$예요. $\mathbf w=(1,1/2)^\top$이므로 한쪽 거리는 $1/\|\mathbf w\|=2/\sqrt5$, 전체 폭은 $4/\sqrt5$예요.
 
-**재구성** **QP가 최대 마진 경계를 내놓으려면 두 클래스가 모두 있고 선형 분리 가능해야 해요.** 두 조건 중 하나가 깨지면 한 가지로 실패하지 않고 아래처럼 갈라져요.
-
-| 데이터 조건 | 실행가능해 | QP 결과 | 기하 의미 |
-|---|---|---|---|
-| 두 클래스 + 선형 분리 가능 | 있음 | $\Vert \mathbf{w}\Vert \gt 0$인 최적해, 마진 $r=\frac{1}{\Vert \mathbf{w}\Vert }$ ($\mathbf{w}=\mathbf{0}$이면 $b\ge 1$과 $-b\ge 1$이 모순) | 두 클래스 사이 빈 띠의 한가운데 경계 |
-| 두 클래스 + 선형 분리 불가능 | 없음 (infeasible) | 해가 없어 Soft SVM이 필요 | 어떤 초평면을 그어도 반대쪽으로 넘어간 점이 남음 |
-| 한 클래스만 (예: 모두 $+1$) | 있음 ($\mathbf{w}=\mathbf{0}$, $b\ge 1$) | 최솟값 $0$이 $\mathbf{w}=\mathbf{0}$에서 나와 퇴화 | 가를 상대가 없어 경계 초평면이 정의되지 않음 |
-
-**Formulation 2는 볼록 이차 계획법(Quadratic Programming, QP)이라 전역 최적해를 안정적으로 구할 수 있어요.** 목적함수 ${\frac{1}{2}\|\mathbf{w}\|^2=\frac{1}{2}\sum_{d=1}^D w_d^2}$는 미분 가능하고 아래로 볼록한(convex, 그릇 모양) 이차함수이며, 모든 제약식 $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$은 변수 $(\mathbf{w},b)$에 관한 아핀(affine) 선형 부등식이에요. 비볼록 제약이 사라졌으므로 표준 QP solver에 넣으면 Formulation 1과 완벽히 같은 최적 경계를 구할 수 있어요.
-
-**주 예시의 Formulation 1 최적해를 $r^*=\sqrt{5}$로 나누면 Formulation 2의 최적해와 경계 $H_0$가 그대로 맞물려요.** 변환한 해는 ${\mathbf{w}''=\left(\frac{1}{5},\frac{2}{5}\right)^\top}$, $b''=-\frac{2}{5}$이며 노름 ${\|\mathbf{w}''\|=\frac{1}{\sqrt{5}}=\frac{1}{r^*}}$, 목적함수 최솟값은 ${\frac{1}{2}\|\mathbf{w}''\|^2=\frac{1}{10}}$이고, 양변에 $5$를 곱하면 ${5(\mathbf{w}''^\top\mathbf{x}+b'')=x_1+2x_2-2=0}$으로 원래 경계 $H_0$와 완전히 같아요.
-
-<details><summary>[검산] 4개 훈련 점의 Formulation 2 제약값과 마진 역산 확인</summary>
-
-최적해 ${\mathbf{w}''=\left(\frac{1}{5},\frac{2}{5}\right)^\top=(0.2, 0.4)^\top}$, $b''=-\frac{2}{5}=-0.4$를 네 점에 대입해요.
-
-점수가 $g(x)=(x_1+2x_2-2)/5$이므로 먼저 분자를 계산한 뒤 라벨을 곱해요.
-
-| 좌표 | 라벨 | 분자 | $yg(x)$ |
-|---|---|---|---|
-| $(1,3)$ | +1 | $1+6-2=5$ | 1 |
-| $(3,3)$ | +1 | $3+6-2=7$ | $7/5$ |
-| $(-1,-1)$ | −1 | $-1-2-2=-5$ | 1 |
-| $(-3,-1)$ | −1 | $-3-2-2=-7$ | $7/5$ |
-
-모든 점이 제약을 만족하고, 첫째와 셋째 점에서 등호가 성립해요.
-
-노름 제곱은 ${\|\mathbf{w}''\|^2=\frac{1}{25}+\frac{4}{25}=\frac{1}{5}}$이므로 목적함수는 ${\frac{1}{2}\|\mathbf{w}''\|^2=\frac{1}{10}=0.1}$이고, 역산한 최대 마진은 $\frac{1}{\|\mathbf{w}''\|}=\sqrt{5}=r^*$예요.
-
 </details>
-
-**가능한 후보가 최적일까요?** $g=2x_1$에서 양성 점의 첫 좌표가 $1,3$이고 음성 점은 $-2$라면 부호 점수는 $2,6,4$예요. 모두 $1$ 이상이지만 아직 줄일 수 있어요.
-
-법선과 편향을 함께 $c\gt0$배 하면 가장 작은 점수가 $2c$예요. $2c\ge1$을 만족하는 최소 배율은 $1/2$이고, 목적함수는 $2$에서 $1/2$로 줄어요. 따라서 원래 후보는 최적일 수 없어요. 일반적으로 최소 부호 점수 $m\gt0$이면 최소 배율은 $1/m$이에요. 이렇게 크기만 맞춰도 다른 방향이 더 좋은지는 따로 확인해야 해요.
 
 **교수님 말씀**
 
-$e^3$을 손으로 직접 계산하지 못해도 공학용 계산기에 넣으면 값을 얻듯, Hard SVM을 표준 QP 꼴인 Formulation 2로 정식화해 두면 최적화기(solver)가 최적 $(\mathbf{w}, b)$를 대신 찾아 줘요. 데이터가 수백만 개로 늘어나 제약식이 많아져도 볼록 구조 덕분에 미분 기반 최적화로 전역 최적해를 구할 수 있어요.
+공학용 계산기에 식을 넣듯, 훈련 점별 제약과 목적함수를 이차계획법에 맞게 적어 주면 최적화기가 계수를 찾아 줘요.
 
-지금까지 유도한 초평면, 평행 거리, Hard-Margin SVM 두 정식화를 한눈에 모으면 어떻게 정리되고, 선형 분리가 안 되는 데이터에는 어떻게 확장될까요?
+지금까지 얻은 결과를 이용해 최단 거리부터 목적함수까지 다시 만들 수 있을까요?
 
 **페이지 요약**
 
-부호 점수 중 가장 작은 값이 $1$보다 크면 법선과 편향을 함께 줄일 수 있어요. 최적해에서는 한쪽 마진이 $1/\|\mathbf w\|$, 전체 폭이 $2/\|\mathbf w\|$예요.
+법선과 편향을 함께 나누면 경계가 유지돼요. 두 클래스가 모두 있고 선형 분리가 가능할 때 두 정식화가 같은 최적 경계를 줘요.
 
 *용어*
 
-- **재스케일링(rescaling)** — 제약 양변을 $r\gt 0$으로 나눠 ${\mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r}}$, $b''=\frac{b}{r}$로 정의해 우변을 상수 $1$로 고정하는 치환
-- **이차 계획법(Quadratic Programming, QP)** — 볼록 이차 목적함수 $\frac{1}{2}\|\mathbf{w}\|^2$와 아핀 선형 부등식 제약으로 이루어져 전역 최적해를 구할 수 있는 최적화 표준형
-- **아핀 제약(affine constraint)** — $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$처럼 결정 변수에 대해 1차 선형식과 상수로 이루어진 부등식 제약
-- **실행 불가능(infeasible)** — 두 클래스가 선형 분리 불가능해 모든 제약을 지키는 $(\mathbf{w}, b)$가 없는 상태로, Soft SVM이 필요해요. 한 클래스만 있으면 반대로 $\mathbf{w}=\mathbf{0}$이 최솟값 $0$을 내는 퇴화 해가 돼요.
+- **볼록 이차계획법** — 볼록 이차 목적함수를 선형 제약 아래에서 최소화하는 문제
 
 *핵심 식*
 
-- 변수 치환과 노름 관계
+- 계수의 변환
 
   $$
-  \mathbf{w}''=\frac{\mathbf{w}'}{\|\mathbf{w}'\|r},\quad b''=\frac{b}{r},\quad \|\mathbf{w}''\|=\frac{1}{r}
+  (\mathbf w'',b'')=(\mathbf w/r,b/r)
   $$
-- Hard SVM Formulation 2 (볼록 QP)
+- 새 법선의 길이
 
   $$
-  \min_{\mathbf{w},b}\;\frac{1}{2}\|\mathbf{w}\|^2\quad\text{subject to}\quad y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1\quad(n=1,\dots,N)
+  \|\mathbf w''\|=1/r
   $$
-- QP 해에서 최대 마진 복원
+- 목적함수
 
   $$
-  r=\frac{1}{\|\mathbf{w}\|}
+  \tfrac12\|\mathbf w''\|^2=1/(2r^2)
   $$
 
 ---
@@ -956,29 +616,24 @@ $e^3$을 손으로 직접 계산하지 못해도 공학용 계산기에 넣으�
 
 <a id="s4-cheatsheet"></a>
 
-### 초평면 · 최단 거리 · Hard SVM 한눈에
+### 최단 거리에서 두 정식화까지
 
-| 상황 | 쓸 식 | 확인할 조건 |
+| 다시 풀 때 던질 질문 | 출발할 식 | 확인할 것 |
 |---|---|---|
-| 초평면 · 반공간 | $\mathbf{w}^\top\mathbf{x}+b=0$ ($\mathbf{x}\in\mathbb{R}^D$)<br>$\mathbf{a}^\top\mathbf{x}=c$<br>$\iff \mathbf{a}^\top(\mathbf{x}-\mathbf{x}_0)=0$<br>반공간: $\mathbf{w}^\top\mathbf{x}+b\ge 0$, $\mathbf{w}^\top\mathbf{x}+b\lt 0$ | $\mathbf{w}\neq\mathbf{0}$($\mathbf{a}\neq\mathbf{0}$), 기준점 $\mathbf{a}^\top\mathbf{x}_0=c$ 대입($\mathbf{a}\leftrightarrow\mathbf{w}$, 우변 상수 $c\leftrightarrow -b$); 계수 벡터는 경계에 수직인 법선 벡터, $b$는 평행이동 편향; $D$차원에서는 '위/아래' 대신 내적 대소로만 두 반공간 구분 |
-| 점수 함수 ·<br>부호 점수 | $g(\mathbf{x})=\mathbf{w}^\top\mathbf{x}+b$<br>예측: $g\gt 0 \Rightarrow +1$, $g\lt 0 \Rightarrow -1$<br>$t_n=y_n g(\mathbf{x}_n)$<br>$=y_n(\mathbf{w}^\top\mathbf{x}_n+b)$<br>정분류 $\implies y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0$ | $\mathbf{x}_n\in\mathbb{R}^D$, $y_n\in\{+1,-1\}$, $\mathbf{w}\neq\mathbf{0}$; 경계 밖 정분류 $\iff t_n\gt 0$, 경계 밖 오분류 $\iff t_n\lt 0$; $g=0$은 동점(tie) 규칙 고정 필요; $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 0$은 단방향 함의($\implies$, 경계 위 $y_n=-1$ 점은 오분류여도 곱이 $0\ge 0$); 선형 분리 가능이면 Hard SVM, 불가능이면 Soft SVM |
-| 평행 초평면<br>최단 거리 | $H_0:\mathbf{w}^\top\mathbf{x}+b=0$<br>$H_r:\mathbf{w}^\top\mathbf{x}+b=r$<br>$\mathbf{w}^\top(\mathbf{x}_1-\mathbf{x}_0)=r$<br>$\Vert \mathbf{w}\Vert \Vert \mathbf{x}_1-\mathbf{x}_0\Vert \cos\alpha=r$<br>$\min\Vert \mathbf{x}_1-\mathbf{x}_0\Vert =\frac{r}{\Vert \mathbf{w}\Vert }$ | $\mathbf{w}\neq\mathbf{0}$, $r\gt 0$; 두 식을 빼면 $b$ 소거(부호 규약 무관); $r\gt 0$, $\Vert \mathbf{w}\Vert \gt 0$, $\Vert \mathbf{x}_1-\mathbf{x}_0\Vert \gt 0$이므로 $0\lt\cos\alpha\le 1$; 법선과 평행한 $\mathbf{x}_1^*=\mathbf{x}_0+\frac{r}{\Vert \mathbf{w}\Vert ^2}\mathbf{w}\in H_r$에서 $\cos\alpha=1$로 최단 거리 등호 달성; 정분류 점 $\mathbf{x}_n$의 경계 거리는 $\frac{y_n(\mathbf{w}^\top\mathbf{x}_n+b)}{\Vert \mathbf{w}\Vert }$ |
-| Hard SVM<br>Formulation 1 | $\max_{\mathbf{w},b,r}\;r$<br>제약: $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge r$ ($\forall n$)<br>$\Vert \mathbf{w}\Vert =1$, $r\gt 0$ | 선형 분리 가능(linearly separable)한 유한 데이터셋에서만 $r\gt 0$ 해 존재; $\Vert \mathbf{w}\Vert =1$로 법선 길이를 고정해야 부호 점수 하한 $r$이 실제 유클리드 마진과 일치(미고정 시 배율 증가로 $r$ 발산); $\Vert \mathbf{w}\Vert =1$은 비선형·비볼록 등식 제약이므로 선형 계획법(LP)이 아님 |
-| Hard SVM<br>Formulation 2<br>(표준 QP) | $\min_{\mathbf{w},b}\;\frac{1}{2}\Vert \mathbf{w}\Vert ^2$<br>제약: $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$<br>($\forall n=1,\dots,N$) | $\mathbf{w}=\frac{\mathbf{w}'}{\Vert \mathbf{w}'\Vert }$ 대입 후 $r\gt 0$으로 나눠 $\mathbf{w}''=\frac{\mathbf{w}'}{\Vert \mathbf{w}'\Vert r}$, $b''=\frac{b}{r}$ 재스케일링($\Vert \mathbf{w}''\Vert =\frac{1}{r}$, 최종 $\mathbf{w}$는 단위벡터 아님); 두 클래스($+1,-1$) 모두 존재하면 $\Vert \mathbf{w}\Vert \gt 0$ 보장; 선형 분리 가능할 때 볼록 이차 목적함수와 아핀 부등식 제약의 표준 QP로 전역 최적해 계산; 분리 불가능이면 실행가능해 없음(infeasible), 한 클래스뿐이면 $\mathbf{w}=\mathbf{0}$ 퇴화 |
-| 주 예시 수치<br>($H_0$ · $H_2$ · 4점) | $H_0:x_1+2x_2-2=0$ ($\Vert \mathbf{w}_0\Vert =\sqrt{5}$)<br>$H_2:x_1+2x_2-2=2$ ($r=2$, 거리 $\frac{2}{\sqrt{5}}\approx 0.8944$)<br>4점 **재구성**:<br>$+1$: $(1,3)^\top$, $(3,3)^\top$<br>$-1$: $(-1,-1)^\top$, $(-3,-1)^\top$<br>F1 해: $\mathbf{w}^*=\frac{1}{\sqrt{5}}(1,2)^\top$, $b^*=-\frac{2}{\sqrt{5}}$, $r^*=\sqrt{5}$<br>F2 해: $\mathbf{w}''=(\frac{1}{5},\frac{2}{5})^\top$, $b''=-\frac{2}{5}$, $\frac{1}{2}\Vert \mathbf{w}''\Vert ^2=\frac{1}{10}$ | $H_0$와 $H_2$의 $x_2$절편 차 $1$은 빗변이고 수선의 발 $\mathbf{x}_1^*=(\frac{2}{5},\frac{9}{5})^\top$까지 수직 거리가 $\frac{2}{\sqrt{5}}$; F1 최댓값은 상한 $r\le\frac{1}{2}\Vert \mathbf{x}_1-\mathbf{x}_3\Vert =\sqrt{5}$의 등호 역대입;4점 F1·F2 해는 $5(\mathbf{w}''^\top\mathbf{x}+b'')=x_1+2x_2-2=0$으로 $H_0$와 완전 동일한 경계이며 $\Vert \mathbf{w}''\Vert =\frac{1}{\sqrt{5}}=\frac{1}{r^*}$; 마진 위 $\mathbf{x}_1,\mathbf{x}_3$에서 F2 제약 $=1$ 타이트 달성, 안쪽 $\mathbf{x}_2,\mathbf{x}_4$에서 $\frac{7}{5}=1.4\gt 1$ |
-
-**복원 순서.** 초평면 $\mathbf{w}^\top\mathbf{x}+b=0$으로 두 반공간을 가르고, 부호 점수 $t_n=y_n(\mathbf{w}^\top\mathbf{x}_n+b)\gt 0$으로 두 클래스의 정분류 조건을 한 줄로 묶어요. 이어 코사인 내적 증명으로 평행 초평면 최단 거리 $\frac{r}{\|\mathbf{w}\|}$를 얻은 뒤, $\|\mathbf{w}\|=1$을 고정한 Formulation 1의 제약 양변을 $r\gt 0$으로 나눠 재스케일링($\|\mathbf{w}''\|=\frac{1}{r}$)하면 볼록 이차 계획법(QP)인 Formulation 2($\min_{\mathbf{w},b}\frac{1}{2}\|\mathbf{w}\|^2$, $y_n(\mathbf{w}^\top\mathbf{x}_n+b)\ge 1$)로 복원돼요.
+| 어느 방향이 가장 짧은가요? | $\mathbf w^\top\mathbf v=r$ | 법선 방향에서 거리 $r/\Vert \mathbf w\Vert $ 달성 |
+| 이 마진보다 커질 수 있나요? | $2r\le\Vert \mathbf x_1-\mathbf x_3\Vert $ | 단위 법선에서 상한을 구하고 모든 점에 대입 |
+| 왜 같은 경계인가요? | $g(\mathbf x)/r=0$ | $r\gt0$으로 나눠도 영점과 부호 유지 |
+| 왜 최소화하나요? | $\tfrac12\Vert \mathbf w''\Vert ^2=1/(2r^2)$ | 마진이 클수록 목적함수가 작아짐 |
 
 ---
 
 <a id="s4-next"></a>
 
-### 다음 수업 일정과 이번 학기 범위 안내
+### 두 무리를 직선 하나로 가를 수 없다면 어떻게 할까요?
 
-- **다음 주 조교 실습 (PCA · EM).** 다음 주 1주간은 노트북을 지참해 조교님과 함께 앞서 배운 PCA 특징 추출과 EM 알고리즘 실습을 진행해요.
-- **12월 14일 마지막 수업 — Soft SVM.** 선형 분리가 불가능한(non-linearly separable) 데이터에서는 Hard SVM 목적함수에 오류 비용(페널티) 항을 더해 최적화하는 **Soft SVM**으로 확장해 학기를 마무리해요.
-- **이번 학기 범위 외 안내 (Dual SVM · Kernels · Numerical Solution).** **Lagrangian dual** 문제 유도(Dual SVM), 커널 트릭(kernel trick), 수치 해법(numerical solution)의 세부 알고리즘은 이번 학기 범위에서 생략하며, 추후 인공지능 수학에서 다뤄요.
-- **기초 수학과 현대 딥러닝의 연결.** 평면의 방정식·선형대수·미적분·최적화가 머신러닝 전체의 핵심 기초예요. 트랜스포머(Transformer)의 초기 임베딩(embedding) 역시 PCA가 분산과 정보를 보존해 특징을 추출하는 것과 본질적으로 같은 특징 추출(feature extraction) 역할을 수행해요.
+두 클래스가 선형 분리되지 않으면 모든 점에 $y_ng(\mathbf x_n)\ge1$을 요구하는 문제에는 해가 없어요. Soft-Margin SVM에서는 점마다 부족한 만큼을 허용하되 그만큼 비용을 부과해요. 틀린 점뿐 아니라 맞혔어도 마진 안쪽에 들어온 점이 비용을 낼 수 있어요.
+
+**수업 일정**은 PCA·EM 실습에 이어 12월 14일 Soft SVM으로 마무리할 예정이에요. 쌍대 문제의 유도, 커널과 수치 해법의 세부 내용은 이번 학기 범위에서 제외돼요.
 
 ---
 
@@ -991,7 +646,7 @@ $e^3$을 손으로 직접 계산하지 못해도 공학용 계산기에 넣으�
 | 문항 | 본문 다시 보기 | 풀이 확인 |
 |---|---|---|
 | [1번](../복습문제v2_1202_SVM_Margin-문제.pdf#page=1) | [두 직선의 거리](#s2-distance-2d) | [1번 해설](../문제해설v2_1202_SVM_Margin.html#p1) |
-| [2번](../복습문제v2_1202_SVM_Margin-문제.pdf#page=2) | [마진 경계 복원](#s3-formulation-2) | [2번 해설](../문제해설v2_1202_SVM_Margin.html#p2) |
+| [2번](../복습문제v2_1202_SVM_Margin-문제.pdf#page=2) | [마진 경계 복원 · 3단계 검산](#s3-formulation-2-verify) | [2번 해설](../문제해설v2_1202_SVM_Margin.html#p2) |
 | [3번](../복습문제v2_1202_SVM_Margin-문제.pdf#page=3) | [최단 이동](#s2-distance-proof) | [3번 해설](../문제해설v2_1202_SVM_Margin.html#p3) |
 | [4번](../복습문제v2_1202_SVM_Margin-문제.pdf#page=4) | [배율과 목적함수](#s3-formulation-2) | [4번 해설](../문제해설v2_1202_SVM_Margin.html#p4) |
 | [5번](../복습문제v2_1202_SVM_Margin-문제.pdf#page=5) | [마진 상한](#s3-formulation-1) | [5번 해설](../문제해설v2_1202_SVM_Margin.html#p5) |
