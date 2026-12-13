@@ -436,7 +436,7 @@
       </tbody>
     </table></div>
     <p data-map="result"><b>한 바퀴의 결과.</b> E-step에서 지금의 소속 확률을 계산하고, M-step에서 그 가중치로 새 파라미터를 구해요. 한 바퀴 뒤 관측 로그우도는 적어도 출발할 때만큼 커요.</p>
-    <p data-map="formula"><b>수식의 역할.</b> 1장에서는 Q가 왜 같은 갱신식을 주는지 확인해요. 2장에서는 자동차를 들어 올리는 잭을 떠올리며 ELBO가 Q와 로그우도를 어떻게 연결하는지 증명해요.</p>
+    <p data-map="formula"><b>수식의 역할.</b> 1장에서는 책임도로 평균을 낸 Q에서 갱신식을 구해요. 2장에서는 관측 로그우도를 $Q+H+D_{\mathrm{KL}}$로 분리해 왜 Q만 비교해도 되는지 확인해요.</p>
     <p data-map="pitfall"><b>먼저 구분해요.</b> 한 점을 만든 성분은 하나예요. 여러 개의 확률은 그 성분이 무엇일지에 대한 우리의 판단이에요.</p>
   </div>
   <div class="sum" hidden>
@@ -789,95 +789,89 @@
     </section>
     <section id="s2"><h2>2. ELBO와 단조 증가</h2>
 <article class="topic" id="s2-elbo-identity">
-  <h3>Q를 올리면 왜 로그우도까지 올라갈까요?</h3>
+  <h3>관측 로그우도에서 Q, 엔트로피, KL은 어떻게 나올까요?</h3>
   <div class="tags"><span class="tag date">1125 수업</span><span class="tag slide">L08 s13–14</span></div>
   <div class="layer eli5"><span class="layer-title">쉽게 말하면</span>
-    <p class="lead">자동차 아래에 잭을 놓았어요. 잭을 조금 올리면 자동차도 바로 올라갈까요?</p>
-    <p>아직 틈이 있으면 잭만 올라가요. 수학에서도 하한이 50에서 70으로 올랐는데 실제 값은 100에서 90으로 떨어질 수 있어요. 두 번 모두 하한이 실제 값 아래에 있으니까요.</p>
-    <p><b>출발할 때 잭을 자동차 바닥에 딱 붙여 두면 어떨까요?</b> 자동차 높이가 100이고 잭도 100이에요. 이제 잭을 110까지 올리면 자동차는 적어도 110에 있어야 해요. 이 한 가지가 EM의 보장이에요.</p>
-    <figure class="figure">
-      <svg id="fig-floor-ceiling" viewBox="0 0 356 316" role="img" aria-label="자동차와 잭의 높이는 출발할 때 100과 80, E 직후 100과 100, M 직후 115와 110, 다음 E 직후 115와 115예요.">
-        <g transform="translate(0 0)">
-          <text class="fig-text" x="89" y="14" text-anchor="middle" font-weight="bold">출발</text>
-          <g transform="translate(89 70)" class="fig-ink" stroke-linejoin="round">
-            <path d="M-51 0 V-12 Q-51 -16 -44 -17 L-32 -19 L-20 -31 H15 Q19 -31 30 -19 L47 -15 Q52 -14 52 -7 V0 H42 M26 0 H-25 M-41 0 H-51"/>
-            <path d="M-25 -19 L-17 -27 H-4 V-19 Z M1 -27 H14 L23 -19 H1 Z" stroke-width="1.4"/>
-            <circle cx="-33" cy="0" r="8"/><circle cx="34" cy="0" r="8"/>
-          </g>
-          <path class="fig-ink" d="M24 122 H154" opacity=".4"/>
-          <path class="fig-accent" stroke-linejoin="round" d="M69 101 H109 M89 101 L113 111 L89 120 L65 111 Z M70 120 H108 M60 111 H118"/>
-          <path class="fig-danger" d="M89 72 V99" stroke-dasharray="4 2"/>
-          <text class="fig-text" x="89" y="141" text-anchor="middle">간격 20</text>
-        </g>
-        <g transform="translate(178 0)">
-          <text class="fig-text" x="89" y="14" text-anchor="middle" font-weight="bold">E · 밀착</text>
-          <g transform="translate(89 70)" class="fig-ink" stroke-linejoin="round">
-            <path d="M-51 0 V-12 Q-51 -16 -44 -17 L-32 -19 L-20 -31 H15 Q19 -31 30 -19 L47 -15 Q52 -14 52 -7 V0 H42 M26 0 H-25 M-41 0 H-51"/>
-            <path d="M-25 -19 L-17 -27 H-4 V-19 Z M1 -27 H14 L23 -19 H1 Z" stroke-width="1.4"/>
-            <circle cx="-33" cy="0" r="8"/><circle cx="34" cy="0" r="8"/>
-          </g>
-          <path class="fig-ink" d="M24 122 H154" opacity=".4"/>
-          <path class="fig-accent" stroke-linejoin="round" d="M69 70 H109 M89 70 L113 95.5 L89 120 L65 95.5 Z M70 120 H108 M60 95.5 H118"/>
-          <circle class="fig-dot" cx="89" cy="70" r="3.5"/>
-          <text class="fig-text" x="89" y="141" text-anchor="middle">간격 0</text>
-        </g>
-        <g transform="translate(0 166)">
-          <text class="fig-text" x="89" y="6" text-anchor="middle" font-weight="bold">M · 상승</text>
-          <g transform="translate(89 48)" class="fig-ink" stroke-linejoin="round">
-            <path d="M-51 0 V-12 Q-51 -16 -44 -17 L-32 -19 L-20 -31 H15 Q19 -31 30 -19 L47 -15 Q52 -14 52 -7 V0 H42 M26 0 H-25 M-41 0 H-51"/>
-            <path d="M-25 -19 L-17 -27 H-4 V-19 Z M1 -27 H14 L23 -19 H1 Z" stroke-width="1.4"/>
-            <circle cx="-33" cy="0" r="8"/><circle cx="34" cy="0" r="8"/>
-          </g>
-          <path class="fig-ink" d="M24 122 H154" opacity=".4"/>
-          <path class="fig-accent" stroke-linejoin="round" d="M69 58 H109 M89 58 L113 89.5 L89 120 L65 89.5 Z M70 120 H108 M60 89.5 H118"/>
-          <path class="fig-danger" d="M89 50 V56" stroke-dasharray="4 2"/>
-          <text class="fig-text" x="89" y="141" text-anchor="middle">간격 5</text>
-        </g>
-        <g transform="translate(178 166)">
-          <text class="fig-text" x="89" y="6" text-anchor="middle" font-weight="bold">다음 E · 재밀착</text>
-          <g transform="translate(89 48)" class="fig-ink" stroke-linejoin="round">
-            <path d="M-51 0 V-12 Q-51 -16 -44 -17 L-32 -19 L-20 -31 H15 Q19 -31 30 -19 L47 -15 Q52 -14 52 -7 V0 H42 M26 0 H-25 M-41 0 H-51"/>
-            <path d="M-25 -19 L-17 -27 H-4 V-19 Z M1 -27 H14 L23 -19 H1 Z" stroke-width="1.4"/>
-            <circle cx="-33" cy="0" r="8"/><circle cx="34" cy="0" r="8"/>
-          </g>
-          <path class="fig-ink" d="M24 122 H154" opacity=".4"/>
-          <path class="fig-accent" stroke-linejoin="round" d="M69 48 H109 M89 48 L113 84.5 L89 120 L65 84.5 Z M70 120 H108 M60 84.5 H118"/>
-          <circle class="fig-dot" cx="89" cy="48" r="3.5"/>
-          <text class="fig-text" x="89" y="141" text-anchor="middle">간격 0</text>
-        </g>
-      </svg>
-      <figcaption>자동차 바닥은 관측 로그우도, 파란 잭의 윗면은 ELBO, 둘 사이의 붉은 틈은 KL이에요. 숫자는 관계를 보여 주는 예시예요.</figcaption>
-    </figure>
-    <p>그림에서 볼 것은 높이의 순서예요. 실제 잭과 달리 수학에서는 자동차가 잭보다 더 올라갈 수도 있어요. 그때 생긴 틈은 다음 E-step에서 닫아요.</p>
+    <p class="lead">11월 18일 5번에서 성분 기록이 없을 때는 두 칸을 더한 뒤 로그를 취했어요. 그런데 11월 25일 1번의 Q는 각 칸에 먼저 로그를 취하고 책임도로 평균을 냈죠. 두 값의 차이는 어디로 갔을까요?</p>
+    <p>관측값은 $x=x_1$ 하나예요. 앞에서 원핫벡터로 쓴 잠재 상태를 여기서는 <b>1이 놓인 칸의 번호</b> $z$로 쓸게요. 성분이 둘이면 $z=1$ 또는 $2$예요. 관측 번호가 하나라서 $\sum_n$은 필요 없고, 가능한 성분에 대해서만 $\sum_z$를 써요.</p>
+    <p><b>가중치는 왜 $r_{nk}$에서 $q_z$로 바뀌었을까요?</b> $r_{1k}(\theta)$는 모델이 $x_1$을 보고 계산한 사후확률이에요. $q$는 우리가 평균을 낼 때 쓸 확률분포예요. 일단 두 값이 달라도 되도록 두고, 언제 같게 두는 게 좋은지 찾아볼 거예요.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>관측 하나</th><th>$z=1$</th><th>$z=2$</th></tr></thead>
+      <tbody>
+        <tr><th>현재 책임도 (1번)</th><td>$r_{11}=3/4$</td><td>$r_{12}=1/4$</td></tr>
+        <tr><th>평균에 쓸 가중치</th><td>$q_1$</td><td>$q_2$</td></tr>
+        <tr><th>E-step 직후</th><td>$q_1=3/4$</td><td>$q_2=1/4$</td></tr>
+      </tbody>
+    </table></div>
+    <p>소문자 $q$는 두 칸짜리 벡터예요. 대문자 $Q_q(\theta)$는 그 두 칸을 가중치로 써서 구한 <b>숫자 하나</b>예요. 아래에서는 자연로그를 쓰고 각 확률과 밀도가 양수이며 계산 결과가 유한하다고 가정해요.</p>
   </div>
   <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <p><b>① 관측 로그우도에서 시작해요.</b> $x$만 관측했으니 가능한 모든 성분의 결합밀도를 더해요.</p>
+    $$\ell(\theta)=\log p(x\mid\theta)
+    =\log\sum_z p(x,z\mid\theta).$$
+    <p>$\log(a+b)$를 $\log a+\log b$로 쪼갤 수는 없어요. 대신 로그를 취한 <b>결과 전체</b>를 한 숫자로 보고 평균을 내 볼게요.</p>
+    <p><b>② 왜 갑자기 가중합을 써도 될까요?</b> $q$는 확률분포라서 $\sum_z q_z=1$이에요. 이 1을 곱해요.</p>
+    $$\begin{aligned}
+    \ell(\theta)&=\left(\sum_z q_z\right)\log p(x\mid\theta)\\
+    &=\sum_z q_z\log p(x\mid\theta).
+    \end{aligned}$$
+    <p>예를 들어 $q=(1/2,1/2)$이면 $\tfrac12\ell+\tfrac12\ell=\ell$이에요. 아직 두 칸에 들어간 값은 똑같아요. 이제 각 칸에서 그 숫자를 해당 성분의 정보로 다시 쓸 수 있어요.</p>
+    <p><b>③ 조건부 확률에서 분모를 구해요.</b> 사후확률을 계산할 때 썼던 식을 $p(x\mid\theta)$에 대해 정리해요.</p>
+    $$\begin{aligned}
+    p(z\mid x,\theta)&=\frac{p(x,z\mid\theta)}{p(x\mid\theta)}\\[4pt]
+    p(x\mid\theta)&=\frac{p(x,z\mid\theta)}{p(z\mid x,\theta)}.
+    \end{aligned}$$
+    <p>성분마다 분자와 분모는 달라도 그 비율은 같아요. ②의 각 항에 이 비율을 대입해요.</p>
+    $$\ell(\theta)=\sum_z q_z\log
+    \frac{p(x,z\mid\theta)}{p(z\mid x,\theta)}.$$
+    <p><b>④ 분수의 로그를 풀면 Q가 보여요.</b> $\log(a/b)=\log a-\log b$를 쓰고 두 합으로 나눠요.</p>
+    $$\begin{aligned}
+    \ell(\theta)
+    &=\underbrace{\sum_z q_z\log p(x,z\mid\theta)}_{Q_q(\theta)}\\
+    &\quad-\sum_z q_z\log p(z\mid x,\theta).
+    \end{aligned}$$
+    <p>첫 줄은 성분별 결합 로그밀도의 가중평균이에요. 1번의 후보 A라면 $Q_q(\theta_A)=q_1(-1)+q_2(-5)$예요. 앞의 표에서 E-step 직후 값을 넣으면 $-2$가 돼요.</p>
+    <p><b>⑤ 엔트로피는 어디서 생길까요?</b> 남은 항에는 모델의 사후확률이 들어 있어요. 이 확률을 우리가 정한 $q_z$와 비교하려면 두 로그의 차이가 필요해요. 그래서 같은 항을 한 번 빼고 한 번 더해요.</p>
+    $$\underbrace{-\sum_z q_z\log q_z+\sum_z q_z\log q_z}_{0}$$
+    $$\begin{aligned}
+    \ell(\theta)&=Q_q(\theta)\\
+    &\quad\underbrace{-\sum_z q_z\log q_z}_{H(q)}\\
+    &\quad+\sum_z q_z\log q_z\\
+    &\quad-\sum_z q_z\log p(z\mid x,\theta).
+    \end{aligned}$$
+    <p>두 번째 줄이 <b>엔트로피</b>예요. $q$만 보고 어느 성분인지 얼마나 불확실한지를 나타내요. 마이너스 부호까지 $H(q)$에 포함되므로 Q에는 $H(q)$를 더해요.</p>
+    <p><b>⑥ 마지막 두 줄을 합쳐요.</b> 두 합에 공통으로 들어 있는 $q_z$를 묶고 로그의 차이를 비율의 로그로 바꿔요.</p>
+    $$\begin{aligned}
+    &\sum_z q_z\big[\log q_z-\log p(z\mid x,\theta)\big]\\
+    &=\sum_z q_z\log\frac{q_z}{p(z\mid x,\theta)}\\
+    &=D_{\mathrm{KL}}\big(q\|p(z\mid x,\theta)\big).
+    \end{aligned}$$
+    <p>이 값이 <b>KL 발산</b>이에요. $q$가 현재 사후분포와 얼마나 다른지 나타내요. 앞으로 이 두 분포를 비교할 때는 짧게 $D_{\mathrm{KL}}$로 쓸게요.</p>
     <div class="topic-takeaway">
-      <p><b>잭의 역할을 하는 식이 ELBO예요.</b> 기호로는 $F(q,\theta)$라고 써요. 자동차에 닿을 수 있는 하한을 만들고, Q와 어떻게 연결되는지 확인해 봐요.</p>
+      <p><b>⑦ 처음 두 항을 묶으면 ELBO예요.</b> 지금까지 1을 곱하고 0을 더했어요. 여기까지는 모든 줄에서 등호가 성립해요.</p>
+      $$\boxed{\ell(\theta)=
+      \underbrace{Q_q(\theta)+H(q)}_{F(q,\theta)}+D_{\mathrm{KL}}}$$
+      <p>$Q_q(\theta)$, $H(q)$, $F(q,\theta)$, $D_{\mathrm{KL}}$은 각각 가능한 상태에 대해 합을 낸 스칼라예요. 관측 로그우도는 $x$와 $\theta$만 정하면 숫자 하나로 정해져요. $q$를 바꿔도 이 값은 같아요.</p>
     </div>
-    <p><b>① 잭의 높이를 어떻게 조절할까요?</b> 점 $x_n$ 하나에서 $a_k=\pi_k\phi_{nk}$로 줄여 써요. 혼합비 $\pi_k$는 이미 $a_k$ 안에 있어요. 여기에 우리가 고를 수 있는 확률 $q_k$를 하나씩 붙여요. 우선 $a_k,q_k>0$이고 $\sum_k q_k=1$이라고 할게요. 같은 수를 곱하고 나누니 합은 그대로예요.</p>
-    $$\ell_n(\theta)=\log\sum_k a_k
-    =\log\sum_k q_k\frac{a_k}{q_k}.$$
-    <p><b>② 로그를 안으로 옮기면 왜 부등호가 생길까요?</b> 로그가 오목해서 평균에 로그를 취한 값은 로그들의 평균 이상이에요. 이게 Jensen 부등식이에요.</p>
+    <p><b>왜 하한이라고 부를까요?</b> KL은 항상 0 이상이에요. 따라서 로그우도에서 KL을 뺀 $F$는 로그우도보다 클 수 없어요. 관측 밀도 $p(x\mid\theta)$를 evidence라고 하고, 그 로그의 하한을 ELBO라고 불러요.</p>
+    $$F(q,\theta)=\ell(\theta)-D_{\mathrm{KL}}\le\ell(\theta).$$
+    <p>Q와 엔트로피를 한 합으로 모으면 강의에서 본 분수 형태도 나와요. 어느 식을 쓰든 같은 ELBO를 계산해요.</p>
     $$\begin{aligned}
-    \log\mathbb E_q[a_k/q_k]
-    &\ge \mathbb E_q[\log(a_k/q_k)]\\
-    &=\sum_k q_k\log\frac{a_k}{q_k}=F_n(q,\theta).
+    F(q,\theta)&=Q_q(\theta)+H(q)\\
+    &=\sum_z q_z\log\frac{p(x,z\mid\theta)}{q_z}.
     \end{aligned}$$
-    <p><b>③ 왜 잭을 Q로 올릴 수 있을까요?</b> 분수의 로그를 풀면 앞에서 본 가중평균에 한 항이 더 붙어요. 처음에 $q_k$로 나눴기 때문이에요.</p>
-    $$F_n(q,\theta)=\sum_k q_k\log(\pi_k\phi_{nk})
-    +\underbrace{\left(-\sum_k q_k\log q_k\right)}_{H(q)}.$$
-    <p>$H(q)$는 엔트로피예요. 소문자 $q$는 확률분포이고, 대문자 $Q$는 파라미터를 평가하는 함수예요. E-step에서 $q_k=r_{nk}^{(t)}$로 맞추면 앞의 가중평균이 정확히 $Q_n$이 돼요. 이때 정한 확률을 $q^{(t)}$라고 써요.</p>
-    $$F_n(q^{(t)},\theta)=Q_n(\theta\mid\theta^{(t)})+H(q^{(t)}).$$
-    <p>M-step에서 이 확률을 그대로 두면 엔트로피는 상수예요. 그래서 Q와 ELBO는 증가량도, 최대점도 같아요.</p>
-    <p><b>④ 자동차와 잭 사이에는 무엇이 남을까요?</b> 한 점에서 $p(x_n\mid\theta)=\sum_j a_j$이고 $r_{nk}(\theta)=a_k/p(x_n\mid\theta)$예요. 로그우도에서 방금 만든 하한을 빼 볼게요.</p>
-    $$\begin{aligned}
-    \ell_n-F_n
-    &=\sum_k q_k\log\frac{q_k\,p(x_n\mid\theta)}{a_k}\\
-    &=\sum_k q_k\log\frac{q_k}{r_{nk}(\theta)}\\
-    &=D_{\mathrm{KL}}(q\|r_n(\theta)).
-    \end{aligned}$$
-    <p>첫 줄에서는 $\ell_n$이 성분에 따라 달라지지 않아서 $\ell_n=\sum_k q_k\ell_n$으로 썼어요. 마지막 줄의 <b>KL 발산</b>은 우리가 고른 $q$와 지금 모델이 계산한 사후분포 $r_n(\theta)$의 차이를 재요.</p>
-    <p><b>점이 여러 개면 가중치는 어떻게 정할까요?</b> 점마다 따로 정해요. 점 $x_n$에 대해 고른 분포를 $q_n$, 그중 성분 $k$에 준 확률을 $q_{nk}$라고 쓸게요.</p>
+    <p><b>KL이 0이면 엔트로피도 0일까요?</b> 실제 사후분포가 $(1/2,1/2)$이고 $q$도 똑같다고 해 봐요. 두 분포가 일치해서 KL의 로그는 모두 $\log 1=0$이에요. 하지만 어느 성분인지 여전히 반반이에요.</p>
+    $$H(q)=-2\cdot\tfrac12\log\tfrac12=\log 2.$$
+    <p>두 성분일 때 이 값이 엔트로피의 최댓값이에요. 반대로 $q=(1,0)$이면 상태가 확실해 $H=0$이에요. 이때 $0\log 0$은 극한값 0으로 계산해요.</p>
+    <details class="example-ctx"><summary>보충 · Jensen 부등식으로 같은 하한 확인하기</summary>
+      <p>$a_k=p(x,z=k\mid\theta)$로 쓰고 $q_k>0$이라 할게요. 로그가 오목하므로 가중평균에 로그를 취하면 각 로그의 가중평균 이상이에요.</p>
+      $$\begin{aligned}
+      \ell(\theta)&=\log\sum_k q_k\frac{a_k}{q_k}\\
+      &\ge\sum_k q_k\log\frac{a_k}{q_k}=F(q,\theta).
+      \end{aligned}$$
+      <p>$q_k=a_k/\sum_j a_j$로 두면 모든 $a_k/q_k$가 같아져 등호가 성립해요. 이 비율로 정한 $q_k$가 바로 책임도예요.</p>
+    </details>
+    <p><b>점이 여러 개면 가중치는 어떻게 정할까요?</b> 점마다 따로 정해요. 점 $x_n$에 대해 고른 분포를 $q_n$, 그중 성분 $k$에 준 확률을 $q_{nk}$라고 쓸게요. 앞에서 첫 성분에 준 확률 $q_1$은 이제 $q_{11}$이에요. 두 성분일 때 $q_1=(q_{11},q_{12})$은 첫 관측의 분포 전체를 뜻해요.</p>
     <p>GMM에서 $\theta$가 주어지면 각 점과 성분의 쌍 $(x_n,z_n)$은 서로 독립이에요. 그래서 전체 관측 $x$를 본 뒤에도 각 점의 성분을 따로 추론할 수 있어요. 전체 잠재변수 $z=(z_1,\ldots,z_N)$의 <b>사후분포</b>는 점별 사후분포의 곱이에요.</p>
     $$p(z\mid x,\theta)=\prod_n p(z_n\mid x_n,\theta).$$
     <p>우리가 고르는 $q$가 항상 이렇게 분해되지는 않아요. 여기서는 E-step에서 사후분포에 정확히 맞출 수 있도록 <b>점별 분포를 곱해 $q$를 만들어요.</b></p>
@@ -886,51 +880,25 @@
     $$\log\frac{q(z)}{p(z\mid x,\theta)}
       =\sum_n\log\frac{q_n(z_n)}{p(z_n\mid x_n,\theta)}.$$
     <p>양쪽의 기댓값을 구해요. 오른쪽의 각 항은 해당 점의 성분 $z_n$에만 의존하므로 $q_n$으로 평균을 내면 돼요. 그래서 <b>전체 틈은 점별 틈의 합</b>이에요.</p>
-    $$D_{\mathrm{KL}}\big(q\|p(z\mid x,\theta)\big)
-    =\sum_n D_{\mathrm{KL}}\big(q_n\|r_n(\theta)\big).$$
+    $$\begin{aligned}
+    &D_{\mathrm{KL}}\big(q\|p(z\mid x,\theta)\big)\\
+    &=\sum_n D_{\mathrm{KL}}\big(q_n\|r_n(\theta)\big).
+    \end{aligned}$$
     <p>로그우도와 ELBO도 점별로 더해요. 전체 로그우도를 $\ell(\theta)=\log p(x\mid\theta)$, 전체 ELBO를 $F(q,\theta)$라고 쓰면 세 값이 이렇게 연결돼요.</p>
     $$\ell(\theta)=F(q,\theta)+D_{\mathrm{KL}}\big(q\|p(z\mid x,\theta)\big).$$
-    <p>여기서는 각 항이 유한하다고 가정해요. E-step에서 모든 점에 $q_{nk}^{(t)}=r_{nk}^{(t)}$를 저장하면 잭 높이는 다음과 같아요.</p>
+    <p>모든 점에 $q_{nk}^{(t)}=r_{nk}^{(t)}$를 저장하면 $Q_{q^{(t)}}(\theta)$가 1장의 $Q(\theta\mid\theta^{(t)})$가 돼요. 세로줄 오른쪽은 가중치를 만든 모수, 왼쪽은 평가할 후보예요.</p>
     $$F(q^{(t)},\theta)=Q(\theta\mid\theta^{(t)})+H(q^{(t)}).$$
-    <p>예를 들어 전체 Q가 70에서 80으로 오르고 엔트로피가 30으로 고정돼 있으면, 잭의 높이는 100에서 110으로 올라요.</p>
-    <details class="example-ctx">
-      <summary>전체 데이터의 항등식 유도 펼쳐 보기</summary>
-    <p>$x$와 $\theta$를 고정하면 사후분포 $p(z\mid x,\theta)$가 정해져요. 우리가 선택하는 분포 $q(z)$는 사후분포와 달라도 돼요. 아래 식은 각 항이 유한한 경우에 써요.</p>
-    <p>이산형에서는 $\mathbb E_q[f(z)]=\sum_z q(z)f(z)$이고 연속형에서는 적분해요. 관측 밀도 $p(x\mid\theta)$를 evidence라고 하며, ELBO는 그 로그의 하한이에요.</p>
-    $$\mathrm{ELBO}(q,\boldsymbol{\theta}):=\mathbb E_q[\log p(x,z\mid\boldsymbol{\theta})]-\mathbb E_q[\log q(z)]=\mathbb E_q\Big[\log\frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}\Big]$$
-    $$D_{\mathrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big):=\mathbb E_q\Big[\log\frac{q(z)}{p(z\mid x,\boldsymbol{\theta})}\Big]$$
-    <p><b>유도 출발점.</b> $\log p(x\mid\theta)$는 $z$와 무관해 $q$로 평균을 내도 같아요. 결합밀도를 관측밀도와 사후확률의 곱으로 쓴 뒤 로그를 취하면, 사후확률이 양수인 각 $z$에 대해 다음 식이 성립해요.</p>
-    $$\log p(x\mid\theta)=\log p(x,z\mid\theta)-\log p(z\mid x,\theta).$$
-    <div class="deriv-body">
-      <ol class="deriv">
-        <li><div class="deriv-eq">$$\log p(x\mid\boldsymbol{\theta})=\mathbb E_q[\log p(x\mid\boldsymbol{\theta})]$$</div>
-          <div class="deriv-why"><p>$z$와 무관한 상수는 평균 내도 그대로</p></div></li>
-        <li><div class="deriv-eq">$$\hphantom{\log p(x\mid\boldsymbol{\theta})}=\mathbb E_q[\textcolor{#3182f6}{\log p(x,z\mid\boldsymbol{\theta})-\log p(z\mid x,\boldsymbol{\theta})}]$$</div>
-          <div class="deriv-why"><p>곱셈 규칙의 로그 변형 대입</p>
-            <details><summary>어떤 z에서 이 식을 쓸 수 있나요?</summary><p>평균에는 $q(z)>0$인 항만 들어가요. KL이 유한하면 그곳에서 사후확률도 양수라서 두 로그의 차이를 쓸 수 있어요.</p></details></div></li>
-        <li><div class="deriv-eq">$$\hphantom{\log p(x\mid\boldsymbol{\theta})}=\mathbb E_q[\log p(x,z\mid\boldsymbol{\theta})]\textcolor{#3182f6}{-\mathbb E_q[\log p(z\mid x,\boldsymbol{\theta})]}$$</div>
-          <div class="deriv-why"><p>기댓값의 선형성(차의 평균 = 평균의 차)</p></div></li>
-        <li><div class="deriv-eq">$$\hphantom{\log p(x\mid\boldsymbol{\theta})}=\mathbb E_q[\log p(x,z\mid\boldsymbol{\theta})]\textcolor{#3182f6}{-\mathbb E_q[\log q(z)]+\mathbb E_q[\log q(z)]}-\mathbb E_q[\log p(z\mid x,\boldsymbol{\theta})]$$</div>
-          <div class="deriv-why"><p>$\mathbb E_q[\log q(z)]$를 빼고 더함(합 0)</p>
-            <details><summary>[왜?] log q(z)를 빼고 더하는 이유</summary><p>두 묶음을 모두 $q(z)$와의 비율 로그로 만들기 위한 log q 트릭이에요. $q(z)=0$인 $z$는 평균에 기여하지 않으므로 $q(z)\gt0$인 $z$만 더해요.</p></details></div></li>
-        <li><div class="deriv-eq">$$\hphantom{\log p(x\mid\boldsymbol{\theta})}=\textcolor{#3182f6}{\mathbb E_q\Big[\log\frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}\Big]}+\textcolor{#3182f6}{\mathbb E_q\Big[\log\frac{q(z)}{p(z\mid x,\boldsymbol{\theta})}\Big]}$$</div>
-          <div class="deriv-why"><p>앞 두 항, 뒤 두 항을 로그 나눗셈으로 묶음</p></div></li>
-        <li class="deriv-gen"><div class="deriv-eq">$$\log p(x\mid\boldsymbol{\theta})=\mathrm{ELBO}(q,\boldsymbol{\theta})+D_{\mathrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big)$$</div>
-          <div class="deriv-why"><p>ELBO와 KL 발산 정의</p></div></li>
-      </ol>
-      <p class="note-stage-result"><b>근사가 아닌 정확한 항등식이에요.</b> $q$를 바꾸면 로그우도는 그대로이고, 두 항으로 나뉘는 몫만 달라져요.</p>
-    </div>
-    </details>
   </div>
   <div class="layer prof"><span class="layer-title">교수님 말씀</span>
     <blockquote>"constant 3을 uniform random variable에 대해서 expectation 취하면 … 3이지."</blockquote>
-    <p>전체 항등식 유도의 첫 줄에서 $\log p(x\mid\theta)$를 평균 내도 그대로인 이유예요.</p>
+    <p>②에서 성분에 따라 달라지지 않는 로그우도를 평균 내도 그대로인 이유예요.</p>
     <blockquote>"자 이 별표 기억해 놓으세요."</blockquote>
-    <p>기댓값을 두 항으로 나눈 셋째 줄에 별표를 쳐 두고, $\mathbb E_q[\log q(z)]$를 빼고 더하는 "하나마나 한 짓"으로 항등식을 완성하셨어요.</p>
+    <p>④에서 Q를 분리한 뒤 ⑤에서 $\mathbb E_q[\log q(z)]$를 빼고 더한 부분이에요.</p>
   </div>
   <p class="stage-bridge">$q(z)$를 바꿀 때 ELBO와 KL의 몫은 어떻게 달라지고, 어느 $q$에서 ELBO가 로그우도와 같아질까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">잭의 높이 $F$는 로그우도에서 KL을 뺀 값이에요. E-step에서 정한 $q$를 고정하면 $F=Q+H(q)$여서 Q를 올린 만큼 잭도 올라가요.</p>
+    <p class="sum-lead">$\sum_z q_z=1$을 곱하고 조건부 확률로 Q를 분리해요. $\sum_z q_z\log q_z$를 빼고 더하면 엔트로피와 KL이 남아요.</p>
+    <p>$q$는 가중치 벡터예요. $Q,H,F,D_{\mathrm{KL}}$은 각각 스칼라예요. $q$가 사후분포와 같으면 KL은 0이고, H는 양수일 수도 있어요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
       <dt>$q_n$과 $q$</dt><dd>점별 분포 $q_n$을 정하고, 여기서는 그 곱 $q(z)=\prod_n q_n(z_n)$을 전체 분포로 써요.</dd>
@@ -940,8 +908,9 @@
     </dl>
     <p class="panel-label">핵심 식</p>
     <ul class="eq-list">
-      <li><span class="eq-name">로그우도 = ELBO + KL</span>$$\log p(x\mid\boldsymbol{\theta})=\mathrm{ELBO}(q,\boldsymbol{\theta})+D_{\mathrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big)$$</li>
-      <li><span class="eq-name">ELBO 정의</span>$$\mathrm{ELBO}(q,\boldsymbol{\theta})=\mathbb E_q\Big[\log\frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}\Big]$$</li>
+      <li><span class="eq-name">관측 로그우도 분해</span>$$\ell=Q_q(\theta)+H(q)+D_{\mathrm{KL}}$$</li>
+      <li><span class="eq-name">같은 ELBO의 두 표현</span>$$F=Q_q(\theta)+H(q)=\ell-D_{\mathrm{KL}}$$</li>
+      <li><span class="eq-name">엔트로피</span>$$H(q)=-\sum_z q_z\log q_z$$</li>
       <li><span class="eq-name">KL 정의</span>$$D_{\mathrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big):=\mathbb E_q\Big[\log\frac{q(z)}{p(z\mid x,\boldsymbol{\theta})}\Big]$$</li>
       <li><span class="eq-name">출발점(사후확률이 양수인 $z$에서)</span>$$\log p(x\mid\boldsymbol{\theta})=\log p(x,z\mid\boldsymbol{\theta})-\log p(z\mid x,\boldsymbol{\theta})$$</li>
     </ul>
@@ -949,10 +918,11 @@
 </article>
 
 <article class="topic" id="s2-kl-gap">
-  <h3>왜 q를 책임도에 맞추면 잭이 딱 붙을까요?</h3>
+  <h3>E-step에서 왜 q를 책임도에 맞출까요?</h3>
   <div class="tags"><span class="tag date">1125 수업</span><span class="tag slide">L08 s12–14</span></div>
   <div class="layer eli5"><span class="layer-title">쉽게 말하면</span>
-    <p class="lead">자동차가 100에 멈춰 있어요. 틈이 20이면 잭은 80, 틈이 5면 95, 틈이 0이면 정확히 100이에요. E-step에서는 자동차가 움직이지 않아요.</p>
+    <p class="lead">$\theta^{(t)}$를 고정하면 관측 로그우도는 그대로예요. $F=\ell-D_{\mathrm{KL}}$에서 F를 가장 크게 하려면 KL을 0으로 만들면 돼요.</p>
+    $$q_{nk}^{(t)}\leftarrow p(z_n=k\mid x_n,\theta^{(t)})=r_{nk}^{(t)}.$$
     <p>관측한 $x_n$과 현재 $\theta^{(t)}$를 고정하면 로그우도와 사후분포가 정해져요. 이제 점 하나만 놓고, 세 원핫벡터에 붙일 확률 $q$를 바꿔 봐요.</p>
   </div>
   <div class="layer formal"><span class="layer-title">정확히 말하면</span>
@@ -966,13 +936,8 @@
     &=0.7\log\frac{0.7}{0.7}+0.2\log\frac{0.2}{0.2}\\
     &\quad+0.1\log\frac{0.1}{0.1}=0.
     \end{aligned}$$
-    <p>세 로그가 모두 $\log 1=0$이에요. KL은 음수가 될 수 없으니 이때가 잭을 가장 높이 올린 상태예요. <b>1118에서 구한 소속 확률이 1125에서 하한을 최대화하는 답</b>이기도 해요.</p>
+    <p>세 로그가 모두 $\log 1=0$이에요. KL은 음수가 될 수 없으니 이때가 ELBO를 최대로 만든 상태예요. <b>1118에서 구한 소속 확률이 1125에서 하한을 최대화하는 답</b>이기도 해요.</p>
     $$\underset{q}{\arg\max}\ F_n(q,\theta^{(t)})=r_n^{(t)}.$$
-    <p><b>Jensen 부등식에서도 같은 답이 나올까요?</b> 현재의 결합밀도를 $a_k^{(t)}$라 하면 책임도는 $a_k^{(t)}/\sum_j a_j^{(t)}$예요. 이걸 $q_k$ 자리에 넣으면 각 성분에서 똑같은 수가 나와요.</p>
-    $$\frac{a_k^{(t)}}{q_k}
-    =\frac{a_k^{(t)}}{a_k^{(t)}/\sum_j a_j^{(t)}}
-    =p(x_n\mid\theta^{(t)}).$$
-    <p>모두 같은 수라면 평균을 먼저 내든 로그를 먼저 취하든 결과가 같아요. 이게 앞에서 만든 부등식에 등호가 붙는 순간이에요.</p>
     <p><b>그럼 1장에서 본 $0.6365$는 무엇일까요?</b> 두 성분 예에서 $x_1=0$의 책임도 $(2/3,1/3)$로 Q를 계산했어요. 그때는 로그 안에도 같은 파라미터를 넣었으니 KL이 0이에요. 따라서 <b>로그우도와 Q의 차이는 전부 엔트로피</b>예요.</p>
     $$\underbrace{-1.2066}_{\ell_1}
       \approx\underbrace{-1.8431}_{Q_1}
@@ -984,7 +949,7 @@
     </details>
     <p><b>직접 확인해 봐요.</b> 아래에서 첫 성분의 확률을 0.50과 0.90으로 옮겨 본 뒤 ‘E-step’ 버튼을 눌러 보세요. 첫 확률을 $2/3$로 맞추면 두 번째 확률은 $1/3$이 돼요.</p>
     <div class="widget" id="widget-elbo-gap"><h4>직접 해 보기: q를 바꾸면 갈라지는 ELBO와 KL</h4>
-      <p class="widget-help">가로축은 첫 성분에 준 확률이에요. 점선은 자동차 높이, 곡선 위의 점은 잭 높이예요. 0.67은 2/3에 가까워도 작은 틈이 남아요.</p>
+      <p class="widget-help">가로축은 첫 성분에 준 확률이에요. 점선은 고정된 로그우도, 곡선 위의 점은 선택한 분포의 ELBO예요. 0.67은 2/3에 가까워도 작은 틈이 남아요.</p>
       <div class="controls">
         <label>q(z₁=1) <input type="range" id="elbo-gap-q" min="0.02" max="0.98" step="0.01" value="0.50"> <b id="elbo-gap-q-val">0.50</b></label>
         <button class="text-btn" type="button" id="elbo-gap-match">E-step · 2/3에 맞추기</button>
@@ -1023,7 +988,7 @@
       </ol>
     </div>
     </details>
-    <p class="check-trap"><b>가장 가능성이 큰 성분 하나만 고르면 어떨까요?</b> $q=(1,0)$이면 ELBO와 KL을 각각 계산할 때 가중치가 0인 둘째 항은 건너뛰어요. 첫째 항만 남아 $D_{\mathrm{KL}}=\log(1/(2/3))=\log(3/2)\approx0.4055$예요. 가장 유력한 성분을 골라도 잭이 닿지는 않아요.</p>
+    <p class="check-trap"><b>가장 가능성이 큰 성분 하나만 고르면 어떨까요?</b> $q=(1,0)$이면 ELBO와 KL을 각각 계산할 때 가중치가 0인 둘째 항은 건너뛰어요. 첫째 항만 남아 $D_{\mathrm{KL}}=\log(1/(2/3))=\log(3/2)\approx0.4055$예요. 가장 유력한 성분을 골라도 KL은 0이 되지 않아요.</p>
     <p>반대로 사후확률이 0인 경우에 $q$가 양의 확률을 주면 KL은 무한대예요. 이때는 로그우도를 유한한 두 값의 합으로 계산할 수 없어요.</p>
   </div>
   <div class="layer prof"><span class="layer-title">교수님 말씀</span>
@@ -1055,9 +1020,28 @@
 </article>
 
 <article class="topic" id="s2-monotone">
-  <h3>M-step에서 q는 그대로인데 왜 틈이 다시 생길까요?</h3>
+  <h3>M-step에서는 왜 Q만 비교해도 될까요?</h3>
   <div class="tags"><span class="tag date">1125 수업</span><span class="tag slide">L08 s12</span></div>
   <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <p><b>복습문제 4번을 풀어 볼게요.</b> 관측 하나에 대해 $q=(1/2,1/2)$를 고정하고 두 후보의 Q 값으로 $-4,-3$을 받았어요. 이제 각 후보에 더할 엔트로피를 구해요.</p>
+    $$\begin{aligned}
+    H(q)&=-\left(\tfrac12\log\tfrac12+\tfrac12\log\tfrac12\right)\\
+    &=-\log\tfrac12=\log 2.
+    \end{aligned}$$
+    <div class="table-wrap"><table>
+      <thead><tr><th>후보</th><th>$Q_q$</th><th>$H(q)$</th><th>$F=Q_q+H$</th></tr></thead>
+      <tbody><tr><th>A</th><td>$-4$</td><td>$\log 2$</td><td>$-4+\log 2$</td></tr>
+      <tr><th>B</th><td>$-3$</td><td>$\log 2$</td><td>$-3+\log 2$</td></tr></tbody>
+    </table></div>
+    $$\begin{aligned}
+    F_B-F_A&=(-3+\log 2)-(-4+\log 2)\\
+    &=-3-(-4)=1.
+    \end{aligned}$$
+    <p>B의 ELBO가 1만큼 커요. 두 후보에서 $H(q)$가 같아 뺄셈에서 사라졌어요. <b>ELBO 자체를 구할 때는 H를 더하고, 같은 q로 순위를 비교할 때는 Q만 봐도 돼요.</b></p>
+    $$\underset{\theta}{\arg\max}\ F(q,\theta)
+    =\underset{\theta}{\arg\max}\ Q_q(\theta).$$
+    <p>두 후보 중 $\max$로 찾는 Q 값은 $-3$이고, $\arg\max$로 찾는 모수는 $\theta_B$예요. 1번에서도 같은 원리로 $-2>-2.5$인 A를 골랐어요.</p>
+    <p>후보마다 $q$까지 다시 정하면 어떨까요? $(1/2,1/2)$에서 $(1,0)$으로 바꾸면 엔트로피가 $\log 2$에서 0으로 변해요. 가중평균의 기준도 달라지고 H도 달라질 수 있으니 일반적으로 H를 생략할 수 없어요.</p>
     <div class="topic-takeaway">
       <p><b>고정한 것은 지난 E-step에서 적어 둔 확률이에요.</b> 지금의 모델에 다시 물어보면 답이 달라질 수 있어요. 책임도 $r_n(\theta)$는 파라미터에 따라 바뀌니까요.</p>
       <p>예를 들어 한 점에 대해 첫 성분의 사후확률이 0.7에서 0.8로 바뀌었다고 해 봐요. M-step이 끝나도 $q$의 첫 칸에는 여전히 0.7이 적혀 있어요.</p>
@@ -1075,30 +1059,46 @@
       $$0.7\log\frac{0.7}{0.8}+0.2\log\frac{0.2}{0.15}+0.1\log\frac{0.1}{0.05}\approx0.03338.$$
     </details>
     <p><b>매번 틈이 벌어질까요?</b> 그 점의 사후분포가 그대로라면 그 점의 KL은 0이에요. 특히 EM이 고정점에 도달해 파라미터가 그대로면 다음 E-step에서도 모든 점의 책임도가 그대로예요.</p>
-    <p><b>잭의 높이로 한 바퀴를 따라가 봐요.</b> 아래 숫자는 전체 로그우도와 하한의 관계를 보여 주는 예시예요. 위 표는 점 한 개의 확률만 비교했어요.</p>
+    <p><b>Q를 올리면 로그우도도 올라갈까요?</b> 전체 데이터에 대해 $\ell=F+D_{\mathrm{KL}}$을 각 단계에 적용해 봐요. 아래 숫자는 관계를 설명하기 위한 예시예요.</p>
+    <figure class="figure">
+      <svg id="fig-floor-ceiling" viewBox="0 0 344 174" role="img" aria-label="E 직후에는 ELBO 100과 KL 0의 합이 100이고, M 직후에는 110과 5의 합이 115예요. 다음 E 직후에는 ELBO가 115이고 KL은 0이에요." xmlns="http://www.w3.org/2000/svg">
+        <rect width="344" height="174" rx="12" fill="#f1f5f9"/>
+        <g font-family="sans-serif" font-size="12" fill="#18324a">
+          <rect x="16" y="13" width="12" height="12" rx="2" fill="#185399"/><text x="34" y="24">ELBO</text>
+          <rect x="95" y="13" width="12" height="12" rx="2" fill="#f7b354"/><text x="113" y="24">KL</text><text x="276" y="24">로그우도</text>
+          <text x="13" y="54">출발</text><text x="13" y="86">E 직후</text><text x="13" y="118">M 직후</text><text x="13" y="150">다음 E</text>
+          <path fill="#185399" d="M65 38h144v23H65z M65 70h180v23H65z M65 102h198v23H65z M65 134h207v23H65z"/>
+          <path fill="#f7b354" d="M209 38h36v23h-36z M263 102h9v23h-9z"/>
+          <g fill="white" text-anchor="middle"><text x="137" y="54">80</text><text x="155" y="86">100</text><text x="164" y="118">110</text><text x="169" y="150">115</text></g>
+          <text x="220" y="54">20</text><text x="276" y="118">5</text>
+          <g text-anchor="end"><text x="318" y="54">100</text><text x="318" y="86">100</text><text x="318" y="118">115</text><text x="318" y="150">115</text></g>
+        </g>
+      </svg>
+      <figcaption>파란 부분은 $F=Q+H$, 주황 부분은 KL이에요. 두 길이의 합이 관측 로그우도예요. E-step에서는 전체 길이가 그대로이고 KL이 0이 돼요.</figcaption>
+    </figure>
     <div class="table-wrap"><table>
-      <thead><tr><th>시점</th><th>자동차 $\ell$</th><th>잭 $F$</th><th>틈 KL</th></tr></thead>
+      <thead><tr><th>시점</th><th>로그우도 $\ell$</th><th>ELBO $F$</th><th>틈 KL</th></tr></thead>
       <tbody>
         <tr><th>출발</th><td>100</td><td>80</td><td>20</td></tr>
-        <tr><th>E · 밀착</th><td>100</td><td>100</td><td>0</td></tr>
-        <tr><th>M · 상승</th><td>115</td><td>110</td><td>5</td></tr>
-        <tr><th>다음 E · 재밀착</th><td>115</td><td>115</td><td>0</td></tr>
-        <tr><th>다음 M · 상승</th><td>130</td><td>125</td><td>5</td></tr>
+        <tr><th>E · KL = 0</th><td>100</td><td>100</td><td>0</td></tr>
+        <tr><th>M · Q 증가</th><td>115</td><td>110</td><td>5</td></tr>
+        <tr><th>다음 E · KL = 0</th><td>115</td><td>115</td><td>0</td></tr>
+        <tr><th>다음 M · Q 증가</th><td>130</td><td>125</td><td>5</td></tr>
       </tbody>
     </table></div>
-    <p><b>표의 첫 E-step과 M-step만 읽어 볼까요?</b> 자동차가 100일 때 잭을 100에 맞췄어요. Q를 10만큼 올리면 잭은 110에 도달해요. 새 틈이 5라면 자동차는 115에 있어요.</p>
-    $$\underbrace{100}_{\text{차}}
-    =\underbrace{100}_{\text{잭 (E)}}
-    \le\underbrace{110}_{\text{잭 (M)}}
-    \le\underbrace{115}_{\text{차}}$$
+    <p>첫 E-step에서 KL이 0이므로 $F=\ell=100$이에요. M-step에서 Q가 10 늘면 H가 일정해서 F도 10 늘어요. 새 KL이 5라면 로그우도는 $110+5=115$예요.</p>
+    $$\underbrace{100}_{\ell_{\rm old}}
+      =\underbrace{100}_{F_{\rm E}}
+      \le\underbrace{110}_{F_{\rm M}}
+      \le\underbrace{115}_{\ell_{\rm new}}.$$
     <p>네 숫자를 각각 어떤 함수에서 얻었는지 적어 봐요. 가운데 두 하한은 <b>똑같은 $q^{(t)}$</b>를 써요.</p>
     $$\begin{aligned}
     \ell(\theta^{(t)})&=F(q^{(t)},\theta^{(t)})\\
     &\le F(q^{(t)},\theta^{(t+1)})\\
     &\le\ell(\theta^{(t+1)}).
     \end{aligned}$$
-    <p><b>등호</b>는 E-step에서 잭을 붙였기 때문에, <b>첫 부등호</b>는 M-step에서 Q를 낮추지 않았기 때문에 성립해요. <b>마지막 부등호</b>는 새 틈이 0 이상이라는 뜻이에요.</p>
-    <p>따라서 한 바퀴 뒤의 관측 로그우도는 출발할 때보다 작아질 수 없어요. 그대로인 경우도 포함해서 <b>단조 증가</b>라고 해요. 다음 E-step은 자동차를 115에 그대로 두고 잭만 115까지 올려요.</p>
+    <p><b>등호</b>는 E-step에서 KL을 0으로 만들었기 때문이에요. <b>첫 부등호</b>는 같은 $q^{(t)}$에서 Q가 감소하지 않아 F도 감소하지 않기 때문이에요. <b>마지막 부등호</b>는 새 KL이 0 이상이기 때문이에요.</p>
+    <p>따라서 관측 로그우도는 한 바퀴 전보다 작아지지 않아요. 값이 그대로인 경우도 포함해 <b>단조 증가</b>라고 해요. 다음 E-step에서는 로그우도 115를 유지하면서 ELBO를 115로 맞춰요.</p>
     <details class="example-ctx"><summary>각 줄에 KL을 다시 넣어 증명 따라가기</summary>
     <div class="deriv-body">
       <ol class="deriv">
@@ -1127,14 +1127,14 @@
         <tr><th>$x_2$</th><td>$(1/2,1/2)$</td><td>$(7/12,5/12)$</td><td>0.01409</td></tr>
       </tbody>
     </table></div>
-    <p><b>잭은 얼마나 올라갔을까요?</b> 평균과 분산을 고정했으니 Q에서 바뀌는 부분은 <a href="#s1-gmm-q-split">혼합비 항</a>뿐이에요. $\frac76\log\pi_1+\frac56\log\pi_2$에 갱신 전후의 혼합비를 넣고 차이를 구해요.</p>
+    <p><b>ELBO는 얼마나 올라갔을까요?</b> 평균과 분산을 고정했으니 Q에서 바뀌는 부분은 <a href="#s1-gmm-q-split">혼합비 항</a>뿐이에요. $\frac76\log\pi_1+\frac56\log\pi_2$에 갱신 전후의 혼합비를 넣고 차이를 구해요.</p>
     $$\begin{aligned}
       \Delta F=\Delta Q
       &\approx\underbrace{-1.3584}_{\text{갱신 후}}-
       (\underbrace{-1.3863}_{\text{갱신 전}})\\
       &=0.0279.
     \end{aligned}$$
-    <p>출발할 때 틈은 0이었고, 지금은 두 점의 KL을 더한 $0.01207+0.01409\approx0.0262$만큼 벌어졌어요. 자동차가 올라간 높이는 잭이 올라간 높이에 새 틈을 더한 값이에요.</p>
+    <p>출발할 때 틈은 0이었고, 지금은 두 점의 KL을 더한 $0.01207+0.01409\approx0.0262$만큼 벌어졌어요. 로그우도 증가량은 ELBO 증가량에 새 KL을 더한 값이에요.</p>
     $$\underbrace{0.0541}_{\Delta\ell}\approx
     \underbrace{0.0279}_{\Delta F=\Delta Q}+\underbrace{0.0262}_{\mathrm{KL}}.$$
     <details class="check-num">
@@ -1156,7 +1156,7 @@
     </details>
     <p><b>최대점까지 못 가도 괜찮을까요?</b> 이미 밀착한 상태라면 같은 $q$에서 Q를 조금만 올려도 증명은 성립해요. 반면 출발할 때 틈이 남아 있으면 하한을 올려도 로그우도가 떨어질 수 있어요.</p>
     <details class="check-num">
-      <summary>반례 · 출발할 때 잭을 붙이지 않으면 어떻게 될까요?</summary>
+      <summary>반례 · 출발할 때 KL이 0이 아니면 어떻게 될까요?</summary>
       <p>첫 점의 가중치만 $(1/3,2/3)$으로 뒤집고 둘째 점은 그대로 둬요. 새 혼합비는 $(5/12,7/12)$가 돼요. 이때는 출발할 때부터 틈이 있으니 마지막 틈에서 처음 틈을 빼야 해요.</p>
       $$\begin{aligned}
       \Delta\ell&=\Delta F+\mathrm{KL}_{\text{새 값}}-\mathrm{KL}_{\text{출발}}\\
@@ -1180,7 +1180,7 @@
   </div>
   <p class="stage-bridge">다른 잠재변수 모델에서도 같은 증명을 쓸 수 있을까요?</p>
   <div class="sum" hidden>
-    <p class="sum-lead">M-step에서 고정한 $q^{(t)}$와 새 책임도가 다르면 틈이 생겨요. 로그우도는 Q가 오른 양에 새 KL까지 더한 만큼 올라요. 다음 E-step은 틈만 닫아요.</p>
+    <p class="sum-lead">같은 $q$에서는 H가 일정해 Q와 F의 후보 순위가 같아요. M-step에서 고정한 $q^{(t)}$와 새 책임도가 다르면 틈이 생겨요. 로그우도는 Q가 오른 양에 새 KL까지 더한 만큼 올라요. 다음 E-step은 틈만 닫아요.</p>
     <p class="panel-label">용어</p>
     <dl class="terms">
       <dt>단조 증가(monotone improvement)</dt><dd>반복마다 로그우도가 줄지 않는 성질</dd>
@@ -1343,18 +1343,13 @@
     </section>
     <section id="s4"><h2>4. 요약 · 예고</h2>
 <article class="topic" id="s4-cheatsheet">
-  <h3>원핫벡터에서 잭까지, EM 한 바퀴</h3>
+  <h3>로그우도 분해로 기억하는 EM 한 바퀴</h3>
   <div class="layer formal"><span class="layer-title">한 식으로 떠올리기</span>
-    <p>$z_n$에서 1의 위치는 하나예요. 각 위치가 선택됐을 확률을 모으면 $r_n$이에요. 그 가중치로 완전 데이터 로그우도를 평균 내고 모든 점에 대해 더하면 Q가 돼요. E-step에서 정한 전체 사후분포를 $q^{(t)}$라고 쓰면 세 값이 한눈에 보여요.</p>
-    $$\begin{aligned}
-    \underbrace{\ell(\theta)}_{\text{자동차}}
-    &=
-    \underbrace{Q(\theta\mid\theta^{(t)})+H(q^{(t)})}_{\text{잭 높이 }F(q^{(t)},\theta)}\\
-    &\quad+\underbrace{D_{\mathrm{KL}}(q^{(t)}\|p(z\mid x,\theta))}_{\text{틈}}.
-    \end{aligned}$$
-    <p><b>E-step.</b> 현재 $\theta^{(t)}$를 고정하고 $q$를 사후분포에 맞춰 틈을 없애요.</p>
-    <p><b>M-step.</b> 방금 정한 $q^{(t)}$를 고정하고 $\theta$를 바꿔요. 엔트로피가 일정하니 Q를 올린 만큼 잭이 올라가요.</p>
-    <p><b>다음 E-step.</b> 새 사후분포가 달라졌다면 다시 잭을 밀착시켜요. 한 바퀴 전보다 자동차가 낮아질 수는 없어요. 전역 최댓값에 도달했다는 보장은 없어요.</p>
+    <p>로그우도에 $\sum_z q_z=1$을 곱해요. 결합밀도를 사후확률로 나눠 관측 밀도를 표현하면 Q가 나타나요. $\sum_z q_z\log q_z$를 빼고 더하면 H와 KL이 분리돼요.</p>
+    $$\ell(\theta)=\underbrace{Q_q(\theta)+H(q)}_{F(q,\theta)}+D_{\mathrm{KL}}.$$
+    <p><b>E-step.</b> $\theta^{(t)}$를 고정하고 $q_{nk}^{(t)}=r_{nk}^{(t)}$로 맞춰요. KL이 0이 되어 $F=\ell$이에요. H는 0일 필요가 없어요.</p>
+    <p><b>M-step.</b> $q^{(t)}$를 고정하면 H가 상수예요. Q를 최대화하는 모수를 고르면 F도 최대가 돼요.</p>
+    <p><b>다음 E-step.</b> 새 사후분포에 맞춰 다시 KL을 0으로 만들어요. 로그우도는 한 바퀴 전보다 작아지지 않지만 전역 최댓값에 도달한다는 보장은 없어요.</p>
   </div>
   <div class="table-wrap"><table>
     <thead><tr><th>상황</th><th>쓸 식</th><th>확인할 조건</th></tr></thead>
