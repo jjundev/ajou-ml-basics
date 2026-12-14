@@ -530,6 +530,7 @@ $b$를 키우면 $8+b$는 커지고 $-2-b$는 작아져요. 둘이 같아지는 
 | [4번](../복습문제v2_1130_SVM_Hyperplane-문제.pdf#page=4) | [분리 가능성](#s3-formulation-2) | [4번 해설](../문제해설v2_1130_SVM_Hyperplane.html#p4) |
 | [5번](../복습문제v2_1130_SVM_Hyperplane-문제.pdf#page=5) | [여유 폭](#s1-why-margin) | [5번 해설](../문제해설v2_1130_SVM_Hyperplane.html#p5) |
 
+- [1130 추가 정리노트 · Luis Serrano SVM 직관 입문 영상 정리](../추가정리노트_1130_SVM_Friendly_Intro.html)
 - [1130 확인문제](../확인문제_1130_SVM_Part1.html)
 - [1125 정리노트 · Q 함수 · ELBO · 단조 증가 한눈에](../../1125/정리노트_1125_EM_ELBO.html#s4-cheatsheet)
 - [1104 정리노트 · PCA 큰 그림과 특징 추출](../../1104/정리노트_1104_PCA_Part2.html#s0-learning-map)
