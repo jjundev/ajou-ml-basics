@@ -19,25 +19,23 @@
   --accent-ink: #1b64da;
   --btn-bg: #1b64da;
   --on-btn: #ffffff;
-  --warn: #b54708;
   --ok: #067647;
   --danger: #d92d20;
   --scroll: #c9d0db;
   --scroll-hover: #9aa3b2;
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--bg));
-  --ok-soft: color-mix(in srgb, var(--ok) 11%, var(--bg));
-  --warn-soft: color-mix(in srgb, var(--warn) 11%, var(--bg));
-  --danger-soft: color-mix(in srgb, var(--danger) 10%, var(--bg));
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  --ok-soft: color-mix(in srgb, var(--ok) 10%, var(--bg));
+  --danger-soft: color-mix(in srgb, var(--danger) 9%, var(--bg));
   --scrim: rgba(0, 0, 0, .4);
   --radius: 8px;
-  --tap: 44px;
+  --tap: 48px;
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
   --s4: 16px;
-  --s5: 20px;
-  --s6: 28px;
-  --dur: 200ms;
+  --s5: 24px;
+  --s6: 32px;
+  --dur: 220ms;
   --dur-exit: 150ms;
   --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
@@ -51,9 +49,8 @@
   --border: #34353d;
   --accent: #3182f6;
   --accent-ink: #6ea4ff;
-  --btn-bg: #3182f6;
+  --btn-bg: #1b64da;
   --on-btn: #ffffff;
-  --warn: #f5a15c;
   --ok: #5fd39a;
   --danger: #ff6b61;
   --scroll: #3f414b;
@@ -61,7 +58,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); }
+body { margin: 0; background: var(--bg); }
 
 .lab-app {
   position: fixed;
@@ -71,7 +68,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); }
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.55 Pretendard, system-ui, sans-serif;
+  font: 16px/1.6 Pretendard, system-ui, sans-serif;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -84,17 +81,15 @@ button, select {
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--ink);
-  font: 600 13.5px/1.3 Pretendard, system-ui, sans-serif;
+  font: 600 14px/1.3 Pretendard, system-ui, sans-serif;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+
+button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); }
+button:disabled { color: var(--muted); opacity: .65; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .btn-primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--on-btn); }
-.btn-sm { min-height: 36px; padding: 4px 10px; font-size: 13px; }
-.btn-chip { min-height: 34px; padding: 4px 10px; font-size: 12.5px; flex: 1 1 auto; }
-.btn-chip.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
-.btn-chip.is-danger.is-active { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
 
 .lab-header {
   display: flex;
@@ -106,13 +101,14 @@ button:disabled { color: var(--muted); opacity: .55; cursor: default; }
   background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
+
 .lab-title {
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -121,17 +117,22 @@ button:disabled { color: var(--muted); opacity: .55; cursor: default; }
   flex: none;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 var(--s2);
+  padding: 0 var(--s3);
   border: 0;
   background: transparent;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1;
 }
+
+.drawer-toggle { gap: var(--s1); padding-inline: var(--s2); }
 .drawer-toggle svg, .theme-toggle svg {
   flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor;
   stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
+.drawer-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
 .drawer-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+.drawer-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+.theme-toggle { padding: 0; }
 
 .mode-seg {
   display: flex;
@@ -142,29 +143,25 @@ button:disabled { color: var(--muted); opacity: .55; cursor: default; }
   padding: 2px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface);
 }
 .seg-btn {
-  min-height: 38px;
-  padding: 0 10px;
+  min-height: 40px;
+  padding: 0 var(--s3);
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
 .seg-btn.is-active {
   background: var(--btn-bg);
   color: var(--on-btn);
+  border-color: var(--btn-bg);
 }
 
-.lab-shell {
-  display: grid;
-  grid-template-columns: auto minmax(320px, 1fr) auto;
-  min-height: 0;
-}
+.lab-shell { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
 .panel-left, .panel-right {
   position: relative;
   display: flex;
@@ -183,15 +180,17 @@ button:disabled { color: var(--muted); opacity: .55; cursor: default; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
 .stage {
   grid-column: 2;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--s3);
   min-width: 0;
   min-height: 0;
   padding: var(--s3) var(--s4);
-  overflow-y: auto;
+  overflow: auto;
   overscroll-behavior: contain;
   background: var(--bg);
 }
@@ -201,302 +200,273 @@ button:disabled { color: var(--muted); opacity: .55; cursor: default; }
   background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg);
 }
 .panel-inner::-webkit-scrollbar-thumb:hover, .stage::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+@supports (scrollbar-color: auto) {
+  .panel-inner, .stage { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+}
 
-.drawer-backdrop, .drawer-close-row { display: none; }
-.drawer-close-row { align-items: center; justify-content: space-between; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
-.drawer-close-row strong { font-size: 18px; }
+.drawer-backdrop, .drawer-close-row, .panel-resize { display: none; }
+.drawer-close-row { align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+.drawer-close-row > :first-child { flex: 1 1 0; margin: 0; font-size: 22px; line-height: 1.4; }
 
-.section-block + .section-block {
+/* Sections & Controls (lab-template.html faithful) */
+.card { min-width: 0; }
+.panel-content > * + * {
   margin-top: var(--s5);
   padding-top: var(--s5);
   border-top: 1px solid var(--border);
 }
 .card-title {
-  margin: 0 0 var(--s2);
+  margin: 0 0 var(--s3);
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 19px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.4;
+  letter-spacing: -.01em;
 }
-.muted-text {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.55;
+.case-select { width: 100%; }
+
+.param-row + .param-row { margin-top: var(--s3); }
+.param-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); font-size: 15px; }
+.param-val { color: var(--accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.param-slider { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+.chip-grid { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chip {
+  min-height: 40px;
+  padding: 0 var(--s3);
+  flex: 1 1 auto;
+}
+.chip.is-selected {
+  background: var(--bg);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.chip.is-danger.is-selected {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
-.stage-intro-box {
+.cond-toggle { width: 100%; justify-content: space-between; text-align: left; }
+.cond-toggle[aria-pressed="true"] {
+  background: var(--bg);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.cond-toggle[aria-pressed="false"] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.cond-badge, .status-pill {
+  flex: none;
+  padding: 2px var(--s2);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cond-badge.is-on, .status-pill.is-ok { background: var(--ok-soft); color: var(--ok); }
+.cond-badge.is-off, .status-pill.is-bad { background: var(--danger-soft); color: var(--danger); }
+.status-pill.is-pending { background: var(--surface); color: var(--muted); }
+
+/* Right Panel: Flat Tiles, Bare Formula, 1-line Summary, Changes, Bare Trend */
+.tiles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   padding: var(--s3);
   border-radius: var(--radius);
   background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 13.5px;
-  line-height: 1.55;
 }
-.stage-intro-box strong { display: block; margin-bottom: 4px; font-size: 14px; color: var(--ink); }
-
-.param-row + .param-row { margin-top: var(--s3); }
-.param-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); font-size: 13.5px; }
-.param-val { color: var(--accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
-.param-slider { width: 100%; height: 34px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
-
-.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s2); }
-
-.toggle-btn {
-  width: 100%;
-  justify-content: space-between;
-  text-align: left;
-  padding: var(--s2) var(--s3);
-  margin-top: var(--s2);
-}
-.toggle-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
-.toggle-btn[aria-pressed="false"] { border-color: var(--border); color: var(--ink); }
-.pill {
-  flex: none;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11.5px;
+.tile-val {
+  font-size: 20px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
-.pill-ok { background: var(--ok-soft); color: var(--ok); }
-.pill-accent { background: var(--accent-soft); color: var(--accent-ink); }
-.pill-warn { background: var(--warn-soft); color: var(--warn); }
-.pill-danger { background: var(--danger-soft); color: var(--danger); }
-.pill-muted { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+.tile-label { font-size: 13px; line-height: 1.4; color: var(--muted); }
 
-/* Center stage banner & canvas */
-.action-banner {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2);
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.lab-formula { font-size: 14px; }
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--s1) 0;
+  margin: var(--s2) 0;
+}
+.lab-explanation {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.lab-formula + .lab-explanation {
+  margin-top: var(--s3);
+  padding-top: 0;
+  border: 0;
+}
+
+.change-row {
+  padding: var(--s3);
   background: var(--surface);
-  font-size: 13.5px;
-  line-height: 1.45;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
-.action-banner-text { flex: 1 1 220px; min-width: 0; }
+.change-row + .change-row { margin-top: var(--s2); }
+.change-row.is-updated { background: var(--accent-soft); }
+.change-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.change-val { margin-top: var(--s1); color: var(--muted); font-variant-numeric: tabular-nums; }
 
+svg.trend-svg { width: 100%; height: auto; display: block; cursor: pointer; }
+.trend-legend {
+  display: flex;
+  gap: var(--s4);
+  margin-top: var(--s2);
+  font-size: 13px;
+  color: var(--muted);
+}
+.trend-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.trend-swatch { display: inline-block; width: 14px; height: 2px; }
+
+/* Center Stage: Plot & Trace-bar */
 .canvas-wrap {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--s2);
 }
-.plot-frame {
-  width: 100%;
-  max-width: 520px;
-  position: relative;
-}
-svg.svm-svg {
+.plot-frame { width: 100%; max-width: 520px; }
+
+svg.plot2d-svg {
   width: 100%;
   height: auto;
   display: block;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
+  max-width: 100%;
   user-select: none;
   touch-action: manipulation;
 }
-svg.svm-svg.is-editing { cursor: crosshair; }
+svg.plot2d-svg.is-editing { cursor: crosshair; }
 
-.region-pos { fill: var(--danger); fill-opacity: 0.065; }
-.region-neg { fill: var(--accent); fill-opacity: 0.065; }
-.margin-band { fill: var(--ok); fill-opacity: 0.11; stroke: none; }
-.svg-grid { stroke: var(--border); stroke-width: 1; }
-.svg-axis { stroke: var(--muted); stroke-width: 1.3; stroke-opacity: 0.65; }
-.svg-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.svg-axis-label { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
+.fig-grid { stroke: var(--border); stroke-width: 1; fill: none; }
+.fig-axis { stroke: var(--muted); stroke-width: 1.25; fill: none; }
+.fig-band { stroke: none; fill: var(--accent); fill-opacity: 0.11; }
+.fig-ink { stroke: var(--ink); fill: none; stroke-width: 2.4; }
+.fig-accent { stroke: var(--accent); fill: none; stroke-width: 1.9; }
+.fig-danger { stroke: var(--danger); fill: none; stroke-width: 1.9; }
+.fig-muted { stroke: var(--muted); fill: none; stroke-width: 1.4; }
+.fig-dashed { stroke-dasharray: 6 4; }
+.fig-ghost { stroke-dasharray: 4 4; stroke-opacity: 0.45; }
+.fig-ghost-margin { stroke-dasharray: 2 4; stroke-opacity: 0.28; }
+.fig-hinge { stroke: var(--danger); stroke-width: 1.6; stroke-dasharray: 3 3; fill: none; }
 
-.line-ghost { stroke: var(--muted); stroke-width: 1.5; stroke-opacity: 0.45; stroke-dasharray: 4 4; fill: none; }
-.line-ghost-margin { stroke: var(--muted); stroke-width: 1.1; stroke-opacity: 0.3; stroke-dasharray: 2 4; fill: none; }
-.line-center { stroke: var(--ink); stroke-width: 2.8; fill: none; }
-.line-pos { stroke: var(--danger); stroke-width: 1.9; stroke-dasharray: 7 5; fill: none; }
-.line-neg { stroke: var(--accent); stroke-width: 1.9; stroke-dasharray: 7 5; fill: none; }
+.fig-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.fig-dot.fig-danger { fill: var(--danger); }
+.fig-ring-active { fill: none; stroke: var(--danger); stroke-width: 2.2; }
+.fig-ring-ok { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.fig-ring-sv { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-dasharray: 3 2; stroke-opacity: 0.45; }
 
-.margin-arrow { stroke: var(--ok); stroke-width: 2.2; fill: none; }
-.margin-arrow-head { fill: var(--ok); }
-.margin-tag-bg { fill: var(--bg); stroke: var(--ok); stroke-width: 1.3; }
-.margin-tag-txt { fill: var(--ok); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fig-arrow-head-ink { fill: var(--ink); }
+.fig-arrow-head-danger { fill: var(--danger); }
 
-.hinge-seg { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 3 3; }
-.pull-arrow { stroke: var(--warn); stroke-width: 2.4; fill: none; }
-.pull-arrow-head { fill: var(--warn); }
-
-.pt-blue { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
-.pt-red { fill: var(--danger); stroke: var(--bg); stroke-width: 2; }
-.pt-active-ring { fill: none; stroke: var(--warn); stroke-width: 2.6; }
-.pt-ok-ring { fill: none; stroke: var(--ok); stroke-width: 2.4; }
-.pt-sv-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 2; stroke-opacity: 0.6; }
-.speech-bg-warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.2; }
-.speech-bg-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
-.speech-txt-warn { fill: var(--warn); font-size: 11.5px; font-weight: 700; }
-.speech-txt-ok { fill: var(--ok); font-size: 11.5px; font-weight: 700; }
-
-.warn-overlay-bg { fill: var(--danger-soft); stroke: var(--danger); stroke-width: 1.2; }
-.warn-overlay-txt { fill: var(--danger); font-size: 12px; font-weight: 700; }
+.plot-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.plot-axis-label { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.plot-margin-label {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.plot-warn-text { fill: var(--danger); font-size: 12px; font-weight: 600; }
 
 .legend-strip {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 14px;
+  gap: 6px 14px;
   font-size: 12px;
   color: var(--muted);
   max-width: 520px;
 }
 .legend-item { display: inline-flex; align-items: center; gap: 5px; }
-.lg-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
-.lg-blue { background: var(--accent); }
-.lg-red { background: var(--danger); border-radius: 3px; }
-.lg-line { width: 16px; height: 3px; border-radius: 2px; background: var(--ink); }
-.lg-dash { width: 16px; height: 0; border-top: 2px dashed var(--accent); }
-.lg-ghost { width: 16px; height: 0; border-top: 2px dashed var(--muted); opacity: 0.6; }
-.lg-band { width: 14px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--ok) 25%, var(--bg)); border: 1px solid var(--ok); }
+.lg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+.lg-sq { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--danger); flex: none; }
+.lg-line { display: inline-block; width: 16px; height: 2px; background: var(--ink); flex: none; }
+.lg-dash { display: inline-block; width: 16px; height: 0; border-top: 2px dashed var(--accent); flex: none; }
+.lg-ghost { display: inline-block; width: 16px; height: 0; border-top: 2px dashed var(--muted); opacity: 0.55; flex: none; }
 
-/* Playback bar */
-.playback-bar {
+/* Bottom Trace/Playback Bar (lab-template.html .trace-bar faithful) */
+.trace-bar {
   flex: none;
   display: flex;
   flex-direction: column;
   gap: var(--s2);
-  padding: 10px 12px;
+  margin-top: auto;
+  padding: var(--s2) var(--s3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--bg);
 }
-.playback-controls {
+.trace-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-}
-.playback-controls .btn-play { min-width: 106px; }
-.speed-group {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2px;
-}
-.speed-btn {
-  min-height: 32px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-.speed-btn.is-active { background: var(--accent-soft); color: var(--accent-ink); }
-.scrub-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.scrub-row input[type="range"] { flex: 1 1 auto; height: 30px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.scrub-readout {
-  flex: none;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* Right panel tiles, formula, changes, chart */
-.tiles-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s2);
 }
-.tile {
-  display: flex;
-  flex-direction: column;
+.trace-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--s3);
+}
+.trace-btn.is-icon { width: 44px; padding: 0; }
+.trace-btn svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.speed-seg {
+  margin-left: auto;
+  display: inline-flex;
   gap: 2px;
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  background: var(--surface);
+  padding: 2px;
   border: 1px solid var(--border);
-}
-.tile-val {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-.tile-val.is-ok { color: var(--ok); }
-.tile-val.is-danger { color: var(--danger); }
-.tile-label { font-size: 12px; color: var(--muted); }
-.tile-delta { font-size: 11.5px; font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
-
-.formula-box {
-  padding: 10px 12px;
   border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  overflow-x: auto;
+}
+.speed-btn {
+  min-height: 36px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
   font-size: 13px;
+  font-weight: 700;
 }
-.formula-box .katex-display { margin: 4px 0; }
-.formula-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.speed-btn.is-active { background: var(--btn-bg); color: var(--on-btn); }
 
-.change-list { display: grid; gap: 6px; }
-.change-row {
+.trace-scrub {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  gap: var(--s3);
 }
-.change-row.is-updated { background: var(--accent-soft); }
-.change-row-left { display: flex; align-items: center; gap: 6px; font-weight: 700; }
-.change-row-right { color: var(--ink); text-align: right; }
-
-.chart-wrap {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  padding: 8px;
-}
-svg.trend-svg { width: 100%; height: auto; display: block; cursor: pointer; }
-.chart-legend { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); margin-top: 4px; gap: 8px; flex-wrap: wrap; }
-
-.map-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.5px;
-  margin-top: var(--s2);
-}
-.map-table th, .map-table td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  vertical-align: top;
-}
-.map-table th { color: var(--muted); font-weight: 700; }
-
-details.map-details summary {
+.trace-scrub input[type="range"] {
+  flex: 1 1 auto;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--accent);
   cursor: pointer;
-  font-weight: 700;
+}
+.trace-position {
+  flex: none;
+  color: var(--muted);
   font-size: 14px;
-  color: var(--ink);
-  padding: 4px 0;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 @media (hover: hover) {
@@ -504,24 +474,54 @@ details.map-details summary {
 }
 
 @media (min-width: 1024px) {
-  .panel-left, .panel-left .panel-inner { width: 292px; }
-  .panel-right, .panel-right .panel-inner { width: 376px; }
+  .lab-shell {
+    --pl: var(--pl-user, clamp(260px, 20vw, 320px));
+    --pr: var(--pr-user, clamp(320px, 24vw, 400px));
+  }
+  .panel-left, .panel-right { visibility: visible; transition: width var(--dur) var(--ease-out); }
+  .panel-left, .panel-left .panel-inner { width: var(--pl); }
+  .panel-right, .panel-right .panel-inner { width: var(--pr); }
+  .panel-right .panel-inner { align-self: flex-end; }
   .lab-app.is-left-closed .panel-left, .lab-app.is-right-closed .panel-right {
-    width: 0; border-width: 0; visibility: hidden;
+    width: 0;
+    border-width: 0;
+    visibility: hidden;
+    transition: width var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit);
+  }
+  .is-resizing :is(.panel-left, .panel-right) { transition: none; }
+  .is-resizing { cursor: col-resize; user-select: none; }
+  .panel-resize {
+    position: absolute; top: 0; bottom: 0; z-index: 2; display: block;
+    width: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: col-resize; touch-action: none;
+  }
+  .panel-resize[data-side="left"], .panel-resize[data-side="left"]::after { right: 0; }
+  .panel-resize[data-side="right"], .panel-resize[data-side="right"]::after { left: 0; }
+  .panel-resize::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent);
+    opacity: 0; transition: opacity 150ms ease-out;
+  }
+  .panel-resize:focus-visible { outline: none; }
+  .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+  @media (hover: hover) {
+    .panel-resize:hover::after { opacity: 1; }
   }
 }
 
 @media (max-width: 1023.98px) {
   .lab-shell { grid-template-columns: minmax(0, 1fr); }
-  .stage { grid-column: 1; padding: var(--s2) var(--s3); }
+  .stage { grid-column: 1; padding: var(--s3); }
   .panel-left, .panel-right {
     position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
     transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit);
   }
-  .panel-left { left: 0; width: min(312px, 88vw); transform: translateX(-100%); }
-  .panel-right { right: 0; width: min(368px, 90vw); transform: translateX(100%); }
+  .panel-left { left: 0; width: min(304px, 88vw); transform: translateX(-100%); }
+  .panel-right { right: 0; width: min(360px, 88vw); transform: translateX(100%); }
   .lab-app[data-drawer="left"] .panel-left, .lab-app[data-drawer="right"] .panel-right {
     visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out);
+  }
+  .panel-inner {
+    padding-top: calc(var(--s3) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom));
   }
   .drawer-close-row { display: flex; }
   .drawer-backdrop {
@@ -535,14 +535,14 @@ details.map-details summary {
 
 @media (max-width: 1080px) {
   .lab-header { flex-wrap: wrap; }
-  .mode-seg { order: 2; flex-basis: 100%; }
-  .seg-btn { flex: 1 1 auto; font-size: 12px; padding: 0 6px; }
-  .speed-group { margin-left: 0; }
+  .mode-seg { order: 1; flex-basis: 100%; }
+  .seg-btn { flex: 1 1 auto; font-size: 13px; padding: 0 var(--s2); }
+  .speed-seg { margin-left: 0; }
 }
 @media (max-width: 480px) {
-  .drawer-toggle { min-width: 40px; padding: 0 6px; }
   .drawer-toggle span { display: none; }
-  .lab-title { font-size: 15px; }
+  .seg-btn { font-size: 12px; padding: 0 4px; min-height: 36px; }
+  .trace-position { font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lab-app *, .lab-app *::after { transition: none !important; }
@@ -554,52 +554,61 @@ details.map-details summary {
 <body>
 <div class="lab-app" id="lab-app" data-drawer="none">
   <header class="lab-header">
-    <button type="button" class="drawer-toggle" id="btn-toggle-left" aria-expanded="true" aria-controls="panel-left" aria-label="조작 패널 토글">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+    <button type="button" class="drawer-toggle" id="btn-toggle-left" aria-expanded="true" aria-controls="panel-left" aria-label="조작 패널">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect class="strip" x="3" y="4" width="6" height="16" rx="1"/>
+        <rect x="3" y="4" width="18" height="16" rx="3"/>
+        <path d="M9 4v16"/>
+      </svg>
       <span>조작</span>
     </button>
     <h1 class="lab-title">SVM 단계별 학습과 마진 확장</h1>
-    <nav class="mode-seg" role="tablist" aria-label="SVM 학습 단계" id="stage-tabs"></nav>
-    <button type="button" class="theme-toggle" id="btn-theme" aria-label="테마 전환" title="라이트/다크 테마 전환">
+    <div class="mode-seg" role="tablist" aria-label="SVM 학습 단계" id="stage-tabs"></div>
+    <button type="button" class="theme-toggle" id="btn-theme" aria-label="어두운 테마로 전환" title="테마 전환">
       <svg viewBox="0 0 24 24" aria-hidden="true" id="theme-icon"></svg>
     </button>
-    <button type="button" class="drawer-toggle" id="btn-toggle-right" aria-expanded="true" aria-controls="panel-right" aria-label="설명 패널 토글">
+    <button type="button" class="drawer-toggle" id="btn-toggle-right" aria-expanded="true" aria-controls="panel-right" aria-label="설명 패널">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect class="strip" x="15" y="4" width="6" height="16" rx="1"/>
+        <rect x="3" y="4" width="18" height="16" rx="3"/>
+        <path d="M15 4v16"/>
+      </svg>
       <span>설명</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
     </button>
   </header>
 
   <div class="lab-shell">
     <aside class="panel-left" id="panel-left" aria-label="조작">
+      <div class="panel-resize" data-side="left" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="panel-left" aria-label="조작 패널 너비 조절" title="좌우 화살표로 조절 · Home 또는 더블클릭으로 기본 너비"></div>
       <div class="panel-inner">
         <div class="drawer-close-row">
           <strong>조작</strong>
           <button type="button" data-close-drawer>닫기</button>
         </div>
-        <div id="left-content"></div>
+        <div class="panel-content" id="left-content"></div>
       </div>
     </aside>
 
-    <main class="stage" id="stage-main">
-      <div class="action-banner" id="action-banner" aria-live="polite"></div>
+    <main class="stage" id="stage-main" tabindex="-1">
       <div class="canvas-wrap">
         <div class="plot-frame" id="plot-frame"></div>
         <div class="legend-strip" id="legend-strip"></div>
       </div>
-      <div class="playback-bar" id="playback-bar"></div>
+      <nav class="trace-bar" id="playback-bar" aria-label="학습 단계 이동"></nav>
     </main>
 
     <aside class="panel-right" id="panel-right" aria-label="설명">
+      <div class="panel-resize" data-side="right" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="panel-right" aria-label="설명 패널 너비 조절" title="좌우 화살표로 조절 · Home 또는 더블클릭으로 기본 너비"></div>
       <div class="panel-inner">
         <div class="drawer-close-row">
           <strong>설명</strong>
           <button type="button" data-close-drawer>닫기</button>
         </div>
-        <div id="right-content"></div>
+        <div class="panel-content" id="right-content"></div>
       </div>
     </aside>
   </div>
-  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -622,7 +631,7 @@ details.map-details summary {
   const PRESETS = {
     separable: {
       id: 'separable',
-      label: '선형 분리 가능 (12점 · 영상 §1–4)',
+      label: '선형 분리 (12점)',
       domain: [-6, 6],
       points: [
         { p: -4.2, q: -3.4, t: -1 }, { p: -3.5, q: -1.8, t: -1 }, { p: -2.6, q: -3.6, t: -1 },
@@ -633,7 +642,7 @@ details.map-details summary {
     },
     outlier: {
       id: 'outlier',
-      label: '이상치 1개 포함 (13점 · 영상 §5–6)',
+      label: '이상치 포함 (13점)',
       domain: [-6, 6],
       points: [
         { p: -4.2, q: -3.4, t: -1 }, { p: -3.5, q: -1.8, t: -1 }, { p: -2.6, q: -3.6, t: -1 },
@@ -645,7 +654,7 @@ details.map-details summary {
     },
     lecture1130: {
       id: 'lecture1130',
-      label: '1130 수업 예시 (4점 · 정리노트)',
+      label: '수업 예시 (4점)',
       domain: [-7, 7],
       points: [
         { p: -4.0, q: -5.0, t: -1 }, { p: -2.0, q: -4.0, t: -1 },
@@ -655,48 +664,14 @@ details.map-details summary {
   };
 
   const STAGES = [
-    {
-      key: 'perceptron',
-      tab: '1. 퍼셉트론',
-      title: '1단계 · 퍼셉트론 알고리즘 (영상 §1)',
-      desc: '매 epoch마다 점 하나를 골라 오분류면 직선을 끌어당기고("Get over here!"), 정분류면 멈춰요("I\'m good"). 마진을 넓히는 힘이 없어서 분리만 되면 좁은 여유로 멈춰요.',
-      defaultPreset: 'separable',
-      epochs: 120,
-    },
-    {
-      key: 'scaling',
-      tab: '2. 0.99 확장',
-      title: '2단계 · 계수 스케일링과 확장률 0.99 (영상 §2–3)',
-      desc: '직선 2x+3y−6=0의 모든 계수에 0.99를 곱해 보세요. 중앙 직선(=0)의 위치는 그대로인데, 두 평행 점선(=±1) 사이의 간격만 바깥으로 넓어져요.',
-      defaultPreset: 'separable',
-      epochs: 0,
-    },
-    {
-      key: 'heuristic_svm',
-      tab: '3. 휴리스틱 SVM',
-      title: '3단계 · Epoch별 직선 이동 + 0.99 마진 확장 (영상 §4)',
-      desc: '한 epoch를 Step A(점이 직선을 끌어당김)와 Step B(계수 ×0.99로 평행선 확장) 두 반스텝으로 쪼개 살펴보세요. 옅은 잔상선과 비교하면 이동과 확장이 한눈에 보여요.',
-      defaultPreset: 'separable',
-      epochs: 200,
-    },
-    {
-      key: 'gd_svm',
-      tab: '4. 경사하강법',
-      title: '4단계 · 분류 오차 + 마진 오차와 1−2η (영상 §5–6)',
-      desc: '마진 오차 a²+b²를 미분해 경사하강법을 쓰면 a, b에 (1−2η)가 곱해져요(η=0.005 → 0.99!). 단, 편향 c는 미분이 0이라 유지돼요.',
-      defaultPreset: 'outlier',
-      epochs: 200,
-    },
-    {
-      key: 'c_tradeoff',
-      tab: '5. C 트레이드오프',
-      title: '5단계 · C 파라미터: 넓은 마진 vs 오분류 억제 (영상 §6)',
-      desc: 'C·분류 오차 + 마진 오차에서 C가 작으면 이상치를 무시하고 마진을 넓히고, C가 크면 마진을 좁혀서라도 이상치를 맞추려 해요.',
-      defaultPreset: 'outlier',
-      epochs: 200,
-    },
+    { key: 'perceptron', tab: '1. 퍼셉트론', defaultPreset: 'separable' },
+    { key: 'scaling', tab: '2. 0.99 확장', defaultPreset: 'separable' },
+    { key: 'heuristic_svm', tab: '3. 휴리스틱', defaultPreset: 'separable' },
+    { key: 'gd_svm', tab: '4. 경사하강법', defaultPreset: 'outlier' },
+    { key: 'c_tradeoff', tab: '5. C 비교', defaultPreset: 'outlier' },
   ];
 
+  const SPEED_MS = { 0.5: 1500, 1: 850, 2: 400 };
   const INIT_LINE = { a: -0.35, b: 1.05, c: -0.4 };
   const MIN_NORM = 1e-4;
   const SEED = 42;
@@ -801,7 +776,6 @@ details.map-details summary {
     if (!pts.length) return hist;
     const thresh = marginCheck ? 1.0 : 0.0;
     for (let ep = 1; ep <= epochs; ep++) {
-      // Substep A: Pick point & pull if misclassified / margin-invading
       const prevA1 = a, prevB1 = b, prevC1 = c;
       const idx = Math.floor(rng() * pts.length);
       const { p, q, t } = pts[idx];
@@ -822,7 +796,6 @@ details.map-details summary {
         ...evalMetrics(pts, a, b, c, 1.0),
       });
 
-      // Substep B: Multiply a, b, c by expandRate (0.99)
       const prevA2 = a, prevB2 = b, prevC2 = c;
       a *= expandRate;
       b *= expandRate;
@@ -850,7 +823,6 @@ details.map-details summary {
     }];
     if (!pts.length) return hist;
     for (let ep = 1; ep <= epochs; ep++) {
-      // Substep A: Hinge loss batch subgradient
       const prevA1 = a, prevB1 = b, prevC1 = c;
       let ga = 0, gb = 0, gc = 0, vCount = 0;
       for (let i = 0; i < pts.length; i++) {
@@ -873,7 +845,6 @@ details.map-details summary {
         ...evalMetrics(pts, a, b, c, C),
       });
 
-      // Substep B: Regularization (1 - 2*eta)
       const prevA2 = a, prevB2 = b, prevC2 = c;
       const factor = 1.0 - 2.0 * eta;
       a *= factor;
@@ -954,7 +925,6 @@ details.map-details summary {
     } else if (state.stage === 'c_tradeoff') {
       state.history = simulateGD(state.points, p.etaGD, p.C, 200, false);
     } else {
-      // scaling stage uses synthetic single snapshot
       const factor = p.scaleK * Math.pow(0.99, p.scaleClicks);
       const prevF = p.prevScaleFactor;
       const a = 2 * factor, b = 3 * factor, c = -6 * factor;
@@ -976,7 +946,7 @@ details.map-details summary {
     return state.history[state.cursor] || state.history[0];
   }
 
-  // --- 2D Geometry helpers (exact Sutherland-Hodgman half-plane clipping) ---
+  // --- 2D Geometry helpers ---
   function clipPolygonHalfPlane(poly, a, b, c, keepPos) {
     if (!poly.length) return [];
     const sign = keepPos ? 1 : -1;
@@ -1014,7 +984,6 @@ details.map-details summary {
         if (x >= dMin - 1e-6 && x <= dMax + 1e-6) pts.push([Math.max(dMin, Math.min(dMax, x)), y]);
       }
     }
-    // Deduplicate near-identical corner points
     const uniq = [];
     for (const p of pts) {
       if (!uniq.some(u => Math.hypot(u[0] - p[0], u[1] - p[1]) < 1e-4)) uniq.push(p);
@@ -1022,12 +991,10 @@ details.map-details summary {
     return uniq.length >= 2 ? [uniq[0], uniq[1]] : null;
   }
 
-  // --- SVG Rendering ---
+  // --- SVG Rendering (Minimal, base-UI faithful) ---
   const SVG_SIZE = 520;
-  const PAD = { left: 46, right: 20, top: 22, bottom: 42 };
-  const PLOT_W = SVG_SIZE - PAD.left - PAD.right; // 454 (square!)
-  const PLOT_H = SVG_SIZE - PAD.top - PAD.bottom; // 456 -> make exact 454x454!
-  const SIDE = Math.min(PLOT_W, PLOT_H); // 454px exact 1:1 square
+  const PAD = { left: 42, right: 20, top: 20, bottom: 40 };
+  const SIDE = Math.min(SVG_SIZE - PAD.left - PAD.right, SVG_SIZE - PAD.top - PAD.bottom);
 
   function coordMapper(dMin, dMax) {
     const sx = x => PAD.left + ((x - dMin) / (dMax - dMin)) * SIDE;
@@ -1052,41 +1019,37 @@ details.map-details summary {
       Math.abs(a - prevA) > 1e-8 || Math.abs(b - prevB) > 1e-8 || Math.abs(c - prevC) > 1e-8;
 
     const parts = [];
-    parts.push(`<svg id="svm-svg" xmlns="http://www.w3.org/2000/svg" class="svm-svg${state.editTool !== 'none' && state.stage !== 'scaling' ? ' is-editing' : ''}" viewBox="0 0 ${SVG_SIZE} ${SVG_SIZE}" role="img" aria-label="SVM 2차원 결정 경계와 마진 시각화">`);
+    parts.push(`<svg id="svm-svg" xmlns="http://www.w3.org/2000/svg" class="plot2d-svg${state.editTool !== 'none' && state.stage !== 'scaling' ? ' is-editing' : ''}" viewBox="0 0 ${SVG_SIZE} ${SVG_SIZE}" role="img" aria-label="SVM 결정 경계와 마진 그래프">`);
     parts.push(`<defs><clipPath id="plot-clip"><rect x="${PAD.left}" y="${PAD.top}" width="${SIDE}" height="${SIDE}"/></clipPath></defs>`);
 
-    // 1. Half-plane shading & margin band (clipped)
     parts.push('<g clip-path="url(#plot-clip)">');
-    const posPoly = clipPolygonHalfPlane(box, a, b, c, true);
-    const negPoly = clipPolygonHalfPlane(box, a, b, c, false);
-    if (posPoly.length >= 3) parts.push(`<polygon class="region-pos" points="${polyAttr(posPoly, sx, sy)}"/>`);
-    if (negPoly.length >= 3) parts.push(`<polygon class="region-neg" points="${polyAttr(negPoly, sx, sy)}"/>`);
 
+    // 1. Single subtle margin band (no red/blue background washes)
     if (showMargin) {
-      let band = clipPolygonHalfPlane(box, a, b, c + 1, true);   // ax+by+c >= -1
-      band = clipPolygonHalfPlane(band, a, b, c - 1, false);      // ax+by+c <= +1
-      if (band.length >= 3) parts.push(`<polygon class="margin-band" points="${polyAttr(band, sx, sy)}"/>`);
+      let band = clipPolygonHalfPlane(box, a, b, c + 1, true);
+      band = clipPolygonHalfPlane(band, a, b, c - 1, false);
+      if (band.length >= 3) parts.push(`<polygon class="fig-band" points="${polyAttr(band, sx, sy)}"/>`);
     }
 
-    // 2. Grid lines
+    // 2. Grid & axes
     const step = (dMax - dMin) <= 10 ? 1 : 2;
     for (let v = Math.ceil(dMin / step) * step; v <= dMax; v += step) {
       const gx = sx(v).toFixed(1), gy = sy(v).toFixed(1);
-      parts.push(`<line class="${v === 0 ? 'svg-axis' : 'svg-grid'}" x1="${gx}" y1="${PAD.top}" x2="${gx}" y2="${PAD.top + SIDE}"/>`);
-      parts.push(`<line class="${v === 0 ? 'svg-axis' : 'svg-grid'}" x1="${PAD.left}" y1="${gy}" x2="${PAD.left + SIDE}" y2="${gy}"/>`);
+      parts.push(`<line class="${v === 0 ? 'fig-axis' : 'fig-grid'}" x1="${gx}" y1="${PAD.top}" x2="${gx}" y2="${PAD.top + SIDE}"/>`);
+      parts.push(`<line class="${v === 0 ? 'fig-axis' : 'fig-grid'}" x1="${PAD.left}" y1="${gy}" x2="${PAD.left + SIDE}" y2="${gy}"/>`);
     }
 
-    // 3. Ghost lines (previous substep comparison!)
+    // 3. Ghost lines (previous substep)
     if (hasPrevDiff) {
       const gCenter = lineBoxSegment(prevA, prevB, prevC, dMin, dMax);
       if (gCenter) {
-        parts.push(`<line class="line-ghost" x1="${sx(gCenter[0][0]).toFixed(1)}" y1="${sy(gCenter[0][1]).toFixed(1)}" x2="${sx(gCenter[1][0]).toFixed(1)}" y2="${sy(gCenter[1][1]).toFixed(1)}"/>`);
+        parts.push(`<line class="fig-muted fig-ghost" x1="${sx(gCenter[0][0]).toFixed(1)}" y1="${sy(gCenter[0][1]).toFixed(1)}" x2="${sx(gCenter[1][0]).toFixed(1)}" y2="${sy(gCenter[1][1]).toFixed(1)}"/>`);
       }
       if (showMargin) {
         for (const rhs of [-1, 1]) {
           const gm = lineBoxSegment(prevA, prevB, prevC - rhs, dMin, dMax);
           if (gm) {
-            parts.push(`<line class="line-ghost-margin" x1="${sx(gm[0][0]).toFixed(1)}" y1="${sy(gm[0][1]).toFixed(1)}" x2="${sx(gm[1][0]).toFixed(1)}" y2="${sy(gm[1][1]).toFixed(1)}"/>`);
+            parts.push(`<line class="fig-muted fig-ghost-margin" x1="${sx(gm[0][0]).toFixed(1)}" y1="${sy(gm[0][1]).toFixed(1)}" x2="${sx(gm[1][0]).toFixed(1)}" y2="${sy(gm[1][1]).toFixed(1)}"/>`);
           }
         }
       }
@@ -1097,63 +1060,58 @@ details.map-details summary {
     if (showMargin) {
       const segPos = lineBoxSegment(a, b, c - 1, dMin, dMax);
       const segNeg = lineBoxSegment(a, b, c + 1, dMin, dMax);
-      if (segPos) parts.push(`<line class="line-pos" x1="${sx(segPos[0][0]).toFixed(1)}" y1="${sy(segPos[0][1]).toFixed(1)}" x2="${sx(segPos[1][0]).toFixed(1)}" y2="${sy(segPos[1][1]).toFixed(1)}"/>`);
-      if (segNeg) parts.push(`<line class="line-neg" x1="${sx(segNeg[0][0]).toFixed(1)}" y1="${sy(segNeg[0][1]).toFixed(1)}" x2="${sx(segNeg[1][0]).toFixed(1)}" y2="${sy(segNeg[1][1]).toFixed(1)}"/>`);
+      if (segPos) parts.push(`<line class="fig-danger fig-dashed" x1="${sx(segPos[0][0]).toFixed(1)}" y1="${sy(segPos[0][1]).toFixed(1)}" x2="${sx(segPos[1][0]).toFixed(1)}" y2="${sy(segPos[1][1]).toFixed(1)}"/>`);
+      if (segNeg) parts.push(`<line class="fig-accent fig-dashed" x1="${sx(segNeg[0][0]).toFixed(1)}" y1="${sy(segNeg[0][1]).toFixed(1)}" x2="${sx(segNeg[1][0]).toFixed(1)}" y2="${sy(segNeg[1][1]).toFixed(1)}"/>`);
     }
     if (segCenter) {
-      parts.push(`<line class="line-center" x1="${sx(segCenter[0][0]).toFixed(1)}" y1="${sy(segCenter[0][1]).toFixed(1)}" x2="${sx(segCenter[1][0]).toFixed(1)}" y2="${sy(segCenter[1][1]).toFixed(1)}"/>`);
+      parts.push(`<line class="fig-ink" x1="${sx(segCenter[0][0]).toFixed(1)}" y1="${sy(segCenter[0][1]).toFixed(1)}" x2="${sx(segCenter[1][0]).toFixed(1)}" y2="${sy(segCenter[1][1]).toFixed(1)}"/>`);
     }
 
-    // 5. Double-headed margin width arrow across the center line
+    // 5. Margin width double-arrow + plain halo text label
     const normSq = a * a + b * b;
     if (showMargin && segCenter && normSq > 1e-8) {
       const mx = (segCenter[0][0] + segCenter[1][0]) * 0.5;
       const my = (segCenter[0][1] + segCenter[1][1]) * 0.5;
-      // Offset slightly along the center line so it doesn't sit directly on origin clutter
       const p1x = mx + a / normSq, p1y = my + b / normSq;
       const p2x = mx - a / normSq, p2y = my - b / normSq;
       const x1 = sx(p1x), y1 = sy(p1y), x2 = sx(p2x), y2 = sy(p2y);
       const pxLen = Math.hypot(x2 - x1, y2 - y1);
       if (pxLen >= 16 && pxLen <= SIDE * 1.4) {
-        parts.push(`<line class="margin-arrow" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`);
+        parts.push(`<line class="fig-ink" stroke-width="1.6" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`);
         const ang = Math.atan2(y2 - y1, x2 - x1);
-        const ah = 7;
-        // Arrowhead at p2
-        parts.push(`<polygon class="margin-arrow-head" points="${x2.toFixed(1)},${y2.toFixed(1)} ${(x2 - ah * Math.cos(ang - 0.45)).toFixed(1)},${(y2 - ah * Math.sin(ang - 0.45)).toFixed(1)} ${(x2 - ah * Math.cos(ang + 0.45)).toFixed(1)},${(y2 - ah * Math.sin(ang + 0.45)).toFixed(1)}"/>`);
-        // Arrowhead at p1
+        const ah = 6;
+        parts.push(`<polygon class="fig-arrow-head-ink" points="${x2.toFixed(1)},${y2.toFixed(1)} ${(x2 - ah * Math.cos(ang - 0.45)).toFixed(1)},${(y2 - ah * Math.sin(ang - 0.45)).toFixed(1)} ${(x2 - ah * Math.cos(ang + 0.45)).toFixed(1)},${(y2 - ah * Math.sin(ang + 0.45)).toFixed(1)}"/>`);
         const ang2 = ang + Math.PI;
-        parts.push(`<polygon class="margin-arrow-head" points="${x1.toFixed(1)},${y1.toFixed(1)} ${(x1 - ah * Math.cos(ang2 - 0.45)).toFixed(1)},${(y1 - ah * Math.sin(ang2 - 0.45)).toFixed(1)} ${(x1 - ah * Math.cos(ang2 + 0.45)).toFixed(1)},${(y1 - ah * Math.sin(ang2 + 0.45)).toFixed(1)}"/>`);
+        parts.push(`<polygon class="fig-arrow-head-ink" points="${x1.toFixed(1)},${y1.toFixed(1)} ${(x1 - ah * Math.cos(ang2 - 0.45)).toFixed(1)},${(y1 - ah * Math.sin(ang2 - 0.45)).toFixed(1)} ${(x1 - ah * Math.cos(ang2 + 0.45)).toFixed(1)},${(y1 - ah * Math.sin(ang2 + 0.45)).toFixed(1)}"/>`);
         const tag = `M = ${fmt(snap.margin, 2)}`;
-        const tw = tag.length * 7.2 + 14;
-        const tmx = Math.max(PAD.left + tw / 2 + 4, Math.min(PAD.left + SIDE - tw / 2 - 4, (x1 + x2) * 0.5));
-        const tmy = Math.max(PAD.top + 14, Math.min(PAD.top + SIDE - 14, (y1 + y2) * 0.5));
-        parts.push(`<rect class="margin-tag-bg" x="${(tmx - tw / 2).toFixed(1)}" y="${(tmy - 11).toFixed(1)}" width="${tw.toFixed(1)}" height="22" rx="6"/>`);
-        parts.push(`<text class="margin-tag-txt" x="${tmx.toFixed(1)}" y="${(tmy + 4).toFixed(1)}" text-anchor="middle">${tag}</text>`);
+        // Offset label along center-line tangent so it sits cleanly beside the arrow without breaking it
+        let tx = -(y2 - y1) / pxLen, ty = (x2 - x1) / pxLen;
+        if (tx < 0) { tx = -tx; ty = -ty; }
+        const off = 32;
+        const tmx = Math.max(PAD.left + 32, Math.min(PAD.left + SIDE - 32, (x1 + x2) * 0.5 + tx * off));
+        const tmy = Math.max(PAD.top + 16, Math.min(PAD.top + SIDE - 12, (y1 + y2) * 0.5 + ty * off));
+        parts.push(`<text class="plot-margin-label" x="${tmx.toFixed(1)}" y="${(tmy + 4).toFixed(1)}" text-anchor="middle">${tag}</text>`);
       }
     }
 
-    // 6. Stage 2 intercepts highlight vs Stage 1/3/4/5 data points & pull/hinge arrows
+    // 6. Stage 2 intercepts vs Data points & pull/hinge arrows
     if (state.stage === 'scaling') {
-      // Highlight fixed intercepts (3,0) and (0,2)
       for (const [ix, iy, lbl] of [[3, 0, '(3, 0)'], [0, 2, '(0, 2)']]) {
         const px = sx(ix), py = sy(iy);
-        parts.push(`<circle class="pt-blue" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5"/>`);
-        parts.push(`<text class="svg-axis-label" x="${(px + 9).toFixed(1)}" y="${(py - 8).toFixed(1)}">${lbl}</text>`);
+        parts.push(`<circle class="fig-dot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5"/>`);
+        parts.push(`<text class="plot-axis-label" x="${(px + 8).toFixed(1)}" y="${(py - 8).toFixed(1)}">${lbl}</text>`);
       }
     } else {
-      // Hinge loss segments (Stages 4 & 5)
       if ((state.stage === 'gd_svm' || state.stage === 'c_tradeoff') && normSq > 1e-8) {
         for (const vi of snap.violating) {
           const pt = state.points[vi];
-          const targetRhs = pt.t; // +1 for red, -1 for blue
-          const diff = a * pt.p + b * pt.q + c - targetRhs;
+          const diff = a * pt.p + b * pt.q + c - pt.t;
           const projX = pt.p - (diff * a) / normSq;
           const projY = pt.q - (diff * b) / normSq;
-          parts.push(`<line class="hinge-seg" x1="${sx(pt.p).toFixed(1)}" y1="${sy(pt.q).toFixed(1)}" x2="${sx(projX).toFixed(1)}" y2="${sy(projY).toFixed(1)}"/>`);
+          parts.push(`<line class="fig-hinge" x1="${sx(pt.p).toFixed(1)}" y1="${sy(pt.q).toFixed(1)}" x2="${sx(projX).toFixed(1)}" y2="${sy(projY).toFixed(1)}"/>`);
         }
       }
 
-      // Active pull arrow for Stages 1 & 3 (Substep A)
       if ((state.stage === 'perceptron' || state.stage === 'heuristic_svm') && snap.substep === 'move' && snap.activeIdx >= 0 && (snap.action === 'pull' || snap.action === 'margin_pull')) {
         const pt = state.points[snap.activeIdx];
         const pNormSq = prevA * prevA + prevB * prevB;
@@ -1167,15 +1125,14 @@ details.map-details summary {
           if (dPx > 12) {
             const ux = (px - fx) / dPx, uy = (py - fy) / dPx;
             const ex = px - ux * 11, ey = py - uy * 11;
-            parts.push(`<line class="pull-arrow" x1="${fx.toFixed(1)}" y1="${fy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/>`);
+            parts.push(`<line class="fig-danger" x1="${fx.toFixed(1)}" y1="${fy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/>`);
             const ang = Math.atan2(ey - fy, ex - fx);
-            const ah = 8;
-            parts.push(`<polygon class="pull-arrow-head" points="${ex.toFixed(1)},${ey.toFixed(1)} ${(ex - ah * Math.cos(ang - 0.45)).toFixed(1)},${(ey - ah * Math.sin(ang - 0.45)).toFixed(1)} ${(ex - ah * Math.cos(ang + 0.45)).toFixed(1)},${(ey - ah * Math.sin(ang + 0.45)).toFixed(1)}"/>`);
+            const ah = 7;
+            parts.push(`<polygon class="fig-arrow-head-danger" points="${ex.toFixed(1)},${ey.toFixed(1)} ${(ex - ah * Math.cos(ang - 0.45)).toFixed(1)},${(ey - ah * Math.sin(ang - 0.45)).toFixed(1)} ${(ex - ah * Math.cos(ang + 0.45)).toFixed(1)},${(ey - ah * Math.sin(ang + 0.45)).toFixed(1)}"/>`);
           }
         }
       }
 
-      // Data points (blue circles = -1, red rounded squares = +1)
       const violSet = new Set(snap.violating || []);
       for (let i = 0; i < state.points.length; i++) {
         const pt = state.points[i];
@@ -1186,62 +1143,48 @@ details.map-details summary {
         const isSupport = showMargin && Math.abs(score - 1.0) < 0.14;
 
         if (isSupport) {
-          parts.push(`<circle class="pt-sv-ring" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10.5"/>`);
+          parts.push(`<circle class="fig-ring-sv" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10"/>`);
         }
         if (isActive) {
-          const ringCls = (snap.action === 'pull' || snap.action === 'margin_pull') ? 'pt-active-ring' : 'pt-ok-ring';
-          parts.push(`<circle class="${ringCls}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="11.5"/>`);
+          const ringCls = (snap.action === 'pull' || snap.action === 'margin_pull') ? 'fig-ring-active' : 'fig-ring-ok';
+          parts.push(`<circle class="${ringCls}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="11"/>`);
         } else if (isViol) {
-          parts.push(`<circle class="pt-active-ring" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9.5" stroke-opacity="0.75"/>`);
+          parts.push(`<circle class="fig-ring-active" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9.5" stroke-opacity="0.65"/>`);
         }
 
         if (pt.t < 0) {
-          parts.push(`<circle class="pt-blue" data-pt-idx="${i}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6.2"/>`);
+          parts.push(`<circle class="fig-dot" data-pt-idx="${i}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5"/>`);
         } else {
-          parts.push(`<rect class="pt-red" data-pt-idx="${i}" x="${(px - 5.6).toFixed(1)}" y="${(py - 5.6).toFixed(1)}" width="11.2" height="11.2" rx="2.8"/>`);
-        }
-
-        // Speech pill for active point in Stage 1 & Stage 3 Step A
-        if (isActive && snap.substep === 'move') {
-          const isPull = snap.action === 'pull' || snap.action === 'margin_pull';
-          const text = snap.action === 'pull' ? 'Get over here!' : (snap.action === 'margin_pull' ? '마진 침범!' : "I'm good");
-          const bw = text.length * 7.2 + 16;
-          const bx = Math.max(PAD.left + 6, Math.min(PAD.left + SIDE - bw - 6, px - bw / 2));
-          const by = py - 34 < PAD.top + 6 ? py + 15 : py - 34;
-          parts.push(`<rect class="${isPull ? 'speech-bg-warn' : 'speech-bg-ok'}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="21" rx="6"/>`);
-          parts.push(`<text class="${isPull ? 'speech-txt-warn' : 'speech-txt-ok'}" x="${(bx + bw / 2).toFixed(1)}" y="${(by + 14.5).toFixed(1)}" text-anchor="middle">${text}</text>`);
+          parts.push(`<rect class="fig-dot fig-danger" data-pt-idx="${i}" x="${(px - 5).toFixed(1)}" y="${(py - 5).toFixed(1)}" width="10" height="10" rx="2"/>`);
         }
       }
     }
 
-    // Degenerate warnings
+    // Minimal plain text warning if degenerate
     const hasPos = state.points.some(p => p.t > 0);
     const hasNeg = state.points.some(p => p.t < 0);
     let warnMsg = '';
     if (state.stage !== 'scaling' && (!hasPos || !hasNeg)) {
-      warnMsg = '파란 점과 빨간 점이 모두 있어야 분류 경계를 학습해요';
+      warnMsg = '두 클래스 점이 모두 필요합니다';
     } else if (!segCenter) {
-      warnMsg = '결정 경계가 현재 화면 영역 밖으로 이동했어요';
+      warnMsg = '경계가 화면 밖으로 이동했습니다';
     } else if (snap.clamped) {
-      warnMsg = '계수 크기가 하한(10⁻⁴)에 도달해 수치 보호 중이에요';
+      warnMsg = '계수 하한(10⁻⁴) 도달';
     }
     if (warnMsg) {
-      const ww = Math.min(SIDE - 16, warnMsg.length * 10 + 28);
-      const wx = PAD.left + (SIDE - ww) / 2;
-      parts.push(`<rect class="warn-overlay-bg" x="${wx.toFixed(1)}" y="${PAD.top + 8}" width="${ww.toFixed(1)}" height="26" rx="6"/>`);
-      parts.push(`<text class="warn-overlay-txt" x="${(PAD.left + SIDE / 2).toFixed(1)}" y="${PAD.top + 25}" text-anchor="middle">${warnMsg}</text>`);
+      parts.push(`<text class="plot-warn-text" x="${(PAD.left + SIDE / 2).toFixed(1)}" y="${PAD.top + 18}" text-anchor="middle">${warnMsg}</text>`);
     }
     parts.push('</g>');
 
-    // Border & ticks outside clip
+    // Subtle plot box axes & ticks
     parts.push(`<rect x="${PAD.left}" y="${PAD.top}" width="${SIDE}" height="${SIDE}" fill="none" stroke="var(--border)" stroke-width="1"/>`);
-    const tickStep = (dMax - dMin) <= 10 ? 2 : 2;
+    const tickStep = 2;
     for (let v = Math.ceil(dMin / tickStep) * tickStep; v <= dMax; v += tickStep) {
-      parts.push(`<text class="svg-tick" x="${sx(v).toFixed(1)}" y="${PAD.top + SIDE + 17}" text-anchor="middle">${v}</text>`);
-      parts.push(`<text class="svg-tick" x="${PAD.left - 8}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`);
+      parts.push(`<text class="plot-tick" x="${sx(v).toFixed(1)}" y="${PAD.top + SIDE + 16}" text-anchor="middle">${v}</text>`);
+      parts.push(`<text class="plot-tick" x="${PAD.left - 8}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`);
     }
-    parts.push(`<text class="svg-axis-label" x="${(PAD.left + SIDE / 2).toFixed(1)}" y="${SVG_SIZE - 7}" text-anchor="middle">x</text>`);
-    parts.push(`<text class="svg-axis-label" x="15" y="${(PAD.top + SIDE / 2).toFixed(1)}" text-anchor="middle">y</text>`);
+    parts.push(`<text class="plot-axis-label" x="${(PAD.left + SIDE / 2).toFixed(1)}" y="${SVG_SIZE - 6}" text-anchor="middle">x</text>`);
+    parts.push(`<text class="plot-axis-label" x="14" y="${(PAD.top + SIDE / 2).toFixed(1)}" text-anchor="middle">y</text>`);
 
     parts.push('</svg>');
     return parts.join('');
@@ -1249,7 +1192,6 @@ details.map-details summary {
 
   function renderTrendChartSvg() {
     if (state.stage === 'scaling' || state.history.length < 2) return '';
-    // Collect end-of-epoch snapshots (1 per epoch)
     const epPoints = [];
     for (let i = 0; i < state.history.length; i++) {
       const h = state.history[i];
@@ -1257,7 +1199,7 @@ details.map-details summary {
         epPoints.push({ idx: i, epoch: h.epoch, margin: h.margin, totalErr: h.totalErr });
       }
     }
-    const W = 320, H = 128, pl = 30, pr = 12, pt = 14, pb = 22;
+    const W = 320, H = 120, pl = 24, pr = 10, pt = 10, pb = 22;
     const iw = W - pl - pr, ih = H - pt - pb;
     const maxEp = Math.max(1, epPoints[epPoints.length - 1].epoch);
     const maxM = Math.max(1, ...epPoints.map(d => Math.min(16, d.margin)));
@@ -1272,149 +1214,140 @@ details.map-details summary {
     const cur = currentSnap();
     const cx = tx(cur.epoch).toFixed(1);
 
-    return `<div class="chart-wrap">
-      <svg id="trend-svg" class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Epoch별 마진 너비와 총 오차 추이 차트">
-        <line x1="${pl}" y1="${pt + ih}" x2="${W - pr}" y2="${pt + ih}" stroke="var(--border)" stroke-width="1"/>
-        <line x1="${pl}" y1="${pt}" x2="${pl}" y2="${pt + ih}" stroke="var(--border)" stroke-width="1"/>
-        <path d="${pathE}" fill="none" stroke="var(--danger)" stroke-width="2" stroke-opacity="0.85"/>
-        <path d="${pathM}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
-        <line x1="${cx}" y1="${pt}" x2="${cx}" y2="${pt + ih}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 2"/>
-        <circle cx="${cx}" cy="${tyM(cur.margin).toFixed(1)}" r="3.8" fill="var(--accent)"/>
-        <circle cx="${cx}" cy="${tyE(cur.totalErr).toFixed(1)}" r="3.5" fill="var(--danger)"/>
-        <text x="${pl}" y="${H - 5}" class="svg-tick">0</text>
-        <text x="${(pl + iw / 2).toFixed(1)}" y="${H - 5}" class="svg-tick" text-anchor="middle">Epoch</text>
-        <text x="${W - pr}" y="${H - 5}" class="svg-tick" text-anchor="end">${maxEp}</text>
-      </svg>
-      <div class="chart-legend">
-        <span><strong style="color:var(--accent)">━</strong> 마진 M (최대 ${fmt(maxM, 1)})</span>
-        <span><strong style="color:var(--danger)">━</strong> 총 오차 (최대 ${fmt(maxE, 1)})</span>
-        <span>차트 클릭으로 이동</span>
-      </div>
+    return `<svg id="trend-svg" class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Epoch별 마진과 총 오차 추이">
+      <line x1="${pl}" y1="${pt + ih}" x2="${W - pr}" y2="${pt + ih}" stroke="var(--border)" stroke-width="1"/>
+      <line x1="${pl}" y1="${pt}" x2="${pl}" y2="${pt + ih}" stroke="var(--border)" stroke-width="1"/>
+      <path d="${pathE}" fill="none" stroke="var(--danger)" stroke-width="1.8"/>
+      <path d="${pathM}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <line x1="${cx}" y1="${pt}" x2="${cx}" y2="${pt + ih}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <circle cx="${cx}" cy="${tyM(cur.margin).toFixed(1)}" r="3.5" fill="var(--accent)"/>
+      <circle cx="${cx}" cy="${tyE(cur.totalErr).toFixed(1)}" r="3.2" fill="var(--danger)"/>
+      <text x="${pl}" y="${H - 5}" class="plot-tick">0</text>
+      <text x="${(pl + iw / 2).toFixed(1)}" y="${H - 5}" class="plot-tick" text-anchor="middle">Epoch</text>
+      <text x="${W - pr}" y="${H - 5}" class="plot-tick" text-anchor="end">${maxEp}</text>
+    </svg>
+    <div class="trend-legend">
+      <span class="trend-legend-item"><span class="trend-swatch" style="background:var(--accent)"></span>마진 M</span>
+      <span class="trend-legend-item"><span class="trend-swatch" style="background:var(--danger)"></span>총 오차</span>
     </div>`;
   }
 
   // --- UI Renderers ---
   function renderTabs() {
     const nav = document.getElementById('stage-tabs');
-    nav.innerHTML = STAGES.map(s =>
-      `<button type="button" class="seg-btn${s.key === state.stage ? ' is-active' : ''}" role="tab" aria-selected="${s.key === state.stage}" data-stage="${s.key}">${s.tab}</button>`
-    ).join('');
+    nav.innerHTML = STAGES.map(s => {
+      const active = s.key === state.stage;
+      return `<button type="button" class="seg-btn${active ? ' is-active' : ''}" role="tab" aria-selected="${active}" tabindex="${active ? '0' : '-1'}" data-stage="${s.key}">${s.tab}</button>`;
+    }).join('');
   }
 
   function renderLeftPanel() {
-    const meta = getStageMeta();
     const p = state.params;
     const blocks = [];
 
-    blocks.push(`<section class="section-block">
-      <div class="stage-intro-box">
-        <strong>${meta.title}</strong>
-        ${meta.desc}
-      </div>
-    </section>`);
-
     if (state.stage === 'scaling') {
-      const factor = p.scaleK * Math.pow(0.99, p.scaleClicks);
-      blocks.push(`<section class="section-block">
-        <h2 class="card-title">확장률 0.99 반복 적용</h2>
-        <div class="chip-row">
-          <button type="button" class="btn-primary btn-chip" id="btn-scale-99">× 0.99 한 번 곱하기</button>
-          <button type="button" class="btn-chip" id="btn-scale-99-10">× 0.99 (10번)</button>
+      blocks.push(`<section class="card">
+        <h2 class="card-title">확장률 0.99</h2>
+        <div class="chip-grid">
+          <button type="button" class="btn-primary chip" id="btn-scale-99">× 0.99</button>
+          <button type="button" class="chip" id="btn-scale-99-10">× 0.99 (10회)</button>
+          <button type="button" class="chip" id="btn-scale-reset">초기화</button>
         </div>
-        <div class="chip-row">
-          <button type="button" class="btn-chip" id="btn-scale-reset">원래대로 (2x+3y−6)</button>
-        </div>
-        <p class="muted-text" style="margin-top:8px;">누적 0.99 곱셈 횟수: <strong>${p.scaleClicks}회</strong> (총 배율 <strong>${fmt(factor, 4)}×</strong>)</p>
       </section>`);
 
-      blocks.push(`<section class="section-block">
-        <h2 class="card-title">영상 계수 배수 비교</h2>
+      blocks.push(`<section class="card">
+        <h2 class="card-title">배수</h2>
         <div class="param-row">
-          <div class="param-head"><span>배수 k</span><span class="param-val">${fmt(p.scaleK, 1)}×</span></div>
-          <input type="range" class="param-slider" id="slider-scaleK" min="0.1" max="10" step="0.1" value="${p.scaleK}" aria-label="계수 배수 k">
+          <div class="param-head"><label for="slider-scaleK">k</label><span class="param-val">${fmt(p.scaleK, 1)}×</span></div>
+          <input type="range" class="param-slider" id="slider-scaleK" min="0.1" max="10" step="0.1" value="${p.scaleK}">
         </div>
-        <div class="chip-row">
+        <div class="chip-grid" style="margin-top:8px;">
           ${[0.1, 0.5, 1, 2, 10].map(k =>
-            `<button type="button" class="btn-chip${Math.abs(p.scaleK - k) < 1e-6 && p.scaleClicks === 0 ? ' is-active' : ''}" data-scale-preset="${k}">${k}×</button>`
+            `<button type="button" class="chip${Math.abs(p.scaleK - k) < 1e-6 && p.scaleClicks === 0 ? ' is-selected' : ''}" data-scale-preset="${k}">${k}×</button>`
           ).join('')}
         </div>
       </section>`);
     } else {
-      // Preset selector
-      blocks.push(`<section class="section-block">
-        <h2 class="card-title">데이터셋</h2>
-        <select id="select-preset" aria-label="데이터셋 선택" style="width:100%;">
+      blocks.push(`<section class="card">
+        <h2 class="card-title"><label for="select-preset">사례</label></h2>
+        <select id="select-preset" class="case-select">
           ${Object.values(PRESETS).map(pr =>
             `<option value="${pr.id}"${pr.id === state.presetId ? ' selected' : ''}>${pr.label}</option>`
           ).join('')}
         </select>
-        <div style="margin-top:12px;">
-          <div class="param-head"><span>캔버스 점 편집</span><span class="muted-text" style="font-size:12px;">${state.points.length}점${state.customEdited ? ' (수정됨)' : ''}</span></div>
-          <div class="chip-row">
-            <button type="button" class="btn-chip${state.editTool === 'none' ? ' is-active' : ''}" data-edit-tool="none">보기</button>
-            <button type="button" class="btn-chip${state.editTool === 'add_neg' ? ' is-active' : ''}" data-edit-tool="add_neg">+ 파랑(−1)</button>
-            <button type="button" class="btn-chip is-danger${state.editTool === 'add_pos' ? ' is-active' : ''}" data-edit-tool="add_pos">+ 빨강(+1)</button>
-            <button type="button" class="btn-chip${state.editTool === 'delete' ? ' is-active' : ''}" data-edit-tool="delete">삭제</button>
-          </div>
-          ${state.customEdited ? `<div class="chip-row"><button type="button" class="btn-chip" id="btn-reset-pts">기본 점으로 복원</button></div>` : ''}
-        </div>
       </section>`);
 
-      // Stage-specific parameters
+      blocks.push(`<section class="card">
+        <h2 class="card-title">점 편집</h2>
+        <div class="chip-grid">
+          <button type="button" class="chip${state.editTool === 'none' ? ' is-selected' : ''}" data-edit-tool="none">보기</button>
+          <button type="button" class="chip${state.editTool === 'add_neg' ? ' is-selected' : ''}" data-edit-tool="add_neg">+ 파랑</button>
+          <button type="button" class="chip is-danger${state.editTool === 'add_pos' ? ' is-selected' : ''}" data-edit-tool="add_pos">+ 빨강</button>
+          <button type="button" class="chip${state.editTool === 'delete' ? ' is-selected' : ''}" data-edit-tool="delete">삭제</button>
+        </div>
+        ${state.customEdited ? `<div class="chip-grid" style="margin-top:8px;"><button type="button" class="chip" id="btn-reset-pts">기본 점 복원</button></div>` : ''}
+      </section>`);
+
       if (state.stage === 'perceptron') {
-        blocks.push(`<section class="section-block">
-          <h2 class="card-title">학습 설정</h2>
+        blocks.push(`<section class="card">
+          <h2 class="card-title">파라미터</h2>
           <div class="param-row">
-            <div class="param-head"><span>학습률 η</span><span class="param-val">${fmt(p.etaPerceptron, 2)}</span></div>
-            <input type="range" class="param-slider" id="slider-etaP" min="0.01" max="0.15" step="0.01" value="${p.etaPerceptron}" aria-label="퍼셉트론 학습률">
+            <div class="param-head"><label for="slider-etaP">학습률 η</label><span class="param-val">${fmt(p.etaPerceptron, 2)}</span></div>
+            <input type="range" class="param-slider" id="slider-etaP" min="0.01" max="0.15" step="0.01" value="${p.etaPerceptron}">
           </div>
         </section>`);
       } else if (state.stage === 'heuristic_svm') {
-        blocks.push(`<section class="section-block">
-          <h2 class="card-title">휴리스틱 SVM 설정</h2>
+        blocks.push(`<section class="card">
+          <h2 class="card-title">파라미터</h2>
           <div class="param-row">
-            <div class="param-head"><span>학습률 η (끌어당김)</span><span class="param-val">${fmt(p.etaHeuristic, 2)}</span></div>
-            <input type="range" class="param-slider" id="slider-etaH" min="0.01" max="0.12" step="0.01" value="${p.etaHeuristic}" aria-label="휴리스틱 학습률">
+            <div class="param-head"><label for="slider-etaH">학습률 η</label><span class="param-val">${fmt(p.etaHeuristic, 2)}</span></div>
+            <input type="range" class="param-slider" id="slider-etaH" min="0.01" max="0.12" step="0.01" value="${p.etaHeuristic}">
           </div>
           <div class="param-row">
-            <div class="param-head"><span>확장률 r (간격 넓힘)</span><span class="param-val">${fmt(p.expandRate, 3)}</span></div>
-            <input type="range" class="param-slider" id="slider-expand" min="0.950" max="0.999" step="0.001" value="${p.expandRate}" aria-label="확장률">
+            <div class="param-head"><label for="slider-expand">확장률 r</label><span class="param-val">${fmt(p.expandRate, 3)}</span></div>
+            <input type="range" class="param-slider" id="slider-expand" min="0.950" max="0.999" step="0.001" value="${p.expandRate}">
           </div>
-          <button type="button" class="toggle-btn" id="btn-margin-check" aria-pressed="${p.marginCheck}">
-            <span>마진 경계(&lt;1) 기준 업데이트<br><small style="font-weight:400;color:var(--muted);">끄면: 영상 단순 의사코드(&lt;0만)</small></span>
-            <span class="pill ${p.marginCheck ? 'pill-ok' : 'pill-warn'}">${p.marginCheck ? '균형 수렴' : '무한 확장'}</span>
+        </section>`);
+
+        blocks.push(`<section class="card">
+          <h2 class="card-title">전제 조건</h2>
+          <button type="button" class="cond-toggle" id="btn-margin-check" aria-pressed="${p.marginCheck}">
+            <span>마진 경계(&lt;1) 기준</span>
+            <span class="cond-badge ${p.marginCheck ? 'is-on' : 'is-off'}">${p.marginCheck ? '유지' : '해제'}</span>
           </button>
         </section>`);
       } else if (state.stage === 'gd_svm') {
-        const effFactor = 1 - 2 * p.etaGD;
-        blocks.push(`<section class="section-block">
-          <h2 class="card-title">경사하강법 설정</h2>
+        blocks.push(`<section class="card">
+          <h2 class="card-title">파라미터</h2>
           <div class="param-row">
-            <div class="param-head"><span>학습률 η</span><span class="param-val">${fmt(p.etaGD, 3)} → 1−2η = ${fmt(effFactor, 3)}</span></div>
-            <input type="range" class="param-slider" id="slider-etaGD" min="0.001" max="0.015" step="0.001" value="${p.etaGD}" aria-label="경사하강법 학습률">
+            <div class="param-head"><label for="slider-etaGD">학습률 η</label><span class="param-val">${fmt(p.etaGD, 3)}</span></div>
+            <input type="range" class="param-slider" id="slider-etaGD" min="0.001" max="0.015" step="0.001" value="${p.etaGD}">
           </div>
-          <button type="button" class="toggle-btn" id="btn-shrink-bias" aria-pressed="${!p.shrinkBias}">
-            <span>편향 c 미정규화 유지<br><small style="font-weight:400;color:var(--muted);">끄면: c에도 (1−2η) 곱함(영상 단순화)</small></span>
-            <span class="pill ${!p.shrinkBias ? 'pill-ok' : 'pill-warn'}">${!p.shrinkBias ? '정확한 미분' : '영상 단순화'}</span>
+        </section>`);
+
+        blocks.push(`<section class="card">
+          <h2 class="card-title">전제 조건</h2>
+          <button type="button" class="cond-toggle" id="btn-shrink-bias" aria-pressed="${!p.shrinkBias}">
+            <span>편향 c 미정규화</span>
+            <span class="cond-badge ${!p.shrinkBias ? 'is-on' : 'is-off'}">${!p.shrinkBias ? '유지' : '해제'}</span>
           </button>
         </section>`);
       } else if (state.stage === 'c_tradeoff') {
-        blocks.push(`<section class="section-block">
-          <h2 class="card-title">C 파라미터 트레이드오프</h2>
-          <div class="chip-row">
-            <button type="button" class="btn-chip${Math.abs(p.C - 0.1) < 1e-6 ? ' is-active' : ''}" data-c-preset="0.1">Small C (0.1)</button>
-            <button type="button" class="btn-chip${Math.abs(p.C - 1.0) < 1e-6 ? ' is-active' : ''}" data-c-preset="1.0">균형 (1.0)</button>
-            <button type="button" class="btn-chip is-danger${Math.abs(p.C - 10.0) < 1e-6 ? ' is-active' : ''}" data-c-preset="10.0">Large C (10)</button>
-          </div>
-          <div class="param-row" style="margin-top:12px;">
-            <div class="param-head"><span>분류 오차 가중치 C</span><span class="param-val">${fmt(p.C, 1)}</span></div>
-            <input type="range" class="param-slider" id="slider-C" min="0.1" max="15.0" step="0.1" value="${p.C}" aria-label="C 파라미터">
+        blocks.push(`<section class="card">
+          <h2 class="card-title">파라미터</h2>
+          <div class="chip-grid" style="margin-bottom:12px;">
+            <button type="button" class="chip${Math.abs(p.C - 0.1) < 1e-6 ? ' is-selected' : ''}" data-c-preset="0.1">0.1</button>
+            <button type="button" class="chip${Math.abs(p.C - 1.0) < 1e-6 ? ' is-selected' : ''}" data-c-preset="1.0">1.0</button>
+            <button type="button" class="chip is-danger${Math.abs(p.C - 10.0) < 1e-6 ? ' is-selected' : ''}" data-c-preset="10.0">10</button>
           </div>
           <div class="param-row">
-            <div class="param-head"><span>학습률 η</span><span class="param-val">${fmt(p.etaGD, 3)}</span></div>
-            <input type="range" class="param-slider" id="slider-etaGD" min="0.001" max="0.010" step="0.001" value="${p.etaGD}" aria-label="경사하강법 학습률">
+            <div class="param-head"><label for="slider-C">가중치 C</label><span class="param-val">${fmt(p.C, 1)}</span></div>
+            <input type="range" class="param-slider" id="slider-C" min="0.1" max="15.0" step="0.1" value="${p.C}">
           </div>
-          <p class="muted-text" style="margin-top:8px;"><strong>Small C</strong>: 마진 집중(이상치 허용)<br><strong>Large C</strong>: 분류 집중(마진 축소)</p>
+          <div class="param-row">
+            <div class="param-head"><label for="slider-etaGD">학습률 η</label><span class="param-val">${fmt(p.etaGD, 3)}</span></div>
+            <input type="range" class="param-slider" id="slider-etaGD" min="0.001" max="0.010" step="0.001" value="${p.etaGD}">
+          </div>
         </section>`);
       }
     }
@@ -1422,54 +1355,30 @@ details.map-details summary {
     document.getElementById('left-content').innerHTML = blocks.join('');
   }
 
-  function renderActionBanner() {
-    const snap = currentSnap();
-    const banner = document.getElementById('action-banner');
-    let pillCls = 'pill-muted', pillText = '초기 상태', msg = '';
-
+  function buildSummaryLine(snap) {
+    const prevM = Math.hypot(snap.prevA, snap.prevB) > 1e-12 ? 2 / Math.hypot(snap.prevA, snap.prevB) : 0;
     if (state.stage === 'scaling') {
       const f = state.params.scaleK * Math.pow(0.99, state.params.scaleClicks);
-      pillCls = 'pill-ok';
-      pillText = '계수 스케일링';
-      msg = `모든 계수에 ${fmt(f, 4)}을 곱했어요. 중앙선 절편 (3, 0)·(0, 2)는 그대로고, 마진 너비만 ${fmt(snap.margin, 3)}로 변했어요.`;
-    } else if (snap.substep === 'init') {
-      pillCls = 'pill-muted';
-      pillText = 'Epoch 0 · 출발';
-      msg = `초기 직선에서 오분류 ${snap.misclassified}개, 마진 너비 ${fmt(snap.margin, 2)}로 시작해요. 아래 ▶ 버튼이나 반스텝 ▶으로 변화를 확인해 보세요.`;
-    } else if (snap.substep === 'move') {
+      return `계수 ×${fmt(f, 4)} — 절편 (3, 0)·(0, 2) 고정, 마진 ${fmt(snap.margin, 3)}`;
+    }
+    if (snap.substep === 'init') {
+      return `Epoch 0 — 오분류 ${snap.misclassified}점, 마진 ${fmt(snap.margin, 2)}`;
+    }
+    if (snap.substep === 'move') {
       if (state.stage === 'perceptron' || state.stage === 'heuristic_svm') {
         const pt = state.points[snap.activeIdx];
-        const clsName = pt && pt.t < 0 ? '파란 점(−1)' : '빨간 점(+1)';
+        const cls = pt && pt.t < 0 ? '파랑' : '빨강';
         const coord = pt ? `(${fmt(pt.p, 1)}, ${fmt(pt.q, 1)})` : '';
-        if (snap.action === 'pull') {
-          pillCls = 'pill-warn'; pillText = `Epoch ${snap.epoch} · Step A (직선 이동)`;
-          msg = `${clsName} ${coord}이 반대 영역에 있어 "Get over here!" — 직선을 점 쪽으로 끌어당겼어요.`;
-        } else if (snap.action === 'margin_pull') {
-          pillCls = 'pill-warn'; pillText = `Epoch ${snap.epoch} · Step A (마진 밀어냄)`;
-          msg = `${clsName} ${coord}이 마진 띠 안쪽(|점수|<1)에 침범해 직선과 경계선을 밀어냈어요.`;
-        } else {
-          pillCls = 'pill-ok'; pillText = `Epoch ${snap.epoch} · Step A (유지)`;
-          msg = `${clsName} ${coord}은 이미 잘 분류되어 "I'm good" — 직선을 움직이지 않았어요.`;
-        }
-      } else {
-        pillCls = snap.violCount > 0 ? 'pill-warn' : 'pill-ok';
-        pillText = `Epoch ${snap.epoch} · Step A (분류 힘)`;
-        msg = snap.violCount > 0
-          ? `마진 경계선 안쪽·반대편에 걸린 ${snap.violCount}개 점의 힌지 손실 경사로 직선을 이동했어요.`
-          : '모든 점이 마진 바깥에 있어 분류 오차 경사가 0이에요.';
+        if (snap.action === 'pull') return `Step A · ${cls} ${coord} 오분류 — 직선 이동`;
+        if (snap.action === 'margin_pull') return `Step A · ${cls} ${coord} 마진 침범 — 직선 이동`;
+        return `Step A · ${cls} ${coord} 정분류 — 직선 유지`;
       }
-    } else if (snap.substep === 'expand') {
-      pillCls = 'pill-accent';
-      const factor = state.stage === 'heuristic_svm' ? state.params.expandRate : (1 - 2 * state.params.etaGD);
-      const prevM = 2 / Math.hypot(snap.prevA, snap.prevB);
-      pillText = `Epoch ${snap.epoch} · Step B (간격 확장 ×${fmt(factor, 3)})`;
-      const biasNote = (state.stage === 'gd_svm' && !state.params.shrinkBias) || state.stage === 'c_tradeoff'
-        ? '편향 c는 고정하고 a, b만 축소해'
-        : 'a, b, c 전체를 축소해';
-      msg = `${biasNote} 마진 너비가 ${fmt(prevM, 3)} → ${fmt(snap.margin, 3)}로 넓어졌어요.`;
+      return snap.violCount > 0
+        ? `Step A · 힌지 위반 ${snap.violCount}점 — 직선 이동`
+        : 'Step A · 힌지 위반 없음 — 직선 유지';
     }
-
-    banner.innerHTML = `<span class="pill ${pillCls}">${pillText}</span><span class="action-banner-text">${msg}</span>`;
+    const factor = state.stage === 'heuristic_svm' ? state.params.expandRate : (1 - 2 * state.params.etaGD);
+    return `Step B · 계수 ×${fmt(factor, 3)} — 마진 ${fmt(prevM, 3)} → ${fmt(snap.margin, 3)}`;
   }
 
   function renderLegend() {
@@ -1477,23 +1386,21 @@ details.map-details summary {
     if (state.stage === 'scaling') {
       el.innerHTML = `
         <span class="legend-item"><span class="lg-line"></span>중앙선 (=0)</span>
-        <span class="legend-item"><span class="lg-dash"></span>평행선 (=±1)</span>
-        <span class="legend-item"><span class="lg-band"></span>마진 띠</span>
-        <span class="legend-item"><span class="lg-ghost"></span>직전 상태 잔상</span>`;
+        <span class="legend-item"><span class="lg-dash"></span>마진선 (=±1)</span>
+        <span class="legend-item"><span class="lg-ghost"></span>이전</span>`;
     } else if (state.stage === 'perceptron') {
       el.innerHTML = `
-        <span class="legend-item"><span class="lg-swatch lg-blue"></span>파랑 (−1)</span>
-        <span class="legend-item"><span class="lg-swatch lg-red"></span>빨강 (+1)</span>
-        <span class="legend-item"><span class="lg-line"></span>결정 경계 (=0)</span>
-        <span class="legend-item"><span class="lg-ghost"></span>직전 직선</span>`;
+        <span class="legend-item"><span class="lg-dot"></span>파랑 (−1)</span>
+        <span class="legend-item"><span class="lg-sq"></span>빨강 (+1)</span>
+        <span class="legend-item"><span class="lg-line"></span>경계 (=0)</span>
+        <span class="legend-item"><span class="lg-ghost"></span>이전</span>`;
     } else {
       el.innerHTML = `
-        <span class="legend-item"><span class="lg-swatch lg-blue"></span>파랑 (−1)</span>
-        <span class="legend-item"><span class="lg-swatch lg-red"></span>빨강 (+1)</span>
-        <span class="legend-item"><span class="lg-line"></span>중앙선 (=0)</span>
-        <span class="legend-item"><span class="lg-dash"></span>평행선 (=±1)</span>
-        <span class="legend-item"><span class="lg-band"></span>마진 띠</span>
-        <span class="legend-item"><span class="lg-ghost"></span>직전 잔상</span>`;
+        <span class="legend-item"><span class="lg-dot"></span>파랑 (−1)</span>
+        <span class="legend-item"><span class="lg-sq"></span>빨강 (+1)</span>
+        <span class="legend-item"><span class="lg-line"></span>중앙선</span>
+        <span class="legend-item"><span class="lg-dash"></span>마진선</span>
+        <span class="legend-item"><span class="lg-ghost"></span>이전</span>`;
     }
   }
 
@@ -1507,24 +1414,34 @@ details.map-details summary {
     const snap = currentSnap();
     const maxIdx = Math.max(0, state.history.length - 1);
     const maxEp = state.history[maxIdx] ? state.history[maxIdx].epoch : 0;
-    const stepTag = snap.substep === 'init' ? '출발' : (snap.substep === 'move' ? 'Step A 이동' : 'Step B 확장');
+    const stepTag = snap.substep === 'init' ? '시작' : (snap.substep === 'move' ? 'Step A 이동' : 'Step B 확장');
+
+    const playIcon = state.playing
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></svg><span>정지</span>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="currentColor" stroke="none"/></svg><span>재생</span>';
 
     bar.innerHTML = `
-      <div class="playback-controls">
-        <button type="button" class="btn-sm" id="btn-first" ${state.cursor === 0 ? 'disabled' : ''} aria-label="처음으로">⏮ 0</button>
-        <button type="button" class="btn-sm" id="btn-prev" ${state.cursor === 0 ? 'disabled' : ''} aria-label="이전 반스텝">◀ 반스텝</button>
-        <button type="button" class="btn-primary btn-sm btn-play" id="btn-play">${state.playing ? '⏸ 일시정지' : '▶ 자동 재생'}</button>
-        <button type="button" class="btn-sm" id="btn-next" ${state.cursor >= maxIdx ? 'disabled' : ''} aria-label="다음 반스텝">반스텝 ▶</button>
-        <button type="button" class="btn-sm" id="btn-jump10" ${state.cursor >= maxIdx ? 'disabled' : ''} aria-label="10 에포크 이동">+10 Ep</button>
-        <div class="speed-group" role="group" aria-label="재생 속도">
-          ${[0.5, 1, 3].map(sp =>
+      <div class="trace-top">
+        <button type="button" class="trace-btn is-icon" id="btn-first" ${state.cursor === 0 ? 'disabled' : ''} aria-label="처음으로" title="처음">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="5" x2="6" y2="19"/><path d="m18 5-8 7 8 7"/></svg>
+        </button>
+        <button type="button" class="trace-btn is-icon" id="btn-prev" ${state.cursor === 0 ? 'disabled' : ''} aria-label="이전 반스텝" title="이전 반스텝">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="trace-btn btn-primary" id="btn-play" aria-label="${state.playing ? '일시정지' : '자동 재생'}">${playIcon}</button>
+        <button type="button" class="trace-btn is-icon" id="btn-next" ${state.cursor >= maxIdx ? 'disabled' : ''} aria-label="다음 반스텝" title="다음 반스텝">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="trace-btn" id="btn-jump10" ${state.cursor >= maxIdx ? 'disabled' : ''} aria-label="10 에포크 건너뛰기">+10</button>
+        <div class="speed-seg" role="group" aria-label="재생 속도">
+          ${[0.5, 1, 2].map(sp =>
             `<button type="button" class="speed-btn${state.speed === sp ? ' is-active' : ''}" data-speed="${sp}">${sp}×</button>`
           ).join('')}
         </div>
       </div>
-      <div class="scrub-row">
+      <div class="trace-scrub">
         <input type="range" id="slider-cursor" min="0" max="${maxIdx}" step="1" value="${state.cursor}" aria-label="Epoch 타임라인">
-        <span class="scrub-readout">Epoch ${snap.epoch}/${maxEp} · ${stepTag}</span>
+        <span class="trace-position" aria-live="polite">Epoch ${snap.epoch}/${maxEp} · ${stepTag}</span>
       </div>`;
   }
 
@@ -1532,16 +1449,13 @@ details.map-details summary {
     const snap = currentSnap();
     const prevM = Math.hypot(snap.prevA, snap.prevB) > 1e-12 ? 2 / Math.hypot(snap.prevA, snap.prevB) : 0;
     const dM = snap.margin - prevM;
-    const dMTxt = Math.abs(dM) > 1e-4 ? `${dM > 0 ? '+' : ''}${fmt(dM, 3)}` : '변화 없음';
-
     const Cval = state.stage === 'c_tradeoff' ? state.params.C : 1.0;
 
-    // Formula TeX (multiline aligned so narrow right panel never clips)
     const eqTex = `${fmt(snap.a, 2)}x${fmtSigned(snap.b, 2)}y${fmtSigned(snap.c, 2)} = 0${state.stage === 'perceptron' ? '' : ',\\;\\pm 1'}`;
     let updateTex = '';
     if (state.stage === 'scaling') {
       const f = state.params.scaleK * Math.pow(0.99, state.params.scaleClicks);
-      updateTex = `\\begin{aligned} M &= \\frac{2}{\\sqrt{${fmt(snap.a, 2)}^2 + ${fmt(snap.b, 2)}^2}} = ${fmt(snap.margin, 3)} \\\\ \\text{배율} &= ${fmt(f, 4)}\\times \\end{aligned}`;
+      updateTex = `\\begin{aligned} M &= \\frac{2}{\\sqrt{${fmt(snap.a, 2)}^2 + ${fmt(snap.b, 2)}^2}} = ${fmt(snap.margin, 3)} \\\\ k &= ${fmt(f, 4)}\\times \\end{aligned}`;
     } else if (state.stage === 'gd_svm' || state.stage === 'c_tradeoff') {
       const f = 1 - 2 * state.params.etaGD;
       if (snap.substep === 'expand') {
@@ -1556,109 +1470,59 @@ details.map-details summary {
         updateTex = `M = \\frac{2}{\\sqrt{a^2+b^2}} = ${fmt(snap.margin, 3)}`;
       }
     } else {
-      updateTex = `s = a p + b q + c,\\quad \\text{오분류} = ${snap.misclassified}`;
+      updateTex = `s = a p + b q + c`;
     }
 
     const chgRows = [
-      { name: 'a (x 계수)', before: fmt(snap.prevA, 3), after: fmt(snap.a, 3), changed: Math.abs(snap.a - snap.prevA) > 1e-6 },
-      { name: 'b (y 계수)', before: fmt(snap.prevB, 3), after: fmt(snap.b, 3), changed: Math.abs(snap.b - snap.prevB) > 1e-6 },
-      { name: 'c (편향)', before: fmt(snap.prevC, 3), after: fmt(snap.c, 3), changed: Math.abs(snap.c - snap.prevC) > 1e-6 },
-      { name: '마진 M', before: fmt(prevM, 3), after: fmt(snap.margin, 3), changed: Math.abs(dM) > 1e-5 },
+      { name: 'a', before: fmt(snap.prevA, 3), after: fmt(snap.a, 3), changed: Math.abs(snap.a - snap.prevA) > 1e-6 },
+      { name: 'b', before: fmt(snap.prevB, 3), after: fmt(snap.b, 3), changed: Math.abs(snap.b - snap.prevB) > 1e-6 },
+      { name: 'c', before: fmt(snap.prevC, 3), after: fmt(snap.c, 3), changed: Math.abs(snap.c - snap.prevC) > 1e-6 },
+      { name: 'M', before: fmt(prevM, 3), after: fmt(snap.margin, 3), changed: Math.abs(dM) > 1e-5 },
     ];
 
     const scaleFactor = state.params.scaleK * Math.pow(0.99, state.params.scaleClicks);
     const tilesHtml = state.stage === 'scaling'
-      ? `<div class="tiles-grid">
-          <div class="tile">
-            <span class="tile-val">${fmt(snap.margin, 3)}</span>
-            <span class="tile-label">마진 너비 M</span>
-            <span class="tile-delta">${dMTxt}</span>
-          </div>
-          <div class="tile">
-            <span class="tile-val is-ok">(3, 0) · (0, 2)</span>
-            <span class="tile-label">중앙선 절편</span>
-            <span class="tile-delta">위치 불변</span>
-          </div>
-          <div class="tile">
-            <span class="tile-val">${fmt(scaleFactor, 4)}×</span>
-            <span class="tile-label">총 계수 배율</span>
-          </div>
-          <div class="tile">
-            <span class="tile-val">${fmt(snap.marginErr, 2)}</span>
-            <span class="tile-label">마진 오차 (a²+b²)</span>
-          </div>
+      ? `<div class="tiles-grid" aria-label="결과">
+          <div class="tile"><div class="tile-val">${fmt(snap.margin, 3)}</div><div class="tile-label">마진 M</div></div>
+          <div class="tile"><div class="tile-val">(3, 0)·(0, 2)</div><div class="tile-label">중앙선 절편</div></div>
+          <div class="tile"><div class="tile-val">${fmt(scaleFactor, 4)}×</div><div class="tile-label">총 배율</div></div>
+          <div class="tile"><div class="tile-val">${fmt(snap.marginErr, 2)}</div><div class="tile-label">a² + b²</div></div>
         </div>`
-      : `<div class="tiles-grid">
-          <div class="tile">
-            <span class="tile-val">${fmt(snap.margin, 3)}</span>
-            <span class="tile-label">마진 너비 M</span>
-            <span class="tile-delta">${dMTxt}</span>
-          </div>
-          <div class="tile">
-            <span class="tile-val ${snap.misclassified === 0 ? 'is-ok' : 'is-danger'}">${snap.misclassified} / ${state.points.length}</span>
-            <span class="tile-label">오분류 점</span>
-            <span class="tile-delta">${snap.misclassified === 0 ? '완전 분리' : '분류 수정 필요'}</span>
-          </div>
-          <div class="tile">
-            <span class="tile-val">${fmt(snap.clsErr, 2)}</span>
-            <span class="tile-label">분류 오차 (힌지)</span>
-          </div>
-          <div class="tile">
-            <span class="tile-val">${fmt(snap.marginErr, 2)}</span>
-            <span class="tile-label">마진 오차 (a²+b²)</span>
-          </div>
+      : `<div class="tiles-grid" aria-label="결과">
+          <div class="tile"><div class="tile-val">${fmt(snap.margin, 3)}</div><div class="tile-label">마진 M</div></div>
+          <div class="tile"><div class="tile-val">${snap.misclassified} / ${state.points.length}</div><div class="tile-label">오분류 점</div></div>
+          <div class="tile"><div class="tile-val">${fmt(snap.clsErr, 2)}</div><div class="tile-label">분류 오차</div></div>
+          <div class="tile"><div class="tile-val">${fmt(snap.marginErr, 2)}</div><div class="tile-label">마진 오차</div></div>
         </div>`;
 
     const html = `
-      <section class="section-block">
-        ${tilesHtml}
+      ${tilesHtml}
+
+      <section class="card lab-formula" aria-label="현재 단계의 식">
+        <div class="tex-slot" data-tex="${eqTex.replace(/"/g, '&quot;')}"></div>
+        <div class="tex-slot" data-tex="${updateTex.replace(/"/g, '&quot;')}"></div>
       </section>
 
-      <section class="section-block">
-        <h2 class="card-title">현재 직선과 갱신 식</h2>
-        <div class="formula-box">
-          <div class="tex-slot" data-tex="${eqTex.replace(/"/g, '&quot;')}"></div>
-          <div class="tex-slot" data-tex="${updateTex.replace(/"/g, '&quot;')}"></div>
-        </div>
-      </section>
+      <p class="card lab-explanation">${buildSummaryLine(snap)}</p>
 
-      <section class="section-block">
-        <h2 class="card-title">이번 스텝 변화 (이전 → 현재)</h2>
-        <div class="change-list">
-          ${chgRows.map(r => `
-            <div class="change-row${r.changed ? ' is-updated' : ''}">
-              <span class="change-row-left">
-                <span>${r.name}</span>
-                <span class="pill ${r.changed ? 'pill-accent' : 'pill-muted'}">${r.changed ? '갱신' : '고정'}</span>
-              </span>
-              <span class="change-row-right">${r.changed ? `${r.before} → ${r.after}` : r.after}</span>
+      <section class="card" aria-label="변수 변화">
+        <h2 class="card-title">변수 변화</h2>
+        ${chgRows.map(r => `
+          <div class="change-row${r.changed ? ' is-updated' : ''}">
+            <div class="change-head">
+              <strong>${r.name}</strong>
+              <span class="status-pill ${r.changed ? 'is-ok' : 'is-pending'}">${r.changed ? '갱신' : '고정'}</span>
             </div>
-          `).join('')}
-        </div>
+            <div class="change-val">${r.changed ? `${r.before} → ${r.after}` : r.after}</div>
+          </div>
+        `).join('')}
       </section>
 
       ${state.stage !== 'scaling' ? `
-      <section class="section-block">
-        <h2 class="card-title">Epoch별 마진 · 총 오차 추이</h2>
+      <section class="card" aria-label="Epoch별 추이">
+        <h2 class="card-title">Epoch별 추이</h2>
         ${renderTrendChartSvg()}
       </section>` : ''}
-
-      <section class="section-block">
-        <details class="map-details">
-          <summary>수업 표기(Lecture09)와 기호 대응</summary>
-          <p class="formula-note">주의: 영상의 <strong>b</strong>는 y의 계수이고, 수업의 <strong>b</strong>는 편향(영상의 <strong>c</strong>)이에요.</p>
-          <table class="map-table">
-            <thead><tr><th>영상 표기</th><th>수업 표기 (1130)</th></tr></thead>
-            <tbody>
-              <tr><td>ax + by + c = 0</td><td>wᵀx + b = 0, w=(a,b)ᵀ</td></tr>
-              <tr><td>마진 2 / √(a²+b²)</td><td>M = 2 / ‖w‖₂</td></tr>
-              <tr><td>Margin error = a²+b²</td><td>½‖w‖₂² (L2 정규화)</td></tr>
-              <tr><td>SVM 분류 오차</td><td>힌지 손실 ∑ξₙ</td></tr>
-              <tr><td>C·Cls + Margin</td><td>½‖w‖₂² + C∑ξₙ</td></tr>
-            </tbody>
-          </table>
-        </details>
-      </section>
     `;
 
     const container = document.getElementById('right-content');
@@ -1682,7 +1546,6 @@ details.map-details summary {
   }
 
   function renderStageOnly() {
-    renderActionBanner();
     document.getElementById('plot-frame').innerHTML = renderMainSvg();
     renderLegend();
     renderPlaybackBar();
@@ -1690,9 +1553,13 @@ details.map-details summary {
     bindDynamicEvents();
   }
 
-  // --- Playback Loop ---
+  // --- Playback Loop (Slow & clear: 1500 / 850 / 400 ms) ---
   let rafId = null;
   let lastTick = 0;
+
+  function getStepMs() {
+    return SPEED_MS[state.speed] || 850;
+  }
 
   function stopPlayback() {
     state.playing = false;
@@ -1709,10 +1576,9 @@ details.map-details summary {
     lastTick = performance.now();
     renderPlaybackBar();
     bindPlaybackEvents();
-    const stepMs = () => (state.speed === 0.5 ? 650 : state.speed === 1 ? 260 : 65);
     function tick(now) {
       if (!state.playing) return;
-      if (now - lastTick >= stepMs()) {
+      if (now - lastTick >= getStepMs()) {
         lastTick = now;
         if (state.cursor < state.history.length - 1) {
           state.cursor++;
@@ -1776,7 +1642,6 @@ details.map-details summary {
   function bindDynamicEvents() {
     bindPlaybackEvents();
 
-    // SVG point editing (click to add/delete)
     const svg = document.getElementById('svm-svg');
     if (svg && state.stage !== 'scaling' && state.editTool !== 'none') {
       svg.onclick = e => {
@@ -1810,14 +1675,13 @@ details.map-details summary {
       };
     }
 
-    // Trend chart click-to-jump
     const trend = document.getElementById('trend-svg');
     if (trend) {
       trend.onclick = e => {
         stopPlayback();
         const rect = trend.getBoundingClientRect();
         const vx = ((e.clientX - rect.left) / rect.width) * 320;
-        const frac = Math.max(0, Math.min(1, (vx - 30) / (320 - 30 - 12)));
+        const frac = Math.max(0, Math.min(1, (vx - 24) / (320 - 24 - 10)));
         const maxEp = state.history[state.history.length - 1].epoch;
         const targetEp = Math.round(frac * maxEp);
         let best = 0;
@@ -1829,7 +1693,6 @@ details.map-details summary {
       };
     }
 
-    // Left panel controls
     const presetSel = document.getElementById('select-preset');
     if (presetSel) {
       presetSel.onchange = e => {
@@ -1861,7 +1724,6 @@ details.map-details summary {
       };
     }
 
-    // Stage 2 scaling controls
     const b99 = document.getElementById('btn-scale-99');
     if (b99) b99.onclick = () => {
       state.params.prevScaleFactor = state.params.scaleK * Math.pow(0.99, state.params.scaleClicks);
@@ -1902,7 +1764,6 @@ details.map-details summary {
       };
     });
 
-    // Stage 1/3/4/5 sliders & toggles
     const sEtaP = document.getElementById('slider-etaP');
     if (sEtaP) sEtaP.oninput = e => { stopPlayback(); state.params.etaPerceptron = Number(e.target.value); recomputeHistory(false); renderAll(); };
     const sEtaH = document.getElementById('slider-etaH');
@@ -1922,14 +1783,13 @@ details.map-details summary {
         stopPlayback();
         state.params.C = Number(btn.getAttribute('data-c-preset'));
         recomputeHistory(false);
-        // Jump to converged end on C preset click if at 0 so user sees immediate trade-off!
         if (state.cursor === 0) state.cursor = state.history.length - 1;
         renderAll();
       };
     });
   }
 
-  // --- Stage switching, Theme, Drawers, Keyboard ---
+  // --- Stage switching, Theme, Drawers, Desktop Panel Resize (lab-runtime.js faithful) ---
   function setStage(stageKey) {
     stopPlayback();
     state.stage = stageKey;
@@ -1951,14 +1811,110 @@ details.map-details summary {
     state.theme = theme;
     document.documentElement.setAttribute('data-theme', theme);
     try { localStorage.setItem('od-theme', theme); } catch (_) {}
+    const btn = document.getElementById('btn-theme');
+    const label = theme === 'dark' ? '밝은 테마로 전환' : '어두운 테마로 전환';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
     const icon = document.getElementById('theme-icon');
     icon.innerHTML = theme === 'dark'
-      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
-      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
+      : '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
   }
 
   const appEl = document.getElementById('lab-app');
+  const panels = {
+    left: document.getElementById('panel-left'),
+    right: document.getElementById('panel-right'),
+  };
+  const handles = {
+    left: panels.left.querySelector('.panel-resize'),
+    right: panels.right.querySelector('.panel-resize'),
+  };
+  const limits = { left: [220, 480], right: [280, 720] };
+  const widthKey = 'ml-interactive-panel-widths';
+  const widths = {};
+  let drag = null;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(widthKey));
+    ['left', 'right'].forEach(side => {
+      const w = saved && saved[side];
+      if (Number.isFinite(w) && w >= limits[side][0] && w <= limits[side][1]) widths[side] = w;
+    });
+  } catch (_) {}
+
   const isDesktop = () => window.innerWidth >= 1024;
+
+  function sizePanels(changingSide) {
+    if (!isDesktop()) return;
+    const available = appEl.clientWidth;
+    const preferred = {
+      left: widths.left ?? Math.min(320, Math.max(260, window.innerWidth * 0.2)),
+      right: widths.right ?? Math.min(400, Math.max(320, window.innerWidth * 0.24)),
+    };
+    const open = {
+      left: !appEl.classList.contains('is-left-closed'),
+      right: !appEl.classList.contains('is-right-closed'),
+    };
+    const fitted = { ...preferred };
+    const first = changingSide || (widths.left == null ? 'right' : 'left');
+    const other = first === 'left' ? 'right' : 'left';
+    [first, other].forEach(side => {
+      const opp = side === 'left' ? 'right' : 'left';
+      const rem = available - 400 - (open[opp] ? fitted[opp] : 0);
+      fitted[side] = Math.round(Math.max(limits[side][0], Math.min(fitted[side], rem)));
+    });
+    ['left', 'right'].forEach(side => {
+      const opp = side === 'left' ? 'right' : 'left';
+      const max = Math.min(limits[side][1], available - 400 - (open[opp] ? fitted[opp] : 0));
+      const prop = side === 'left' ? '--pl-user' : '--pr-user';
+      if (widths[side] != null || fitted[side] !== Math.round(preferred[side])) appEl.style.setProperty(prop, fitted[side] + 'px');
+      else appEl.style.removeProperty(prop);
+      handles[side].setAttribute('aria-valuemin', limits[side][0]);
+      handles[side].setAttribute('aria-valuemax', Math.max(limits[side][0], Math.floor(max)));
+      handles[side].setAttribute('aria-valuenow', fitted[side]);
+    });
+  }
+
+  function changeWidth(side, value, save) {
+    if (value == null) delete widths[side];
+    else widths[side] = Math.round(Math.max(limits[side][0], Math.min(value, Number(handles[side].getAttribute('aria-valuemax')))));
+    sizePanels(side);
+    if (save) {
+      try { localStorage.setItem(widthKey, JSON.stringify(widths)); } catch (_) {}
+    }
+  }
+
+  appEl.addEventListener('pointerdown', ev => {
+    const handle = ev.target.closest('.panel-resize');
+    if (!isDesktop() || !handle || ev.button !== 0 || drag) return;
+    const side = handle.dataset.side;
+    ev.preventDefault();
+    handle.focus({ preventScroll: true });
+    drag = { side, x: ev.clientX, width: panels[side].getBoundingClientRect().width, pointer: ev.pointerId };
+    appEl.classList.add('is-resizing');
+    handle.setPointerCapture(ev.pointerId);
+  });
+  appEl.addEventListener('pointermove', ev => {
+    if (!drag || drag.pointer !== ev.pointerId) return;
+    const delta = (ev.clientX - drag.x) * (drag.side === 'left' ? 1 : -1);
+    changeWidth(drag.side, drag.width + delta, false);
+  });
+  function endDrag(ev) {
+    if (!drag || (ev && ev.pointerId !== drag.pointer)) return;
+    const handle = handles[drag.side], pointer = drag.pointer;
+    drag = null;
+    appEl.classList.remove('is-resizing');
+    if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
+    try { localStorage.setItem(widthKey, JSON.stringify(widths)); } catch (_) {}
+  }
+  appEl.addEventListener('pointerup', endDrag);
+  appEl.addEventListener('pointercancel', endDrag);
+  appEl.addEventListener('lostpointercapture', endDrag);
+  appEl.addEventListener('dblclick', ev => {
+    const handle = ev.target.closest('.panel-resize');
+    if (isDesktop() && handle) changeWidth(handle.dataset.side, null, true);
+  });
 
   function toggleSide(side) {
     if (isDesktop()) {
@@ -1966,6 +1922,7 @@ details.map-details summary {
       const closed = appEl.classList.toggle(cls);
       document.getElementById(side === 'left' ? 'btn-toggle-left' : 'btn-toggle-right')
         .setAttribute('aria-expanded', String(!closed));
+      sizePanels();
     } else {
       const cur = appEl.getAttribute('data-drawer');
       const next = cur === side ? 'none' : side;
@@ -1992,9 +1949,25 @@ details.map-details summary {
   document.getElementById('btn-toggle-right').addEventListener('click', () => toggleSide('right'));
   document.getElementById('drawer-backdrop').addEventListener('click', closeDrawers);
   document.querySelectorAll('[data-close-drawer]').forEach(b => b.addEventListener('click', closeDrawers));
+  window.addEventListener('resize', () => {
+    if (isDesktop()) { appEl.setAttribute('data-drawer', 'none'); sizePanels(); }
+    else closeDrawers();
+  });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeDrawers(); return; }
+    const handle = e.target && e.target.closest && e.target.closest('.panel-resize');
+    if (isDesktop() && handle) {
+      const side = handle.dataset.side;
+      if (e.key === 'Home') { e.preventDefault(); changeWidth(side, null, true); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const step = e.shiftKey ? 64 : 16;
+        const dir = (e.key === 'ArrowRight' ? 1 : -1) * (side === 'left' ? 1 : -1);
+        changeWidth(side, Number(handle.getAttribute('aria-valuenow')) + step * dir, true);
+        return;
+      }
+    }
     if (e.target && ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
     if (state.stage === 'scaling') return;
     if (e.key === 'ArrowRight') {
@@ -2013,7 +1986,7 @@ details.map-details summary {
 
   // Expose automation/verification API
   window.__SVM_LAB__ = {
-    getState: () => ({ ...state, snap: currentSnap() }),
+    getState: () => ({ ...state, snap: currentSnap(), stepMs: getStepMs() }),
     setStage,
     setCursor: idx => { stopPlayback(); state.cursor = Math.max(0, Math.min(idx, state.history.length - 1)); renderStageOnly(); },
     setTheme: applyTheme,
@@ -2031,7 +2004,8 @@ details.map-details summary {
 
   // Initial mount
   applyTheme(state.theme);
-  if (!isDesktop()) closeDrawers();
+  if (isDesktop()) sizePanels();
+  else closeDrawers();
   recomputeHistory(true);
   renderAll();
 })();
