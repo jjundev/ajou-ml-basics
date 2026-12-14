@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>머신러닝기초 정리노트 1214</title>
+  <meta name="description" content="정방철 교수님 머신러닝기초 · 1214 수업 (Lecture 10, MML 12장)">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+  <script defer src="../../assets/vendor/katex/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 긴 계산: 기존 패널 안에서 단계별로 읽는다 */
+    .note-stage-nav { position: sticky; top: 0; z-index: 2; display: flex; gap: var(--s1); overflow-x: auto; background: var(--bg); border-bottom: 1px solid var(--line); margin: var(--s5) 0; }
+    .note-stage-nav a { display: flex; align-items: center; flex: 0 0 auto; min-height: 44px; padding: 0 var(--s2); color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; }
+    .note-stage-nav a[aria-current="step"] { color: var(--accent-ink); border-bottom-color: var(--accent-ink); }
+    .note-stage { margin-top: var(--s7); padding-top: var(--s6); border-top: 1px solid var(--line); }
+    .topic .note-stage-title { display: flex; align-items: baseline; gap: var(--s4); margin: 0 0 var(--s2); font-size: clamp(22px, 4vw, 24px); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; scroll-margin-top: 72px; }
+    .note-stage-number { flex: none; white-space: nowrap; color: var(--accent-ink); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0; }
+    .topic .note-stage-goal { margin: var(--s2) 0 var(--s5); font-size: var(--fs-body); font-weight: 400; line-height: 1.7; }
+    .topic .note-subheading { margin: var(--s6) 0 var(--s3); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .topic .note-stage-result { margin-top: var(--s5); font-size: var(--fs-body); font-weight: 400; line-height: 1.7; }
+    @media print { .note-stage-nav { display: none; } .note-stage { break-inside: auto; } }
+
+    /* 식 줄 + 주석: 유도는 식이 본문, 연산·이유는 옆 한 줄 주석 (staged-body.md) */
+    /* 간격 규칙: 덩어리 사이 24px · 짝을 이루는 줄 사이 8px · 식 줄 안쪽 12px */
+    .deriv-body { container-type: inline-size; --d-block: var(--s5); --d-pair: var(--s2); --d-row: var(--s3); }
+    .topic .deriv-body > * { margin: 0; }
+    .topic .deriv-body > * + * { margin-top: var(--d-block); }
+    .topic .deriv-body > .deriv-legend + .deriv,
+    .topic .deriv-body > .note-stage-result + .deriv-check { margin-top: var(--d-pair); }
+    .topic .deriv-body > .note-subheading { margin-top: var(--s6); }
+    .topic .deriv-body > .note-subheading + * { margin-top: var(--s3); }
+    .topic .deriv-legend { font-size: var(--fs-small); color: var(--ink-2); }
+    .topic .deriv-check { font-size: var(--fs-small); line-height: 1.7; color: var(--ink-2); }
+    /* 계산 상자: 건너뛰어도 흐름이 이어지는 숫자 계산 (references/narrative-flow.md 규칙 3) */
+    .topic .calc-box { margin: var(--s4) 0; padding: var(--s3) var(--s4); border-radius: var(--radius); background: var(--surface); font-size: var(--fs-sub); line-height: 1.7; }
+    .topic .calc-box > .calc-label { margin: 0 0 var(--s1); font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); }
+    .topic .calc-box .katex-display { margin: var(--s2) 0; }
+    .topic .calc-box table { font-size: var(--fs-sub); }
+    /* 자족 뼈대 · 주의 콜아웃 · 접이식 검산/예시 · 연결 질문 */
+    .topic-takeaway { margin: 0 0 var(--s5); padding: var(--s3) var(--s4); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); font-size: var(--fs-body); line-height: 1.65; }
+    .topic-takeaway p { margin: 0; }
+    .topic-takeaway p + p { margin-top: var(--s2); }
+    .topic .check-trap { margin: var(--s4) 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); font-size: var(--fs-sub); line-height: 1.65; }
+    .topic .check-trap b { color: var(--warn); }
+    .topic details.check-num, .topic details.example-ctx { margin: var(--s3) 0; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: var(--fs-sub); line-height: 1.65; }
+    .topic details.check-num > summary, .topic details.example-ctx > summary { cursor: pointer; font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); list-style: none; }
+    .topic details.check-num > summary::-webkit-details-marker, .topic details.example-ctx > summary::-webkit-details-marker { display: none; }
+    .topic details.check-num > summary::after, .topic details.example-ctx > summary::after { content: " ▾"; }
+    .topic details.check-num[open] > summary::after, .topic details.example-ctx[open] > summary::after { content: " ▴"; }
+    .topic details.check-num > :not(summary), .topic details.example-ctx > :not(summary) { margin-top: var(--s2); }
+    .topic .stage-bridge { margin: var(--s5) 0 0; font-size: var(--fs-body); color: var(--ink); line-height: 1.7; }
+    .topic .restore-tip { margin-top: var(--s4); font-size: var(--fs-sub); color: var(--ink-2); line-height: 1.65; }
+    .topic .restore-tip b { color: var(--ink); }
+    .deriv { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+    .deriv > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13.5em); gap: var(--d-pair) var(--s5); align-items: center; padding: var(--d-row) 0; border-bottom: 1px solid var(--line); }
+    .deriv > li.deriv-gen { margin: var(--s4) calc(-1 * var(--s4)) 0; padding: var(--s4); border-bottom: 0; border-radius: var(--radius); background: var(--surface); }
+    .deriv > li.is-wide { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .deriv-eq { min-width: 0; }
+    .deriv .katex-display { margin: 0; padding: 2px 0; text-align: left; }
+    .deriv .katex-display > .katex { text-align: left; }
+    .deriv .katex [style*="color:#"] { color: var(--accent-ink) !important; }
+    .deriv-why { font-size: var(--fs-small); line-height: 1.6; color: var(--ink-2); }
+    .topic .deriv-why p { margin: 0; }
+    .deriv-why details { margin-top: var(--s1); }
+    .deriv-why summary { display: inline-block; padding: 2px 0; cursor: pointer; color: var(--accent-ink); font-size: var(--fs-label); list-style: none; }
+    .deriv-why summary::-webkit-details-marker { display: none; }
+    .deriv-why summary::after { content: " ▾"; }
+    .deriv-why details[open] summary::after { content: " ▴"; }
+    .topic .deriv-why details p { margin-top: var(--s2); color: var(--ink); line-height: 1.7; }
+    @container (max-width: 620px) {
+      .deriv > li { grid-template-columns: minmax(0, 1fr); align-items: start; }
+      .deriv > li.deriv-gen { margin-inline: 0; padding-inline: var(--s3); }
+    }
+    @media print { .deriv-why details, .topic details.check-num, .topic details.example-ctx { display: block; } }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    /* 정확히 말하면: 본문 크기 그대로, 굵은 첫머리만 진하게 */
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    /* 교수님 말씀 · 주의: 보조 정보는 한 단계 작게 */
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-lead { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-size: var(--fs-panel); font-weight: 700; margin-top: var(--s4); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; font-size: var(--fs-sub); line-height: 1.6; color: var(--ink-2); }
+    .flow { margin: 0; padding-left: 1.4em; font-size: var(--fs-sub); }
+    .flow li { margin: var(--s2) 0; }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="1214">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">정리노트</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-meta">읽은 토픽 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <nav class="toc" aria-label="목차"><a href="#s0">0 큰 그림</a><a href="#s1">1 슬랙과 손실</a><a href="#s2">2 KKT</a><a href="#s3">3 쌍대 SVM</a><a href="#s4">4 커널</a><a href="#s5">5 마무리</a></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>소프트 마진에서 커널까지 — SVM 정리노트</h1>
+      <p>정방철 교수님 머신러닝기초 · 1214 수업 (Lecture 10, MML 12장)</p>
+    </div>
+    <section id="s0"><h2>0. 오늘의 질문</h2>
+<article class="topic" id="s0-learning-map" data-learning-map="v1"><h3>맞힌 점에도 왜 벌점을 줄까요?</h3>
+<div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s5–7 · s13–20 · s22</span></div>
+<div class="layer formal"><span class="layer-title">먼저 큰 그림</span>
+<p data-map="goal">같은 두 점을 모두 맞힌 경계도 한 점이 선에 바짝 붙어 있으면 작은 변화에 답이 뒤집혀요. <b>틀린 개수가 같을 때도 경계를 비교할 기준</b>이 필요해요.</p>
+<p data-map="bridge">하드 마진에서는 모든 점이 기준선에 닿거나 넘어야 했어요. 소프트 마진에서는 점마다 얼마나 모자란지 재고, 그만큼 비용을 매겨요.</p>
+<div class="table-wrap"><table><thead><tr><th>질문</th><th>다음 계산에 쓸 결과</th></tr></thead><tbody>
+<tr><td>어느 점이 얼마나 부족할까?</td><td>최소 슬랙인 힌지 손실</td></tr>
+<tr><td>어떤 경계가 가장 좋을까?</td><td>경계를 만드는 표본별 가중치</td></tr>
+<tr><td>직선 하나로 안 나뉜다면?</td><td>새 좌표에서 두 점의 내적을 주는 커널</td></tr></tbody></table></div>
+<p data-map="result">오늘은 경계를 직접 정하는 문제를 표본마다 붙는 승수를 고르는 <b>쌍대 문제</b>로 바꿔 봐요.</p>
+<p data-map="formula">승수를 정하면 원래 최솟값의 하한을 계산할 수 있어요. 이 하한을 최대화하는 식에서 데이터가 쌍별 내적으로만 남는 이유가 커널의 출발점이에요.</p>
+<p data-map="pitfall"><b>두 기준을 구별해요.</b> 정답 부호를 곱한 점수가 0을 넘으면 맞혔지만, 벌점이 없어지려면 1 이상이어야 해요.</p>
+</div><p class="stage-bridge">같은 점들을 똑같이 분류하는 두 후보의 비용은 어떻게 달라질까요?</p>
+<div class="sum" hidden><p class="sum-lead">정답 쪽에 있어도 마진이 부족하면 벌점이 붙어요. 쌍대 문제는 표본 쌍의 내적으로 하한을 계산하고, 커널은 새 좌표에서 그 내적을 구해요.</p></div></article>
+    </section>
+    <section id="s1"><h2>1. 소프트 마진</h2>
+<article class="topic" id="s1-slack">
+  <h3>마진을 얼마나 양보할까요?</h3>
+  <div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s5, s9</span><span class="tag">MML p. 380</span></div>
+  <div class="layer formal">
+    <span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway"><p><b>두 후보가 같은 점을 맞혀도 왜 비용이 다를까요?</b> 소프트 마진은 기준 띠의 폭을 넓히는 이득과 기준을 못 채운 만큼 내는 비용을 함께 봐요. 그때 표본별로 허용하는 부족분이 슬랙 $\xi_i$이고, $C&gt;0$은 부족분에 붙이는 가중치예요.</p></div>
+    <p><span class="badge">재구성</span> 직선 위의 두 점 $(x_1,y_1)=(-1,-1)$, $(x_2,y_2)=(1,1)$을 고정해요. 판정은 점수 $f(x)=wx+b$의 부호로 해요. $b=0$으로 두고 기울기 $w$만 바꿔, 어느 쪽으로 분류되는지와 기준을 얼마나 채우는지 비교해요.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">비교 대상</th><th scope="col">$w=\tfrac12$</th><th scope="col">$w=1$</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">두 점의 예측</th><td>$(-1,+1)$</td><td>$(-1,+1)$</td></tr>
+        <tr><th scope="row">레이블을 곱한 점수</th><td>$(\tfrac12,\tfrac12)$</td><td>$(1,1)$</td></tr>
+        <tr><th scope="row">기준선 사이 폭</th><td>$4$</td><td>$2$</td></tr>
+        <tr><th scope="row">각 점에 필요한 슬랙</th><td>$\tfrac12$</td><td>$0$</td></tr>
+      </tbody>
+    </table></div>
+    <p>폭이 넓은 후보에서는 두 점이 모두 기준 띠 안에 들어와요. 하드 마진의 기준 $y_i f(x_i)\ge 1$에 표의 $\tfrac12$를 넣으면 기준을 얼마나 낮춰야 할지 바로 보여요.</p>
+    <ol class="deriv">
+      <li><div class="deriv-eq">$$\tfrac12\ge 1-\xi_i$$</div><div class="deriv-why"><p>기준 1을 슬랙만큼 낮춰요.</p></div></li>
+      <li><div class="deriv-eq">$$\xi_i\ge \tfrac12$$</div><div class="deriv-why"><p>슬랙을 왼쪽으로 모아요.</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$y_i f(x_i)\ge 1-\xi_i,\qquad \xi_i\ge0$$</div><div class="deriv-why"><p>모든 표본마다 기준을 따로 완화해요.</p></div></li>
+    </ol>
+    <p><b>판정은 여전히 점수 0에서 갈려요.</b> 1은 레이블을 곱한 점수가 도달해야 할 기준이에요. $\xi_i&gt;1$이면 낮아진 기준 $1-\xi_i$가 음수가 되어 오분류도 허용해요. $\xi_i$는 점수 단위이며, 공간의 거리로 환산할 때는 $\lVert w\rVert$로 나눠요($w\ne0$).</p>
+    <p>앞서 쓴 폭 $2/\lVert w\rVert$는 두 기준면 $f(x)=\pm1$ 사이의 거리예요. 이 예에서는 $x=\pm 1/w$라서 폭이 $2/|w|$가 돼요. 폭을 넓히려면 $\tfrac12\lVert w\rVert^2$를 줄이면 되지만, 후보가 바뀌면 점수와 필요한 슬랙도 달라져요.</p>
+    <p>일반적으로 고정된 표본은 입력 열벡터 $x_i\in\mathbb R^d$와 레이블 $y_i\in\{-1,+1\}$를 가진 $N$쌍이에요. 점수 $f(x)=w^\top x+b$를 만드는 열벡터 $w\in\mathbb R^d$, 절편 $b\in\mathbb R$, 슬랙을 모은 열벡터 $\xi\in\mathbb R^N$가 최적화 변수예요. 고정한 $C$로 슬랙에 가격을 매기고, 위의 두 제약 아래에서 비용을 최소화해요.</p>
+    <ol class="deriv">
+      <li><div class="deriv-eq">$$J(w,b,\xi)=\tfrac12\lVert w\rVert^2+C\sum_{i=1}^N\xi_i$$</div><div class="deriv-why"><p>폭에 대한 비용과 각 점의 비용을 더해요.</p></div></li>
+      <li><div class="deriv-eq">$$J(\tfrac12,0,(\tfrac12,\tfrac12)^\top)=\tfrac18+C(\tfrac12+\tfrac12)$$</div><div class="deriv-why"><p>넓은 후보에 필요한 슬랙을 넣어요.</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$J(1,0,(0,0)^\top)=\tfrac12+C(0+0)$$</div><div class="deriv-why"><p>다른 후보는 기준을 모두 채워요.</p></div></li>
+    </ol>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">가중치</th><th scope="col">$w=\tfrac12$의 비용</th><th scope="col">$w=1$의 비용</th><th scope="col">두 후보 중 선택</th></tr></thead>
+      <tbody><tr><td>$C=\tfrac14$</td><td>$\tfrac38$</td><td>$\tfrac12$</td><td>$w=\tfrac12$</td></tr>
+      <tr><td>$C=1$</td><td>$\tfrac98$</td><td>$\tfrac12$</td><td>$w=1$</td></tr></tbody>
+    </table></div>
+    <p>$C$가 커지면 같은 슬랙에 더 높은 비용을 내므로 두 후보의 선호가 뒤집힐 수 있어요.</p>
+  </div>
+  <p class="stage-bridge">경계 후보를 고정하면 각 점의 슬랙은 얼마로 정할 수 있을까요?</p>
+  <div class="sum" hidden>
+    <p class="sum-lead">두 점을 모두 맞힌 후보끼리도 기준선 사이의 폭과 부족분이 다르면 $C$에 따라 비용 순서가 달라져요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms"><dt>슬랙 (slack)</dt><dd>각 점의 함수 마진 기준을 낮추는 허용량이에요. $\xi_i\gt1$이면 오분류도 허용해요. 기하 거리로 읽을 때는 $\lVert w\rVert$로 나눠요($w\ne0$).</dd><dt>$C$</dt><dd>전체 슬랙에 붙이는 고정된 양의 가중치예요.</dd></dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">완화한 기준</span>$$y_i f(x_i)\ge 1-\xi_i,\qquad \xi_i\ge0$$</li>
+      <li><span class="eq-name">최소화할 비용</span>$$J(w,b,\xi)=\tfrac12\lVert w\rVert^2+C\sum_{i=1}^N\xi_i$$</li>
+    </ul>
+  </div>
+</article>
+<article class="topic" id="s1-hinge">
+  <h3>정분류인데도 손실이 생기는 이유</h3>
+  <div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s6–7</span><span class="tag">MML pp. 381–382</span></div>
+  <div class="layer formal">
+    <span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway"><p><b>정확히 맞힌 점에도 언제 손실이 붙을까요?</b> 힌지 손실은 레이블로 부호를 맞춘 점수 $t_i=y_i f(x_i)$가 기준 1에 못 미치는 만큼을 비용으로 세요.</p></div>
+    <details class="example-ctx"><summary>[예시 설정] 같은 두 점을 분류해요</summary><p>$(x_i,y_i)=(-1,-1),(1,1)$, $b=0$으로 고정한 뒤 $w$를 움직여요.</p></details>
+    <p>0–1 손실은 예측 레이블과 실제 레이블이 다를 때 1을 매겨요. 합을 내면 오분류 개수이고, 이를 직접 최소화하는 문제는 일반적으로 조합 최적화가 돼요. 두 점을 같은 부호로 맞혀도, 기준선에 얼마나 가까운지까지 보면 후보의 차이가 드러나요.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">후보 $w$</th><th scope="col">두 점의 $t_i$</th><th scope="col">오분류 개수</th><th scope="col">점당 힌지 손실</th></tr></thead>
+      <tbody>
+        <tr><td>$1$</td><td>$(1,1)$</td><td>0</td><td>$0$</td></tr>
+        <tr><td>$\tfrac12$</td><td>$(\tfrac12,\tfrac12)$</td><td>0</td><td>$\tfrac12$</td></tr>
+        <tr><td>$-\tfrac12$</td><td>$(-\tfrac12,-\tfrac12)$</td><td>2</td><td>$\tfrac32$</td></tr>
+      </tbody>
+    </table></div>
+    <div class="widget" id="widget-hinge">
+      <h4>직접 해 보기: 점수 0과 1 비교</h4>
+      <p class="widget-help">양성 표본 하나($y=+1$, $x=1$, $b=0$)를 그대로 두고 $w$를 움직여 보세요. $t=y(wx+b)=w$에서 분류와 손실이 각각 어디서 달라지는지 살펴봐요.</p>
+      <div class="controls">
+        <label>가중치 w <input type="range" id="hinge-weight" min="-1" max="2" step="0.1" value="0.5"> <b id="hinge-weight-value">0.5</b></label>
+      </div>
+<svg id="hinge-plot" viewBox="0 0 292 254" role="img" aria-label="가로축은 점수 t, 세로축은 힌지 손실. 점은 현재 점수와 손실을 나타냅니다.">
+<line class="axis" x1="44" y1="208" x2="268" y2="208"/>
+<line class="axis" x1="116" y1="55" x2="116" y2="208"/>
+<line class="axis" x1="188" y1="55" x2="188" y2="208" stroke-dasharray="4 5"/>
+<text class="tick" x="116" y="226" text-anchor="middle">0</text>
+<text class="tick" x="188" y="226" text-anchor="middle">1</text>
+<text class="tick" x="260" y="226" text-anchor="middle">2</text>
+<text class="tick" x="44" y="226" text-anchor="middle">−1</text>
+<text class="tick" x="107" y="143" text-anchor="end">1</text>
+<text class="tick" x="107" y="77" text-anchor="end">2</text>
+<text class="tick" x="116" y="41" text-anchor="middle">힌지 손실</text>
+<text class="tick" x="260" y="246" text-anchor="end">점수 t</text>
+<path class="plot-fit" d="M44 76 L188 208 L260 208"/>
+<circle id="hinge-marker" class="pt-train" cx="152" cy="175" r="5"/>
+</svg>
+      <p class="readout" aria-live="polite">점수 <b id="hinge-score">0.5</b> · 힌지 손실 <b id="hinge-loss">0.5</b> · <b id="hinge-status">정분류</b></p>
+      <div class="widget-static" hidden>
+<figure class="figure"><svg id="widget-hinge-static-1" viewBox="0 0 292 254" role="img" aria-label="점수 -0.5, 힌지 손실 1.5, 오분류">
+<line class="axis" x1="44" y1="208" x2="268" y2="208"/>
+<line class="axis" x1="116" y1="55" x2="116" y2="208"/>
+<line class="axis" x1="188" y1="55" x2="188" y2="208" stroke-dasharray="4 5"/>
+<text class="tick" x="116" y="226" text-anchor="middle">0</text>
+<text class="tick" x="188" y="226" text-anchor="middle">1</text>
+<text class="tick" x="260" y="226" text-anchor="middle">2</text>
+<text class="tick" x="44" y="226" text-anchor="middle">−1</text>
+<text class="tick" x="107" y="143" text-anchor="end">1</text>
+<text class="tick" x="107" y="77" text-anchor="end">2</text>
+<text class="tick" x="116" y="41" text-anchor="middle">힌지 손실</text>
+<text class="tick" x="260" y="246" text-anchor="end">점수 t</text>
+<path class="plot-fit" d="M44 76 L188 208 L260 208"/>
+<circle class="pt-train" cx="80" cy="109" r="5"/>
+</svg><figcaption>점수 -0.5, 힌지 손실 1.5, 오분류</figcaption></figure>
+<figure class="figure"><svg id="widget-hinge-static-2" viewBox="0 0 292 254" role="img" aria-label="점수 0.5, 힌지 손실 0.5, 정분류">
+<line class="axis" x1="44" y1="208" x2="268" y2="208"/>
+<line class="axis" x1="116" y1="55" x2="116" y2="208"/>
+<line class="axis" x1="188" y1="55" x2="188" y2="208" stroke-dasharray="4 5"/>
+<text class="tick" x="116" y="226" text-anchor="middle">0</text>
+<text class="tick" x="188" y="226" text-anchor="middle">1</text>
+<text class="tick" x="260" y="226" text-anchor="middle">2</text>
+<text class="tick" x="44" y="226" text-anchor="middle">−1</text>
+<text class="tick" x="107" y="143" text-anchor="end">1</text>
+<text class="tick" x="107" y="77" text-anchor="end">2</text>
+<text class="tick" x="116" y="41" text-anchor="middle">힌지 손실</text>
+<text class="tick" x="260" y="246" text-anchor="end">점수 t</text>
+<path class="plot-fit" d="M44 76 L188 208 L260 208"/>
+<circle class="pt-train" cx="152" cy="175" r="5"/>
+</svg><figcaption>점수 0.5, 힌지 손실 0.5, 정분류</figcaption></figure>
+<figure class="figure"><svg id="widget-hinge-static-3" viewBox="0 0 292 254" role="img" aria-label="점수 1, 힌지 손실 0, 정분류">
+<line class="axis" x1="44" y1="208" x2="268" y2="208"/>
+<line class="axis" x1="116" y1="55" x2="116" y2="208"/>
+<line class="axis" x1="188" y1="55" x2="188" y2="208" stroke-dasharray="4 5"/>
+<text class="tick" x="116" y="226" text-anchor="middle">0</text>
+<text class="tick" x="188" y="226" text-anchor="middle">1</text>
+<text class="tick" x="260" y="226" text-anchor="middle">2</text>
+<text class="tick" x="44" y="226" text-anchor="middle">−1</text>
+<text class="tick" x="107" y="143" text-anchor="end">1</text>
+<text class="tick" x="107" y="77" text-anchor="end">2</text>
+<text class="tick" x="116" y="41" text-anchor="middle">힌지 손실</text>
+<text class="tick" x="260" y="246" text-anchor="end">점수 t</text>
+<path class="plot-fit" d="M44 76 L188 208 L260 208"/>
+<circle class="pt-train" cx="188" cy="208" r="5"/>
+</svg><figcaption>점수 1, 힌지 손실 0, 정분류</figcaption></figure>
+        <div class="table-wrap"><table>
+          <caption>양성 표본의 점수와 손실</caption>
+          <thead><tr><th scope="col">$w=t$</th><th scope="col">분류 결과</th><th scope="col">힌지 손실</th></tr></thead>
+          <tbody>
+<tr><td>-0.5</td><td>오분류</td><td>1.5</td></tr>
+<tr><td>0.5</td><td>정분류</td><td>0.5</td></tr>
+<tr><td>1</td><td>정분류</td><td>0</td></tr>
+          </tbody></table></div>
+      </div>
+    </div>
+    <p>정분류 후보에서 읽은 $t_i=\tfrac12$를 완화한 기준에 넣으면 $\xi_i\ge 1-\tfrac12=\tfrac12$예요. 어떤 점은 이미 기준 1을 넘겨요. 그때까지 같은 방식으로 계산하려면 슬랙의 두 하한을 함께 봐야 해요.</p>
+    <ol class="deriv">
+      <li><div class="deriv-eq">$$t_i\ge 1-\xi_i,\qquad \xi_i\ge 0$$</div><div class="deriv-why"><p>하나의 $(w,b)$ 후보에서 출발해요.</p></div></li>
+      <li><div class="deriv-eq">$$\xi_i\ge 1-t_i,\qquad \xi_i\ge 0$$</div><div class="deriv-why"><p>슬랙이 넘어야 할 두 하한을 읽어요.</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$\xi_i^*=\max(0,1-t_i)=\ell(t_i)$$</div><div class="deriv-why"><p>큰 하한이면 두 제약을 동시에 만족해요.</p></div></li>
+    </ol>
+    <p><b>가능한 값 중 가장 작은 슬랙을 골라요.</b> $C&gt;0$이라 같은 후보에서 슬랙을 키우면 비용이 늘어요. 큰 하한을 쓰면 $t_i\ge1$에서는 $\xi_i^*=0$을 넣어도 $t_i\ge1$이 되고, $t_i&lt;1$에서는 $1-\xi_i^*=1-(1-t_i)=t_i$라 기준 제약이 등호로 맞아요.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">점수 $t_i$</th><th scope="col">위치와 판정</th><th scope="col">힌지 손실 $\ell(t_i)$</th></tr></thead>
+      <tbody>
+        <tr><td>$t_i\ge1$</td><td>정분류, 기준 충족</td><td>$0$</td></tr>
+        <tr><td>$0&lt;t_i&lt;1$</td><td>정분류, 기준 미달</td><td>$1-t_i$ (0과 1 사이)</td></tr>
+        <tr><td>$t_i=0$</td><td>점수가 동점, 예측은 동점 규약에 따름</td><td>$1$</td></tr>
+        <tr><td>$t_i&lt;0$</td><td>오분류</td><td>$1-t_i$ (1보다 큼)</td></tr>
+      </tbody>
+    </table></div>
+    <p><span class="badge">동치 재표현</span> 후보마다 가장 작은 슬랙을 이미 계산했으므로, 이제 $J(w,b,\xi)$의 각 $\xi_i$에 $\ell(t_i)$를 넣고 $w,b$만 고르면 돼요.</p>
+    <ol class="deriv">
+      <li><div class="deriv-eq">$$\min_{w,b}\left[\tfrac12\lVert w\rVert^2+C\sum_i\ell(t_i)\right]$$</div><div class="deriv-why"><p>각 슬랙 자리에 힌지 손실을 넣어요.</p></div></li>
+      <li class="deriv-gen"><div class="deriv-eq">$$\min_{w,b}\left[\tfrac12\lVert w\rVert^2+C\sum_i\max(0,1-t_i)\right]$$</div><div class="deriv-why"><p>필요한 슬랙만 점수에서 바로 계산해요.</p></div></li>
+    </ol>
+    <p>$t_i=y_i(w^\top x_i+b)$는 후보를 평가하는 동안만 고정돼요. $w,b$를 다시 고르면 손실도 다시 계산해요. 첫 항은 $w$의 크기를 줄여 마진을 넓히는 L2 정규화항이고, 둘째 항은 표본별 부족분에 대한 총비용이에요.</p>
+  </div>
+  <p class="stage-bridge">같은 소프트 마진 문제를 부등식마다 승수를 붙여 풀면 무엇을 얻을까요?</p>
+  <div class="sum" hidden>
+    <p class="sum-lead">같은 두 점을 모두 맞혀도 $0&lt;t_i&lt;1$인 후보에는 힌지 손실이 붙어요. 판정 경계는 0, 손실이 0이 되는 기준은 1이에요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms"><dt>0–1 손실</dt><dd>예측과 레이블이 다를 때 1이에요. 점수가 0일 때의 예측은 동점 규약에 따라요.</dd><dt>힌지 손실 (hinge loss)</dt><dd>기준 점수 1에 못 미치는 양이에요. $C&gt;0$일 때 고정 후보의 최소 슬랙과 같아요.</dd></dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">최소 슬랙과 힌지 손실</span>$$\xi_i^*=\max(0,1-t_i)=\ell(t_i)$$</li>
+      <li><span class="eq-name">힌지 손실로 쓴 목표</span>$$\min_{w,b}\left[\tfrac12\lVert w\rVert^2+C\sum_i\ell(t_i)\right]$$</li>
+    </ul>
+  </div>
+</article>
+    </section>
+    <section id="s2"><h2>2. 제약과 최적성</h2>
+<article class="topic" id="s2-form"><h3>부등식으로 최솟값의 하한 만들기</h3>
+<div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s9 · s13–14</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>후보를 일일이 비교하지 않고도 더 좋은 답이 없음을 어떻게 알까요?</b> 어떤 후보도 밑돌 수 없는 값인 하한을 만들고, 그 값에 닿는 후보를 찾으면 돼요.</p></div>
+<p>칠판 문제에서 $u$는 하나의 실수예요. $f(u)=u^2/2$만 보면 $u=0$이 좋지만, $u\ge1$을 지키면 가장 싼 선택은 $u=1$이고 비용은 $1/2$예요.</p>
+<nav class="note-stage-nav" aria-label="하한 계산"><a href="#lower-sign">1 제약의 부호</a><a href="#lower-inf">2 하한의 크기</a></nav>
+<div class="note-stage"><h4 class="note-stage-title" id="lower-sign">1. 제약의 부호</h4>
+<p class="note-stage-goal">허용된 점에서 비용을 올리지 않는 항을 만들어 볼까요? 부등식을 한쪽으로 모으고, 음수가 아닌 수인 <b>승수</b> $\lambda$를 곱해요.</p>
+<div class="deriv-body"><ol class="deriv">
+<li><div class="deriv-eq">$$u\ge1\iff g(u)=1-u\le0$$</div><div class="deriv-why"><p>허용된 점은 그대로예요.</p></div></li>
+<li><div class="deriv-eq">$$\lambda g(u)\le0\quad(\lambda\ge0)$$</div><div class="deriv-why"><p>곱한 뒤에도 부호가 유지돼요.</p></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$L(u,\lambda)=u^2/2+\lambda(1-u)$$</div><div class="deriv-why"><p>목적함수에 더해 라그랑지안을 만들어요.</p></div></li>
+</ol></div>
+<p>이 부호 규칙을 소프트 마진에 써도 돼요. $t_i=y_i f(\mathbf{x}_i)$가 레이블을 곱한 분류 점수일 때, 두 제약은 $1-\xi_i-t_i\le0$과 $-\xi_i\le0$이에요. 조건마다 따로 승수를 붙일 수 있어요.</p></div>
+<div class="note-stage"><h4 class="note-stage-title" id="lower-inf">2. 하한의 크기</h4>
+<p class="note-stage-goal"><span class="badge">재구성</span> 승수를 하나 고정한 뒤에는 제약을 풀고 모든 실수 $u$ 중에서 $L$이 가장 작은 곳을 찾아요. 미분하면 $u-\lambda$이고 위로 열린 포물선이므로 $u=\lambda$에서 가장 작아요.</p>
+<div class="table-wrap"><table><thead><tr><th>고정한 $\lambda$</th><th>$L$을 최소화하는 $u$</th><th>얻은 하한</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>1/2</td><td>1/2</td><td>3/8</td></tr><tr><td>1</td><td>1</td><td>1/2</td></tr></tbody></table></div>
+<p>고정한 승수 $\lambda$에서 얻은 하한을 $D(\lambda)$라고 쓸게요. 가운데 행의 $u=1/2$은 원문제에 넣을 수 없어요. 그래도 그때의 값은 하한으로 쓸 수 있어요.</p>
+$$D(1/2)=L(1/2,1/2)=1/8+1/4=3/8$$
+<p>왜 그럴까요? 일반적으로 원문제의 목적함수를 $f$, 제약을 $g_i(u)\le0$, 최적점을 $u^*$라 써요. 각 승수 $\lambda_i\ge0$을 모아 $\boldsymbol{\lambda}$로 표시해요.</p>
+<div class="deriv-body"><ol class="deriv">
+<li><div class="deriv-eq">$$L(u,\boldsymbol{\lambda})=f(u)+\sum_i\lambda_i g_i(u)$$</div><div class="deriv-why"><p>각 제약에 붙인 항을 더해요.</p></div></li>
+<li><div class="deriv-eq">$$L(u^*,\boldsymbol{\lambda})\le f(u^*)$$</div><div class="deriv-why"><p>최적점은 제약을 지켜요.</p></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$D(\boldsymbol{\lambda})=\inf_u L(u,\boldsymbol{\lambda})\le L(u^*,\boldsymbol{\lambda})$$</div><div class="deriv-why"><p>전체에서 낮추면 더 커질 수 없어요.</p></div></li>
+</ol></div>
+<p>$\inf$는 함수값의 가장 큰 하한이에요. 최솟값이 있으면 그 값과 같아요. <b>안쪽에서는</b> $u$를 바꿔 하한 $D$를 얻고, <b>바깥에서는</b> 승수를 바꿔 이 하한을 최대한 높여요. 이것이 쌍대 문제예요.</p>
+<p class="check-trap"><b>주의.</b> 제약을 어긴 $u$에서는 $L\le f$가 보장되지 않아요. 또 가장 높은 하한도 원문제 최솟값과 항상 같지는 않아요.</p></div></div>
+<p class="stage-bridge">하한과 원래 비용이 딱 만나는 지점을 어떤 조건으로 확인할까요?</p>
+<div class="sum" hidden><p class="sum-lead">허용된 점에서 승수 항은 0 이하예요. 승수를 고정하고 모든 점에서 라그랑지안의 하한을 구한 뒤, 승수를 바꿔 그 값을 높여요.</p><p class="panel-label">용어</p><dl class="terms"><dt>승수</dt><dd>각 부등식에 곱하는 0 이상의 수예요.</dd><dt>쌍대 함수</dt><dd>승수마다 원문제 최솟값의 하한을 줘요. 값의 일치에는 별도 조건이 필요해요.</dd></dl><p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">하한의 근거</span>$$D(\boldsymbol{\lambda})\le L(u^*,\boldsymbol{\lambda})\le f(u^*)$$</li></ul></div></article>
+<article class="topic" id="s2-kkt"><h3>KKT 네 조건으로 최적점 찾기</h3><div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s14–15</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>어떤 점과 승수가 최적일까요?</b> 목적함수와 부등식 함수가 미분 가능한 볼록함수이고 모든 부등식을 엄격히 만족하는 점이 있으면, 최적점에서 KKT 네 조건을 만족하는 승수가 존재하고 그 역도 성립해요.</p></div>
+<details class="example-ctx"><summary>[예시 설정] 칠판의 한 변수 문제</summary><p>$u\ge1$에서 $u^2/2$를 최소화해요. $L=u^2/2+\lambda(1-u)$예요.</p></details>
+<p>$u^2/2$는 볼록하고 $1-u$는 일차식이에요. $u=2$를 넣으면 $1-2\lt0$이므로 엄격히 만족하는 점도 있어요.</p>
+<div class="table-wrap"><table><thead><tr><th>검사할 것</th><th>일반 조건</th><th>칠판 문제</th></tr></thead><tbody>
+<tr><td>원래 제약</td><td>$g_i(u)\le0$</td><td>$u\ge1$</td></tr>
+<tr><td>승수 부호</td><td>$\lambda_i\ge0$</td><td>$\lambda\ge0$</td></tr>
+<tr><td>정지</td><td>$\partial L/\partial u=0$</td><td>$u-\lambda=0$</td></tr>
+<tr><td>상보성</td><td>$\lambda_i g_i(u)=0$</td><td>$\lambda(1-u)=0$</td></tr>
+</tbody></table></div>
+<p><b>왜 곱이 0이어야 할까요?</b> 정지 조건으로 $L$의 최솟값을 찾아도 승수 항이 음수면 원래 비용보다 작아요. 각 항이 모두 0 이하라서 합이 0이 되려면 하나씩 0이어야 해요.</p>
+<p>곱의 어느 쪽을 0으로 둘지 한 번씩 시험해 봐요.</p>
+<ul><li>$\lambda=0$이면 정지 조건에서 $u=0$이 돼요. 원래 제약 $u\ge1$을 어겨 탈락해요.</li><li>$\lambda\gt0$이면 상보성 때문에 $1-u=0$이에요. 따라서 $u=1$이고 정지 조건에 다시 넣으면 $\lambda=1$이에요.</li></ul>
+<p>이 쌍은 부호와 원래 제약을 만족하고, $1-1=0$이라 정지 조건과 상보성도 맞아요. 이제 하한이 실제 비용과 만나요.</p>
+$$D(1)=L(1,1)=f(1)=1/2$$
+<p class="check-trap"><b>주의.</b> 승수가 양수이면 제약은 등호예요. 등호일 때는 승수가 0이어도 곱은 0이므로 역방향으로 단정할 수 없어요.</p></div>
+<p class="stage-bridge">소프트 마진의 두 제약에 각각 승수를 붙이면 어떤 변수부터 없앨 수 있을까요?</p>
+<div class="sum" hidden><p class="sum-lead">미분 가능한 볼록 문제에 엄격히 가능한 점이 있으면 원래 제약, 승수 부호, 정지, 상보성으로 최적점을 판정해요.</p><p class="panel-label">용어</p><dl class="terms"><dt>상보성</dt><dd>제약에 여유가 있으면 승수는 0이에요. 등호여도 승수가 양수라고 단정할 수 없어요.</dd></dl><p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">상보성 조건</span>$$\lambda_i g_i(u)=0$$</li><li><span class="eq-name">칠판 문제의 최적값</span>$$D(1)=L(1,1)=f(1)=1/2$$</li></ul></div></article>
+    </section>
+    <section id="s3"><h2>3. 쌍대 SVM</h2>
+<article class="topic" id="s3-stationary">
+  <h3>세 정지 조건은 무엇을 없앨까요?</h3>
+  <div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s16–17</span></div>
+  <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway"><p><b>승수를 고정하고 원문제 변수에 대해 최소화하면, 경계의 방향은 표본의 가중합으로 정해져요.</b> 마진 제약의 승수 $\alpha_i$와 슬랙 제약의 승수 $\gamma_i$는 둘 다 비음수이고, 유한한 하한을 얻으려면 절편과 슬랙의 계수가 0이어야 해요.</p></div>
+
+    <nav class="note-stage-nav" aria-label="계산 단계">
+      <a href="#s3-lagrangian" aria-current="step">1. 라그랑지안</a>
+      <a href="#s3-inner-min">2. 안쪽 최소화</a>
+    </nav>
+    <div class="note-stage">
+      <h4 class="note-stage-title" id="s3-lagrangian"><span class="note-stage-number">1 / 2</span> <span>두 부등식에 승수 붙이기</span></h4>
+      <p class="note-stage-goal">$u\ge1$에서는 부등식 하나에 $\lambda$를 붙였어요. 소프트 SVM에서는 표본마다 마진 조건과 슬랙의 비음수 조건이 있어 두 승수가 필요해요.</p>
+      <p>표본 $N$개의 입력 $x_i$와 경계의 방향 $w$는 $d\times1$ 열벡터예요. 레이블 $y_i\in\{-1,1\}$와 비용 가중치 $C\gt0$는 고정하고, 절편 $b$와 각 슬랙 $\xi_i$는 원문제 변수로 둬요.</p>
+      <div class="deriv-body">
+        <ol class="deriv">
+          <li><div class="deriv-eq">$$J=\tfrac12w^\top w+C\sum_i\xi_i$$</div><div class="deriv-why"><p>소프트 마진의 원문제 비용이에요.</p></div></li>
+          <li><div class="deriv-eq">$$L=J+\sum_i\alpha_i[1-\xi_i-y_i(w^\top x_i+b)]-\sum_i\gamma_i\xi_i$$</div><div class="deriv-why"><p>$g_i\le0$인 마진 조건에 $\alpha_i$, $-\xi_i\le0$에 $\gamma_i$를 붙여요.</p></div></li>
+          <li><div class="deriv-eq">$$\sum_i\bigl(\alpha_i-\alpha_i\xi_i-\alpha_i y_i w^\top x_i-\alpha_i y_i b\bigr)$$</div><div class="deriv-why"><p>마진 제약 항만 따로 펼쳐요.</p></div></li>
+          <li class="deriv-gen"><div class="deriv-eq">$$\begin{aligned}L={}&\tfrac12w^\top w-w^\top\sum_i\alpha_i y_i x_i\\&-b\sum_i\alpha_i y_i+\sum_i(C-\alpha_i-\gamma_i)\xi_i+\sum_i\alpha_i.\end{aligned}$$</div><div class="deriv-why"><p>$J$를 넣고 같은 변수의 항을 모아요.</p></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="note-stage">
+      <h4 class="note-stage-title" id="s3-inner-min"><span class="note-stage-number">2 / 2</span> <span>라그랑지안의 최솟값 찾기</span></h4>
+      <p class="note-stage-goal">승수 한 쌍 $(\alpha,\gamma)$마다 하한 $D(\alpha,\gamma)=\inf_{w,b,\xi}L$을 구해요. 두 부등식을 이미 $L$에 넣었으므로 이 계산에서는 $w,b,\xi$를 전체 실수 범위에서 움직여요.</p>
+      <div class="deriv-body">
+        <ol class="deriv">
+          <li><div class="deriv-eq">$$\frac{\partial L}{\partial w}=w^\top-\sum_i\alpha_i y_i x_i^\top$$</div><div class="deriv-why"><p>$\tfrac12 w^\top w$와 $w^\top x_i=x_i^\top w$를 미분해 $1\times d$ 행에 놓아요.</p></div></li>
+          <li><div class="deriv-eq">$$w^\top=\sum_i\alpha_i y_i x_i^\top$$</div><div class="deriv-why"><p>볼록한 이차식의 최솟값에서 행 미분은 $0_{1\times d}$예요.</p></div></li>
+          <li class="deriv-gen"><div class="deriv-eq">$$(\mathrm{D1})\quad w_\alpha=\sum_i\alpha_i y_i x_i$$</div><div class="deriv-why"><p>양변을 전치해 최소화하는 열벡터를 얻어요.</p></div></li>
+        </ol>
+        <p>$b$와 $\xi_i$는 각각 선형항에만 나와요. 어느 계수든 0이 아니면 그 변수를 계수와 반대 부호 쪽으로 보내 $L$을 한없이 낮출 수 있어요. 유한한 하한을 만드는 조건은 두 계수의 소거예요.</p>
+        $$\begin{aligned}(\mathrm{D2})\quad &\frac{\partial L}{\partial b}=-\sum_i\alpha_i y_i=0,\\
+        (\mathrm{D3})\quad &\frac{\partial L}{\partial \xi_i}=C-\alpha_i-\gamma_i=0\qquad (i=1,\ldots,N).\end{aligned}$$
+        <p class="check-trap"><b>주의.</b> 두 계수가 0이면 $L$은 $b,\xi$에 대해 일정해져요. 이 정지 조건만으로 원문제의 $b,\xi$ 값은 결정되지 않아요.</p>
+      </div>
+      <p><span class="badge">재구성</span> 소프트 마진에서 비교한 두 점 $(x_1,y_1)=(-1,-1)$, $(x_2,y_2)=(1,1)$과 $C=1$을 써요.</p>
+      <div class="calc-box"><p class="calc-label">두 점의 정지 조건</p>
+        $$\begin{aligned}
+        \mathrm{D2}\colon\quad &-\alpha_1+\alpha_2=0,\qquad \alpha_1=\alpha_2=a,\\
+        \mathrm{D1}\colon\quad &w_\alpha=a(-1)(-1)+a(1)(1)=2a,\\
+        \mathrm{D3}\colon\quad &\gamma_1=\gamma_2=1-a.
+        \end{aligned}$$
+      </div>
+    </div>
+  </div>
+  <p class="stage-bridge">경계 방향을 표본의 가중합으로 놓으면, 라그랑지안에 남은 길이의 제곱은 입력의 어떤 계산으로 바뀔까요?</p>
+  <div class="sum" hidden>
+    <p class="sum-lead">원문제 변수에 대한 정지 조건으로 $w_\alpha$를 얻고, 유한한 하한에서 절편과 슬랙의 항을 없애요. 이 조건만으로 $b,\xi$ 값은 정해지지 않아요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms"><dt>정지 조건</dt><dd>고정된 승수에서 원문제 변수에 대한 미분을 0으로 두는 조건이에요.</dd></dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">방향의 정지 조건</span>$$\frac{\partial L}{\partial w}=w^\top-\sum_i\alpha_i y_i x_i^\top=0_{1\times d}$$</li>
+      <li><span class="eq-name">양변 전치</span>$$w_\alpha=\sum_i\alpha_i y_i x_i$$</li>
+      <li><span class="eq-name">유한한 하한의 조건</span>$$\sum_i\alpha_i y_i=0,\quad C-\alpha_i-\gamma_i=0$$</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="s3-products">
+  <h3>가중합에서 쌍별 내적 꺼내기</h3>
+  <div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s18–19</span></div>
+  <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway"><p><b>최소화한 방향의 길이 제곱을 펼치면, 쌍대 함수는 입력을 쌍별 내적으로만 사용해요.</b> 두 선형항의 계수가 0일 때 이차항에 $w_\alpha$를 대입하고, 그 가중합의 자기 내적을 분배해요.</p></div>
+
+    <nav class="note-stage-nav" aria-label="계산 단계">
+      <a href="#s3-substitute" aria-current="step">1. 방향 대입</a>
+      <a href="#s3-pair-expand">2. 내적 전개</a>
+    </nav>
+    <div class="note-stage">
+      <h4 class="note-stage-title" id="s3-substitute"><span class="note-stage-number">1 / 2</span> <span>이차항과 선형항 합치기</span></h4>
+      <p class="note-stage-goal">쌍대 함수에 입력이 어디 남는지 보려면 먼저 $L$에서 최소화하는 방향을 대입해요.</p>
+      <div class="deriv-body">
+        <ol class="deriv">
+          <li><div class="deriv-eq">$$D(\alpha,\gamma)=\tfrac12 w_\alpha^\top w_\alpha-w_\alpha^\top\sum_i\alpha_i y_i x_i+\sum_i\alpha_i$$</div><div class="deriv-why"><p>$w=w_\alpha$를 대입하고 D2·D3으로 $b,\xi$ 항을 없애요.</p></div></li>
+          <li><div class="deriv-eq">$$\hphantom{D(\alpha,\gamma)}=\tfrac12 w_\alpha^\top w_\alpha-w_\alpha^\top w_\alpha+\sum_i\alpha_i$$</div><div class="deriv-why"><p><a href="#s3-inner-min">방향의 정지 조건</a>으로 선형항 속 가중합도 $w_\alpha$로 써요.</p></div></li>
+          <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{D(\alpha,\gamma)}=\sum_i\alpha_i-\tfrac12\|w_\alpha\|^2$$</div><div class="deriv-why"><p>같은 자기 내적의 계수를 합치면 $\tfrac12-1$이에요.</p></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="note-stage">
+      <h4 class="note-stage-title" id="s3-pair-expand"><span class="note-stage-number">2 / 2</span> <span>두 가중합의 항 짝짓기</span></h4>
+      <p class="note-stage-goal">두 점에서 가중합을 먼저 제곱하는 계산과, 두 인수의 모든 항을 짝짓는 계산을 비교해요.</p>
+      <details class="example-ctx"><summary>[조건] 두 점과 가중치</summary><p>$(x_1,y_1)=(-1,-1)$, $(x_2,y_2)=(1,1)$, $C=1$, $\alpha=(a,a)^\top$예요.</p></details>
+      <p>두 표본의 기여분은 각각 $a$예요. 가중합부터 계산하면 $(2a)^2$이고, 곱을 분배하면 $(a+a)(a+a)=a^2+a^2+a^2+a^2$예요. 네 항은 두 인수의 표본을 각각 한 번씩 고른 결과예요.</p>
+      <div class="deriv-body">
+        <ol class="deriv">
+          <li><div class="deriv-eq">$$\|w_\alpha\|^2=(\alpha_1y_1x_1+\alpha_2y_2x_2)^\top(\alpha_1y_1x_1+\alpha_2y_2x_2)$$</div><div class="deriv-why"><p>두 표본의 가중합을 자기 내적의 양쪽에 넣어요.</p></div></li>
+          <li><div class="deriv-eq">$$\begin{aligned}\hphantom{\|w_\alpha\|^2}={}&\alpha_1^2 y_1^2 x_1^\top x_1+\alpha_1\alpha_2 y_1y_2 x_1^\top x_2\\&+\alpha_2\alpha_1 y_2y_1 x_2^\top x_1+\alpha_2^2 y_2^2 x_2^\top x_2.\end{aligned}$$</div><div class="deriv-why"><p>$(1,1),(1,2),(2,1),(2,2)$의 짝을 만들고 스칼라 계수를 밖으로 빼요.</p></div></li>
+          <li class="deriv-gen"><div class="deriv-eq">$$\hphantom{\|w_\alpha\|^2}=\sum_{i=1}^N\sum_{j=1}^N\alpha_i\alpha_j y_i y_j\langle x_i,x_j\rangle$$</div><div class="deriv-why"><p>$N$개라면 왼쪽 표본은 $i$, 오른쪽 표본은 $j$로 세어요.</p></div></li>
+        </ol>
+        <p><b>내적 하나는 스칼라예요.</b> 표본 쌍의 내적을 모으면 $N\times N$ 그람 행렬 $G$가 돼요. 복습문제 6에서는 같은 입력 내적 행렬을 $K$로 써요. 쌍대 이차항의 계수는 레이블의 곱까지 포함한 $Q_{ij}=y_i y_j G_{ij}$예요.</p>
+        <details class="check-num"><summary>[검산] 두 점에서 교차항의 부호</summary>
+          $$G=\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\qquad \alpha_1\alpha_2 y_1y_2 G_{12}=a^2(-1)(-1)=a^2.$$
+        </details>
+      </div>
+    </div>
+  </div>
+  <p class="stage-bridge">데이터를 쌍별 내적으로 모았다면, 어떤 승수를 넣어야 유한한 하한을 얻을까요?</p>
+  <div class="sum" hidden>
+    <p class="sum-lead">표본의 가중합을 자기 내적한 값은 모든 표본 쌍의 내적에 가중치를 곱해 더한 값과 같아요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms"><dt>그람 행렬</dt><dd>$(i,j)$ 칸에 표본 $x_i,x_j$의 내적을 담은 $N\times N$ 행렬이에요.</dd></dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">유한한 하한의 조건</span>$$\sum_i\alpha_i y_i=0,\quad C-\alpha_i-\gamma_i=0$$</li><li><span class="eq-name">두 조건을 만족할 때</span>$$D(\alpha,\gamma)=\sum_i\alpha_i-\tfrac12\|w_\alpha\|^2$$</li>
+      <li><span class="eq-name">길이 제곱의 전개</span>$$\|w_\alpha\|^2=\sum_i\sum_j\alpha_i\alpha_j y_i y_j\langle x_i,x_j\rangle$$</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="s3-dual">
+  <h3>승수의 범위와 쌍대 최댓값</h3>
+  <div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s19–20</span></div>
+  <div class="layer formal"><span class="layer-title">정확히 말하면</span>
+    <div class="topic-takeaway"><p><b>절편 계수의 소거와 두 승수의 비음수 조건을 만족하는 $\alpha$ 중 가장 큰 하한을 고르면 돼요.</b> 마진 제약의 승수 $\alpha_i$는 각각 $0$에서 $C$ 사이이고 레이블을 곱한 합이 0이어야 해요.</p></div>
+
+    <nav class="note-stage-nav" aria-label="계산 단계">
+      <a href="#s3-feasible-alpha" aria-current="step">1. 승수 범위</a>
+      <a href="#s3-pair-optimum">2. 두 점의 최적값</a>
+    </nav>
+    <div class="note-stage">
+      <h4 class="note-stage-title" id="s3-feasible-alpha"><span class="note-stage-number">1 / 2</span> <span>유한한 하한을 주는 승수</span></h4>
+      <p class="note-stage-goal">정지 조건을 유지하면서 $\gamma$를 $\alpha$로 표현하면, 바깥 최대화에서는 표본마다 승수 하나만 고르면 돼요.</p>
+      <div class="deriv-body">
+        <ol class="deriv">
+          <li><div class="deriv-eq">$$\sum_i\alpha_i y_i=0,\qquad \gamma_i=C-\alpha_i$$</div><div class="deriv-why"><p><a href="#s3-inner-min">절편과 슬랙의 정지 조건</a>을 써요.</p></div></li>
+          <li><div class="deriv-eq">$$\alpha_i\ge0,\quad C-\alpha_i\ge0\quad\Longleftrightarrow\quad 0\le\alpha_i\le C$$</div><div class="deriv-why"><p>$\alpha_i$와 $\gamma_i$의 비음수 조건이 하한과 상한을 만들어요.</p></div></li>
+          <li class="deriv-gen"><div class="deriv-eq">$$\begin{aligned}
+          \max_{\alpha}\quad &D(\alpha)=\sum_i\alpha_i-\tfrac12\sum_i\sum_j\alpha_i\alpha_j y_i y_j\langle x_i,x_j\rangle\\
+          \text{제약}\quad &\sum_i\alpha_i y_i=0,\qquad 0\le\alpha_i\le C\quad(i=1,\ldots,N).
+          \end{aligned}$$</div><div class="deriv-why"><p><a href="#s3-pair-expand">쌍별 내적 전개</a>를 대입하고 가장 높은 하한을 골라요.</p></div></li>
+        </ol>
+      </div>
+      <p>이 소프트 SVM은 목적함수와 제약식이 볼록해요. $w=0,b=0$에서 모든 $\xi_i=2$로 두면 두 부등식이 모두 엄격하게 성립하므로, 원문제의 최솟값과 쌍대 최댓값이 같아요.</p>
+    </div>
+
+    <div class="note-stage">
+      <h4 class="note-stage-title" id="s3-pair-optimum"><span class="note-stage-number">2 / 2</span> <span>두 점에서 가장 높은 하한 찾기</span></h4>
+      <p class="note-stage-goal">같은 두 점에서는 등식이 두 승수를 하나로 묶어요. 허용 범위 안에서 이차식의 최댓값을 찾고, 경계 방향을 구해요.</p>
+      <details class="example-ctx"><summary>[조건] 두 점과 비용 가중치</summary><p>$(x_1,y_1)=(-1,-1)$, $(x_2,y_2)=(1,1)$, $C=1$이에요.</p></details>
+      <div class="deriv-body">
+        <ol class="deriv">
+          <li><div class="deriv-eq">$$-\alpha_1+\alpha_2=0,\quad 0\le\alpha_i\le1
+          \quad\Longrightarrow\quad \alpha_1=\alpha_2=a,\quad 0\le a\le1$$</div><div class="deriv-why"><p>두 레이블과 $C=1$을 제약에 넣어요.</p></div></li>
+          <li><div class="deriv-eq">$$D(a,a)=2a-\tfrac12(4a^2)=2a-2a^2$$</div><div class="deriv-why"><p>승수의 합은 $2a$, 네 내적 항의 합은 $4a^2$예요.</p></div></li>
+          <li><div class="deriv-eq">$$\hphantom{D(a,a)}=\tfrac12-2(a-\tfrac12)^2\le\tfrac12$$</div><div class="deriv-why"><p>완전제곱으로 묶으면 $a=\tfrac12\in[0,1]$에서 상한을 달성해요.</p></div></li>
+          <li class="deriv-gen"><div class="deriv-eq">$$\alpha^*=(\tfrac12,\tfrac12)^\top,\qquad w^*=2(\tfrac12)=1$$</div><div class="deriv-why"><p>최적 승수를 방향의 가중합 식에 다시 넣어요.</p></div></li>
+        </ol>
+      </div>
+      <div class="calc-box"><p class="calc-label">원문제와 쌍대 문제의 값 비교</p>
+        <p>두 점에서 비교했던 $b=0$, $\xi_1=\xi_2=0$ 후보를 $w^*=1$과 함께 확인해요.</p>
+        $$y_i(w^*x_i+b)=1\quad(i=1,2),\qquad J=\tfrac12(1)^2+1(0+0)=\tfrac12=D(\alpha^*).$$
+      </div>
+      <p class="restore-tip"><b>복원 순서.</b> 절편과 슬랙의 계수를 0으로 놓아 승수의 범위를 정하고, 표본의 내적으로 하한을 계산해 가장 큰 값을 찾아요.</p>
+    </div>
+  </div>
+  <p class="stage-bridge">원래 좌표의 직선으로 나뉘지 않는 점들은 쌍대식의 내적 자리에 무엇을 넣으면 분리할 수 있을까요?</p>
+  <div class="sum" hidden>
+    <p class="sum-lead">승수와 레이블의 곱을 더해 0이 되고 각 승수가 $[0,C]$에 있을 때 하한을 최대화해요. 이 문제는 볼록하고 모든 부등식을 엄격히 만족하는 점이 있어 두 최적값이 같아요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms"><dt>상자 제약</dt><dd>각 승수를 서로 같은 구간 $[0,C]$로 제한하는 조건이에요.</dd></dl>
+    <p class="panel-label">핵심 식</p>
+    <ul class="eq-list">
+      <li><span class="eq-name">최대화할 하한</span>$$D(\alpha)=\sum_i\alpha_i-\tfrac12\sum_i\sum_j\alpha_i\alpha_jy_i y_j\langle x_i,x_j\rangle$$</li>
+      <li><span class="eq-name">쌍대 제약</span>$$\sum_i\alpha_i y_i=0,\quad 0\le\alpha_i\le C$$</li>
+    </ul>
+  </div>
+</article>
+    </section>
+    <section id="s4"><h2>4. 커널 트릭</h2>
+<article class="topic" id="s4-kernel"><h3>XOR을 나누는 높이와 커널의 역할</h3><div class="tags"><span class="tag date">1214 수업</span><span class="tag slide">L10 s22</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>한 직선으로 나눌 수 없다면 무엇을 바꿔야 할까요?</b> 각 점에 새 좌표를 붙이면 평면으로 나뉠 수 있어요. 커널은 그렇게 바꾼 두 점의 내적을 원래 입력으로 계산해 줘요.</p></div>
+<p>두 입력이 다를 때만 1인 XOR을 생각해 봐요. 같은 답끼리 이으면 두 선분이 정중앙에서 만나요. 직선 한쪽에 두 끝점이 있다면 그 중점도 같은 쪽에 있어야 해요. 공통 중점이 동시에 양쪽에 있을 수 없으니 한 직선으로는 나눌 수 없어요.</p>
+<figure class="figure"><svg id="fig-xor-lift" viewBox="0 0 460 220" role="img" aria-label="왼쪽은 두 대각선의 중점이 겹쳐요. 오른쪽은 옆에서 본 높이로, XOR 0은 위층이고 1은 아래층이에요.">
+<g class="fig-text" text-anchor="middle"><text x="108" y="19">원래 평면</text><text x="346" y="19">옆에서 본 높이</text></g>
+<path class="fig-ink" opacity=".3" d="M40 46H176V182H40Z"/>
+<path class="fig-danger" stroke-dasharray="5 4" d="M40 182L176 46"/><path class="fig-accent" stroke-dasharray="5 4" d="M40 46L176 182"/>
+<g class="fig-danger"><circle cx="40" cy="182" r="7"/><circle cx="176" cy="46" r="7"/><circle cx="289" cy="46" r="7"/><circle cx="404" cy="46" r="7"/></g>
+<g class="fig-dot"><circle cx="40" cy="46" r="7"/><circle cx="176" cy="182" r="7"/><circle cx="289" cy="182" r="7"/><circle cx="404" cy="182" r="7"/></g>
+<path class="fig-ink" stroke-dasharray="4 4" d="M253 114H443"/>
+<g class="fig-text" text-anchor="middle"><text x="40" y="67">(0, 1)</text><text x="176" y="67">(1, 1)</text><text x="40" y="204">(0, 0)</text><text x="176" y="204">(1, 0)</text>
+<text x="346" y="51">z = 1</text><text x="346" y="103">분리면 z = ½</text><text x="346" y="187">z = 0</text></g></svg>
+<figcaption>빈 원은 XOR 0, 채운 점은 XOR 1이에요. 오른쪽은 높이만 비교한 그림이에요.</figcaption></figure>
+<p><span class="badge">재구성</span> 칠판처럼 빈 원만 들어 올리려면 두 입력의 합을 봐요. 빈 원은 합이 0 또는 2라서 1과의 차이가 한 칸이고, 채운 점은 합이 1이에요. 차이를 제곱하면 양쪽 빈 원의 높이가 같아져요.</p>
+$$z(\mathbf{x})=(x_1+x_2-1)^2$$
+<p>높이의 중간을 경계로 잡아 $h=1/2-z$가 양수일 때 XOR 1로 읽어요. 위층에서는 $1/2-1=-1/2$, 아래층에서는 $1/2-0=1/2$이므로 두 부류가 갈라져요.</p>
+<p><b>새 좌표를 매번 전부 만들어야 할까요?</b> <a href="#s3-products">가중합에서 쌍별 내적 꺼내기</a>에서 데이터가 들어간 자리는 두 표본의 내적뿐이었어요. 이번 특징 사상을 $\phi(\mathbf{x})=(x_1,x_2,z(\mathbf{x}))^\top$으로 두고, 빈 원 두 개 $\mathbf{p}=(0,0)^\top$, $\mathbf{q}=(1,1)^\top$를 비교해 봐요.</p>
+<div class="table-wrap"><table><thead><tr><th>좌표</th><th>두 점의 내적</th></tr></thead><tbody><tr><td>원래 두 칸</td><td>$0\cdot1+0\cdot1=0$</td></tr><tr><td>높이를 더한 세 칸</td><td>$0+1\cdot1=1$</td></tr></tbody></table></div>
+$$k(\mathbf p,\mathbf q)=\mathbf p^\top\mathbf q+z(\mathbf p)z(\mathbf q)=0+1\cdot1=1$$
+<p>같은 계산을 모든 쌍에 적용해 쌍대식의 $\mathbf{x}_i^\top\mathbf{x}_j$ 자리에 다음 값을 넣어요. 승수에 대한 등식과 범위는 그대로예요.</p>
+$$k(\mathbf{x}_i,\mathbf{x}_j)=\phi(\mathbf{x}_i)^\top\phi(\mathbf{x}_j)$$
+<p>XOR을 앞의 SVM 식에 넣을 때는 출력 0을 레이블 $-1$로, 출력 1을 $+1$로 대응시켜요.</p><p>이렇게 특징 벡터를 직접 펼치지 않고 필요한 값만 구하는 방법을 <b>커널 트릭</b>이라고 해요. 수업에서 소개한 가우시안 RBF도 커널의 한 예예요.</p>
+<p class="check-trap"><b>주의.</b> 차원만 늘려서는 분리가 보장되지 않아요. 모든 점에 똑같은 높이를 붙이면 두 대각선은 여전히 만나요.</p></div>
+<p class="stage-bridge">마진이 부족한 점에서 출발해 커널에 이르는 과정을 어떤 순서로 복원할까요?</p>
+<div class="sum" hidden><p class="sum-lead">XOR의 두 대각선은 중점을 공유하지만 서로 다른 높이에 놓으면 평면으로 나뉘어요. 커널은 쌍대식의 내적을 특징 내적으로 바꿔요.</p><p class="panel-label">용어</p><dl class="terms"><dt>특징 사상</dt><dd>점의 표현을 바꿔요. 새 좌표의 선택에 따라 분리 가능성이 달라져요.</dd><dt>커널 트릭</dt><dd>새 좌표를 모두 펼치지 않고 내적값을 구해요. 승수 제약은 유지해요.</dd></dl><p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">특징 내적</span>$$k(\mathbf{x}_i,\mathbf{x}_j)=\phi(\mathbf{x}_i)^\top\phi(\mathbf{x}_j)$$</li></ul></div></article>
+    </section>
+    <section id="s5"><h2>5. 요약 · 예고</h2>
+<article class="topic" id="s5-cheatsheet"><h3>한눈에 보는 풀이 순서</h3>
+<div class="table-wrap"><table><thead><tr><th>판단</th><th>계산과 조건</th></tr></thead><tbody>
+<tr><th>점의 위치를 읽어요.</th><td> $t_i=y_i(\mathbf{w}^\top\mathbf{x}_i+b)$의 부호로 정·오분류를 보고, 1에 얼마나 모자란지로 최소 슬랙 $\max(0,1-t_i)$을 구해요. 점수가 0이면 동점이에요.</td></tr>
+<tr><th>경계 후보를 비교해요.</th><td> $C\gt0$을 고정하고 $\|\mathbf{w}\|^2/2+C\sum_i\xi_i$가 작은 쪽을 골라요.</td></tr>
+<tr><th>제약마다 승수를 붙여요.</th><td> $1-\xi_i-t_i\le0$에는 $\alpha_i$, $-\xi_i\le0$에는 $\gamma_i$를 곱해요. 둘 다 0 이상이에요.</td></tr>
+<tr><th>원래 변수를 없애요.</th><td> 정지 조건에서 $\mathbf{w}=\sum_i\alpha_i y_i\mathbf{x}_i$를 얻어요. $b$와 $\xi_i$의 계수를 0으로 놓으면 $\sum_i\alpha_i y_i=0$, $0\le\alpha_i\le C$가 남아요.</td></tr>
+<tr><th>하한을 높여요.</th><td> 가능한 승수 중 $\sum_i\alpha_i-\|\mathbf{w}\|^2/2$를 가장 크게 하는 값을 찾아요. 제곱을 펼쳤을 때의 쌍별 내적을 특징 내적으로 바꾸면 커널을 쓸 수 있어요.</td></tr></tbody></table></div></article>
+<article class="topic" id="s5-next"><h3>종강과 시험 안내</h3>
+<ul><li>이번 강의로 학기 수업이 끝났어요. 쌍대 문제를 이차계획 문제로 정리하고 커널의 역할까지 살펴봤어요. 구체적인 수치해법은 생략했어요.</li>
+<li>교수님은 시험 범위가 전체라고 안내하며 중간고사 문제도 다시 풀어 보라고 하셨어요. 중간고사에서 두세 문제를 낼 수도 있다고 하셨지만 문항 수는 확정하지 않으셨어요.</li>
+<li><b>공학용 계산기는 가져오지 말고</b> 손으로 풀 수 있도록 준비하세요.</li></ul></article>
+<article class="topic" id="s5-links"><h3>함께 풀어 볼 자료</h3>
+<ul><li>점수에 1을 쓰는 이유가 헷갈린다면 <a href="../1202/정리노트_1202_SVM_Part1.html#s3-formulation-2">12월 2일 하드 마진 정식화</a>에서 기준을 고정하는 과정을 확인해 보세요.</li>
+</ul><div class="review-pdf-links" data-range="1214"><p>복습문제 7문항</p><ul><li><a href="복습문제_1214_SVM_Part2-문제.pdf">문제지 PDF</a></li><li><a href="복습문제_1214_SVM_Part2-답안.pdf">해설지 PDF</a></li></ul></div></article>
+    </section>
+  </main>
+  <footer>정방철 교수님 강의자료 Lecture 10 · 1214 수업 · Deisenroth, Faisal, Ong, <i>Mathematics for Machine Learning</i> 12장.</footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 핵심 식과 용어가 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+  <script id="widget-hinge-ui">
+(function () {
+const xPosition = t => 116 + 72 * t;
+const yPosition = loss => 208 - 66 * loss;
+function evaluateHinge(weight) {
+  const t = 1 * (weight * 1 + 0);
+  const loss = Math.max(0, 1 - t);
+  const classification = t === 0 ? '경계 위 (동점)' : t > 0 ? '정분류' : '오분류';
+  return { t, loss, classification, x: xPosition(t), y: yPosition(loss) };
+}
+const curve = [-1, 1, 2].map((weight, index) => {
+  const { x, y } = evaluateHinge(weight);
+  return (index === 0 ? 'M' : 'L') + x + ' ' + y;
+}).join(' ');
+  const weight = document.getElementById('hinge-weight');
+  const weightValue = document.getElementById('hinge-weight-value');
+  const score = document.getElementById('hinge-score');
+  const loss = document.getElementById('hinge-loss');
+  const status = document.getElementById('hinge-status');
+  const marker = document.getElementById('hinge-marker');
+  document.querySelector('#hinge-plot .plot-fit').setAttribute('d', curve);
+
+  function update() {
+    const state = evaluateHinge(Number(weight.value));
+    weightValue.textContent = weight.value;
+    score.textContent = state.t.toFixed(1);
+    loss.textContent = state.loss.toFixed(1);
+    status.textContent = state.classification;
+    marker.setAttribute('cx', state.x);
+    marker.setAttribute('cy', state.y);
+  }
+  weight.addEventListener('input', update);
+  update();
+})();
+</script>
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      const progressN = document.getElementById('progress-n');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTotal = document.getElementById('progress-total');
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+        progressN.textContent = String(done.size);
+        progressTotal.textContent = String(total);
+        progressBar.style.transform = 'scaleX(' + (total ? done.size / total : 0) + ')';
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set(store.get(KEY, []).filter((id) => cards.some((c) => c.id === id)));
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          store.set(KEY, Array.from(solved));
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 섹션 링크 아래에 화면(토픽·카드) 목록을 붙인다
+      const tocLinks = [];
+      Array.from(toc.querySelectorAll(':scope > a')).forEach((a) => {
+        const sec = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+        a.replaceWith(group);
+        group.appendChild(a);
+        if (!sec) return;
+        const list = document.createElement('ol');
+        list.className = 'toc-list';
+        screens.forEach((s, i) => {
+          if (!sec.contains(s)) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + s.id;
+          link.innerHTML = '<span class="toc-title"></span>';
+          link.firstChild.textContent = titleOf(s);
+          li.appendChild(link);
+          list.appendChild(li);
+          tocLinks[i] = link;
+        });
+        group.appendChild(list);
+      });
+
+      function indexFor(hash) {
+        const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) target.scrollIntoView({ block: 'start' });
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .katex-display, .table-wrap, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+  <script id="note-stage-navigation">
+    (() => {
+      const scroller = document.querySelector('.content');
+      const topics = Array.from(document.querySelectorAll('article.topic')).filter(t => t.querySelector('.note-stage-nav'));
+      if (!scroller || !topics.length) return;
+      let pending = false;
+      function paint() {
+        pending = false;
+        topics.forEach(topic => {
+          if (!topic.getClientRects().length) return;
+          const nav = topic.querySelector('.note-stage-nav');
+          const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
+          const boundary = nav.getBoundingClientRect().bottom + 48;
+          let current = 0;
+          links.forEach((link, i) => {
+            const heading = document.getElementById(link.hash.slice(1));
+            if (heading && heading.getBoundingClientRect().top <= boundary) current = i;
+          });
+          // 짧은 마지막 단계는 제목이 기준선에 닿기 전에 스크롤이 끝날 수 있다.
+          if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 1) current = links.length - 1;
+          const changed = links[current] && links[current].getAttribute('aria-current') !== 'step';
+          links.forEach((link, i) => {
+            if (i === current) link.setAttribute('aria-current', 'step');
+            else link.removeAttribute('aria-current');
+          });
+          if (changed) {
+            const bounds = nav.getBoundingClientRect();
+            const active = links[current].getBoundingClientRect();
+            if (active.right > bounds.right) nav.scrollLeft += active.right - bounds.right + 8;
+            else if (active.left < bounds.left) nav.scrollLeft += active.left - bounds.left - 8;
+          }
+        });
+      }
+      function schedule() { if (!pending) { pending = true; requestAnimationFrame(paint); } }
+      scroller.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      document.addEventListener('od:screen', schedule);
+      window.addEventListener('hashchange', schedule);
+      window.addEventListener('load', schedule);
+      schedule();
+    })();
+  </script>
+  <script id="deriv-fit">
+    (() => {
+      // 식이 주석 칸 옆에 다 들어가지 않으면 그 줄만 주석을 식 아래로 내린다.
+      function fit(list) {
+        const rows = Array.from(list.children);
+        rows.forEach(li => li.classList.remove('is-wide'));
+        const wide = rows.map(li => {
+          const k = li.querySelector('.katex-display');
+          return Boolean(k) && k.scrollWidth > k.clientWidth + 1;
+        });
+        rows.forEach((li, i) => li.classList.toggle('is-wide', wide[i]));
+      }
+      function start() {
+        const lists = Array.from(document.querySelectorAll('ol.deriv'));
+        if (!lists.length) return;
+        if (!('ResizeObserver' in window)) { lists.forEach(fit); return; }
+        const widths = new WeakMap();
+        const ro = new ResizeObserver(entries => entries.forEach(en => {
+          const w = Math.round(en.contentRect.width);
+          // 숨은 토픽(폭 0)은 기록을 지워, 다시 보일 때 같은 폭이어도 새로 잰다.
+          if (!w) { widths.delete(en.target); return; }
+          if (widths.get(en.target) !== w) { widths.set(en.target, w); fit(en.target); }
+        }));
+        lists.forEach(l => ro.observe(l));
+        // KaTeX 글꼴은 그 식이 처음 보일 때 늦게 불러와 폭이 바뀌므로, 글꼴 로드 뒤에도 다시 잰다.
+        const refitVisible = () => lists.forEach(l => { if (l.clientWidth) fit(l); });
+        if (document.fonts) {
+          if (document.fonts.ready) document.fonts.ready.then(refitVisible);
+          if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refitVisible);
+        }
+      }
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+    })();
+  </script>
+</body>
+</html>
