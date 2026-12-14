@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>머신러닝기초 개념 정리노트 · 중간고사 범위</title>
+  <meta name="description" content="머신러닝기초 0909~1019 개념 복습. 도구 네 묶음에서 최대우도, MAP, 사후분포, 사후예측까지 한 흐름으로 정리합니다.">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <script defer src="../../assets/vendor/katex/katex.min.js"></script>
+  <script defer src="../../assets/vendor/katex/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 긴 계산: 기존 패널 안에서 단계별로 읽는다 */
+    .note-stage-nav { position: sticky; top: 0; z-index: 2; display: flex; gap: var(--s1); overflow-x: auto; background: var(--bg); border-bottom: 1px solid var(--line); margin: var(--s5) 0; }
+    .note-stage-nav a { display: flex; align-items: center; flex: 0 0 auto; min-height: 44px; padding: 0 var(--s2); color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; }
+    .note-stage-nav a[aria-current="step"] { color: var(--accent-ink); border-bottom-color: var(--accent-ink); }
+    .note-stage { margin-top: var(--s7); padding-top: var(--s6); border-top: 1px solid var(--line); }
+    .topic .note-stage-title { display: flex; align-items: baseline; gap: var(--s4); margin: 0 0 var(--s2); font-size: clamp(22px, 4vw, 24px); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; scroll-margin-top: 72px; }
+    .note-stage-number { flex: none; white-space: nowrap; color: var(--accent-ink); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0; }
+    .topic .note-stage-goal { margin: var(--s2) 0 var(--s5); font-size: var(--fs-body); font-weight: 400; line-height: 1.7; }
+    .topic .note-subheading { margin: var(--s6) 0 var(--s3); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .topic .note-stage-result { margin-top: var(--s5); font-size: var(--fs-body); font-weight: 400; line-height: 1.7; }
+    @media print { .note-stage-nav { display: none; } .note-stage { break-inside: auto; } }
+
+    /* 식 줄 + 주석: 유도는 식이 본문, 연산·이유는 옆 한 줄 주석 (staged-body.md) */
+    /* 간격 규칙: 덩어리 사이 24px · 짝을 이루는 줄 사이 8px · 식 줄 안쪽 12px */
+    .deriv-body { container-type: inline-size; --d-block: var(--s5); --d-pair: var(--s2); --d-row: var(--s3); }
+    .topic .deriv-body > * { margin: 0; }
+    .topic .deriv-body > * + * { margin-top: var(--d-block); }
+    .topic .deriv-body > .deriv-legend + .deriv,
+    .topic .deriv-body > .note-stage-result + .deriv-check { margin-top: var(--d-pair); }
+    .topic .deriv-body > .note-subheading { margin-top: var(--s6); }
+    .topic .deriv-body > .note-subheading + * { margin-top: var(--s3); }
+    .topic .deriv-legend { font-size: var(--fs-small); color: var(--ink-2); }
+    .topic .deriv-check { font-size: var(--fs-small); line-height: 1.7; color: var(--ink-2); }
+    /* 계산 상자: 건너뛰어도 흐름이 이어지는 숫자 계산 (references/narrative-flow.md 규칙 3) */
+    .topic .calc-box { margin: var(--s4) 0; padding: var(--s3) var(--s4); border-radius: var(--radius); background: var(--surface); font-size: var(--fs-sub); line-height: 1.7; }
+    .topic .calc-box > .calc-label { margin: 0 0 var(--s1); font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); }
+    .topic .calc-box .katex-display { margin: var(--s2) 0; }
+    .topic .calc-box table { font-size: var(--fs-sub); }
+    /* 자족 뼈대 · 주의 콜아웃 · 접이식 검산/예시 · 연결 질문 */
+    .topic-takeaway { margin: 0 0 var(--s5); padding: var(--s3) var(--s4); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); font-size: var(--fs-body); line-height: 1.65; }
+    .topic-takeaway p { margin: 0; }
+    .topic-takeaway p + p { margin-top: var(--s2); }
+    .topic .check-trap { margin: var(--s4) 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); font-size: var(--fs-sub); line-height: 1.65; }
+    .topic .check-trap b { color: var(--warn); }
+    .topic details.check-num, .topic details.example-ctx { margin: var(--s3) 0; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: var(--fs-sub); line-height: 1.65; }
+    .topic details.check-num > summary, .topic details.example-ctx > summary { cursor: pointer; font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); list-style: none; }
+    .topic details.check-num > summary::-webkit-details-marker, .topic details.example-ctx > summary::-webkit-details-marker { display: none; }
+    .topic details.check-num > summary::after, .topic details.example-ctx > summary::after { content: " ▾"; }
+    .topic details.check-num[open] > summary::after, .topic details.example-ctx[open] > summary::after { content: " ▴"; }
+    .topic details.check-num > :not(summary), .topic details.example-ctx > :not(summary) { margin-top: var(--s2); }
+    .topic .stage-bridge { margin: var(--s5) 0 0; font-size: var(--fs-body); color: var(--ink); line-height: 1.7; }
+    .topic .restore-tip { margin-top: var(--s4); font-size: var(--fs-sub); color: var(--ink-2); line-height: 1.65; }
+    .topic .restore-tip b { color: var(--ink); }
+    .deriv { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+    .deriv > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13.5em); gap: var(--d-pair) var(--s5); align-items: center; padding: var(--d-row) 0; border-bottom: 1px solid var(--line); }
+    .deriv > li.deriv-gen { margin: var(--s4) calc(-1 * var(--s4)) 0; padding: var(--s4); border-bottom: 0; border-radius: var(--radius); background: var(--surface); }
+    .deriv > li.is-wide { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .deriv-eq { min-width: 0; }
+    .deriv .katex-display { margin: 0; padding: 2px 0; text-align: left; }
+    .deriv .katex-display > .katex { text-align: left; }
+    .deriv .katex [style*="color:#"] { color: var(--accent-ink) !important; }
+    .deriv-why { font-size: var(--fs-small); line-height: 1.6; color: var(--ink-2); }
+    .topic .deriv-why p { margin: 0; }
+    .deriv-why details { margin-top: var(--s1); }
+    .deriv-why summary { display: inline-block; padding: 2px 0; cursor: pointer; color: var(--accent-ink); font-size: var(--fs-label); list-style: none; }
+    .deriv-why summary::-webkit-details-marker { display: none; }
+    .deriv-why summary::after { content: " ▾"; }
+    .deriv-why details[open] summary::after { content: " ▴"; }
+    .topic .deriv-why details p { margin-top: var(--s2); color: var(--ink); line-height: 1.7; }
+    @container (max-width: 620px) {
+      .deriv > li { grid-template-columns: minmax(0, 1fr); align-items: start; }
+      .deriv > li.deriv-gen { margin-inline: 0; padding-inline: var(--s3); }
+    }
+    @media print { .deriv-why details, .topic details.check-num, .topic details.example-ctx { display: block; } }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    /* 정확히 말하면: 본문 크기 그대로, 굵은 첫머리만 진하게 */
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    /* 교수님 말씀 · 주의: 보조 정보는 한 단계 작게 */
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-lead { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-size: var(--fs-panel); font-weight: 700; margin-top: var(--s4); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; font-size: var(--fs-sub); line-height: 1.6; color: var(--ink-2); }
+    .flow { margin: 0; padding-left: 1.4em; font-size: var(--fs-sub); }
+    .flow li { margin: var(--s2) 0; }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="midterm-concept">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">개념 정리노트</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-meta">읽은 토픽 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <nav class="toc" aria-label="목차"><a href="#s0">0. 전체 지도</a><a href="#s1">1. 데이터에서 모델 고르기</a><a href="#s2">2. 미분과 선형대수</a><a href="#s3">3. 확률과 베이즈 정리</a><a href="#s4">4. 랜덤 벡터와 가우시안</a><a href="#s5">5. 최대우도 (ML)</a><a href="#s6">6. MAP</a><a href="#s7">7. 완전 베이즈</a><a href="#s8">8. 사후예측과 주변우도</a><a href="#s9">9. 백지 복원</a></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>중간고사 범위, 개념의 흐름으로 다시 읽기</h1>
+      <p>손실과 미분, 확률, 가우시안이라는 도구가 최대우도에서 사후예측까지 어떻게 이어지는지 한 줄로 따라가요.</p>
+    </div>
+    <section id="s0"><h2>0. 전체 지도</h2>
+<article class="topic" id="s0-learning-map" data-learning-map="v1">
+<h3>중간고사 범위는 어떤 한 줄로 이어질까요?</h3>
+<div class="tags"><span class="tag date">0909 – 1019</span><span class="tag">전체 지도</span></div>
+<div class="layer formal"><span class="layer-title">전체 흐름 먼저 보기</span>
+<p data-map="goal">자료 $(x_n,y_n)$을 보고 직선의 계수 $\boldsymbol\theta$를 정한 뒤, 새 입력 $x_*$에서 나올 값을 예측하려고 해요. 중간고사 범위 전체가 이 한 문제를 푸는 데 쓰여요. 계수를 숫자 하나로 정할 수도 있고 분포로 남겨 둘 수도 있어서, 어느 쪽을 택하느냐에 따라 추정이 네 단계로 나뉘어요.</p>
+<figure class="figure"><svg id="fig-map-flow" viewBox="0 0 560 196" role="img" aria-label="위 줄에 도구 네 묶음, 아래 줄에 추정 네 단계가 화살표로 이어진 흐름도"><text class="fig-muted" x="6" y="16">도구</text><rect class="fig-ink" x="6" y="24" width="128" height="50" rx="8"/><text class="fig-text" x="70" y="46" text-anchor="middle">1 모델 고르기</text><text class="fig-muted" x="70" y="64" text-anchor="middle">손실, 일반화</text><rect class="fig-ink" x="146" y="24" width="128" height="50" rx="8"/><text class="fig-text" x="210" y="46" text-anchor="middle">2 미분·선형대수</text><text class="fig-muted" x="210" y="64" text-anchor="middle">최적점, 투영</text><rect class="fig-ink" x="286" y="24" width="128" height="50" rx="8"/><text class="fig-text" x="350" y="46" text-anchor="middle">3 확률과 베이즈</text><text class="fig-muted" x="350" y="64" text-anchor="middle">믿음의 갱신</text><rect class="fig-ink" x="426" y="24" width="128" height="50" rx="8"/><text class="fig-text" x="490" y="46" text-anchor="middle">4 가우시안</text><text class="fig-muted" x="490" y="64" text-anchor="middle">상수, 완전제곱</text><path class="fig-ink" d="M280 80V104M274 98L280 104L286 98"/><text class="fig-muted" x="6" y="122">추정</text><rect class="fig-accent" x="6" y="130" width="128" height="50" rx="8"/><text class="fig-text" x="70" y="152" text-anchor="middle">5 최대우도</text><text class="fig-muted" x="70" y="170" text-anchor="middle">점 하나</text><path class="fig-ink" d="M134 155H146M141 150L146 155L141 160"/><rect class="fig-accent" x="146" y="130" width="128" height="50" rx="8"/><text class="fig-text" x="210" y="152" text-anchor="middle">6 MAP</text><text class="fig-muted" x="210" y="170" text-anchor="middle">점 하나 + 사전</text><path class="fig-ink" d="M274 155H286M281 150L286 155L281 160"/><rect class="fig-accent" x="286" y="130" width="128" height="50" rx="8"/><text class="fig-text" x="350" y="152" text-anchor="middle">7 사후분포</text><text class="fig-muted" x="350" y="170" text-anchor="middle">분포 전체</text><path class="fig-ink" d="M414 155H426M421 150L426 155L421 160"/><rect class="fig-accent" x="426" y="130" width="128" height="50" rx="8"/><text class="fig-text" x="490" y="152" text-anchor="middle">8 사후예측</text><text class="fig-muted" x="490" y="170" text-anchor="middle">계수를 적분</text></svg><figcaption>번호는 이 노트의 장 번호예요. 위 줄의 도구가 아래 줄의 각 단계에서 쓰여요.</figcaption></figure>
+<p data-map="bridge">위 줄은 도구예요. 손실은 "좋은 계수"의 기준을 정하고, 미분과 선형대수는 그 기준에서 가장 좋은 계수를 식으로 풀어 줘요. 확률 규칙은 자료를 본 뒤 믿음을 갱신하는 방법이고, 가우시안은 그 계산이 손으로 끝나게 해 줘요.</p>
+<div data-map="formula"><p>아래 줄의 네 단계는 모두 같은 모델에서 출발해요. 예측값은 설계행렬 $\Phi$와 계수의 곱이고, 관측에는 서로 독립인 가우시안 잡음이 더해져요.</p>
+<div>$$\mathbf y=\Phi\boldsymbol\theta+\boldsymbol\varepsilon,\qquad \boldsymbol\varepsilon\sim\mathcal N(\mathbf 0,\sigma^2 I_N).$$</div></div>
+<div class="table-wrap"><table><thead><tr><th>단계</th><th>쓰는 분포</th><th>계수를 다루는 방식</th><th>결과</th></tr></thead><tbody>
+<tr><th scope="row">최대우도</th><td>우도</td><td>자료를 가장 그럴듯하게 만드는 점 하나</td><td>$(\Phi^\top\Phi)^{-1}\Phi^\top\mathbf y$</td></tr>
+<tr><th scope="row">MAP</th><td>우도 × 사전</td><td>사후밀도가 가장 높은 점 하나</td><td>$(\Phi^\top\Phi+\lambda I)^{-1}(\Phi^\top\mathbf y+\lambda\mathbf m_0)$</td></tr>
+<tr><th scope="row">사후분포</th><td>우도 × 사전을 정규화</td><td>점을 고르지 않고 분포 전체를 남김</td><td>$\mathcal N(\mathbf m_N,S_N)$</td></tr>
+<tr><th scope="row">사후예측</th><td>새 관측의 밀도 × 사후</td><td>적분해서 없앰</td><td>$\mathcal N(\phi_*^\top\mathbf m_N,\ \phi_*^\top S_N\phi_*+\sigma^2)$</td></tr>
+</tbody></table></div>
+<p data-map="result">표를 위에서 아래로 읽으면 한 줄씩 무엇이 추가되는지 보여요. 사전분포를 곱하면 MAP이 되고, 봉우리의 위치뿐 아니라 폭까지 남기면 사후분포가 되고, 그 분포로 새 관측을 평균하면 사후예측이 돼요.</p>
+<p data-map="pitfall">이 범위에서 점수를 잃기 쉬운 곳은 세 군데예요. 가우시안의 정규화 상수를 잘못된 꼴로 쓰는 것, 정밀도를 더한 뒤 뒤집지 않고 공분산이라고 쓰는 것, 예측분포를 적분식에서 멈추고 평균과 분산을 쓰지 않는 것이에요. 해당 장에서 하나씩 짚어요.</p>
+</div>
+<p class="stage-bridge">"가장 좋은 계수"라고 말하려면 먼저 무엇을 정해야 할까요?</p>
+<div class="sum" hidden><p class="sum-lead">도구 네 묶음이 하나의 선형 가우시안 모델에서 추정 네 단계로 이어져요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>설계행렬 $\Phi$</dt><dd>관측마다 특징을 한 행에 적은 $N\times D$ 행렬이에요.</dd><dt>사후분포</dt><dd>자료를 본 뒤 계수에 대한 믿음이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">공통 모델</span>$$\mathbf y=\Phi\boldsymbol\theta+\boldsymbol\varepsilon$$</li></ul></div>
+</article>
+    </section>
+    <section id="s1"><h2>1. 데이터에서 모델 고르기</h2>
+<article class="topic" id="s1-erm">
+<h3>좋은 예측을 숫자로 정하는 법</h3>
+<div class="tags"><span class="tag date">0909 · 0914</span><span class="tag">손실과 경험적 위험</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>손실을 먼저 정해야 "가장 좋은 모델"이 정해져요.</b> 손실 $\ell$은 예측 하나가 빗나간 정도에 매기는 점수이고, 자료 전체에서 평균한 값이 경험적 위험 $\widehat R$이에요.</p></div>
+<p>모델을 고르는 일은 세 가지를 정하는 일이에요. 후보가 될 함수의 모양, 빗나간 정도를 재는 손실, 손실의 평균을 가장 작게 만드는 계수를 찾는 방법이에요.</p>
+<div>$$\widehat R(\boldsymbol\theta)=\frac1N\sum_{n=1}^N \ell\big(y_n,f_{\boldsymbol\theta}(x_n)\big),\qquad \hat{\boldsymbol\theta}=\arg\min_{\boldsymbol\theta}\widehat R(\boldsymbol\theta).$$</div>
+<h4 class="note-subheading">손실을 바꾸면 답이 달라져요</h4>
+<p><span class="badge">재구성</span> 관측값이 $0,1,5$ 세 개이고 모든 입력에 같은 수 $c$를 예측한다고 해 봐요. 손실만 바꿔서 가장 좋은 $c$를 비교해요.</p>
+<div class="table-wrap"><table><thead><tr><th>손실</th><th>줄이는 양</th><th>가장 좋은 $c$</th><th>이유</th></tr></thead><tbody>
+<tr><th scope="row">제곱손실</th><td>$\sum_n (y_n-c)^2$</td><td>평균 $2$</td><td>미분하면 $\sum_n(y_n-c)=0$</td></tr>
+<tr><th scope="row">절댓값 손실</th><td>$\sum_n |y_n-c|$</td><td>중앙값 $1$</td><td>위쪽과 아래쪽 관측 수가 같아지는 곳</td></tr>
+</tbody></table></div>
+<p><b>제곱손실은 큰 오차를 더 무겁게 벌해요.</b> 멀리 떨어진 값 $5$ 하나가 답을 자기 쪽으로 끌어당긴 이유예요. 잡음을 가우시안으로 두면 최대우도가 바로 이 제곱손실 최소화와 같아져요.</p>
+<details class="check-num"><summary>[검산] 두 손실의 합을 직접 비교하기</summary><p>제곱의 합은 $c=2$에서 $4+1+9=14$, $c=1$에서 $1+0+16=17$이에요. 절댓값의 합은 $c=1$에서 $1+0+4=5$, $c=2$에서 $2+1+3=6$이에요.</p></details>
+<p class="check-trap"><b>주의.</b> "오차를 최소화한다"만 쓰고 끝내지 마세요. 어떤 손실의 평균인지 쓰지 않으면 답이 평균인지 중앙값인지 정해지지 않아요.</p>
+</div>
+<p class="stage-bridge">훈련 자료에서 손실을 0으로 만든 모델은 새 자료에서도 잘 맞을까요?</p>
+<div class="sum" hidden><p class="sum-lead">손실을 정하고 표본에서 평균을 낸 뒤, 그 평균을 가장 작게 만드는 계수를 골라요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>손실(loss)</dt><dd>예측 하나가 빗나간 정도에 매기는 점수예요.</dd><dt>경험적 위험</dt><dd>가진 자료에서 손실을 평균한 값이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">경험적 위험</span>$$\widehat R(\boldsymbol\theta)=\frac1N\sum_{n=1}^N \ell\big(y_n,f_{\boldsymbol\theta}(x_n)\big)$$</li></ul></div>
+</article>
+<article class="topic" id="s1-generalize">
+<h3>훈련 오차가 작으면 좋은 모델일까요?</h3>
+<div class="tags"><span class="tag date">0909 · 0921</span><span class="tag">일반화와 모델 선택</span></div>
+<div class="layer eli5"><span class="layer-title">쉽게 말하면</span><p class="lead">기출 문제의 답을 통째로 외우면 숫자만 바뀌어도 틀려요.</p>
+<figure class="figure"><svg id="fig-generalize" viewBox="0 0 560 220" role="img" aria-label="점 세 개를 모두 지나는 구불구불한 곡선은 새 점에서 크게 빗나가고, 세 점을 조금씩 비켜 가는 직선은 새 점 가까이를 지난다"><path class="fig-ink" d="M40 190H530"/><path class="fig-accent" d="M50 170L520 54"/><path class="fig-danger" d="M50 172C100 160 140 70 180 112C215 150 270 150 310 124C380 80 440 190 520 196" stroke-dasharray="8 5"/><circle class="fig-dot" cx="50" cy="172" r="6"/><circle class="fig-dot" cx="180" cy="112" r="6"/><circle class="fig-dot" cx="310" cy="124" r="6"/><circle class="fig-ink" cx="470" cy="70" r="7"/><text class="fig-text" x="470" y="48" text-anchor="middle">새 점</text><text class="fig-text" x="526" y="46" text-anchor="end">직선</text><text class="fig-text" x="526" y="184" text-anchor="end">곡선</text><text class="fig-muted" x="180" y="210" text-anchor="middle">배운 점 세 개</text></svg><figcaption>점선 곡선은 배운 점을 모두 지나지만 새 점에서 멀어요. 직선은 배운 점을 조금씩 비켜 가도 새 점에 가까워요.</figcaption></figure></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>목표는 훈련에 쓰지 않은 새 자료에서 잘 맞히는 일반화예요.</b> 후보 함수를 넓힐수록 훈련 오차는 줄거나 같지만, 새 자료의 오차는 직접 재 봐야 알아요.</p></div>
+<p>후보군이 넓으면 훈련 자료의 잡음까지 따라가는 함수를 고를 수 있어요. 이것이 과적합(overfitting)이에요. 그래서 자료를 역할별로 나눠 써요.</p>
+<div class="table-wrap"><table><thead><tr><th>자료</th><th>하는 일</th><th>정해지는 것</th></tr></thead><tbody>
+<tr><th scope="row">훈련</th><td>손실의 평균을 줄여요</td><td>계수 $\boldsymbol\theta$</td></tr>
+<tr><th scope="row">검증</th><td>후보 모델들을 비교해요</td><td>다항식의 차수, 벌점 강도 $\lambda$</td></tr>
+<tr><th scope="row">테스트</th><td>선택이 끝난 모델을 한 번 평가해요</td><td>보고할 성능</td></tr>
+</tbody></table></div>
+<h4 class="note-subheading">후보를 좁히지 않고 계수를 누르는 방법</h4>
+<p>차수를 낮추는 대신 큰 계수에 벌점을 줘도 과적합을 줄일 수 있어요. 이것이 정규화(regularization)예요.</p>
+<div>$$J(\boldsymbol\theta)=\|\mathbf y-\Phi\boldsymbol\theta\|^2+\lambda\|\boldsymbol\theta\|^2.$$</div>
+<p>이 벌점 항은 <a href="#s6-map">MAP의 정규방정식</a>에서 사전분포의 음의 로그로 다시 나타나요. 그때 $\lambda$가 어떤 두 분산의 비인지가 정해져요.</p>
+<p class="check-trap"><b>주의.</b> 테스트 자료로 차수나 $\lambda$를 고르지 마세요. 고르는 데 쓴 자료의 점수는 새 자료에서의 성능을 대표하지 못해요.</p>
+</div>
+<p class="stage-bridge">손실을 가장 작게 만드는 계수는 어떤 계산으로 찾을까요?</p>
+<div class="sum" hidden><p class="sum-lead">후보를 넓히면 훈련 오차는 줄거나 같지만, 모델은 훈련에 쓰지 않은 자료의 오차로 골라요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>일반화</dt><dd>훈련에 쓰지 않은 새 자료에서의 예측 능력이에요.</dd><dt>과적합(overfitting)</dt><dd>훈련 자료의 잡음까지 따라가 새 자료에서 빗나가는 현상이에요.</dd><dt>정규화</dt><dd>큰 계수에 벌점을 더해 과적합을 줄여요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">벌점을 더한 목적함수</span>$$J(\boldsymbol\theta)=\|\mathbf y-\Phi\boldsymbol\theta\|^2+\lambda\|\boldsymbol\theta\|^2$$</li></ul></div>
+</article>
+    </section>
+    <section id="s2"><h2>2. 미분과 선형대수</h2>
+<article class="topic" id="s2-gradient">
+<h3>미분 결과는 어떤 모양으로 써야 할까요?</h3>
+<div class="tags"><span class="tag date">0928</span><span class="tag">그래디언트와 자코비안</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>입력이 $D$개인 스칼라 함수의 미분은 $1\times D$ 행벡터, 출력이 $M$개인 함수의 자코비안은 $M\times D$ 행렬이에요.</b> 행은 출력, 열은 입력을 따라가요. 변수 $\mathbf x$ 자체는 열벡터로 둬요.</p></div>
+<p>모양을 정해 두는 이유는 연쇄법칙이에요. 바깥 함수의 미분과 안쪽 함수의 미분을 곱할 때 크기가 맞아야 해요. 스칼라 $f$를 $M$개의 중간값 $\mathbf g$를 거쳐 계산한다면 $(1\times M)(M\times D)=(1\times D)$로 이어져요.</p>
+<div>$$\nabla_{\mathbf x}f=\begin{bmatrix}\dfrac{\partial f}{\partial x_1}&amp;\cdots&amp;\dfrac{\partial f}{\partial x_D}\end{bmatrix},\qquad J_{ij}=\frac{\partial g_i}{\partial x_j}.$$</div>
+<h4 class="note-subheading">추정에서 계속 쓰는 네 가지 미분</h4>
+<div class="table-wrap"><table><thead><tr><th>함수</th><th>미분 (행벡터)</th><th>쓰이는 곳</th></tr></thead><tbody>
+<tr><td>$\mathbf b^\top\mathbf x$</td><td>$\mathbf b^\top$</td><td>일차항</td></tr>
+<tr><td>$\mathbf x^\top\mathbf x=\|\mathbf x\|^2$</td><td>$2\mathbf x^\top$</td><td>사전분포의 벌점 항</td></tr>
+<tr><td>$\mathbf x^\top A\mathbf x$</td><td>$\mathbf x^\top(A+A^\top)$, 대칭이면 $2\mathbf x^\top A$</td><td>이차형식</td></tr>
+<tr><td>$\|\mathbf y-A\mathbf x\|^2$</td><td>$-2(\mathbf y-A\mathbf x)^\top A$</td><td>잔차제곱합</td></tr>
+</tbody></table></div>
+<p>마지막 줄은 연쇄법칙의 결과예요. 잔차 $\mathbf r=\mathbf y-A\mathbf x$에 대해 $\|\mathbf r\|^2$의 미분은 $2\mathbf r^\top$이고, $\mathbf r$을 $\mathbf x$로 미분한 자코비안은 $-A$예요.</p>
+<details class="check-num"><summary>[검산] 작은 함수 두 개로 모양 확인하기</summary>
+<p>$f(\mathbf x)=x_1^2+3x_1x_2$이면 $\nabla_{\mathbf x}f=[\,2x_1+3x_2,\ 3x_1\,]$이고, $(1,2)$에서 $[\,8,\ 3\,]$이에요. 크기는 $1\times2$예요.</p>
+<p>$\mathbf g(\mathbf x)=(x_1x_2,\ x_1+x_2,\ x_2^2)^\top$이면 출력이 3개, 입력이 2개라서 자코비안은 $3\times2$예요.</p>
+<div>$$J=\begin{bmatrix}x_2&amp;x_1\\1&amp;1\\0&amp;2x_2\end{bmatrix},\qquad J(1,2)=\begin{bmatrix}2&amp;1\\1&amp;1\\0&amp;4\end{bmatrix}.$$</div></details>
+<p class="check-trap"><b>주의.</b> 자코비안을 "입력 × 출력"으로 뒤집어 쓰지 마세요. 행 하나가 출력 하나예요. 문제가 차원을 쓰라고 하면 $3\times2$처럼 답 옆에 적고, 열벡터 그래디언트를 지정한 문제에서는 행벡터 결과를 전치해서 답해요.</p>
+</div>
+<p class="stage-bridge">미분 없이 그림으로도 "가장 가까운 점"을 찾을 수 있을까요?</p>
+<div class="sum" hidden><p class="sum-lead">미분 결과의 행은 출력, 열은 입력을 따라가고, 스칼라 함수의 미분은 행벡터 하나예요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>그래디언트</dt><dd>스칼라 함수를 입력마다 편미분해 가로로 늘어놓은 $1\times D$ 행벡터예요.</dd><dt>자코비안</dt><dd>출력마다 한 행씩 편미분을 모은 $M\times D$ 행렬이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">자코비안의 원소</span>$$J_{ij}=\frac{\partial g_i}{\partial x_j}$$</li><li><span class="eq-name">잔차제곱합의 미분</span>$$-2(\mathbf y-A\mathbf x)^\top A$$</li></ul></div>
+</article>
+<article class="topic" id="s2-projection">
+<h3>가장 가까운 점은 왜 직각으로 내려야 할까요?</h3>
+<div class="tags"><span class="tag date">0923 · 1019</span><span class="tag">내적, 역행렬, 투영</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>$A$의 열로 만들 수 있는 점 가운데 $\mathbf y$에 가장 가까운 점은, 남은 잔차가 $A$의 모든 열과 직교하는 점이에요.</b> 조건은 $A^\top(\mathbf y-A\mathbf c)=\mathbf 0$이고, 열이 선형독립이면 계수 $\mathbf c$가 하나로 정해져요.</p></div>
+<figure class="figure"><svg id="fig-projection" viewBox="0 0 560 200" role="img" aria-label="비스듬한 직선 위로 벡터 y에서 수직으로 내린 점이 투영점이고, 그 수직 선분이 잔차다"><path class="fig-ink" d="M40 170L520 110"/><path class="fig-accent" d="M80 165L330 40"/><path class="fig-danger" d="M330 40L344 132" stroke-dasharray="6 4"/><path class="fig-ink" d="M332 134L330 120L342 118"/><circle class="fig-dot" cx="344" cy="132" r="6"/><circle class="fig-dot" cx="80" cy="165" r="4"/><text class="fig-text" x="338" y="30" text-anchor="middle">y</text><text class="fig-text" x="352" y="156">투영점 p</text><text class="fig-text" x="352" y="86">잔차 r</text><text class="fig-muted" x="516" y="100" text-anchor="end">A의 열로 만들 수 있는 점들</text></svg><figcaption>잔차가 직선과 직각을 이룰 때 길이가 가장 짧아요.</figcaption></figure>
+<p>직각이 아니라면 직선을 따라 조금 움직여 잔차를 더 줄일 수 있어요. 그래서 최소 거리와 직교가 같은 조건이에요. 이 조건을 풀면 미분을 쓰지 않고도 최소제곱의 식이 나와요.</p>
+<div>$$A^\top A\,\mathbf c=A^\top\mathbf y,\qquad \mathbf p=A\mathbf c,\qquad \mathbf r=\mathbf y-\mathbf p.$$</div>
+<p><b>$A^\top A$는 열끼리의 내적을 모은 표예요.</b> 대각에는 각 열의 길이 제곱이, 비대각에는 서로 다른 두 열의 내적이 들어가요. 열이 선형독립이면 이 행렬의 역행렬이 있어요.</p>
+<h4 class="note-subheading">이 노트의 주 예시</h4>
+<p><span class="badge">재구성</span> 세 점 $(-1,0),(0,6),(1,6)$을 직선 $\theta_0+\theta_1x$로 맞춰요. 첫 열은 절편용 $1$, 둘째 열은 입력이에요. 이 숫자를 최대우도부터 사후예측까지 그대로 써요.</p>
+<div>$$A=\begin{bmatrix}1&amp;-1\\1&amp;0\\1&amp;1\end{bmatrix},\qquad \mathbf y=\begin{bmatrix}0\\6\\6\end{bmatrix},\qquad A^\top A=\begin{bmatrix}3&amp;0\\0&amp;2\end{bmatrix},\qquad A^\top\mathbf y=\begin{bmatrix}12\\6\end{bmatrix}.$$</div>
+<p>두 식 $3c_0=12$, $2c_1=6$에서 $\mathbf c=(4,3)^\top$이에요. 투영점은 $\mathbf p=(1,4,7)^\top$, 잔차는 $\mathbf r=(-1,2,-1)^\top$이에요.</p>
+<details class="check-num"><summary>[검산] 잔차가 두 열과 모두 직교하는지</summary><p>첫 열과의 내적은 $-1+2-1=0$, 둘째 열과의 내적은 $1+0-1=0$이에요. 길이도 $\|\mathbf y\|^2=72$, $\|\mathbf p\|^2=66$, $\|\mathbf r\|^2=6$이라 $66+6=72$로 맞아요.</p></details>
+<p class="check-trap"><b>주의.</b> 계수 $\mathbf c$와 투영점 $\mathbf p$를 섞어 쓰지 마세요. $\mathbf c$는 열의 개수만큼($2$개), $\mathbf p$는 관측의 개수만큼($3$개) 성분이 있어요. 역행렬을 쓰기 전에는 열이 선형독립인지 먼저 확인해요.</p>
+</div>
+<p class="stage-bridge">계수를 하나로 정하지 않고 "어느 값이 얼마나 그럴듯한지"로 말하려면 어떤 규칙이 필요할까요?</p>
+<div class="sum" hidden><p class="sum-lead">가장 가까운 점에서는 잔차가 모든 열과 직교하고, 이 조건이 최소제곱의 식이에요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>투영점</dt><dd>열로 만들 수 있는 점 중 목표 벡터에 가장 가까운 점이에요.</dd><dt>잔차</dt><dd>목표 벡터에서 투영점을 뺀 벡터예요.</dd><dt>$A^\top A$</dt><dd>열끼리의 내적을 모은 대칭행렬이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">직교 조건</span>$$A^\top(\mathbf y-A\mathbf c)=\mathbf 0$$</li><li><span class="eq-name">계수의 식</span>$$A^\top A\,\mathbf c=A^\top\mathbf y$$</li></ul></div>
+</article>
+    </section>
+    <section id="s3"><h2>3. 확률과 베이즈 정리</h2>
+<article class="topic" id="s3-rules">
+<h3>확률 표에서 무엇을 더하고 무엇으로 나눌까요?</h3>
+<div class="tags"><span class="tag date">0916 · 0921</span><span class="tag">합 규칙, 곱 규칙, 독립</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>규칙은 두 개예요. 관심 없는 변수는 더해서 없애고(합 규칙), 결합확률은 조건부확률과 주변확률의 곱으로 나눠 써요(곱 규칙).</b> 베이즈 정리와 예측분포의 적분은 이 두 규칙을 이어 붙인 결과예요.</p></div>
+<div>$$p(u)=\sum_v p(u,v),\qquad p(u,v)=p(u\mid v)\,p(v).$$</div>
+<p>연속 변수에서는 합이 적분으로 바뀌어요. 곱 규칙을 뒤집어 읽으면 조건부확률의 정의가 돼요. 결합확률을 <b>조건으로 주어진 쪽</b>의 주변확률로 나눠요.</p>
+<h4 class="note-subheading">표 하나로 세 가지를 모두 읽기</h4>
+<p><span class="badge">재구성</span> 두 변수 $U,V$가 각각 $0$ 또는 $1$을 갖고 결합확률이 아래와 같다고 해 봐요.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>$V=0$</th><th>$V=1$</th><th>$p(u)$</th></tr></thead><tbody>
+<tr><th scope="row">$U=0$</th><td>$0.1$</td><td>$0.3$</td><td>$0.4$</td></tr>
+<tr><th scope="row">$U=1$</th><td>$0.2$</td><td>$0.4$</td><td>$0.6$</td></tr>
+<tr><th scope="row">$p(v)$</th><td>$0.3$</td><td>$0.7$</td><td>$1$</td></tr>
+</tbody></table></div>
+<p>가장자리의 합이 주변확률이에요. $V=0$을 알았을 때 $U=0$일 확률은 그 열 안에서의 비율인 $0.1/0.3=1/3$이에요. 조건을 모를 때의 $0.4$와 다르니 $V$를 알면 $U$에 대한 믿음이 바뀌어요.</p>
+<p><b>독립은 "한 변수를 알아도 다른 변수의 분포가 그대로"라는 뜻이에요.</b> 식으로는 모든 칸에서 $p(u,v)=p(u)p(v)$예요. 위 표의 왼쪽 위 칸은 $0.4\times0.3=0.12$가 되어야 하는데 $0.1$이므로 독립이 아니에요.</p>
+<p class="check-trap"><b>주의.</b> 한 칸에서 곱이 맞았다고 독립이라고 쓰지 마세요. 독립은 모든 칸에서 성립해야 하고, 독립이 아님을 보일 때는 어긋나는 칸 하나면 충분해요. 값이 둘씩인 표에서는 가장자리 합 때문에 한 칸이 맞으면 나머지도 맞지만, 값이 셋 이상이면 그렇지 않아요. 조건부확률을 구할 때 전체 합 $1$이 아니라 조건 쪽의 주변확률로 나눴는지도 확인해요.</p>
+</div>
+<p class="stage-bridge">조건부확률의 조건과 결과를 맞바꾸려면 무엇을 곱하고 무엇으로 나눠야 할까요?</p>
+<div class="sum" hidden><p class="sum-lead">더해서 변수를 없애는 합 규칙과 결합확률을 둘로 나누는 곱 규칙으로 나머지 식이 모두 나와요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>주변확률</dt><dd>다른 변수의 모든 값에 대해 결합확률을 더한 값이에요.</dd><dt>조건부확률</dt><dd>결합확률을 조건 쪽의 주변확률로 나눈 값이에요.</dd><dt>독립</dt><dd>모든 칸에서 결합확률이 두 주변확률의 곱과 같아요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">합 규칙</span>$$p(u)=\sum_v p(u,v)$$</li><li><span class="eq-name">곱 규칙</span>$$p(u,v)=p(u\mid v)\,p(v)$$</li></ul></div>
+</article>
+<article class="topic" id="s3-bayes">
+<h3>자료를 보면 믿음은 어떻게 바뀔까요?</h3>
+<div class="tags"><span class="tag date">0916 · 0921</span><span class="tag">베이즈 정리</span></div>
+<div class="layer eli5"><span class="layer-title">쉽게 말하면</span><p class="lead">처음엔 두 동전이 똑같이 의심스러웠어요. 앞면이 두 번 연달아 나오자 앞면이 잘 나오는 동전 쪽으로 믿음이 쏠려요.</p>
+<figure class="figure"><svg id="fig-bayes-bars" viewBox="0 0 560 210" role="img" aria-label="보기 전에는 두 후보의 막대 높이가 같고, 본 뒤에는 한 후보의 막대가 아홉 배 높다"><path class="fig-ink" d="M40 170H250"/><rect class="fig-ink" x="70" y="90" width="60" height="80"/><rect class="fig-ink" x="160" y="90" width="60" height="80"/><text class="fig-text" x="145" y="24" text-anchor="middle">보기 전</text><text class="fig-muted" x="100" y="190" text-anchor="middle">앞면이 드문 동전</text><text class="fig-muted" x="194" y="190" text-anchor="middle">잦은 동전</text><text class="fig-text" x="100" y="80" text-anchor="middle">1/2</text><text class="fig-text" x="190" y="80" text-anchor="middle">1/2</text><path class="fig-ink" d="M266 120H294M288 114L294 120L288 126"/><path class="fig-ink" d="M310 170H520"/><rect class="fig-dot" x="340" y="154" width="60" height="16"/><rect class="fig-dot" x="430" y="26" width="60" height="144"/><text class="fig-text" x="415" y="16" text-anchor="middle">앞면 두 번을 본 뒤</text><text class="fig-text" x="370" y="146" text-anchor="middle">1/10</text><text class="fig-text" x="512" y="40" text-anchor="middle">9/10</text><text class="fig-muted" x="370" y="190" text-anchor="middle">드문 동전</text><text class="fig-muted" x="460" y="190" text-anchor="middle">잦은 동전</text></svg><figcaption>테두리 막대는 보기 전, 색칠된 막대는 본 뒤의 믿음이에요.</figcaption></figure></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>사후확률은 우도와 사전확률의 곱을, 그 곱을 모든 후보에 대해 더한 값으로 나눈 거예요.</b> $\theta$는 알고 싶은 값, $\mathcal D$는 관측한 자료예요.</p></div>
+<div>$$p(\theta\mid\mathcal D)=\frac{p(\mathcal D\mid\theta)\,p(\theta)}{p(\mathcal D)},\qquad p(\mathcal D)=\sum_\theta p(\mathcal D\mid\theta)\,p(\theta).$$</div>
+<p>곱 규칙으로 결합확률 $p(\theta,\mathcal D)$를 두 가지 순서로 쓴 뒤 같다고 놓으면 이 식이 나와요. 네 조각에는 이름이 있어요.</p>
+<div class="table-wrap"><table><thead><tr><th>조각</th><th>이름</th><th>뜻</th></tr></thead><tbody>
+<tr><td>$p(\theta)$</td><td>사전(prior)</td><td>자료를 보기 전의 믿음</td></tr>
+<tr><td>$p(\mathcal D\mid\theta)$</td><td>우도(likelihood)</td><td>그 후보가 참일 때 이 자료가 나올 확률. 자료를 고정하고 $\theta$를 바꿔 가며 읽어요</td></tr>
+<tr><td>$p(\mathcal D)$</td><td>증거, 주변우도</td><td>분자를 모든 후보에 대해 더한 값. $\theta$에 의존하지 않아요</td></tr>
+<tr><td>$p(\theta\mid\mathcal D)$</td><td>사후(posterior)</td><td>자료를 본 뒤의 믿음</td></tr>
+</tbody></table></div>
+<h4 class="note-subheading">동전 두 개 중 하나</h4>
+<p><span class="badge">재구성</span> 앞면 확률이 $1/4$인 동전과 $3/4$인 동전 중 하나를 같은 확률로 집었어요. 두 번 던져 모두 앞면이 나왔어요.</p>
+<div class="table-wrap"><table><thead><tr><th>후보 $\theta$</th><th>사전</th><th>우도 $\theta^2$</th><th>곱</th><th>사후</th></tr></thead><tbody>
+<tr><th scope="row">$1/4$</th><td>$1/2$</td><td>$1/16$</td><td>$1/32$</td><td>$1/10$</td></tr>
+<tr><th scope="row">$3/4$</th><td>$1/2$</td><td>$9/16$</td><td>$9/32$</td><td>$9/10$</td></tr>
+<tr><th scope="row">합</th><td>$1$</td><td>$5/8$</td><td>$5/16$</td><td>$1$</td></tr>
+</tbody></table></div>
+<p>곱의 합 $5/16$이 분모 $p(\mathcal D)$예요. 각 곱을 이 값으로 나누면 사후확률이 되고 합은 $1$이에요. 우도 열의 합 $5/8$은 $1$이 아니어도 괜찮아요.</p>
+<p class="check-trap"><b>주의.</b> 우도를 $\theta$에 대한 분포처럼 다루지 마세요. 우도는 후보마다 따로 계산한 자료의 확률이라 후보에 대해 더해도 $1$이 되지 않아요. $1$로 맞춰지는 것은 분모로 나눈 뒤의 사후확률이에요.</p>
+</div>
+<p class="stage-bridge">사후확률을 구했다면, 다음에 던질 때 앞면이 나올 확률은 얼마라고 답해야 할까요?</p>
+<div class="sum" hidden><p class="sum-lead">사전과 우도를 곱하고, 그 곱의 합으로 나누면 사후확률이에요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>사전(prior)</dt><dd>자료를 보기 전의 믿음이에요.</dd><dt>우도(likelihood)</dt><dd>후보를 고정했을 때 관측한 자료가 나올 확률이에요.</dd><dt>증거</dt><dd>우도와 사전의 곱을 모든 후보에 대해 더한 값이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">베이즈 정리</span>$$p(\theta\mid\mathcal D)=\frac{p(\mathcal D\mid\theta)\,p(\theta)}{p(\mathcal D)}$$</li></ul></div>
+</article>
+<article class="topic" id="s3-predict">
+<h3>다음 결과를 예측할 때 어떤 가중치를 쓸까요?</h3>
+<div class="tags"><span class="tag date">0921 · 0930 · 1019</span><span class="tag">MAP 대입과 베이즈 예측</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>베이즈 예측은 후보마다의 예측을 사후확률로 가중평균해요.</b> 가장 유력한 후보 하나만 쓰는 MAP 대입과는 다른 값이 나올 수 있어요.</p></div>
+<div>$$p(x_{\rm new}\mid\mathcal D)=\sum_\theta p(x_{\rm new}\mid\theta)\,p(\theta\mid\mathcal D).$$</div>
+<p>합 규칙으로 $\theta$를 끼워 넣고 곱 규칙으로 나눈 식이에요. 후보를 알면 다음 결과는 과거 자료와 무관하다는 가정이 들어 있어요.</p>
+<details class="example-ctx"><summary>[예시 설정] 동전 두 개와 앞면 두 번</summary><p>후보는 앞면 확률 $1/4$과 $3/4$이고 사전확률은 각각 $1/2$이에요. 앞면을 두 번 본 뒤의 사후확률은 $1/10$과 $9/10$이에요.</p></details>
+<div class="table-wrap"><table><thead><tr><th>방법</th><th>가중치</th><th>다음에 앞면일 확률</th></tr></thead><tbody>
+<tr><th scope="row">MAP 대입</th><td>사후가 가장 큰 후보 하나에 $1$</td><td>$3/4$</td></tr>
+<tr><th scope="row">베이즈 예측</th><td>사후확률 $1/10,\ 9/10$</td><td>$\tfrac14\cdot\tfrac1{10}+\tfrac34\cdot\tfrac9{10}=\tfrac7{10}$</td></tr>
+</tbody></table></div>
+<p>베이즈 예측이 $3/4$보다 작은 이유는 아직 $1/10$만큼 남은 "앞면이 드문 동전"의 가능성을 버리지 않았기 때문이에요. 자료가 쌓여 사후가 한 후보로 몰릴수록 두 값은 가까워져요.</p>
+<p class="check-trap"><b>주의.</b> 가중치 자리에 사전확률을 넣지 마세요. 사전으로 평균하면 $\tfrac14\cdot\tfrac12+\tfrac34\cdot\tfrac12=\tfrac12$이 되는데, 이것은 자료를 보기 전의 예측이에요. 구하는 확률에 $\mid\mathcal D$가 붙어 있으면 가중치에도 $\mid\mathcal D$가 붙어야 해요.</p>
+<p>계수가 연속일 때는 이 합이 적분으로 바뀌어요. 같은 구조가 <a href="#s8-integral">사후예측의 적분</a>에서 다시 나와요.</p>
+</div>
+<p class="stage-bridge">후보가 연속이고 여러 개의 수로 이루어져 있다면, 믿음의 중심과 퍼짐은 어떻게 적을까요?</p>
+<div class="sum" hidden><p class="sum-lead">자료를 본 뒤의 예측은 후보별 예측을 사후확률로 평균한 값이에요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>MAP 대입</dt><dd>사후확률이 가장 큰 후보 하나만으로 예측해요.</dd><dt>베이즈 예측</dt><dd>모든 후보의 예측을 사후확률로 가중평균해요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">이산 후보의 예측</span>$$p(x_{\rm new}\mid\mathcal D)=\sum_\theta p(x_{\rm new}\mid\theta)\,p(\theta\mid\mathcal D)$$</li></ul></div>
+</article>
+    </section>
+    <section id="s4"><h2>4. 랜덤 벡터와 가우시안</h2>
+<article class="topic" id="s4-moments">
+<h3>변수를 섞으면 평균과 공분산은 어떻게 바뀔까요?</h3>
+<div class="tags"><span class="tag date">0930 · 1007 · 1012</span><span class="tag">평균, 공분산, 아핀 변환</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>$\mathbf y=A\mathbf x+\mathbf b$이면 평균은 $A\boldsymbol\mu_x+\mathbf b$, 공분산은 $A\Sigma_xA^\top$이에요.</b> 더하는 상수 $\mathbf b$는 평균만 옮기고, 곱하는 행렬 $A$는 공분산의 양쪽에 붙어요.</p></div>
+<p>확률벡터의 중심은 평균 $\boldsymbol\mu=\mathbb E[\mathbf x]$, 퍼짐은 공분산으로 적어요. 공분산 행렬의 대각에는 각 성분의 분산이, 비대각에는 두 성분이 함께 움직이는 정도가 들어가요.</p>
+<div>$$\Sigma_x=\mathbb E\big[(\mathbf x-\boldsymbol\mu_x)(\mathbf x-\boldsymbol\mu_x)^\top\big].$$</div>
+<p><b>공분산에 $A$가 두 번 붙는 이유는 편차를 두 번 곱하기 때문이에요.</b> $\mathbf y$의 편차는 $A(\mathbf x-\boldsymbol\mu_x)$이고 상수 $\mathbf b$는 빼는 과정에서 사라져요. 이 편차를 자기 자신의 전치와 곱하면 왼쪽에 $A$, 오른쪽에 $A^\top$이 남아요.</p>
+<h4 class="note-subheading">이 한 줄에서 나오는 네 가지</h4>
+<div class="table-wrap"><table><thead><tr><th>상황</th><th>결과</th><th>쓰이는 곳</th></tr></thead><tbody>
+<tr><th scope="row">가중합 하나 $\mathbf a^\top\mathbf x$</th><td>분산 $\mathbf a^\top\Sigma_x\mathbf a$ (스칼라)</td><td>새 입력에서 함수값의 분산</td></tr>
+<tr><th scope="row">독립인 잡음을 더함</th><td>$A\Sigma_xA^\top+\Sigma_\varepsilon$</td><td>관측값의 분산</td></tr>
+<tr><th scope="row">입력과 출력 사이</th><td>$C_{xy}=\Sigma_xA^\top$</td><td>교차공분산</td></tr>
+<tr><th scope="row">$\mathbf x$와 독립이고 분산이 $\sigma^2$인 스칼라 잡음 하나를 $\mathbf h$배로 공유</th><td>$A\Sigma_xA^\top+\sigma^2\mathbf h\mathbf h^\top$</td><td>출력끼리의 비대각항</td></tr>
+</tbody></table></div>
+<p>잡음의 공분산을 그대로 더할 수 있는 근거는 독립이에요. 독립이면 신호와 잡음의 교차항이 $0$이 돼요. 교차공분산은 $\mathbf x$의 편차를 왼쪽에, $\mathbf y$의 편차를 전치해서 오른쪽에 두므로 $A^\top$이 오른쪽에만 붙어요.</p>
+<details class="check-num"><summary>[검산] 숫자로 네 값을 모두 구하기</summary>
+<div>$$\boldsymbol\mu_x=\begin{bmatrix}1\\1\end{bmatrix},\quad \Sigma_x=\begin{bmatrix}2&amp;1\\1&amp;3\end{bmatrix},\quad A=\begin{bmatrix}1&amp;0\\1&amp;2\end{bmatrix},\quad \mathbf b=\begin{bmatrix}0\\1\end{bmatrix}.$$</div>
+<div>$$\boldsymbol\mu_y=\begin{bmatrix}1\\4\end{bmatrix},\qquad \Sigma_y=A\Sigma_xA^\top=\begin{bmatrix}2&amp;4\\4&amp;18\end{bmatrix},\qquad C_{xy}=\Sigma_xA^\top=\begin{bmatrix}2&amp;4\\1&amp;7\end{bmatrix}.$$</div>
+<p>$A$의 둘째 행 $\mathbf a=(1,2)^\top$만 떼어 가중합의 분산을 구하면 $2+2\cdot2\cdot1+4\cdot3=18$로, $\Sigma_y$의 오른쪽 아래 원소와 같아요.</p></details>
+<p class="check-trap"><b>주의.</b> $A\Sigma_x$까지만 곱하고 멈추지 마세요. 뒤의 $A^\top$이 빠진 행렬은 $\mathbf y$의 공분산이 아니고, 보통은 대칭조차 아니에요. 문제가 $\Sigma_y$와 $C_{xy}$를 함께 물으면 두 행렬을 모두 적었는지 마지막에 확인해요.</p>
+</div>
+<p class="stage-bridge">평균과 공분산만 알면 분포 전체가 정해지는 경우는 언제일까요?</p>
+<div class="sum" hidden><p class="sum-lead">상수는 평균만 옮기고, 곱하는 행렬은 공분산의 왼쪽과 오른쪽에 한 번씩 붙어요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>공분산 행렬</dt><dd>편차를 자기 전치와 곱해 평균한 대칭행렬이에요.</dd><dt>교차공분산</dt><dd>서로 다른 두 벡터의 편차를 곱해 평균한 행렬이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">아핀 변환 뒤 평균</span>$$\boldsymbol\mu_y=A\boldsymbol\mu_x+\mathbf b$$</li><li><span class="eq-name">아핀 변환 뒤 공분산</span>$$\Sigma_y=A\Sigma_xA^\top$$</li><li><span class="eq-name">교차공분산</span>$$C_{xy}=\Sigma_xA^\top$$</li></ul></div>
+</article>
+<article class="topic" id="s4-density">
+<h3>가우시안 밀도의 상수와 지수는 어떻게 읽을까요?</h3>
+<div class="tags"><span class="tag date">0930 · 1007 · 1012</span><span class="tag">다변량 가우시안</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>가우시안 밀도는 상수 하나와 지수 하나의 곱이에요. 상수는 $(2\pi)^{-D/2}\,|\Sigma|^{-1/2}$, 지수는 평균에서 벗어난 정도의 이차식이에요.</b> $D$는 확률벡터의 성분 수, $|\Sigma|$는 공분산의 행렬식이에요.</p></div>
+<div>$$\mathcal N(\mathbf x\mid\boldsymbol\mu,\Sigma)=\frac{1}{(2\pi)^{D/2}\,|\Sigma|^{1/2}}\exp\!\Big(-\tfrac12(\mathbf x-\boldsymbol\mu)^\top\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\Big).$$</div>
+<p><b>모양을 정하는 것은 지수예요.</b> 지수 안에서 $\mathbf x$의 이차항에 붙은 행렬이 $\Sigma^{-1}$이고, 이차식을 $0$으로 만드는 점이 평균이에요. 상수는 전체 넓이를 $1$로 맞추는 역할만 해요. 그래서 평균과 공분산 두 가지만 알면 분포 전체가 정해져요.</p>
+<h4 class="note-subheading">상수는 상황마다 이렇게 달라져요</h4>
+<div class="table-wrap"><table><thead><tr><th>상황</th><th>상수</th><th>기억할 점</th></tr></thead><tbody>
+<tr><th scope="row">1차원, 분산 $\sigma^2$</th><td>$(2\pi\sigma^2)^{-1/2}$</td><td>괄호 안은 표준편차가 아니라 분산</td></tr>
+<tr><th scope="row">$D$차원, 공분산 $\Sigma$</th><td>$(2\pi)^{-D/2}|\Sigma|^{-1/2}$</td><td>$D$는 $2\pi$에만 올라가고 행렬식은 제곱근 한 번</td></tr>
+<tr><th scope="row">$D$차원, $\Sigma=b^2I_D$</th><td>$(2\pi b^2)^{-D/2}$</td><td>$|b^2I_D|=b^{2D}$이라서 한 괄호로 묶여요</td></tr>
+<tr><th scope="row">독립 관측 $N$개의 곱, 분산 $\sigma^2$</th><td>$(2\pi\sigma^2)^{-N/2}$</td><td>1차원 상수를 $N$번 곱한 값</td></tr>
+</tbody></table></div>
+<p>마지막 두 줄이 선형회귀에서 나란히 나와요. <b>우도의 상수는 지수가 $-N/2$(관측 수), 계수의 사전분포의 상수는 지수가 $-D/2$(계수 수)예요.</b> 두 분포가 서로 다른 변수의 밀도이기 때문이에요.</p>
+<details class="check-num"><summary>[검산] 비대각 공분산으로 상수와 지수 쓰기</summary>
+<p>$\Sigma=\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}$이면 $|\Sigma|=3$이고 $\Sigma^{-1}=\tfrac13\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix}$이에요. 편차를 $d_1=x_1-\mu_1$, $d_2=x_2-\mu_2$로 두면</p>
+<div>$$\mathcal N(\mathbf x\mid\boldsymbol\mu,\Sigma)=\frac{1}{2\pi\sqrt3}\exp\!\Big(-\tfrac13\big(d_1^2-d_1d_2+d_2^2\big)\Big).$$</div>
+<p>비대각의 두 항 $-d_1d_2$와 $-d_2d_1$이 합쳐져 $-2d_1d_2$가 되고, 앞의 $\tfrac12\cdot\tfrac13$과 곱해져 위 식이 돼요.</p></details>
+<p class="check-trap"><b>주의.</b> 상수를 $\Big(\dfrac{1}{\sqrt{2\pi|\Sigma|}}\Big)^{D}$로 쓰지 마세요. 행렬식에는 제곱근이 한 번만 걸려요. 위 예에서 이렇게 쓰면 $\tfrac{1}{6\pi}$가 되어 맞는 값 $\tfrac{1}{2\pi\sqrt3}$과 달라요. $|cI_D|$를 $c$로 쓰는 것도 같은 종류의 실수예요. $c$가 대각에 $D$번 있으니 $c^D$예요.</p>
+<p class="check-trap"><b>주의.</b> 지수를 전개할 때 평균을 뺀 꼴 $(x_1-\mu_1)$을 풀어 헤치지 마세요. 중심화한 변수로 남겨 둬야 평균과 공분산이 식에서 바로 읽혀요.</p>
+</div>
+<p class="stage-bridge">지수가 흐트러진 이차식으로 주어지면 평균과 분산을 어떻게 다시 읽어 낼까요?</p>
+<div class="sum" hidden><p class="sum-lead">가우시안의 모양은 지수의 이차식이 정하고, 상수는 넓이를 1로 맞춰요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>정규화 상수</dt><dd>밀도의 전체 넓이를 1로 맞추는 앞의 계수예요.</dd><dt>행렬식 $|\Sigma|$</dt><dd>상수에 제곱근으로 한 번 들어가요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">다변량 가우시안의 상수</span>$$(2\pi)^{-D/2}\,|\Sigma|^{-1/2}$$</li><li><span class="eq-name">등방 공분산의 행렬식</span>$$|b^2I_D|=b^{2D}$$</li></ul></div>
+</article>
+<article class="topic" id="s4-square">
+<h3>지수의 이차식에서 평균과 분산을 어떻게 읽을까요?</h3>
+<div class="tags"><span class="tag date">1007 · 1012 · 1014</span><span class="tag">완전제곱과 가우시안의 곱</span></div>
+<div class="layer eli5"><span class="layer-title">쉽게 말하면</span><p class="lead">같은 길이를 두 번 재면 답은 두 측정 사이로 가고, 더 정확한 자 쪽으로 더 끌려가요. 확신은 한 번 쟀을 때보다 커져요.</p>
+<figure class="figure"><svg id="fig-product" viewBox="0 0 560 210" role="img" aria-label="넓은 종 모양과 조금 좁은 종 모양 사이에, 둘보다 더 좁고 높은 종 모양이 좁은 쪽에 가깝게 서 있다"><path class="fig-ink" d="M30 180H530"/><polyline class="fig-ink" points="30,156.7 34,155.1 38,153.4 42,151.7 46,149.9 50,148.1 54,146.3 58,144.5 62,142.7 66,140.9 70,139.1 74,137.3 78,135.6 82,133.9 86,132.2 90,130.6 94,129.1 98,127.7 102,126.4 106,125.2 110,124.1 114,123.1 118,122.2 122,121.5 126,120.9 130,120.5 134,120.2 138,120.0 142,120.0 146,120.2 150,120.5 154,120.9 158,121.5 162,122.2 166,123.1 170,124.1 174,125.2 178,126.4 182,127.7 186,129.1 190,130.6 194,132.2 198,133.9 202,135.6 206,137.3 210,139.1 214,140.9 218,142.7 222,144.5 226,146.3 230,148.1 234,149.9 238,151.7 242,153.4 246,155.1 250,156.7 254,158.3 258,159.8 262,161.2 266,162.6 270,164.0 274,165.2 278,166.4 282,167.6 286,168.7 290,169.7 294,170.6 298,171.5 302,172.3 306,173.0 310,173.7 314,174.4 318,175.0 322,175.5 326,176.0 330,176.4 334,176.8 338,177.2 342,177.5 346,177.8 350,178.1 354,178.3 358,178.5 362,178.7 366,178.9 370,179.0 374,179.2 378,179.3 382,179.4 386,179.5 390,179.5 394,179.6 398,179.7"/><polyline class="fig-ink" points="200,179.4 204,179.3 208,179.1 212,178.9 216,178.6 220,178.3 224,178.0 228,177.6 232,177.1 236,176.5 240,175.8 244,175.1 248,174.2 252,173.2 256,172.0 260,170.7 264,169.3 268,167.7 272,165.9 276,163.9 280,161.8 284,159.4 288,156.9 292,154.2 296,151.3 300,148.3 304,145.1 308,141.7 312,138.3 316,134.7 320,131.2 324,127.5 328,123.9 332,120.4 336,116.9 340,113.6 344,110.4 348,107.4 352,104.7 356,102.2 360,100.1 364,98.3 368,96.9 372,95.8 376,95.2 380,95.0 384,95.2 388,95.8 392,96.9 396,98.3 400,100.1 404,102.2 408,104.7 412,107.4 416,110.4 420,113.6 424,116.9 428,120.4 432,123.9 436,127.5 440,131.2 444,134.7 448,138.3 452,141.7 456,145.1 460,148.3 464,151.3 468,154.2 472,156.9 476,159.4 480,161.8 484,163.9 488,165.9 492,167.7 496,169.3 500,170.7 504,172.0 508,173.2 512,174.2 516,175.1 520,175.8 524,176.5 528,177.1"/><polyline class="fig-accent" points="150,179.5 154,179.3 158,179.1 162,178.8 166,178.5 170,178.1 174,177.6 178,176.9 182,176.1 186,175.2 190,174.0 194,172.7 198,171.1 202,169.2 206,167.1 210,164.7 214,161.9 218,158.8 222,155.3 226,151.5 230,147.3 234,142.8 238,138.1 242,133.0 246,127.8 250,122.4 254,116.9 258,111.4 262,106.1 266,100.9 270,95.9 274,91.4 278,87.2 282,83.7 286,80.7 290,78.4 294,76.9 298,76.1 302,76.1 306,76.9 310,78.4 314,80.7 318,83.7 322,87.2 326,91.4 330,95.9 334,100.9 338,106.1 342,111.4 346,116.9 350,122.4 354,127.8 358,133.0 362,138.1 366,142.8 370,147.3 374,151.5 378,155.3 382,158.8 386,161.9 390,164.7 394,167.1 398,169.2 402,171.1 406,172.7 410,174.0 414,175.2 418,176.1 422,176.9 426,177.6 430,178.1 434,178.5 438,178.8 442,179.1 446,179.3 450,179.5"/><text class="fig-text" x="96" y="108" text-anchor="middle">첫 번째 측정</text><text class="fig-text" x="474" y="84" text-anchor="middle">두 번째 측정</text><text class="fig-text" x="300" y="62" text-anchor="middle">합친 결과</text><text class="fig-muted" x="140" y="200" text-anchor="middle">0</text><text class="fig-muted" x="300" y="200" text-anchor="middle">2</text><text class="fig-muted" x="380" y="200" text-anchor="middle">3</text></svg><figcaption>합친 결과는 더 좁은 두 번째 측정 쪽에 가깝고, 둘 중 어느 것보다도 좁아요.</figcaption></figure></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>지수가 $-\tfrac12\big(a z^2-2bz\big)+$상수 꼴이고 $a\gt0$이면 분산이 $1/a$, 평균이 $b/a$인 가우시안이에요.</b> 이차항의 계수 $a$가 정밀도(분산의 역수)이고, 가우시안 두 개를 곱하면 정밀도가 더해져요.</p></div>
+<p>가우시안끼리 곱하면 지수끼리 더해지고, 이차식 둘을 더하면 다시 이차식이에요. 그래서 곱도 가우시안 모양이에요. 남은 일은 더한 이차식을 완전제곱으로 정리해 평균과 분산을 읽는 것이에요.</p>
+<div class="note-stage">
+<h4 class="note-stage-title" id="s4-square-product">$\mathcal N(z\mid 0,1)$과 $\mathcal N(z\mid 3,\tfrac12)$을 곱하기</h4>
+<p class="note-stage-goal">두 지수를 더한 뒤 $z^2$의 계수와 $z$의 계수만 보고 평균과 분산을 읽어요.</p>
+<div class="deriv-body">
+<p class="deriv-legend">파란색은 바로 윗줄에서 바뀐 부분이에요.</p>
+<ol class="deriv">
+<li><div class="deriv-eq">$$-\tfrac12\Big[z^2+2(z-3)^2\Big]$$</div><div class="deriv-why"><p>두 지수의 합이에요. 분산 $\tfrac12$의 역수가 $2$예요</p></div></li>
+<li><div class="deriv-eq">$$=-\tfrac12\Big[\textcolor{#3182f6}{3z^2-12z}+18\Big]$$</div><div class="deriv-why"><p>전개해서 $z^2$, $z$, 상수로 모아요</p></div></li>
+<li><div class="deriv-eq">$$=-\tfrac12\Big[\textcolor{#3182f6}{3(z-2)^2}+6\Big]$$</div><div class="deriv-why"><p>완전제곱. 평균은 $12/(2\cdot3)=2$</p>
+<details><summary>[왜?] 일차항에서 평균이 나오는 이유</summary><p>$a(z-m)^2$을 펼치면 일차항이 $-2amz$예요. $a=3$이고 일차항이 $-12z$이니 $m=2$예요.</p></details></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$\mathcal N(z\mid 0,1)\,\mathcal N(z\mid 3,\tfrac12)=Z\cdot\mathcal N(z\mid 2,\tfrac13)$$</div><div class="deriv-why"><p>정밀도 $3$, 분산 $\tfrac13$. $Z$는 $z$와 무관한 상수예요</p></div></li>
+</ol>
+<p class="note-stage-result"><b>정밀도는 $1+2=3$으로 더해지고, 평균은 정밀도로 가중한 평균 $(1\cdot0+2\cdot3)/3=2$예요.</b> 더 확실한 쪽인 $3$에 가깝게 끌려가요.</p>
+</div></div>
+<details class="check-num"><summary>[검산] 남은 상수 $Z$ 구하기</summary><p>두 밀도의 상수는 $\tfrac{1}{\sqrt{2\pi}}$와 $\tfrac{1}{\sqrt{\pi}}$이고, 지수에 남은 $6$에서 $e^{-3}$이 나와요. $\mathcal N(z\mid2,\tfrac13)$의 상수 $\sqrt{3/(2\pi)}$로 나누면 $Z=\dfrac{e^{-3}}{\sqrt{3\pi}}$예요. 곱 자체의 넓이는 $1$이 아닌 $Z$예요.</p></details>
+<h4 class="note-subheading">계수가 여러 개일 때도 같은 읽기</h4>
+<p>벡터에서는 이차항의 계수가 행렬 $A$, 일차항의 계수가 벡터 $\mathbf b$예요. $A$가 대칭이고 양의 정부호일 때, 지수가 아래 꼴이면 공분산은 $A^{-1}$, 평균은 $A^{-1}\mathbf b$예요.</p>
+<div>$$-\tfrac12\big(\boldsymbol\theta^\top A\,\boldsymbol\theta-2\,\boldsymbol\theta^\top\mathbf b\big)+\text{상수}\quad\Longrightarrow\quad \boldsymbol\theta\sim\mathcal N\big(A^{-1}\mathbf b,\ A^{-1}\big).$$</div>
+<p class="check-trap"><b>주의.</b> 곱에서 분산끼리 더하지 마세요. 더해지는 것은 정밀도이고, 분산은 마지막에 역수를 취해야 나와요. 분산이 더해지는 것은 독립인 두 변수를 <b>더할</b> 때예요. 또 곱한 결과를 그대로 밀도라고 쓰지 말고 상수 $Z$로 나눠야 넓이가 $1$이 돼요.</p>
+</div>
+<p class="stage-bridge">이 도구들을 들고, 직선 맞추기를 확률 모델로 다시 쓰면 무엇이 달라질까요?</p>
+<div class="sum" hidden><p class="sum-lead">이차항의 계수가 정밀도이고, 가우시안을 곱하면 정밀도가 더해져요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>정밀도</dt><dd>분산의 역수예요. 행렬에서는 공분산의 역행렬이에요.</dd><dt>완전제곱</dt><dd>이차식을 제곱 하나와 상수로 다시 묶는 정리예요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">벡터 지수에서 읽기</span>$$-\tfrac12\big(\boldsymbol\theta^\top A\,\boldsymbol\theta-2\,\boldsymbol\theta^\top\mathbf b\big)\ \Rightarrow\ \mathcal N\big(A^{-1}\mathbf b,\ A^{-1}\big)$$</li><li><span class="eq-name">예시의 곱</span>$$\mathcal N(z\mid 0,1)\,\mathcal N(z\mid 3,\tfrac12)=Z\cdot\mathcal N(z\mid 2,\tfrac13)$$</li></ul></div>
+</article>
+    </section>
+    <section id="s5"><h2>5. 최대우도로 계수 정하기</h2>
+<article class="topic" id="s5-setup">
+<h3>직선 맞추기를 확률 모델로 쓰면 무엇이 달라질까요?</h3>
+<div class="tags"><span class="tag date">0923 · 0928</span><span class="tag">설계행렬과 잡음 가정</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>관측을 "계수로 정해지는 값 + 가우시안 잡음"으로 두면, 계수를 고정했을 때 자료의 분포가 $\mathcal N(\Phi\boldsymbol\theta,\sigma^2I_N)$으로 정해져요.</b> $\Phi$는 $N\times D$ 설계행렬, $\sigma^2$은 잡음의 분산이에요.</p></div>
+<p>확률 모델로 쓰는 이유는 "이 계수라면 이 자료가 얼마나 그럴듯한가"를 숫자로 말하기 위해서예요. 그 숫자가 우도이고, 뒤의 네 단계가 모두 여기서 출발해요.</p>
+<div>$$y_n=\phi(x_n)^\top\boldsymbol\theta+\varepsilon_n,\qquad \varepsilon_n\sim\mathcal N(0,\sigma^2)\ \text{서로 독립}.$$</div>
+<p>특징벡터 $\phi(x)$는 계수마다 곱해질 수를 모은 열벡터예요. 직선이면 $\phi(x)=(1,x)^\top$이에요. 이것을 관측 순서대로 한 행씩 쌓은 것이 설계행렬이에요.</p>
+<div>$$\mathbf y=\Phi\boldsymbol\theta+\boldsymbol\varepsilon\quad\Longrightarrow\quad \mathbf y\mid X,\boldsymbol\theta\sim\mathcal N\big(\Phi\boldsymbol\theta,\ \sigma^2I_N\big).$$</div>
+<div class="table-wrap"><table><thead><tr><th>기호</th><th>크기</th><th>읽는 법</th></tr></thead><tbody>
+<tr><td>$\Phi$</td><td>$N\times D$</td><td>행은 관측 순서, 열은 계수 순서</td></tr>
+<tr><td>$\boldsymbol\theta$</td><td>$D\times1$</td><td>구하려는 계수</td></tr>
+<tr><td>$\mathbf y,\ \boldsymbol\varepsilon$</td><td>$N\times1$</td><td>관측값과 잡음</td></tr>
+<tr><td>$\sigma^2I_N$</td><td>$N\times N$</td><td>잡음이 독립이고 분산이 같다는 가정</td></tr>
+</tbody></table></div>
+<p><b>"선형"회귀는 계수에 대해 선형이라는 뜻이에요.</b> 특징을 $\phi(x)=(1,x,x^2)^\top$로 바꾸면 입력에 대해서는 곡선이지만, 계수는 여전히 한 번씩만 곱해지므로 같은 식으로 풀어요.</p>
+<details class="example-ctx"><summary>[예시 설정] 세 점 $(-1,0),(0,6),(1,6)$</summary><p>$\Phi$의 세 행은 $(1,-1),(1,0),(1,1)$이고 $\mathbf y=(0,6,6)^\top$이에요. <a href="#s2-projection">투영에서 쓴 행렬 $A$</a>가 이 설계행렬이에요. $N=3$, $D=2$예요.</p></details>
+<p class="check-trap"><b>주의.</b> 열의 순서와 계수의 순서를 따로 정하지 마세요. $\phi(x)=(1,x)^\top$로 썼다면 $\boldsymbol\theta$의 첫 성분이 절편이에요. 문제가 기울기를 먼저 쓰면 열도 함께 바꿔야 해요.</p>
+</div>
+<p class="stage-bridge">자료의 분포를 알았으니, 관측한 자료를 가장 그럴듯하게 만드는 계수는 무엇일까요?</p>
+<div class="sum" hidden><p class="sum-lead">계수를 고정하면 자료는 평균이 $\Phi\boldsymbol\theta$이고 공분산이 $\sigma^2I_N$인 가우시안이에요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>특징벡터 $\phi(x)$</dt><dd>입력 하나에서 계수마다 곱할 수를 모은 열벡터예요.</dd><dt>설계행렬 $\Phi$</dt><dd>특징벡터를 관측 순서대로 한 행씩 쌓은 행렬이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">자료의 분포</span>$$\mathbf y\mid X,\boldsymbol\theta\sim\mathcal N\big(\Phi\boldsymbol\theta,\ \sigma^2I_N\big)$$</li></ul></div>
+</article>
+<article class="topic" id="s5-ml">
+<h3>가장 그럴듯한 계수는 어떻게 찾을까요?</h3>
+<div class="tags"><span class="tag date">0914 · 0923 · 0928</span><span class="tag">최대우도와 정규방정식</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>최대우도(ML)는 관측한 자료의 밀도 $p(\mathbf y\mid X,\boldsymbol\theta)$를 가장 크게 만드는 계수를 골라요. 가우시안 잡음에서는 잔차제곱합을 가장 작게 만드는 계수와 같아요.</b> 결과는 $\Phi^\top\Phi\,\boldsymbol\theta=\Phi^\top\mathbf y$이고, $\Phi$의 열이 선형독립이면 해가 하나예요.</p></div>
+<div class="note-stage">
+<h4 class="note-stage-title" id="s5-ml-derive">우도에서 정규방정식까지</h4>
+<p class="note-stage-goal">곱으로 된 우도를 로그로 합으로 바꾸고, 행벡터로 미분해 $0$으로 둔 뒤 전치해요.</p>
+<div class="deriv-body">
+<ol class="deriv">
+<li><div class="deriv-eq">$$p(\mathbf y\mid X,\boldsymbol\theta)=(2\pi\sigma^2)^{-N/2}\exp\!\Big(-\frac{\|\mathbf y-\Phi\boldsymbol\theta\|^2}{2\sigma^2}\Big)$$</div><div class="deriv-why"><p>독립인 관측 $N$개의 밀도를 곱한 우도예요</p></div></li>
+<li><div class="deriv-eq">$$-\log p(\mathbf y\mid X,\boldsymbol\theta)=\frac{\|\mathbf y-\Phi\boldsymbol\theta\|^2}{2\sigma^2}+\frac N2\log(2\pi\sigma^2)$$</div><div class="deriv-why"><p>음의 로그를 취해 최소화 문제로 바꿔요</p>
+<details><summary>[왜?] 로그를 취해도 답이 같은 이유</summary><p>로그는 증가함수라서 우도를 가장 크게 만드는 계수가 로그우도도 가장 크게 만들어요. 둘째 항은 $\boldsymbol\theta$와 무관해서 최적점을 옮기지 않아요.</p></details></div></li>
+<li><div class="deriv-eq">$$\nabla_{\boldsymbol\theta}\big(-\log p\big)=-\frac{1}{\sigma^2}(\mathbf y-\Phi\boldsymbol\theta)^\top\Phi$$</div><div class="deriv-why"><p><a href="#s2-gradient">잔차제곱합의 미분</a>. 크기는 $1\times D$</p></div></li>
+<li><div class="deriv-eq">$$\boldsymbol\theta^\top\Phi^\top\Phi=\mathbf y^\top\Phi$$</div><div class="deriv-why"><p>$0$으로 두고 괄호를 풀어 정리해요</p></div></li>
+<li><div class="deriv-eq">$$\Phi^\top\Phi\,\boldsymbol\theta=\Phi^\top\mathbf y$$</div><div class="deriv-why"><p>양변을 전치해 열벡터 식으로 바꿔요</p></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$\hat{\boldsymbol\theta}_{\rm ML}=(\Phi^\top\Phi)^{-1}\Phi^\top\mathbf y$$</div><div class="deriv-why"><p>열이 선형독립일 때 역행렬을 곱해요</p></div></li>
+</ol>
+<p class="note-stage-result"><b>답에 $\sigma^2$이 남지 않아요.</b> 잡음의 크기는 최적점의 위치를 바꾸지 않고, 그 위치를 얼마나 믿을지에만 관여해요. 이 차이는 사후분포에서 드러나요.</p>
+</div></div>
+<p>다섯째 줄은 <a href="#s2-projection">투영의 직교 조건</a>과 같은 식이에요. 최대우도로 구한 예측 $\Phi\hat{\boldsymbol\theta}_{\rm ML}$은 $\mathbf y$를 $\Phi$의 열공간에 직교투영한 점이에요. 손실의 관점에서는 <a href="#s1-erm">제곱손실의 경험적 위험</a>을 줄인 것이고요. 세 가지 설명이 한 식에서 만나요.</p>
+<details class="example-ctx"><summary>[예시 설정] 세 점 $(-1,0),(0,6),(1,6)$</summary><p>$\Phi^\top\Phi$는 대각에 $3,2$가 있는 대각행렬이고 $\Phi^\top\mathbf y=(12,6)^\top$이에요.</p></details>
+<p>주 예시에서는 $\hat{\boldsymbol\theta}_{\rm ML}=(4,3)^\top$, 곧 직선 $4+3x$예요. 잔차 $(-1,2,-1)^\top$은 두 열과 모두 직교해요.</p>
+<p class="check-trap"><b>주의.</b> 우도 전체를 쓰라는 문제에서 앞의 상수 $(2\pi\sigma^2)^{-N/2}$를 빼먹지 마세요. 상수를 지워도 되는 것은 $\boldsymbol\theta$의 최적점만 구할 때예요. 상수의 지수는 $-N/2$이고, 여기서 $N$은 계수 수가 아니라 관측 수예요.</p>
+<p class="check-trap"><b>주의.</b> 행벡터 식 $\boldsymbol\theta^\top\Phi^\top\Phi=\mathbf y^\top\Phi$에서 곧바로 $\boldsymbol\theta=\dots$로 건너뛰지 마세요. 전치한 줄을 한 번 쓰고 나서 역행렬을 왼쪽에 곱해요. 역행렬을 쓰기 전에 열이 선형독립인지도 확인해요.</p>
+</div>
+<p class="stage-bridge">자료가 적거나 잡음이 클 때, 자료만 믿고 정한 계수를 그대로 써도 될까요?</p>
+<div class="sum" hidden><p class="sum-lead">가우시안 잡음에서 최대우도는 최소제곱과 같고, 그 조건이 정규방정식이에요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>우도</dt><dd>자료를 고정하고 계수의 함수로 읽은 자료의 밀도예요.</dd><dt>정규방정식</dt><dd>잔차가 설계행렬의 모든 열과 직교한다는 조건이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">음의 로그우도</span>$$\frac{\|\mathbf y-\Phi\boldsymbol\theta\|^2}{2\sigma^2}+\frac N2\log(2\pi\sigma^2)$$</li><li><span class="eq-name">정규방정식</span>$$\Phi^\top\Phi\,\boldsymbol\theta=\Phi^\top\mathbf y$$</li><li><span class="eq-name">최대우도 추정</span>$$\hat{\boldsymbol\theta}_{\rm ML}=(\Phi^\top\Phi)^{-1}\Phi^\top\mathbf y$$</li></ul></div>
+</article>
+    </section>
+    <section id="s6"><h2>6. 사전분포를 더한 MAP</h2>
+<article class="topic" id="s6-bayes">
+<h3>사전분포는 식의 어디에 들어갈까요?</h3>
+<div class="tags"><span class="tag date">0916 · 0928</span><span class="tag">사후는 우도와 사전의 곱에 비례</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>계수의 사후밀도는 우도와 사전밀도의 곱에 비례해요. MAP은 이 곱을 가장 크게 만드는 계수예요.</b> 비례로 써도 되는 이유는 분모 $p(\mathbf y\mid X)$에 $\boldsymbol\theta$가 없기 때문이에요.</p></div>
+<p>최대우도는 "이 계수라면 자료가 얼마나 그럴듯한가"만 물어요. 자료를 보기 전에 계수에 대해 알던 것이 있다면, 묻는 방향을 뒤집어 "이 자료를 봤을 때 계수가 얼마나 그럴듯한가"를 물어야 해요. 방향을 뒤집는 도구가 <a href="#s3-bayes">베이즈 정리</a>예요.</p>
+<div class="note-stage">
+<h4 class="note-stage-title" id="s6-bayes-derive">$p(\boldsymbol\theta\mid X,\mathbf y)$를 우도와 사전으로 풀어 쓰기</h4>
+<p class="note-stage-goal">조건부확률의 정의에서 시작해 곱 규칙으로 분자와 분모를 나눠요.</p>
+<div class="deriv-body">
+<ol class="deriv">
+<li><div class="deriv-eq">$$p(\boldsymbol\theta\mid X,\mathbf y)=\frac{p(\boldsymbol\theta,X,\mathbf y)}{p(X,\mathbf y)}$$</div><div class="deriv-why"><p>조건부확률의 정의예요</p></div></li>
+<li><div class="deriv-eq">$$=\frac{p(\mathbf y\mid\boldsymbol\theta,X)\,p(\boldsymbol\theta\mid X)\,p(X)}{p(\mathbf y\mid X)\,p(X)}$$</div><div class="deriv-why"><p>분자와 분모에 곱 규칙을 써요</p></div></li>
+<li><div class="deriv-eq">$$=\frac{p(\mathbf y\mid\boldsymbol\theta,X)\,p(\boldsymbol\theta)}{p(\mathbf y\mid X)}$$</div><div class="deriv-why"><p>$p(X)$를 약분하고 $p(\boldsymbol\theta\mid X)=p(\boldsymbol\theta)$로 둬요</p>
+<details><summary>[조건] $p(\boldsymbol\theta\mid X)=p(\boldsymbol\theta)$가 뜻하는 것</summary><p>출력을 보지 않고 입력만 봐서는 계수에 대해 새로 알게 되는 것이 없다는 가정이에요. 계수와 입력이 독립이라는 뜻이에요.</p></details></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$p(\boldsymbol\theta\mid X,\mathbf y)\ \propto\ p(\mathbf y\mid X,\boldsymbol\theta)\,p(\boldsymbol\theta)$$</div><div class="deriv-why"><p>분모는 $\boldsymbol\theta$와 무관한 상수예요</p></div></li>
+</ol>
+</div></div>
+<p>음의 로그를 취하면 곱이 합으로 바뀌어요. 최대우도의 목적함수에 사전분포에서 온 항 하나가 더해지는 구조예요.</p>
+<div>$$-\log p(\boldsymbol\theta\mid X,\mathbf y)=-\log p(\mathbf y\mid X,\boldsymbol\theta)-\log p(\boldsymbol\theta)+\text{상수}.$$</div>
+<div class="table-wrap"><table><thead><tr><th></th><th>가장 크게 만드는 것</th><th>자료 밖의 정보</th></tr></thead><tbody>
+<tr><th scope="row">최대우도</th><td>$p(\mathbf y\mid X,\boldsymbol\theta)$</td><td>쓰지 않아요</td></tr>
+<tr><th scope="row">MAP</th><td>$p(\mathbf y\mid X,\boldsymbol\theta)\,p(\boldsymbol\theta)$</td><td>사전분포 $p(\boldsymbol\theta)$</td></tr>
+</tbody></table></div>
+<p class="check-trap"><b>주의.</b> $\propto$로 쓴 식을 $=$로 바꿔 쓰지 마세요. 최대점의 위치만 구할 때는 분모가 없어도 되지만, 사후분포 자체를 쓰라는 문제에서는 정규화까지 해야 해요. 이 분모는 <a href="#s8-evidence">주변우도</a>라는 이름으로 모델을 비교할 때 다시 쓰여요.</p>
+</div>
+<p class="stage-bridge">사전분포를 가우시안으로 두면, 더해진 항은 정규방정식의 어디를 바꿀까요?</p>
+<div class="sum" hidden><p class="sum-lead">사후밀도는 우도와 사전밀도의 곱에 비례하고, MAP은 그 곱의 최대점이에요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>MAP</dt><dd>사후밀도가 가장 높은 계수예요.</dd><dt>사전분포</dt><dd>자료를 보기 전 계수에 대한 믿음이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">사후의 비례식</span>$$p(\boldsymbol\theta\mid X,\mathbf y)\ \propto\ p(\mathbf y\mid X,\boldsymbol\theta)\,p(\boldsymbol\theta)$$</li></ul></div>
+</article>
+<article class="topic" id="s6-map">
+<h3>사전분포를 넣으면 정규방정식의 어디가 바뀔까요?</h3>
+<div class="tags"><span class="tag date">0916 · 0928</span><span class="tag">MAP과 정규화</span></div>
+<div class="layer eli5"><span class="layer-title">쉽게 말하면</span><p class="lead">자료가 가리키는 곳과 미리 믿던 곳이 다르면, 답은 그 사이 어딘가에서 더 확실한 쪽으로 끌려가요.</p>
+<figure class="figure"><svg id="fig-map-pull" viewBox="0 0 560 130" role="img" aria-label="수직선 위에 미리 믿던 곳 0과 자료가 가리키는 곳 4가 있고, 답은 그 사이 3에 있다"><path class="fig-ink" d="M40 70H520"/><path class="fig-ink" d="M80 62V78M400 62V78"/><circle class="fig-dot" cx="320" cy="70" r="8"/><text class="fig-text" x="80" y="42" text-anchor="middle">미리 믿던 곳</text><text class="fig-text" x="400" y="42" text-anchor="middle">자료가 가리키는 곳</text><text class="fig-text" x="320" y="118" text-anchor="middle">답</text><text class="fig-muted" x="80" y="98" text-anchor="middle">0</text><text class="fig-muted" x="400" y="98" text-anchor="middle">4</text><text class="fig-muted" x="320" y="98" text-anchor="middle">3</text><path class="fig-accent" d="M392 56H334M342 50L334 56L342 62"/></svg><figcaption>색칠된 점이 답이에요. 자료 쪽에서 미리 믿던 쪽으로 조금 당겨졌어요.</figcaption></figure></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>사전분포가 $\boldsymbol\theta\sim\mathcal N(\mathbf m_0,b^2I_D)$이면 정규방정식의 왼쪽에 $\lambda I$, 오른쪽에 $\lambda\mathbf m_0$이 더해져요. $\lambda=\sigma^2/b^2$이에요.</b> $b^2$은 사전분포의 분산, $\sigma^2$은 잡음의 분산이에요.</p></div>
+<div class="note-stage">
+<h4 class="note-stage-title" id="s6-map-derive">음의 로그 사후에서 MAP까지</h4>
+<p class="note-stage-goal">최대우도의 유도에 사전분포의 항 하나를 더해 같은 순서로 풀어요.</p>
+<div class="deriv-body">
+<ol class="deriv">
+<li><div class="deriv-eq">$$-\log p(\boldsymbol\theta\mid X,\mathbf y)=\frac{\|\mathbf y-\Phi\boldsymbol\theta\|^2}{2\sigma^2}+\textcolor{#3182f6}{\frac{\|\boldsymbol\theta-\mathbf m_0\|^2}{2b^2}}+C$$</div><div class="deriv-why"><p>파란 항이 사전분포의 음의 로그예요</p></div></li>
+<li><div class="deriv-eq">$$\nabla_{\boldsymbol\theta}=-\frac{1}{\sigma^2}(\mathbf y-\Phi\boldsymbol\theta)^\top\Phi+\textcolor{#3182f6}{\frac{1}{b^2}(\boldsymbol\theta-\mathbf m_0)^\top}$$</div><div class="deriv-why"><p>길이 제곱의 미분은 $2$배의 전치예요. $1\times D$</p></div></li>
+<li><div class="deriv-eq">$$\boldsymbol\theta^\top\Phi^\top\Phi+\frac{\sigma^2}{b^2}\boldsymbol\theta^\top=\mathbf y^\top\Phi+\frac{\sigma^2}{b^2}\mathbf m_0^\top$$</div><div class="deriv-why"><p>$0$으로 두고 $\sigma^2$을 곱해 정리해요</p></div></li>
+<li><div class="deriv-eq">$$\big(\Phi^\top\Phi+\lambda I\big)\boldsymbol\theta=\Phi^\top\mathbf y+\lambda\mathbf m_0,\qquad \lambda=\frac{\sigma^2}{b^2}$$</div><div class="deriv-why"><p>양변을 전치하고 두 분산의 비를 $\lambda$로 둬요</p></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$\hat{\boldsymbol\theta}_{\rm MAP}=\big(\Phi^\top\Phi+\lambda I\big)^{-1}\big(\Phi^\top\mathbf y+\lambda\mathbf m_0\big)$$</div><div class="deriv-why"><p>$\lambda\gt0$이면 역행렬이 항상 있어요</p>
+<details><summary>[왜?] 역행렬이 항상 있는 이유</summary><p>$\Phi^\top\Phi$의 고윳값은 $0$ 이상이에요. 여기에 $\lambda$를 더하면 모든 고윳값이 양수가 돼요. 열이 선형종속이어서 최대우도의 해가 하나로 정해지지 않는 경우에도 MAP은 하나로 정해져요.</p></details></div></li>
+</ol>
+</div></div>
+<h4 class="note-subheading">$\lambda$를 읽는 법</h4>
+<div class="table-wrap"><table><thead><tr><th>상황</th><th>$\lambda$</th><th>MAP이 가는 곳</th></tr></thead><tbody>
+<tr><th scope="row">사전이 아주 넓음 ($b^2\to\infty$)</th><td>$0$에 가까움</td><td>최대우도 추정</td></tr>
+<tr><th scope="row">사전이 아주 좁음 ($b^2\to0$)</th><td>아주 큼</td><td>사전평균 $\mathbf m_0$</td></tr>
+<tr><th scope="row">잡음이 큼 ($\sigma^2$ 큼)</th><td>커짐</td><td>자료를 덜 믿고 $\mathbf m_0$ 쪽으로</td></tr>
+</tbody></table></div>
+<p>사전평균이 $\mathbf 0$이면 목적함수가 $\|\mathbf y-\Phi\boldsymbol\theta\|^2+\lambda\|\boldsymbol\theta\|^2$에 비례해요. <a href="#s1-generalize">과적합을 줄이려고 더했던 벌점</a>이 사전분포에서 나온 항이었던 거예요.</p>
+<details class="example-ctx"><summary>[예시 설정] 세 점 $(-1,0),(0,6),(1,6)$</summary><p>$\Phi^\top\Phi$의 대각은 $3,2$이고 $\Phi^\top\mathbf y=(12,6)^\top$이에요. 최대우도 추정은 $(4,3)^\top$이에요.</p></details>
+<p>주 예시에 $\sigma^2=1$, $b^2=1$, $\mathbf m_0=\mathbf 0$을 두면 $\lambda=1$이에요. 대각이 $4,3$으로 바뀌어 $4\theta_0=12$, $3\theta_1=6$이 되고 $\hat{\boldsymbol\theta}_{\rm MAP}=(3,2)^\top$이에요. 최대우도의 $(4,3)^\top$에서 두 성분 모두 $0$ 쪽으로 줄었어요.</p>
+<details class="check-num"><summary>[검산] 미분식에 다시 넣어 보기</summary><p>MAP 직선의 잔차는 $(-1,3,1)^\top$이에요. $\Phi^\top\mathbf r=(3,2)^\top$이고 이것이 $\lambda\hat{\boldsymbol\theta}_{\rm MAP}$과 같아요. 최대우도에서 $\mathbf 0$이던 우변이 $\lambda(\boldsymbol\theta-\mathbf m_0)$으로 바뀐 거예요.</p></details>
+<p class="check-trap"><b>주의.</b> $\lambda$를 $b^2/\sigma^2$로 뒤집어 쓰지 마세요. 잡음의 분산이 분자예요. 잡음이 클수록 자료를 덜 믿으므로 벌점이 커져야 해요. 사전평균이 $\mathbf 0$이 아닌 문제에서는 우변의 $\lambda\mathbf m_0$도 빠뜨리지 마세요.</p>
+</div>
+<p class="stage-bridge">MAP은 사후밀도의 봉우리 위치만 알려 줘요. 그 봉우리가 얼마나 뾰족한지는 어떻게 알 수 있을까요?</p>
+<div class="sum" hidden><p class="sum-lead">가우시안 사전은 정규방정식에 두 분산의 비 $\lambda$를 더하고, 계수를 사전평균 쪽으로 당겨요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>$\lambda$</dt><dd>잡음의 분산을 사전분포의 분산으로 나눈 값이에요.</dd><dt>정규화</dt><dd>사전평균이 영벡터일 때 계수의 크기에 주는 벌점이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">MAP의 정규방정식</span>$$\big(\Phi^\top\Phi+\lambda I\big)\boldsymbol\theta=\Phi^\top\mathbf y+\lambda\mathbf m_0$$</li><li><span class="eq-name">두 분산의 비</span>$$\lambda=\frac{\sigma^2}{b^2}$$</li><li><span class="eq-name">MAP 추정</span>$$\hat{\boldsymbol\theta}_{\rm MAP}=\big(\Phi^\top\Phi+\lambda I\big)^{-1}\big(\Phi^\top\mathbf y+\lambda\mathbf m_0\big)$$</li></ul></div>
+</article>
+    </section>
+    <section id="s7"><h2>7. 계수의 분포를 남기는 완전 베이즈</h2>
+<article class="topic" id="s7-why">
+<h3>점 하나로 답하면 무엇을 잃을까요?</h3>
+<div class="tags"><span class="tag date">0930 · 1007</span><span class="tag">완전 베이즈</span></div>
+<div class="layer eli5"><span class="layer-title">쉽게 말하면</span><p class="lead">가장 그럴듯한 직선 하나만 남기면, 그 옆의 비슷하게 그럴듯한 직선들을 모두 버리게 돼요.</p>
+<figure class="figure"><svg id="fig-many-lines" viewBox="0 0 560 210" role="img" aria-label="왼쪽에는 직선 하나, 오른쪽에는 그 직선 둘레로 부채처럼 퍼진 여러 직선이 있다"><path class="fig-ink" d="M30 180H250M310 180H530"/><path class="fig-accent" d="M40 150L240 50"/><text class="fig-text" x="140" y="24" text-anchor="middle">점 하나로 답하기</text><path class="fig-ink" d="M320 138L520 66" stroke-dasharray="5 4"/><path class="fig-ink" d="M320 162L520 30" stroke-dasharray="5 4"/><path class="fig-ink" d="M320 128L520 86" stroke-dasharray="5 4"/><path class="fig-ink" d="M320 170L520 20" stroke-dasharray="5 4"/><path class="fig-accent" d="M320 150L520 50"/><text class="fig-text" x="420" y="204" text-anchor="middle">분포로 답하기</text><text class="fig-muted" x="140" y="204" text-anchor="middle">직선 하나</text></svg><figcaption>오른쪽의 점선들이 얼마나 벌어져 있는지가 확신의 정도예요.</figcaption></figure></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>완전 베이즈(fully Bayesian)는 계수를 하나로 고르지 않고 사후분포 $p(\boldsymbol\theta\mid X,\mathbf y)$ 전체를 답으로 남겨요.</b> 사전분포와 우도가 모두 가우시안이면 사후분포도 가우시안이라서 평균과 공분산 두 가지만 구하면 돼요.</p></div>
+<p>MAP은 사후밀도의 봉우리 위치예요. 봉우리가 뾰족한지 완만한지는 버려져요. 자료가 세 개일 때와 삼천 개일 때 같은 직선이 나왔더라도 그 직선을 믿는 정도는 달라야 하는데, 점 하나로는 그 차이를 적을 수 없어요.</p>
+<div class="table-wrap"><table><thead><tr><th>방법</th><th>답의 형태</th><th>남는 정보</th></tr></thead><tbody>
+<tr><th scope="row">최대우도</th><td>벡터 하나</td><td>자료에 가장 잘 맞는 계수</td></tr>
+<tr><th scope="row">MAP</th><td>벡터 하나</td><td>사후밀도의 봉우리 위치</td></tr>
+<tr><th scope="row">완전 베이즈</th><td>분포 $\mathcal N(\mathbf m_N,S_N)$</td><td>중심 $\mathbf m_N$과 퍼짐 $S_N$</td></tr>
+</tbody></table></div>
+<h4 class="note-subheading">사후분포가 가우시안인 이유</h4>
+<p>사후밀도는 우도와 사전의 곱에 비례하고, 두 가우시안의 지수는 각각 $\boldsymbol\theta$의 이차식이에요. 이차식 둘을 더해도 이차식이므로 <a href="#s4-square">지수가 이차식이면 가우시안</a>이라는 읽기를 그대로 쓸 수 있어요. 적분으로 분모를 구하지 않아도, 지수에서 이차항과 일차항의 계수만 읽으면 평균과 공분산이 정해져요.</p>
+<div>$$p(\boldsymbol\theta\mid X,\mathbf y)\ \propto\ \underbrace{\exp\!\Big(-\frac{\|\mathbf y-\Phi\boldsymbol\theta\|^2}{2\sigma^2}\Big)}_{\text{우도}}\ \underbrace{\exp\!\Big(-\tfrac12(\boldsymbol\theta-\mathbf m_0)^\top S_0^{-1}(\boldsymbol\theta-\mathbf m_0)\Big)}_{\text{사전}}.$$</div>
+<p class="check-trap"><b>주의.</b> 사후분포를 구하라는 문제에 MAP 값 하나만 쓰고 끝내지 마세요. 분포는 평균과 공분산을 모두 적어야 답이에요. 밀도를 명시하라는 요구가 있으면 정규화 상수까지 써요.</p>
+</div>
+<p class="stage-bridge">지수의 이차항과 일차항을 실제로 모으면 평균과 공분산이 어떤 식으로 나올까요?</p>
+<div class="sum" hidden><p class="sum-lead">완전 베이즈는 계수를 고르지 않고, 가우시안인 사후분포의 평균과 공분산을 답으로 남겨요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>완전 베이즈(fully Bayesian)</dt><dd>계수의 사후분포 전체를 답으로 쓰는 방법이에요.</dd><dt>$\mathbf m_N,\ S_N$</dt><dd>관측 $N$개를 본 뒤 계수의 평균과 공분산이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">사후분포의 형태</span>$$\boldsymbol\theta\mid X,\mathbf y\sim\mathcal N(\mathbf m_N,S_N)$$</li></ul></div>
+</article>
+<article class="topic" id="s7-posterior">
+<h3>정밀도를 더한 다음 왜 뒤집어야 할까요?</h3>
+<div class="tags"><span class="tag date">1007 · 1014</span><span class="tag">사후평균과 사후 공분산</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>사후분포의 정밀도는 사전의 정밀도와 자료가 준 정밀도의 합이고, 사후 공분산은 그 합의 역행렬이에요.</b> 사전분포는 $\boldsymbol\theta\sim\mathcal N(\mathbf m_0,S_0)$, 잡음의 분산은 $\sigma^2$이에요.</p></div>
+<div class="note-stage">
+<h4 class="note-stage-title" id="s7-posterior-derive">지수에서 $S_N$과 $\mathbf m_N$ 읽기</h4>
+<p class="note-stage-goal">음의 로그 사후에 $2$를 곱한 식을 $\boldsymbol\theta$의 이차항과 일차항으로 모으고, 가우시안의 지수를 펼친 꼴과 계수를 맞춰요.</p>
+<div class="deriv-body">
+<ol class="deriv">
+<li><div class="deriv-eq">$$\sigma^{-2}\|\mathbf y-\Phi\boldsymbol\theta\|^2+(\boldsymbol\theta-\mathbf m_0)^\top S_0^{-1}(\boldsymbol\theta-\mathbf m_0)$$</div><div class="deriv-why"><p>우도와 사전의 지수를 더하고 $-2$를 곱한 식이에요</p></div></li>
+<li><div class="deriv-eq">$$=\boldsymbol\theta^\top\textcolor{#3182f6}{\big(S_0^{-1}+\sigma^{-2}\Phi^\top\Phi\big)}\boldsymbol\theta-2\,\boldsymbol\theta^\top\textcolor{#3182f6}{\big(S_0^{-1}\mathbf m_0+\sigma^{-2}\Phi^\top\mathbf y\big)}+C$$</div><div class="deriv-why"><p>전개해서 이차항과 일차항으로 모아요</p></div></li>
+<li><div class="deriv-eq">$$(\boldsymbol\theta-\mathbf m_N)^\top S_N^{-1}(\boldsymbol\theta-\mathbf m_N)=\boldsymbol\theta^\top S_N^{-1}\boldsymbol\theta-2\,\boldsymbol\theta^\top S_N^{-1}\mathbf m_N+C'$$</div><div class="deriv-why"><p>목표인 가우시안의 지수를 같은 꼴로 펼쳐요</p></div></li>
+<li><div class="deriv-eq">$$S_N^{-1}=S_0^{-1}+\sigma^{-2}\Phi^\top\Phi,\qquad S_N^{-1}\mathbf m_N=S_0^{-1}\mathbf m_0+\sigma^{-2}\Phi^\top\mathbf y$$</div><div class="deriv-why"><p>두 줄의 이차항끼리, 일차항끼리 계수를 맞춰요</p></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$S_N=\big(S_0^{-1}+\sigma^{-2}\Phi^\top\Phi\big)^{-1},\qquad \mathbf m_N=S_N\big(S_0^{-1}\mathbf m_0+\sigma^{-2}\Phi^\top\mathbf y\big)$$</div><div class="deriv-why"><p>정밀도를 뒤집어 공분산을, 이어서 평균을 구해요</p></div></li>
+</ol>
+<p class="note-stage-result"><b>더해지는 것은 정밀도예요.</b> 사전이 가진 확신 $S_0^{-1}$에 자료가 준 확신 $\sigma^{-2}\Phi^\top\Phi$가 쌓여요. 퍼짐을 알려면 마지막에 한 번 뒤집어야 해요.</p>
+</div></div>
+<h4 class="note-subheading">MAP과 이어 보기</h4>
+<p><span class="badge">동치 재표현</span> 사전 공분산이 $S_0=b^2I$이면 $S_0^{-1}=b^{-2}I$예요. 괄호에서 $\sigma^{-2}$를 묶어 내면 $\lambda=\sigma^2/b^2$이 다시 나와요.</p>
+<div>$$S_N=\sigma^2\big(\Phi^\top\Phi+\lambda I\big)^{-1},\qquad \mathbf m_N=\big(\Phi^\top\Phi+\lambda I\big)^{-1}\big(\Phi^\top\mathbf y+\lambda\mathbf m_0\big)=\hat{\boldsymbol\theta}_{\rm MAP}.$$</div>
+<p><b>사후평균이 MAP과 같은 것은 가우시안의 봉우리가 평균에 있기 때문이에요.</b> 새로 얻은 것은 $S_N$이에요. 최대우도에서 답에 남지 않던 $\sigma^2$이 여기서 퍼짐의 크기로 나타나요.</p>
+<details class="example-ctx"><summary>[예시 설정] 세 점, $\sigma^2=1$, 사전 $\mathcal N(\mathbf 0,I_2)$</summary><p>$\Phi^\top\Phi$의 대각은 $3,2$이고 $\Phi^\top\mathbf y=(12,6)^\top$이에요. MAP 추정은 $(3,2)^\top$이에요.</p></details>
+<p>주 예시에서 정밀도는 대각이 $1+3=4$, $1+2=3$인 행렬이에요. 뒤집으면 사후 공분산과 평균은 다음과 같아요.</p>
+<div>$$S_N=\begin{bmatrix}\tfrac14&amp;0\\0&amp;\tfrac13\end{bmatrix},\qquad \mathbf m_N=S_N\begin{bmatrix}12\\6\end{bmatrix}=\begin{bmatrix}3\\2\end{bmatrix}.$$</div>
+<p>자료를 보기 전 두 계수의 분산은 모두 $1$이었고, 본 뒤에는 $\tfrac14$과 $\tfrac13$이에요. 자료를 보면 불확실성은 줄어들어요.</p>
+<p class="check-trap"><b>주의.</b> 괄호 안의 합을 그대로 $S_N$이라고 쓰지 마세요. 그 합은 정밀도이고, 바깥의 역행렬까지 해야 공분산이에요. 위 예에서 역행렬을 빼먹으면 분산이 $4$와 $3$이 되어 자료를 본 뒤에 오히려 더 불확실해졌다는 답이 돼요. <b>사후 분산이 사전 분산보다 커졌다면 뒤집기를 빼먹은 거예요.</b></p>
+<p class="check-trap"><b>주의.</b> $\sigma^{-2}$을 $\sigma^2$으로 읽지 마세요. 분산이 $4$로 주어지면 곱하는 수는 $\tfrac14$이에요. 사전평균이 $\mathbf 0$이어도 정밀도의 $S_0^{-1}$은 사라지지 않아요.</p>
+</div>
+<p class="stage-bridge">계수의 분포를 알았을 때, 새 입력에서 나올 값의 분포는 어떻게 구할까요?</p>
+<div class="sum" hidden><p class="sum-lead">사전의 정밀도와 자료의 정밀도를 더한 뒤 역행렬을 취해야 사후 공분산이에요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>정밀도 행렬</dt><dd>공분산의 역행렬이에요. 확신의 양을 나타내요.</dd><dt>사후평균 $\mathbf m_N$</dt><dd>가우시안에서는 MAP 추정과 같은 값이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">사후 공분산</span>$$S_N=\big(S_0^{-1}+\sigma^{-2}\Phi^\top\Phi\big)^{-1}$$</li><li><span class="eq-name">사후평균</span>$$\mathbf m_N=S_N\big(S_0^{-1}\mathbf m_0+\sigma^{-2}\Phi^\top\mathbf y\big)$$</li><li><span class="eq-name">등방 사전일 때</span>$$S_N=\sigma^2\big(\Phi^\top\Phi+\lambda I\big)^{-1}$$</li></ul></div>
+</article>
+    </section>
+    <section id="s8"><h2>8. 사후예측과 주변우도</h2>
+<article class="topic" id="s8-integral">
+<h3>계수를 모르는 채로 새 값을 어떻게 예측할까요?</h3>
+<div class="tags"><span class="tag date">1014 · 1019</span><span class="tag">사후예측의 적분</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>사후예측은 계수 후보마다의 예측 밀도를 사후밀도로 가중해 적분한 것이에요.</b> $x_*$는 새 입력, $y_*$는 거기서 관측될 값이에요. 적분하고 나면 식에 $\boldsymbol\theta$가 남지 않아요.</p></div>
+<p>구하려는 것은 $p(y_*\mid x_*,X,\mathbf y)$예요. 조건에 계수가 없어요. 계수를 모르는 채로 답해야 하니, 계수를 잠시 끼워 넣었다가 다시 없애요.</p>
+<div class="note-stage">
+<h4 class="note-stage-title" id="s8-integral-derive">합 규칙과 곱 규칙으로 세 줄</h4>
+<p class="note-stage-goal">각 줄이 어떤 규칙이나 가정을 썼는지 옆에 적어요.</p>
+<div class="deriv-body">
+<ol class="deriv">
+<li><div class="deriv-eq">$$p(y_*\mid x_*,X,\mathbf y)=\int p(y_*,\boldsymbol\theta\mid x_*,X,\mathbf y)\,d\boldsymbol\theta$$</div><div class="deriv-why"><p>합 규칙. 계수를 끼워 넣고 적분으로 없애요</p></div></li>
+<li><div class="deriv-eq">$$=\int p(y_*\mid\boldsymbol\theta,x_*,X,\mathbf y)\;p(\boldsymbol\theta\mid x_*,X,\mathbf y)\,d\boldsymbol\theta$$</div><div class="deriv-why"><p>곱 규칙으로 결합밀도를 둘로 나눠요</p></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$=\int p(y_*\mid x_*,\boldsymbol\theta)\;p(\boldsymbol\theta\mid X,\mathbf y)\,d\boldsymbol\theta$$</div><div class="deriv-why"><p>조건에서 필요 없는 것을 지워요</p>
+<details><summary>[조건] 두 조건을 지울 수 있는 근거</summary><p>계수를 알면 새 관측은 $\phi(x_*)^\top\boldsymbol\theta$에 새 잡음을 더한 값이라서, 과거 자료 $X,\mathbf y$가 더 알려 주는 것이 없어요. 또 새 입력 $x_*$만 보고는 계수에 대한 믿음이 바뀌지 않아요.</p></details></div></li>
+</ol>
+</div></div>
+<p>마지막 줄의 두 조각은 이미 아는 분포예요. 첫째는 모델 자체인 $\mathcal N(\phi(x_*)^\top\boldsymbol\theta,\sigma^2)$이고, 둘째는 사후분포 $\mathcal N(\mathbf m_N,S_N)$이에요.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>후보</th><th>후보별 예측</th><th>가중치</th><th>합치는 법</th></tr></thead><tbody>
+<tr><th scope="row">동전</th><td>값 몇 개</td><td>$p(x_{\rm new}\mid\theta)$</td><td>사후확률</td><td>합</td></tr>
+<tr><th scope="row">선형회귀</th><td>연속인 벡터</td><td>$p(y_*\mid x_*,\boldsymbol\theta)$</td><td>사후밀도</td><td>적분</td></tr>
+</tbody></table></div>
+<p><a href="#s3-predict">동전에서 사후확률로 가중평균했던 계산</a>과 구조가 같아요. 후보가 연속이라 합이 적분으로 바뀌었을 뿐이에요.</p>
+<p class="check-trap"><b>주의.</b> 가중치 자리에 사전밀도 $p(\boldsymbol\theta)$를 넣지 마세요. 자료를 본 뒤의 예측이니 가중치도 사후밀도여야 해요. 그리고 이 적분식에서 답을 끝내지 마세요. 예측분포를 구하라는 문제는 결과 분포의 평균과 분산까지 써야 답이에요.</p>
+</div>
+<p class="stage-bridge">이 적분을 실제로 계산하지 않고도 결과 분포의 평균과 분산을 쓸 수 있을까요?</p>
+<div class="sum" hidden><p class="sum-lead">계수를 끼워 넣어 곱 규칙으로 나눈 뒤 사후밀도로 가중해 적분하면 계수가 사라진 예측분포가 남아요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>사후예측분포</dt><dd>자료를 본 뒤 새 관측값이 따르는 분포예요.</dd><dt>주변화</dt><dd>모르는 변수를 적분해서 없애는 연산이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">사후예측</span>$$p(y_*\mid x_*,X,\mathbf y)=\int p(y_*\mid x_*,\boldsymbol\theta)\;p(\boldsymbol\theta\mid X,\mathbf y)\,d\boldsymbol\theta$$</li></ul></div>
+</article>
+<article class="topic" id="s8-result">
+<h3>함수값의 분산과 관측값의 분산은 왜 다를까요?</h3>
+<div class="tags"><span class="tag date">1014 · 1019</span><span class="tag">예측분포의 평균과 분산</span></div>
+<div class="layer eli5"><span class="layer-title">쉽게 말하면</span><p class="lead">직선이 어디쯤일지도 흔들리고, 그 직선 위에서 실제 값도 한 번 더 흔들려요. 그래서 실제 값은 직선의 높이보다 더 넓게 퍼져요.</p>
+<figure class="figure"><svg id="fig-two-widths" viewBox="0 0 560 210" role="img" aria-label="가운데가 같은 두 종 모양. 좁은 것은 직선의 높이, 넓은 것은 실제로 관측될 값이다"><path class="fig-ink" d="M30 180H530"/><path class="fig-ink" d="M280 30V180" stroke-dasharray="4 5"/><polyline class="fig-accent" points="40,179.9 44,179.9 48,179.9 52,179.8 56,179.8 60,179.8 64,179.7 68,179.6 72,179.5 76,179.4 80,179.3 84,179.1 88,178.9 92,178.7 96,178.4 100,178.1 104,177.7 108,177.2 112,176.7 116,176.1 120,175.3 124,174.5 128,173.6 132,172.5 136,171.2 140,169.8 144,168.3 148,166.5 152,164.6 156,162.4 160,160.0 164,157.4 168,154.6 172,151.5 176,148.2 180,144.6 184,140.8 188,136.8 192,132.5 196,128.1 200,123.5 204,118.7 208,113.8 212,108.8 216,103.7 220,98.6 224,93.5 228,88.5 232,83.7 236,78.9 240,74.4 244,70.2 248,66.2 252,62.6 256,59.4 260,56.6 264,54.3 268,52.4 272,51.1 276,50.3 280,50.0 284,50.3 288,51.1 292,52.4 296,54.3 300,56.6 304,59.4 308,62.6 312,66.2 316,70.2 320,74.4 324,78.9 328,83.7 332,88.5 336,93.5 340,98.6 344,103.7 348,108.8 352,113.8 356,118.7 360,123.5 364,128.1 368,132.5 372,136.8 376,140.8 380,144.6 384,148.2 388,151.5 392,154.6 396,157.4 400,160.0 404,162.4 408,164.6 412,166.5 416,168.3 420,169.8 424,171.2 428,172.5 432,173.6 436,174.5 440,175.3 444,176.1 448,176.7 452,177.2 456,177.7 460,178.1 464,178.4 468,178.7 472,178.9 476,179.1 480,179.3 484,179.4 488,179.5 492,179.6 496,179.7 500,179.8 504,179.8 508,179.8 512,179.9 516,179.9 520,179.9"/><polyline class="fig-danger" points="40,179.6 44,179.5 48,179.5 52,179.3 56,179.2 60,179.1 64,178.9 68,178.7 72,178.4 76,178.2 80,177.8 84,177.5 88,177.1 92,176.6 96,176.0 100,175.4 104,174.7 108,173.9 112,173.1 116,172.1 120,171.0 124,169.8 128,168.5 132,167.0 136,165.4 140,163.7 144,161.8 148,159.8 152,157.6 156,155.2 160,152.7 164,150.0 168,147.1 172,144.2 176,141.0 180,137.7 184,134.3 188,130.8 192,127.1 196,123.4 200,119.6 204,115.7 208,111.8 212,107.9 216,104.1 220,100.2 224,96.5 228,92.8 232,89.3 236,85.9 240,82.7 244,79.8 248,77.0 252,74.5 256,72.3 260,70.4 264,68.9 268,67.6 272,66.7 276,66.2 280,66.0 284,66.2 288,66.7 292,67.6 296,68.9 300,70.4 304,72.3 308,74.5 312,77.0 316,79.8 320,82.7 324,85.9 328,89.3 332,92.8 336,96.5 340,100.2 344,104.1 348,107.9 352,111.8 356,115.7 360,119.6 364,123.4 368,127.1 372,130.8 376,134.3 380,137.7 384,141.0 388,144.2 392,147.1 396,150.0 400,152.7 404,155.2 408,157.6 412,159.8 416,161.8 420,163.7 424,165.4 428,167.0 432,168.5 436,169.8 440,171.0 444,172.1 448,173.1 452,173.9 456,174.7 460,175.4 464,176.0 468,176.6 472,177.1 476,177.5 480,177.8 484,178.2 488,178.4 492,178.7 496,178.9 500,179.1 504,179.2 508,179.3 512,179.5 516,179.5 520,179.6"/><text class="fig-text" x="116" y="60" text-anchor="middle">직선의 높이</text><path class="fig-ink" d="M160 66L236 92"/><text class="fig-text" x="462" y="120" text-anchor="middle">실제로 관측될 값</text><path class="fig-ink" d="M420 128L378 148"/><text class="fig-muted" x="280" y="200" text-anchor="middle">가운데는 같아요</text></svg><figcaption>두 곡선의 가운데는 같고, 관측될 값의 곡선이 양옆으로 더 퍼져 있어요.</figcaption></figure></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>새 입력에서 함수값 $f_*=\phi_*^\top\boldsymbol\theta$의 분산은 $\phi_*^\top S_N\phi_*$이고, 관측값 $y_*$의 분산은 거기에 잡음의 분산 $\sigma^2$을 더한 값이에요. 평균은 둘 다 $\phi_*^\top\mathbf m_N$이에요.</b> $\phi_*=\phi(x_*)$는 새 입력 하나의 특징벡터예요.</p></div>
+<p>적분을 직접 풀 필요는 없어요. 예측값이 계수의 가중합이라는 점과, 가우시안의 가중합은 다시 가우시안이라는 점만 쓰면 돼요.</p>
+<div class="note-stage">
+<h4 class="note-stage-title" id="s8-result-derive">가중합의 평균과 분산으로 읽기</h4>
+<p class="note-stage-goal">계수의 사후분포 $\mathcal N(\mathbf m_N,S_N)$에서 함수값을 먼저 구하고, 독립인 새 잡음을 더해요.</p>
+<div class="deriv-body">
+<ol class="deriv">
+<li><div class="deriv-eq">$$f_*=\phi_*^\top\boldsymbol\theta$$</div><div class="deriv-why"><p>함수값은 계수의 가중합 하나예요. 스칼라</p></div></li>
+<li><div class="deriv-eq">$$\mathbb E[f_*]=\phi_*^\top\mathbf m_N$$</div><div class="deriv-why"><p>기댓값은 가중합을 그대로 통과해요</p></div></li>
+<li><div class="deriv-eq">$$\operatorname{Var}(f_*)=\phi_*^\top S_N\phi_*$$</div><div class="deriv-why"><p><a href="#s4-moments">가중합의 분산</a>. 가중치가 양쪽에 붙어요</p></div></li>
+<li><div class="deriv-eq">$$y_*=f_*+\varepsilon_*,\qquad \varepsilon_*\sim\mathcal N(0,\sigma^2)$$</div><div class="deriv-why"><p>새 잡음은 계수와 독립이고 평균이 $0$이에요</p></div></li>
+<li class="deriv-gen"><div class="deriv-eq">$$y_*\mid x_*,X,\mathbf y\sim\mathcal N\big(\phi_*^\top\mathbf m_N,\ \phi_*^\top S_N\phi_*+\sigma^2\big)$$</div><div class="deriv-why"><p>독립이라 분산이 더해지고 평균은 그대로예요</p></div></li>
+</ol>
+<p class="note-stage-result"><b>불확실성이 두 겹이에요.</b> $\phi_*^\top S_N\phi_*$는 직선이 어디 있는지 모르는 만큼이고, 자료가 쌓이면 줄어요. $\sigma^2$은 직선을 정확히 알아도 남는 관측의 흔들림이라 자료가 쌓여도 줄지 않아요.</p>
+</div></div>
+<div class="table-wrap"><table><thead><tr><th>헷갈리는 짝</th><th>크기</th><th>쓰는 때</th></tr></thead><tbody>
+<tr><td>$\Phi$</td><td>$N\times D$</td><td>훈련 입력 전체. $S_N$, $\mathbf m_N$을 구할 때</td></tr>
+<tr><td>$\phi_*$</td><td>$D\times1$</td><td>새 입력 하나. 예측할 때</td></tr>
+<tr><td>$S_N$</td><td>$D\times D$</td><td>계수의 공분산</td></tr>
+<tr><td>$\phi_*^\top S_N\phi_*$</td><td>$1\times1$</td><td>함수값의 분산</td></tr>
+</tbody></table></div>
+<details class="example-ctx"><summary>[예시 설정] 세 점을 본 뒤의 사후분포</summary><p>$\mathbf m_N=(3,2)^\top$이고 $S_N$은 대각이 $\tfrac14,\tfrac13$인 대각행렬이에요. 잡음의 분산은 $\sigma^2=1$이에요.</p></details>
+<p>주 예시에서 $x_*=3$이면 $\phi_*=(1,3)^\top$이에요. 평균은 $3+3\cdot2=9$, 함수값의 분산은 $\tfrac14+3^2\cdot\tfrac13=\tfrac{13}{4}$이에요.</p>
+<div>$$f_*\mid x_*,X,\mathbf y\sim\mathcal N\big(9,\tfrac{13}{4}\big),\qquad y_*\mid x_*,X,\mathbf y\sim\mathcal N\big(9,\tfrac{17}{4}\big).$$</div>
+<p>MAP 직선 $3+2x$ 하나만 대입해도 평균은 같은 $9$예요. 하지만 직선을 고정했으니 분산은 잡음의 $1$뿐이에요. 완전 베이즈는 여기에 직선의 불확실성 $\tfrac{13}{4}$을 더해 $\tfrac{17}{4}$로 답해요. 기울기의 분산에 $x_*^2$이 곱해지므로 자료에서 먼 입력일수록 예측이 더 넓어져요.</p>
+<p class="check-trap"><b>주의.</b> 새 입력 한 점의 예측에 훈련 설계행렬 $\Phi$를 쓰지 마세요. $\Phi\mathbf m_N$은 훈련 입력 $N$개에서의 값이에요. 새 점의 예측분포는 평균도 분산도 숫자 하나여야 하고, 답이 벡터나 행렬로 나왔다면 $\phi_*$를 쓰지 않은 거예요.</p>
+<p class="check-trap"><b>주의.</b> 관측값 $y_*$의 분산에서 $\sigma^2$을 빼먹지 마세요. 함수값과 관측값의 분산 차이는 정확히 새 관측의 잡음 분산이에요. 왜 차이가 나는지 묻는 문제에는 "독립인 새 잡음의 분산만큼"이라고 답해요.</p>
+</div>
+<p class="stage-bridge">MAP을 구할 때 상수라며 지웠던 분모 $p(\mathbf y\mid X)$는 쓸모가 없는 값일까요?</p>
+<div class="sum" hidden><p class="sum-lead">새 관측의 분산은 계수의 불확실성에서 온 분산과 잡음의 분산을 더한 값이에요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>함수값 $f_*$</dt><dd>잡음이 더해지기 전, 새 입력에서 직선의 높이예요.</dd><dt>$\phi_*$</dt><dd>새 입력 하나의 특징벡터예요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">함수값의 분포</span>$$f_*\mid x_*,X,\mathbf y\sim\mathcal N\big(\phi_*^\top\mathbf m_N,\ \phi_*^\top S_N\phi_*\big)$$</li><li><span class="eq-name">관측값의 분포</span>$$y_*\mid x_*,X,\mathbf y\sim\mathcal N\big(\phi_*^\top\mathbf m_N,\ \phi_*^\top S_N\phi_*+\sigma^2\big)$$</li></ul></div>
+</article>
+<article class="topic" id="s8-evidence">
+<h3>분모로 지웠던 $p(\mathbf y\mid X)$는 어디에 쓸까요?</h3>
+<div class="tags"><span class="tag date">0921 · 1019</span><span class="tag">주변우도와 모델 비교</span></div>
+<div class="layer formal"><span class="layer-title">정확히 말하면</span>
+<div class="topic-takeaway"><p><b>주변우도는 우도를 계수의 사전분포로 평균한 값이고, 서로 다른 모델을 비교할 때 써요.</b> 한 모델 안에서 계수를 구할 때는 상수지만, 모델이 바뀌면 값이 달라져요.</p></div>
+<div>$$p(\mathbf y\mid X)=\int p(\mathbf y\mid X,\boldsymbol\theta)\,p(\boldsymbol\theta)\,d\boldsymbol\theta.$$</div>
+<p>이 값은 "자료를 보기 전에 이 모델이 이 자료를 얼마나 그럴듯하게 여겼는가"예요. 가장 잘 맞는 계수 하나의 우도가 아니라 모델이 허용하는 모든 계수에서의 평균이라서, 유연하기만 한 모델이 저절로 유리해지지 않아요.</p>
+<p>선형 가우시안 모델에서는 적분하지 않고 쓸 수 있어요. 사전에서 계수를 뽑아 $\Phi\boldsymbol\theta$를 만들고 독립인 잡음을 더한 것이 $\mathbf y$이므로 <a href="#s4-moments">아핀 변환의 평균과 공분산</a>을 그대로 적용해요.</p>
+<div>$$\mathbf y\mid X\sim\mathcal N\big(\Phi\mathbf m_0,\ \Phi S_0\Phi^\top+\sigma^2I_N\big).$$</div>
+<h4 class="note-subheading">사전으로 평균할 때와 사후로 평균할 때</h4>
+<div class="table-wrap"><table><thead><tr><th>구하는 것</th><th>평균에 쓰는 분포</th><th>남는 것</th><th>쓰임</th></tr></thead><tbody>
+<tr><th scope="row">주변우도</th><td>사전 $p(\boldsymbol\theta)$</td><td>훈련 출력 전체의 밀도, $N$차원</td><td>모델 비교</td></tr>
+<tr><th scope="row">사후예측</th><td>사후 $p(\boldsymbol\theta\mid X,\mathbf y)$</td><td>새 관측 하나의 밀도, $1$차원</td><td>예측</td></tr>
+</tbody></table></div>
+<p>모델이 둘이면 모델에도 베이즈 정리를 써요. 모델의 사후확률은 주변우도와 모델의 사전확률의 곱에 비례해요.</p>
+<div>$$p(M\mid\mathcal D)\ \propto\ p(\mathcal D\mid M)\,p(M).$$</div>
+<details class="check-num"><summary>[검산] 주 예시에서 출력의 공분산 쓰기</summary><p>사전이 $\mathcal N(\mathbf 0,I_2)$, $\sigma^2=1$이면 평균은 $\mathbf 0$이고 공분산은 $\Phi\Phi^\top+I_3$이에요.</p>
+<div>$$\Phi\Phi^\top+I_3=\begin{bmatrix}3&amp;1&amp;0\\1&amp;2&amp;1\\0&amp;1&amp;3\end{bmatrix}.$$</div>
+<p>관측이 $3$개라서 $3\times3$이에요. 계수의 사후 공분산 $S_N$은 계수가 $2$개라서 $2\times2$였어요.</p></details>
+<p class="check-trap"><b>주의.</b> 주변우도를 구하면서 사후분포로 평균하지 마세요. 사후에는 이미 자료가 반영돼 있어서 같은 자료를 두 번 쓰게 돼요. 무엇을 이미 봤고 무엇을 적분해 없애는지 먼저 적은 뒤 평균에 쓸 분포를 골라요.</p>
+</div>
+<p class="stage-bridge">여기까지의 흐름을 아무것도 보지 않고 처음부터 다시 쓸 수 있나요?</p>
+<div class="sum" hidden><p class="sum-lead">주변우도는 우도를 사전으로 평균한 값이고, 모델끼리 비교하는 점수예요.</p>
+<p class="panel-label">용어</p><dl class="terms"><dt>주변우도(증거)</dt><dd>계수를 적분해 없앤 뒤 남는 자료의 밀도예요.</dd><dt>모델의 사후확률</dt><dd>주변우도와 모델의 사전확률을 곱해 정규화한 값이에요.</dd></dl>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">주변우도</span>$$p(\mathbf y\mid X)=\int p(\mathbf y\mid X,\boldsymbol\theta)\,p(\boldsymbol\theta)\,d\boldsymbol\theta$$</li><li><span class="eq-name">선형 가우시안 모델</span>$$\mathbf y\mid X\sim\mathcal N\big(\Phi\mathbf m_0,\ \Phi S_0\Phi^\top+\sigma^2I_N\big)$$</li></ul></div>
+</article>
+    </section>
+    <section id="s9"><h2>9. 백지 복원과 실수 점검</h2>
+<article class="topic" id="s9-recall">
+<h3>백지에 처음부터 다시 쓸 수 있나요?</h3>
+<div class="tags"><span class="tag date">0909 – 1019</span><span class="tag">복원 질문과 실수 점검</span></div>
+<div class="layer formal"><span class="layer-title">스스로 확인하기</span>
+<p>오른쪽 열을 가리고 질문에 먼저 답해 보세요. 막히는 줄은 가운데 열의 개념으로 돌아가고, 숫자로 끝까지 풀어 보고 싶으면 마지막 열의 기출 예제를 열어요.</p>
+<div class="table-wrap"><table><thead><tr><th>스스로 답할 질문</th><th>이 노트</th><th>기출 예제로 풀어 보기</th></tr></thead><tbody>
+<tr><td>손실을 바꾸면 왜 답이 평균에서 중앙값으로 바뀌나요?</td><td><a href="#s1-erm">손실과 경험적 위험</a></td><td><a href="정리노트_중간고사복습.html#s1-erm">손실과 절편</a></td></tr>
+<tr><td>자코비안의 행과 열은 각각 무엇을 따라가나요?</td><td><a href="#s2-gradient">그래디언트와 자코비안</a></td><td><a href="정리노트_중간고사복습.html#s2-jacobian">자코비안의 한 행과 한 열</a></td></tr>
+<tr><td>잔차는 어떤 벡터들과 직교하나요? 왜 그런가요?</td><td><a href="#s2-projection">투영</a></td><td><a href="정리노트_중간고사복습.html#s2-projection">투영점과 잔차</a></td></tr>
+<tr><td>사후확률의 분모는 무엇을 더한 값인가요?</td><td><a href="#s3-bayes">베이즈 정리</a></td><td><a href="정리노트_중간고사복습.html#s3-bayes">후보의 확률 갱신</a></td></tr>
+<tr><td>자료를 본 뒤의 예측에는 어떤 가중치를 쓰나요?</td><td><a href="#s3-predict">베이즈 예측</a></td><td><a href="정리노트_중간고사복습.html#s3-predict">MAP 대입과 베이즈 예측</a></td></tr>
+<tr><td>공분산에 변환 행렬이 왜 양쪽에 붙나요?</td><td><a href="#s4-moments">아핀 변환</a></td><td><a href="정리노트_중간고사복습.html#s4-affine">평균과 공분산</a>, <a href="정리노트_중간고사복습.html#s4-cross">교차공분산</a></td></tr>
+<tr><td>$D$차원 가우시안의 상수를 쓰고, $\Sigma=b^2I_D$일 때로 줄여 보세요.</td><td><a href="#s4-density">가우시안 밀도</a></td><td><a href="정리노트_중간고사복습.html#s4-density">다변량 밀도 완성하기</a></td></tr>
+<tr><td>가우시안 두 개를 곱하면 무엇이 더해지나요?</td><td><a href="#s4-square">완전제곱과 곱</a></td><td><a href="정리노트_중간고사복습.html#s5-product">가우시안 두 개의 곱</a></td></tr>
+<tr><td>우도에서 정규방정식까지 여섯 줄을 쓸 수 있나요?</td><td><a href="#s5-ml">최대우도</a></td><td><a href="정리노트_중간고사복습.html#s6-ml">정규방정식과 검산</a></td></tr>
+<tr><td>$\lambda$는 어떤 두 분산의 비인가요? 어느 쪽이 분자인가요?</td><td><a href="#s6-map">MAP</a></td><td><a href="정리노트_중간고사복습.html#s6-map">사전분포를 추가하면</a></td></tr>
+<tr><td>사후 공분산을 구할 때 마지막에 하는 연산은 무엇인가요?</td><td><a href="#s7-posterior">사후분포</a></td><td><a href="정리노트_중간고사복습.html#s7-posterior">두 관측으로 사후분포</a></td></tr>
+<tr><td>함수값과 관측값의 분산은 얼마만큼, 왜 다른가요?</td><td><a href="#s8-result">예측분포</a></td><td><a href="정리노트_중간고사복습.html#s7-function">함수값</a>, <a href="정리노트_중간고사복습.html#s7-predict">관측값</a></td></tr>
+<tr><td>주변우도와 사후예측은 각각 어떤 분포로 평균하나요?</td><td><a href="#s8-evidence">주변우도</a></td><td><a href="정리노트_중간고사복습.html#s7-evidence">모델 비교</a></td></tr>
+</tbody></table></div>
+<p class="restore-tip"><b>복원 순서.</b> 모델 $\mathbf y=\Phi\boldsymbol\theta+\boldsymbol\varepsilon$을 쓰고, 우도, 음의 로그, 미분, 전치 순으로 최대우도를 써요. 사전분포의 항 하나를 더해 MAP을, 이차항과 일차항을 모아 사후분포를, 새 입력의 가중합으로 예측분포를 이어 써요.</p>
+<h4 class="note-subheading">이렇게 쓰지 마세요</h4>
+<div class="table-wrap"><table><thead><tr><th>자리</th><th>이렇게 쓰지 마세요</th><th>이렇게 써요</th></tr></thead><tbody>
+<tr><th scope="row">가우시안의 상수</th><td>$\Big(\dfrac{1}{\sqrt{2\pi|\Sigma|}}\Big)^{D}$</td><td>$(2\pi)^{-D/2}\,|\Sigma|^{-1/2}$</td></tr>
+<tr><th scope="row">등방 공분산의 행렬식</th><td>$|cI_D|=c$</td><td>$|cI_D|=c^D$</td></tr>
+<tr><th scope="row">상수의 지수</th><td>우도와 사전에 같은 수</td><td>우도는 $-N/2$ (관측 수), 사전은 $-D/2$ (계수 수)</td></tr>
+<tr><th scope="row">공분산의 변환</th><td>$A\Sigma_x$</td><td>$A\Sigma_xA^\top$</td></tr>
+<tr><th scope="row">가우시안의 곱</th><td>분산을 더함</td><td>정밀도를 더한 뒤 역수</td></tr>
+<tr><th scope="row">정규화 강도</th><td>$\lambda=b^2/\sigma^2$</td><td>$\lambda=\sigma^2/b^2$</td></tr>
+<tr><th scope="row">사후 공분산</th><td>$S_N=S_0^{-1}+\sigma^{-2}\Phi^\top\Phi$</td><td>$S_N=\big(S_0^{-1}+\sigma^{-2}\Phi^\top\Phi\big)^{-1}$</td></tr>
+<tr><th scope="row">예측의 가중치</th><td>사전 $p(\boldsymbol\theta)$</td><td>사후 $p(\boldsymbol\theta\mid X,\mathbf y)$</td></tr>
+<tr><th scope="row">새 입력의 예측</th><td>$\mathcal N(\Phi\mathbf m_N,\ S_N)$</td><td>$\mathcal N(\phi_*^\top\mathbf m_N,\ \phi_*^\top S_N\phi_*+\sigma^2)$</td></tr>
+</tbody></table></div>
+<h4 class="note-subheading">답안을 내기 전 세 가지</h4>
+<ul>
+<li><b>요구한 것을 모두 썼나요?</b> 문제 문장에서 "차원", "평균과 분산", "그리고 교차공분산"처럼 구하라는 명사에 번호를 붙이고, 답 옆에 번호마다 표시해요. 계산이 맞아도 요구 항목 하나를 빼먹으면 감점이에요.</li>
+<li><b>자료를 본 뒤에 불확실성이 줄었나요?</b> 사후 분산이 사전 분산보다 크거나, 사후평균이 관측값의 범위를 한참 벗어나면 그대로 진행하지 말고 역행렬부터 다시 확인해요.</li>
+<li><b>앞 소문항이 막혔어도 다음 문항을 쓰나요?</b> $\mathbf m_N$, $S_N$을 기호로 둔 채 $\phi_*^\top\mathbf m_N$과 $\phi_*^\top S_N\phi_*+\sigma^2$까지 쓰면 방법은 보여 줄 수 있어요.</li>
+</ul>
+<h4 class="note-subheading">함께 볼 자료</h4>
+<ul>
+<li><a href="정리노트_중간고사복습.html">중간고사 범위 정리노트</a>는 같은 범위를 기출 예제의 숫자로 끝까지 풀어요.</li>
+<li><a href="복습문제v2_중간고사복습-문제.pdf">복습문제 v2 문제지</a>와 <a href="문제해설v2_중간고사복습.html">문제해설 v2</a>로 손으로 다시 풀어 봐요.</li>
+</ul>
+</div>
+<div class="sum" hidden><p class="sum-lead">모델 한 줄에서 시작해 우도, 사전, 사후, 예측 순으로 항을 하나씩 더해 가며 복원해요.</p>
+<p class="panel-label">핵심 식</p><ul class="eq-list"><li><span class="eq-name">최대우도</span>$$\hat{\boldsymbol\theta}_{\rm ML}=(\Phi^\top\Phi)^{-1}\Phi^\top\mathbf y$$</li><li><span class="eq-name">MAP</span>$$\hat{\boldsymbol\theta}_{\rm MAP}=\big(\Phi^\top\Phi+\lambda I\big)^{-1}\big(\Phi^\top\mathbf y+\lambda\mathbf m_0\big)$$</li><li><span class="eq-name">사후 공분산</span>$$S_N=\big(S_0^{-1}+\sigma^{-2}\Phi^\top\Phi\big)^{-1}$$</li><li><span class="eq-name">사후예측</span>$$\mathcal N\big(\phi_*^\top\mathbf m_N,\ \phi_*^\top S_N\phi_*+\sigma^2\big)$$</li></ul></div>
+</article>
+    </section>
+  </main>
+  <footer>머신러닝기초 · 0909–1019 강의 범위 · 개념 흐름 복습</footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 핵심 식과 용어가 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      const progressN = document.getElementById('progress-n');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTotal = document.getElementById('progress-total');
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+        progressN.textContent = String(done.size);
+        progressTotal.textContent = String(total);
+        progressBar.style.transform = 'scaleX(' + (total ? done.size / total : 0) + ')';
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set(store.get(KEY, []).filter((id) => cards.some((c) => c.id === id)));
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          store.set(KEY, Array.from(solved));
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 섹션 링크 아래에 화면(토픽·카드) 목록을 붙인다
+      const tocLinks = [];
+      Array.from(toc.querySelectorAll(':scope > a')).forEach((a) => {
+        const sec = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+        a.replaceWith(group);
+        group.appendChild(a);
+        if (!sec) return;
+        const list = document.createElement('ol');
+        list.className = 'toc-list';
+        screens.forEach((s, i) => {
+          if (!sec.contains(s)) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + s.id;
+          link.innerHTML = '<span class="toc-title"></span>';
+          link.firstChild.textContent = titleOf(s);
+          li.appendChild(link);
+          list.appendChild(li);
+          tocLinks[i] = link;
+        });
+        group.appendChild(list);
+      });
+
+      function indexFor(hash) {
+        const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) target.scrollIntoView({ block: 'start' });
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .katex-display, .table-wrap, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+  <script id="note-stage-navigation">
+    (() => {
+      const scroller = document.querySelector('.content');
+      const topics = Array.from(document.querySelectorAll('article.topic')).filter(t => t.querySelector('.note-stage-nav'));
+      if (!scroller || !topics.length) return;
+      let pending = false;
+      function paint() {
+        pending = false;
+        topics.forEach(topic => {
+          if (!topic.getClientRects().length) return;
+          const nav = topic.querySelector('.note-stage-nav');
+          const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
+          const boundary = nav.getBoundingClientRect().bottom + 48;
+          let current = 0;
+          links.forEach((link, i) => {
+            const heading = document.getElementById(link.hash.slice(1));
+            if (heading && heading.getBoundingClientRect().top <= boundary) current = i;
+          });
+          // 짧은 마지막 단계는 제목이 기준선에 닿기 전에 스크롤이 끝날 수 있다.
+          if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 1) current = links.length - 1;
+          const changed = links[current] && links[current].getAttribute('aria-current') !== 'step';
+          links.forEach((link, i) => {
+            if (i === current) link.setAttribute('aria-current', 'step');
+            else link.removeAttribute('aria-current');
+          });
+          if (changed) {
+            const bounds = nav.getBoundingClientRect();
+            const active = links[current].getBoundingClientRect();
+            if (active.right > bounds.right) nav.scrollLeft += active.right - bounds.right + 8;
+            else if (active.left < bounds.left) nav.scrollLeft += active.left - bounds.left - 8;
+          }
+        });
+      }
+      function schedule() { if (!pending) { pending = true; requestAnimationFrame(paint); } }
+      scroller.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      document.addEventListener('od:screen', schedule);
+      window.addEventListener('hashchange', schedule);
+      window.addEventListener('load', schedule);
+      schedule();
+    })();
+  </script>
+  <script id="deriv-fit">
+    (() => {
+      // 식이 주석 칸 옆에 다 들어가지 않으면 그 줄만 주석을 식 아래로 내린다.
+      function fit(list) {
+        const rows = Array.from(list.children);
+        rows.forEach(li => li.classList.remove('is-wide'));
+        const wide = rows.map(li => {
+          const k = li.querySelector('.katex-display');
+          return Boolean(k) && k.scrollWidth > k.clientWidth + 1;
+        });
+        rows.forEach((li, i) => li.classList.toggle('is-wide', wide[i]));
+      }
+      function start() {
+        const lists = Array.from(document.querySelectorAll('ol.deriv'));
+        if (!lists.length) return;
+        if (!('ResizeObserver' in window)) { lists.forEach(fit); return; }
+        const widths = new WeakMap();
+        const ro = new ResizeObserver(entries => entries.forEach(en => {
+          const w = Math.round(en.contentRect.width);
+          // 숨은 토픽(폭 0)은 기록을 지워, 다시 보일 때 같은 폭이어도 새로 잰다.
+          if (!w) { widths.delete(en.target); return; }
+          if (widths.get(en.target) !== w) { widths.set(en.target, w); fit(en.target); }
+        }));
+        lists.forEach(l => ro.observe(l));
+        // KaTeX 글꼴은 그 식이 처음 보일 때 늦게 불러와 폭이 바뀌므로, 글꼴 로드 뒤에도 다시 잰다.
+        const refitVisible = () => lists.forEach(l => { if (l.clientWidth) fit(l); });
+        if (document.fonts) {
+          if (document.fonts.ready) document.fonts.ready.then(refitVisible);
+          if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refitVisible);
+        }
+      }
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+    })();
+  </script>
+</body>
+</html>
