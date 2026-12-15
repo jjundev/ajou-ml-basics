@@ -1520,7 +1520,7 @@ p(x,z=2\mid\boldsymbol\theta_{\rm old})=\frac38.
 <p>직선 하나로 두 무리를 가르고, 직선에서 가장 가까운 점까지의 거리(마진)를 읽어요. 같은 직선을 나타내는 $(\mathbf w,b)$가 여러 개라서, 가장 가까운 점의 부호 점수가 딱 $1$이 되도록 눈금을 하나로 정해요. 그러면 마진이 $1/\|\mathbf w\|$로 읽혀요.</p>
 </div>
 <div class="layer formal" data-explanation="recall"><h4>풀이 단서</h4>
-<p>세 가지 양을 구별해요.</p>
+<p>네 가지 양을 구별해요.</p>
 <div class="table-wrap"><table><thead><tr><th>양</th>
 <th>식</th>
 <th>뜻</th>
@@ -1537,9 +1537,13 @@ p(x,z=2\mid\boldsymbol\theta_{\rm old})=\frac38.
 <td>$|g(\mathbf x_n)|/\|\mathbf w\|$</td>
 <td>결정 경계까지의 실제 길이예요.</td>
 </tr>
+<tr><th scope="row">마진</th>
+<td>$\min_n t_n/\|\mathbf w\|$ (모두 맞힌 경우)</td>
+<td>결정 경계에서 가장 가까운 점까지의 실제 거리예요. $\min_n t_n=1$로 맞추면 $1/\|\mathbf w\|$가 돼요.</td>
+</tr>
 </tbody></table></div>
 <p>거리에서 $\|\mathbf w\|$로 나누는 이유는 이래요. 점에서 $\mathbf w$ 방향으로 단위 길이만큼 움직이면 점수가 $\mathbf w^\top\tfrac{\mathbf w}{\|\mathbf w\|}=\|\mathbf w\|$만큼 변해요. 점수 $g$를 $0$으로 만들려면 $|g|/\|\mathbf w\|$만큼 가야 해요.</p>
-<p>하드 마진 SVM은 $\min_nt_n=1$로 눈금을 맞춘 다음 $\|\mathbf w\|$를 가장 작게 만드는 문제예요. 마진과 $\|\mathbf w\|$의 관계는 <a href="%EA%B0%9C%EB%85%90%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_%EA%B8%B0%EB%A7%90%EA%B3%A0%EC%82%AC%EB%B3%B5%EC%8A%B5.html#s7-margin">개념 노트의 하드 마진</a>에 있어요.</p>
+<p>모든 표본이 올바르게 분류되면($t_n\gt0$) 각 점의 거리가 $t_n/\|\mathbf w\|$이므로, 가장 가까운 거리인 마진은 $\min_n t_n/\|\mathbf w\|$예요. 그래서 $\min_n t_n=1$이 되도록 눈금을 맞춰 둔 상태에서만 마진이 $1/\|\mathbf w\|$로 바로 읽혀요. 하드 마진 SVM은 $\min_nt_n=1$로 눈금을 맞춘 다음 $\|\mathbf w\|$를 가장 작게 만드는 문제예요. 마진과 $\|\mathbf w\|$의 관계는 <a href="%EA%B0%9C%EB%85%90%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_%EA%B8%B0%EB%A7%90%EA%B3%A0%EC%82%AC%EB%B3%B5%EC%8A%B5.html#s7-margin">개념 노트의 하드 마진</a>에 있어요.</p>
 </div>
 <div class="layer formal" data-explanation="start"><h4>첫 단계</h4>
 <p>분류기를 좌표로 풀어 쓰고 $\|\mathbf w\|$를 구해요.</p>
@@ -1589,7 +1593,7 @@ p(x,z=2\mid\boldsymbol\theta_{\rm old})=\frac38.
 <div data-subpart="b"><h4>(b) 스케일 맞추기, 마진, 서포트 벡터</h4>
 <p>$(\mathbf w,b)$에 $c$를 곱하면 $g$와 $t_n$이 모두 $c$배가 돼요. 가장 작은 값 $2$를 $1$로 만들어야 하므로 $2c=1$, $c=\tfrac12$이에요.</p>
 <p>$$c\mathbf w=\begin{bmatrix}1/2\\1/2\end{bmatrix},\qquad cb=-1,\qquad (t_1,t_2,t_3,t_4)=\Big(1,\ \frac32,\ 1,\ \frac32\Big)$$</p>
-<p>$\|c\mathbf w\|=\tfrac12\sqrt2=\tfrac1{\sqrt2}$이므로 마진은 $1/\|c\mathbf w\|=\sqrt2$예요. (a)에서 구한 가장 가까운 거리 $\sqrt2$와 같은 값이에요. 서포트 벡터는 $t_n=1$인 $\mathbf x_1$과 $\mathbf x_3$이에요.</p>
+<p>이제 $\min_n t_n=1$로 눈금을 맞췄고 $\|c\mathbf w\|=\tfrac12\sqrt2=\tfrac1{\sqrt2}$이므로, 마진은 $1/\|c\mathbf w\|=\sqrt2$예요. (a)에서 구한 가장 가까운 거리 $\sqrt2$와 같은 값이에요. 서포트 벡터는 $t_n=1$인 $\mathbf x_1$과 $\mathbf x_3$이에요.</p>
 <div class="table-wrap"><table><thead><tr><th>양</th>
 <th>스케일을 바꾸면</th>
 <th>이유</th>
@@ -1636,7 +1640,7 @@ p(x,z=2\mid\boldsymbol\theta_{\rm old})=\frac38.
 <p>(b) $c=\tfrac12$, 마진 $\sqrt2$, 서포트 벡터 $\mathbf x_1,\mathbf x_3$이에요. 점수만 달라져요.</p>
 </div>
 <div class="summary-group"><h4>핵심 식</h4>
-<p>거리 $=|g(\mathbf x_n)|/\|\mathbf w\|$예요. $\min_nt_n=1$이면 마진 $=1/\|\mathbf w\|$예요.</p>
+<p>거리 $=|g(\mathbf x_n)|/\|\mathbf w\|$, 마진 $=\min_n t_n/\|\mathbf w\|$예요. $\min_n t_n=1$로 맞추면 마진 $=1/\|\mathbf w\|$예요.</p>
 </div>
 <div class="summary-group"><h4>조건·구분</h4>
 <p>$t_n\gt0$은 올바른 분류, $t_n\ge1$은 마진 조건이에요. $c$는 $\mathbf w$와 $b$에 함께 곱해요.</p>
